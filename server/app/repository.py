@@ -75,16 +75,25 @@ class Dataset:
             route = dict(route)
             route["points"] = sorted(points[route["route_id"]], key=lambda p: p["point_order"])
             self.bike_routes.append(route)
+        self.bike_route_by_id = {r["route_id"]: r for r in self.bike_routes}
+
+    def route_nearby(self, route):
+        """코스 시작점(첫 경유지) 근처 주차장·화장실."""
+        start = route["points"][0]
+        return self.nearby_point(f"ROUTE_{route['route_id']}", start["latitude"], start["longitude"])
 
     def nearby(self, place_id):
         """장소 반경 NEARBY_M 안의 주차장·화장실 (가까운 순)."""
-        if place_id not in self._nearby_cache:
-            p = self.places[place_id]
-            self._nearby_cache[place_id] = {
-                "parking": _near(self._parking_grid, p["latitude"], p["longitude"]),
-                "toilets": _near(self._toilet_grid, p["latitude"], p["longitude"]),
+        p = self.places[place_id]
+        return self.nearby_point(place_id, p["latitude"], p["longitude"])
+
+    def nearby_point(self, key, lat, lng):
+        if key not in self._nearby_cache:
+            self._nearby_cache[key] = {
+                "parking": _near(self._parking_grid, lat, lng),
+                "toilets": _near(self._toilet_grid, lat, lng),
             }
-        return self._nearby_cache[place_id]
+        return self._nearby_cache[key]
 
 
 # 좌표를 0.01도(약 1km) 칸으로 나눠 두면 근처 칸만 보면 되므로 빠르다

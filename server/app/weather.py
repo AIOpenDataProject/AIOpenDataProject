@@ -8,6 +8,7 @@
 import json
 import math
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta
@@ -78,8 +79,20 @@ def _fetch(nx, ny, base):
         }
     )
     url = f"{URL}?serviceKey={_service_key()}&{params}"
-    with urllib.request.urlopen(url, timeout=5) as res:
-        body = json.loads(res.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(url, timeout=10) as res:
+            raw = res.read()
+    except urllib.error.URLError as e:
+        # 일부 PC에서 https 인증서 검증이 실패하는 경우가 있어 http 로 한 번 더 시도
+        if "CERTIFICATE" not in str(e).upper() and "SSL" not in str(e).upper():
+            raise
+        with urllib.request.urlopen(url.replace("https://", "http://", 1), timeout=10) as res:
+            raw = res.read()
+    try:
+        body = json.loads(raw.decode("utf-8"))
+    except ValueError:
+        # 키 오류 등은 JSON이 아니라 XML로 옴 (예: SERVICE_KEY_IS_NOT_REGISTERED_ERROR)
+        raise RuntimeError(raw.decode("utf-8", "replace")[:200])
     header = body["response"]["header"]
     if header["resultCode"] != "00":
         raise RuntimeError(header.get("resultMsg", "기상청 오류"))
@@ -91,15 +104,14 @@ def _fetch(nx, ny, base):
     return by_time
 
 
-def _forecasts(nx, ny, now):
-    base = latest_base(now)
+def _forecasts(nx, ny, base):
     key = (nx, ny, base)
     hit = _cache.get(key)
     if hit and time.time() - hit[0] < CACHE_SECONDS:
-        return base, hit[1]
+        return hit[1]
     data = _fetch(nx, ny, base)
     _cache[key] = (time.time(), data)
-    return base, data
+    return data
 
 
 def get_weather(lat, lng, at, now=None):
@@ -109,14 +121,22 @@ def get_weather(lat, lng, at, now=None):
     if not config.KMA_SERVICE_KEY:
         result["reason"] = "NO_API_KEY"
         return result
+    slot = at.replace(minute=0, second=0, microsecond=0)
+    base = latest_base(now)
+    values = None
     try:
-        base, data = _forecasts(nx, ny, now)
+        # 발표 자료는 발표 1시간 뒤부터 들어 있어서, '지금' 시각이 최신 발표에 없으면 바로 전 발표를 본다
+        # (예: 23:30 조회 → 23시 발표는 00시부터 → 20시 발표의 23시 값을 사용)
+        for b in (base, base - timedelta(hours=3)):
+            data = _forecasts(nx, ny, b)
+            values = data.get(slot.strftime("%Y%m%d%H%M"))
+            if values is not None:
+                base = b
+                break
     except Exception as e:  # 네트워크·키 오류 등. 날씨가 없어도 추천은 동작해야 함
         result["reason"] = f"FETCH_FAILED: {e}"
         return result
 
-    slot = at.replace(minute=0, second=0, microsecond=0)
-    values = data.get(slot.strftime("%Y%m%d%H%M"))
     if values is None:
         result["reason"] = "OUT_OF_RANGE"  # 예보 범위(약 3일) 밖이거나 이미 지난 시각
         return result

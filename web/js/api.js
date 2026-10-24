@@ -19,4 +19,5 @@ export const api = {
   weather: (params) => get('/api/weather', params),
   recommendations: (params) => get('/api/recommendations', params),
   bikeRoutes: () => get('/api/bike-routes'),
+  bikeRoute: (id, params) => get(`/api/bike-routes/${encodeURIComponent(id)}`, params),
 };

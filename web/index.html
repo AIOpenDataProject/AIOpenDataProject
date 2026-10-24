@@ -2,66 +2,160 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2faf6">
   <title>플레이리스트 · 전북 운동장소 찾기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="topbar">
-    <h1>플레이리스트</h1>
-    <span class="subtitle">전북 운동장소 탐색·추천</span>
-    <div id="weather" class="weather">날씨 불러오는 중…</div>
-  </header>
+<!-- 화면 구성은 design/prototype_v1.html(데모 시안)을 그대로 옮긴 것.
+     PC에서는 휴대폰 프레임 안에, 스마트폰(폭 500px 이하)에서는 화면 전체로 보인다. -->
+<div class="page">
+  <div class="brand">
+    <span class="brand-name">플레이리스트</span>
+    <span class="brand-dot"></span>
+    <span class="brand-sub">지도 기반 운동·취미 탐색 · 전북특별자치도</span>
+  </div>
 
-  <main class="layout">
-    <aside class="panel">
-      <section class="filters">
-        <div class="row">
-          <button id="btn-locate" class="btn">내 위치</button>
-          <button id="btn-map-center" class="btn">지도 중심을 기준으로</button>
+  <div class="phone" id="phone">
+    <div class="statusbar">
+      <span id="clock" class="mono">--:--</span>
+      <span class="status-icons">
+        <span class="bars"><i style="height:4px"></i><i style="height:7px"></i><i style="height:10px"></i><i style="height:12px"></i></span>
+        <span class="battery"><i></i></span>
+      </span>
+    </div>
+
+    <div class="screen" id="screen">
+
+      <!-- ══════════ 지도 탐색 ══════════ -->
+      <section id="map-screen" class="map-screen">
+        <div id="map" class="map"></div>
+        <div id="map-msg" class="map-msg" hidden></div>
+
+        <div class="map-top">
+          <div class="map-top-row">
+            <button class="search-btn" data-action="open-search">
+              <span class="ai-badge">AI</span>
+              <span class="search-hint">“오늘 저녁 자전거 타기 좋은 곳”</span>
+            </button>
+            <button class="weather-btn" data-action="open-weather">
+              <span id="temp-label" class="mono">--°</span>
+              <span id="rain-label" class="weather-sub">날씨</span>
+            </button>
+          </div>
+          <div id="chips" class="chips no-scrollbar"></div>
         </div>
-        <p id="base-label" class="muted"></p>
 
-        <div id="sport-chips" class="chips"></div>
+        <button id="research" class="research" data-action="research" hidden>이 지역에서 다시 검색</button>
 
-        <div class="row">
-          <select id="municipality"><option value="">전북 전체</option></select>
-          <select id="indoor">
-            <option value="">실내·야외</option>
-            <option value="true">실내만</option>
-            <option value="false">야외만</option>
-          </select>
-          <label class="check"><input type="checkbox" id="free"> 무료만</label>
+        <div id="fabs" class="fabs">
+          <button class="fab" data-action="open-filter" aria-label="필터">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#0f2a22" stroke-width="1.7" stroke-linecap="round"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
+            <span id="filter-count" class="fab-badge mono" hidden></span>
+          </button>
+          <button class="fab" data-action="locate" aria-label="내 위치">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#0f2a22" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.7" fill="#0f2a22" stroke="none"/></svg>
+          </button>
         </div>
 
-        <div class="row">
-          <select id="slot">
-            <option value="now">지금</option>
-            <option value="evening">오늘 저녁 18시</option>
-            <option value="tomorrow">내일 오전 9시</option>
-          </select>
-          <select id="mode">
-            <option value="WALK">도보</option>
-            <option value="BIKE">자전거</option>
-            <option value="CAR">자동차</option>
-          </select>
-          <label class="check"><input type="checkbox" id="bike-routes"> 군산 자전거 코스</label>
+        <div id="preview" class="preview" hidden></div>
+
+        <div id="sheet" class="sheet">
+          <div id="grab" class="grab"><i></i></div>
+          <div class="sheet-head">
+            <div class="sheet-titles">
+              <h2 id="sheet-title">내 주변 추천</h2>
+              <div id="sheet-sub" class="sheet-sub"></div>
+            </div>
+            <div class="seg" data-slots></div>
+          </div>
+          <div id="sheet-list" class="sheet-list no-scrollbar"></div>
         </div>
       </section>
 
-      <section id="list" class="list"></section>
-      <section id="detail" class="detail" hidden></section>
-    </aside>
+      <!-- ══════════ 추천 ══════════ -->
+      <section id="rec-screen" class="tab-screen rec" hidden>
+        <div class="tab-head">
+          <h1>지금 하기 좋은</h1>
+          <p>날씨·거리·편의시설을 정해진 규칙으로 계산하고, 추천 이유를 함께 보여줍니다.</p>
+        </div>
+        <div class="tab-seg"><div class="seg seg-lg" data-slots></div></div>
+        <div id="rec-list" class="tab-body no-scrollbar"></div>
+      </section>
 
-    <section class="map-wrap">
-      <div id="map" class="map"></div>
-      <div id="route-legend" class="legend" hidden>
-        <span class="dash"></span> 경유지 연결선 (실제 도로와 다름)
+      <!-- ══════════ 저장 ══════════ -->
+      <section id="saved-screen" class="tab-screen saved" hidden>
+        <div class="tab-head">
+          <h1>저장</h1>
+          <p id="saved-sub"></p>
+        </div>
+        <div id="saved-list" class="tab-body no-scrollbar"></div>
+      </section>
+
+      <!-- ══════════ 탭바 ══════════ -->
+      <nav id="tabbar" class="tabbar"></nav>
+
+      <!-- ══════════ 상세 / 검색 / 모달 / 토스트 (JS가 채움) ══════════ -->
+      <section id="detail" class="overlay detail" hidden></section>
+      <section id="search" class="overlay search" hidden></section>
+      <div id="modal-root" hidden></div>
+      <div id="toast" class="toast" hidden></div>
+
+      <!-- ══════════ 로그인 ══════════ -->
+      <section id="login" class="login">
+        <div class="login-top">
+          <span class="login-logo">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.3 7-11a7 7 0 10-14 0c0 4.7 7 11 7 11z"/><path d="M9.4 10.2l1.8 1.8 3.4-3.4"/></svg>
+          </span>
+          <h1>오늘, 뭐 하지?<br>근처에서 바로 찾기</h1>
+          <p>날씨와 거리, 편의시설까지 계산해 지금 하기 좋은 운동과 장소를 추천합니다.</p>
+        </div>
+        <div class="login-form">
+          <div class="login-field" id="email-field">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#8aa89c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M4 8l8 5 8-5"/></svg>
+            <input id="email" type="email" placeholder="이메일" autocomplete="email">
+          </div>
+          <div class="login-field pw" id="pw-field">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#8aa89c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/></svg>
+            <input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password">
+            <button class="icon-btn" data-action="toggle-pw" aria-label="비밀번호 보기">
+              <svg id="pw-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#8aa89c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16M9.6 5.4A9.7 9.7 0 0112 5.2c5.5 0 9 6 9 6a17 17 0 01-2.8 3.4M6.6 7.1A17 17 0 013 11.2s3.5 6 9 6a9.4 9.4 0 003.3-.6"/></svg>
+            </button>
+          </div>
+          <div id="auth-err" class="auth-err" hidden></div>
+          <button class="btn-primary btn-login" data-action="login">로그인</button>
+          <div class="login-links">
+            <button data-action="guest" class="link-strong">가입 없이 둘러보기</button>
+            <span class="divider"></span>
+            <button data-action="help" class="link-soft">비밀번호 찾기</button>
+          </div>
+        </div>
+        <div class="login-foot">로그인하면 이용약관과 개인정보 처리방침에<br>동의하는 것으로 봅니다</div>
+      </section>
+
+      <!-- ══════════ 위치 권한 ══════════ -->
+      <div id="perm" class="perm" hidden>
+        <div class="perm-card">
+          <div class="perm-icon">
+            <svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="#0f2a22" stroke-width="1.6" stroke-linejoin="round"><path d="M12 21s7-6.3 7-11a7 7 0 10-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+          </div>
+          <h3>현재 위치를 사용할까요?</h3>
+          <p>주변에서 할 수 있는 활동과 장소까지의 거리를 계산하는 데에만 사용합니다.</p>
+          <div class="perm-btns">
+            <button class="btn-primary" data-action="perm-allow">앱 사용 중에만 허용</button>
+            <button class="btn-ghost" data-action="perm-deny">전북특별자치도청 기준으로 보기</button>
+          </div>
+        </div>
       </div>
-    </section>
-  </main>
 
-  <script type="module" src="js/main.js"></script>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
 </body>
 </html>

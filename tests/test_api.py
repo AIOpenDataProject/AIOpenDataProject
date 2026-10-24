@@ -99,3 +99,35 @@ def test_weather_parsing(monkeypatch):
     assert weather.latest_base(now).hour == 11
     out = weather.get_weather(35.9676, 126.7369, datetime(2026, 11, 9, 9, tzinfo=KST), now=now)
     assert out["available"] is False and out["reason"] == "OUT_OF_RANGE"
+
+
+def test_weather_uses_previous_base_for_current_hour(monkeypatch):
+    """23:30 에 '지금'을 물으면 23시 발표에는 23시 값이 없어서 20시 발표를 써야 한다."""
+    from server.app import weather
+
+    monkeypatch.setattr(config, "KMA_SERVICE_KEY", "dummy")
+    by_base = {
+        23: {"202611030000": {"TMP": "9"}},
+        20: {"202611022300": {"TMP": "10", "SKY": "1", "PTY": "0"}},
+    }
+    monkeypatch.setattr(weather, "_fetch", lambda nx, ny, base: by_base[base.hour])
+    weather._cache.clear()
+    now = datetime(2026, 11, 2, 23, 30, tzinfo=KST)
+    w = weather.get_weather(35.9676, 126.7369, now, now=now)
+    assert w["available"] and w["temp_c"] == 10 and w["issued_at"].startswith("2026-11-02T20:00")
+
+
+def test_bike_routes_in_recommendations_and_detail():
+    body = client.get("/api/recommendations", params={**GUNSAN, "sports": "CYCLING"}).json()
+    routes = [i for i in body["items"] if i["kind"] == "ROUTE"]
+    assert len(routes) == 9
+    assert all(r["sport_code"] == "CYCLING" and r["course_km"] for r in routes)
+    detail = client.get(f"/api/bike-routes/{routes[0]['route_id']}", params=GUNSAN).json()
+    assert detail["points"][0]["name"] == detail["start_name"]
+    assert "nearby_parking" in detail and detail["distance_km"] == routes[0]["distance_km"]
+    assert client.get("/api/bike-routes/999").status_code == 404
+
+
+def test_recommendations_return_everything_by_default():
+    body = client.get("/api/recommendations", params=GUNSAN).json()
+    assert body["count"] == len(body["items"]) == 500 + 9

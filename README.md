@@ -34,7 +34,7 @@
 ├─ web/
 │  ├─ index.html
 │  ├─ css/style.css
-│  └─ js/  api.js(서버 호출) · map.js(카카오맵) · ui.js(화면 그리기) · main.js(시작점)
+│  └─ js/  api.js(서버 호출) · map.js(카카오맵 마커·코스 점선) · sports.js(종목 색·아이콘) · main.js(화면 동작)
 └─ tests/              pytest
 ```
 
@@ -57,8 +57,20 @@ copy .env.example .env      # macOS/Linux: cp .env.example .env
 uvicorn server.app.main:app --reload
 ```
 
-- 화면: http://localhost:8000
+- 화면: http://localhost:8000 (PC에서는 휴대폰 틀 안에, 폭 500px 이하 화면에서는 전체 화면으로 보임)
 - API 명세(자동 생성): http://localhost:8000/docs
+
+### 스마트폰에서 보기 (같은 Wi-Fi)
+
+```bash
+uvicorn server.app.main:app --host 0.0.0.0 --port 8000
+```
+
+1. PC의 내부 IP 확인 (Windows: `ipconfig` 의 IPv4 주소, 예: 192.168.0.12)
+2. 휴대폰 브라우저에서 `http://192.168.0.12:8000`
+3. 카카오 개발자 콘솔 > 플랫폼 > Web 에 `http://192.168.0.12:8000` 도 등록해야 지도가 뜸
+4. 위치 권한은 https 또는 localhost 에서만 동작해서, IP 주소로 열면 '전북특별자치도청 기준'으로 보임
+   (Windows 방화벽이 8000번을 막으면 허용 필요)
 
 ### B. Oracle 연결하기
 

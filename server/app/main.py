@@ -214,7 +214,7 @@ def recommendations(
     max_km: Optional[float] = None,
     at: Optional[str] = None,
     mode: Mode = "WALK",
-    limit: int = Query(50, ge=1, le=500),
+    limit: int = Query(2000, ge=1, le=5000),
 ):
     """장소 x 종목 단위 추천 목록, 점수 높은 순.
     날씨는 기준 위치 한 곳의 예보를 모든 장소에 같이 쓴다 (장소마다 기상청을 부르지 않기 위해)."""
@@ -237,6 +237,7 @@ def recommendations(
             if wanted and ps["sport_code"] not in wanted:
                 continue
             item = {
+                "kind": "PLACE",
                 "place_id": p["place_id"],
                 "sport_code": ps["sport_code"],
                 "sport_name": ds.sport_names.get(ps["sport_code"]),
@@ -262,6 +263,22 @@ def recommendations(
             item["reasons"] = scoring.reasons(item, w_used)
             items.append(item)
 
+    # 자전거 추천코스: 코스 시작점(첫 경유지)을 하나의 후보로 넣는다
+    if not wanted or "CYCLING" in wanted:
+        for r in ds.bike_routes:
+            if not route_matches(r, municipality, fee, indoor):
+                continue
+            item = route_item(ds, r, lat, lng, mode)
+            if max_km is not None and item["distance_km"] > max_km:
+                continue
+            item["open_status"] = "OPEN"  # 도로라서 상시 이용
+            item["score"] = scoring.score(
+                "SOURCE_DECLARED", item["travel_min_est"], item["has_parking"],
+                item["has_toilet"], False, w_used,
+            )
+            item["reasons"] = scoring.reasons(item, w_used)
+            items.append(item)
+
     items.sort(key=lambda x: (-x["score"]["total"], x["distance_km"]))
     return {
         "base": {"lat": lat, "lng": lng, "at": when.isoformat(), "mode": mode},
@@ -270,6 +287,76 @@ def recommendations(
         "count": len(items),
         "items": items[:limit],
     }
+
+
+def route_matches(r, municipality, fee, indoor):
+    if municipality and r["municipality"] != municipality:
+        return False
+    if fee == "PAID" or indoor is True:  # 코스는 무료·야외
+        return False
+    return True
+
+
+def route_item(ds, r, lat=None, lng=None, mode="WALK"):
+    """자전거 코스를 추천 항목 모양으로. 위치·주소는 코스 시작점 기준."""
+    start = r["points"][0]
+    near = ds.route_nearby(r)
+    item = {
+        "kind": "ROUTE",
+        "place_id": f"ROUTE_{r['route_id']}",
+        "route_id": r["route_id"],
+        "sport_code": "CYCLING",
+        "sport_name": ds.sport_names.get("CYCLING", "자전거"),
+        "name": r["route_name"],
+        "place_type": "BIKE_ROUTE",
+        "municipality": r["municipality"],
+        "address": start.get("parcel_address"),
+        "address_kind": "PARCEL",
+        "start_name": start["place_name"],
+        "course_km": r.get("distance_km"),
+        "lat": start["latitude"],
+        "lng": start["longitude"],
+        "is_indoor": False,
+        "fee_type": "FREE",
+        "has_parking": bool(near["parking"]),
+        "has_toilet": bool(near["toilets"]),
+    }
+    if lat is not None and lng is not None:
+        d = distance_km(lat, lng, start["latitude"], start["longitude"])
+        item["distance_km"] = round(d, 1)
+        item["travel_min_est"] = travel_min_est(d, mode)
+    return item
+
+
+@app.get("/api/bike-routes/{route_id}")
+def bike_route_detail(route_id: int, lat: Optional[float] = None, lng: Optional[float] = None, mode: Mode = "WALK"):
+    """자전거 코스 상세: 시작점 정보 + 경유지 + 시작점 근처 주차장·화장실."""
+    ds = get_dataset()
+    r = ds.bike_route_by_id.get(route_id)
+    if r is None:
+        raise ApiError(404, "ROUTE_NOT_FOUND", "자전거 코스를 찾을 수 없어요")
+    item = route_item(ds, r, lat, lng, mode)
+    near = ds.route_nearby(r)
+    item.update(
+        {
+            "route_path": r.get("route_path"),
+            "is_road_geometry": False,
+            "points": [
+                {"order": pt["point_order"], "name": pt["place_name"], "lat": pt["latitude"], "lng": pt["longitude"],
+                 "address": pt.get("parcel_address")}
+                for pt in r["points"]
+            ],
+            "nearby_parking": [
+                {"parking_id": x["parking_id"], "name": x["name"], "distance_m": d, "fee_type": x["fee_type"], "capacity": x.get("capacity")}
+                for d, x in near["parking"][:5]
+            ],
+            "nearby_toilets": [
+                {"toilet_id": x["toilet_id"], "name": x["name"], "distance_m": d, "open_hours": x.get("open_hours")}
+                for d, x in near["toilets"][:5]
+            ],
+        }
+    )
+    return item
 
 
 @app.get("/api/bike-routes")
