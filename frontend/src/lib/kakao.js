@@ -93,7 +93,7 @@ function paint(entry, sel) {
   el.className = `mk${item.kind === 'ROUTE' ? ' route' : ''}${sel ? ' sel' : ''}`;
   el.style.background = sel ? info.color : '#fff';
   el.title = item.name;
-  el.innerHTML = `<span class="ic" style="background:${info.color}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${info.icon}</svg></span><span class="tail" style="background:${sel ? info.color : '#fff'}"></span>`;
+  el.innerHTML = `<span class="ic" style="background:${info.color}"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fff"><path d="${info.path}"/></svg></span><span class="tail" style="background:${sel ? info.color : '#fff'}"></span>`;
   entry.overlay.setZIndex(sel ? 1000 : 10);
 }
 

@@ -233,10 +233,15 @@ input, textarea { font-family: inherit; }
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 12px 18px calc(22px + env(safe-area-inset-bottom, 0px));
   background: rgba(242,250,246,.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); display: flex; gap: 10px;
 }
-.btn-save { flex: none; width: 96px; height: 50px; border-radius: 15px; border: 1px solid var(--line-2); background: #fff; color: var(--ink); font-size: 13px; font-weight: 500; }
+.btn-save { flex: none; width: 50px; height: 50px; border-radius: 15px; border: 1px solid var(--line-2); background: #fff; display: grid; place-items: center; }
 .btn-save.on { background: var(--ink); border-color: var(--ink); color: #fff; }
 .btn-primary { height: 50px; border-radius: 15px; border: 0; background: var(--green); color: #fff; font-size: 13.5px; font-weight: 500; }
-.bottom-bar .btn-primary, .preview-actions .btn-primary { flex: 1; }
+.bottom-bar .btn-primary, .bottom-bar .btn-ghost, .preview-actions .btn-primary { flex: 1; }
+.bottom-bar .btn-ghost { height: 50px; border-radius: 15px; }
+/* 링크(<a>)를 버튼처럼: 길찾기는 카카오맵을 새 창으로 연다 */
+.btn-with-icon { display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none; color: inherit; white-space: nowrap; }
+a.btn-primary { color: #fff; }
+.preview-actions .nav-btn { flex: none; height: 44px; padding: 0 14px; border-radius: 13px; font-size: 13px; }
 .preview-actions .btn-primary { height: 44px; border-radius: 13px; }
 .btn-ghost { height: 48px; border-radius: 14px; border: 1px solid var(--line-2); background: #fff; font-size: 13.5px; font-weight: 500; }
 

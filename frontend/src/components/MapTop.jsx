@@ -1,5 +1,4 @@
-import { sportInfo } from '../lib/sports.js';
-import Icon from './Icon.jsx';
+import SportIcon from './SportIcon.jsx';
 
 // 지도 위: AI 검색 버튼, 날씨 버튼, 종목 칩
 export default function MapTop({ weather, counts, total, act, onAct, onSearch, onWeather }) {
@@ -20,10 +19,10 @@ export default function MapTop({ weather, counts, total, act, onAct, onSearch, o
           전체<span className="n">{total}</span>
         </button>
         {counts.map(([code, c]) => {
-          const on = act === code, info = sportInfo(code);
+          const on = act === code;
           return (
             <button key={code} className={`chip${on ? ' on' : ''}`} onClick={() => onAct(code)}>
-              <Icon path={info.icon} size={14} stroke={on ? '#fff' : info.color} width={1.9} />
+              <SportIcon code={code} size={16} color={on ? '#fff' : undefined} />
               {c.name}<span className="n">{c.n}</span>
             </button>
           );

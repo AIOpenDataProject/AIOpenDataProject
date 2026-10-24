@@ -273,7 +273,7 @@ export default function App() {
         </div>
         {selectedItem && (
           <Preview
-            it={selectedItem} mode={mode} saved={saved.includes(selected)} bottom={sheetH + 12}
+            it={selectedItem} mode={mode} base={base} saved={saved.includes(selected)} bottom={sheetH + 12}
             onSave={() => toggleSave(selected)} onOpen={() => openDetail(selected)}
           />
         )}

@@ -1,4 +1,5 @@
 import { sportInfo } from '../lib/sports.js';
+import SportIcon from './SportIcon.jsx';
 import { MODES, summary, tagsFor } from '../lib/logic.js';
 import Icon, { ICON } from './Icon.jsx';
 
@@ -6,7 +7,7 @@ export function RowMeta({ it, mode }) {
   const info = sportInfo(it.sport_code);
   return (
     <div className="row-meta">
-      <i style={{ background: info.color }} />
+      <SportIcon code={it.sport_code} size={14} />
       <span className="act" style={{ color: info.color }}>{it.sport_name}</span>
       <span className="sep">·</span>
       <span>{it.distance_km}km</span>

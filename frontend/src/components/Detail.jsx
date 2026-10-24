@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { api, cachedBikeRoute } from '../lib/api.js';
-import { feeLabel, keyOf, MODES, PARTS, rank, slotAt, slotLabel, whyText } from '../lib/logic.js';
+import { directionsUrl, feeLabel, keyOf, MODES, PARTS, rank, slotAt, slotLabel, whyText } from '../lib/logic.js';
 import { sportInfo } from '../lib/sports.js';
 import Icon, { ICON } from './Icon.jsx';
+import SportIcon from './SportIcon.jsx';
 
 const OPEN_TEXT = { OPEN: '운영 중', CLOSED: '운영시간 아님', UNKNOWN: '확인 필요' };
 const hoursText = (pair) => (pair ? `${pair[0]}–${pair[1]}` : null);
@@ -47,7 +48,7 @@ export default function Detail({ it, out, ctx, base, weights, saved, onSave, onC
       <div className="detail-body no-scrollbar">
         <div className="photo"><span>{isRoute ? '코스 대표 지점 사진 준비 중' : '장소 사진 준비 중'}</span></div>
         <div className="d-head">
-          <div className="d-act" style={{ color: info.color }}><i style={{ background: info.color }} />{it.sport_name}{isRoute && ' · 자전거 추천코스'}</div>
+          <div className="d-act" style={{ color: info.color }}><SportIcon code={it.sport_code} size={16} />{it.sport_name}{isRoute && ' · 자전거 추천코스'}</div>
           <h1>{it.name}</h1>
           <div className="d-addr">
             {isRoute && `${it.start_name} 출발 · `}{it.address || '주소 정보 없음'}{it.address_kind === 'PARCEL' && ' [지번]'}
@@ -57,10 +58,9 @@ export default function Detail({ it, out, ctx, base, weights, saved, onSave, onC
         {siblings.length > 1 && (
           <div className="act-tabs no-scrollbar">
             {siblings.map((s) => {
-              const si = sportInfo(s.sport_code);
               return (
                 <button key={s.sport_code} className={`act-tab${s.sport_code === it.sport_code ? ' on' : ''}`} onClick={() => onOpen(keyOf(s))}>
-                  <span><i style={{ background: si.color }} />{s.sport_name}</span><b>{s.score.total}</b>
+                  <span><SportIcon code={s.sport_code} size={14} />{s.sport_name}</span><b>{s.score.total}</b>
                 </button>
               );
             })}
@@ -170,8 +170,13 @@ export default function Detail({ it, out, ctx, base, weights, saved, onSave, onC
         </div>
       </div>
       <div className="bottom-bar">
-        <button className={`btn-save${saved ? ' on' : ''}`} onClick={onSave}>{saved ? '저장됨' : '저장'}</button>
-        <button className="btn-primary" onClick={onMapView}>지도에서 보기</button>
+        <button className={`btn-save${saved ? ' on' : ''}`} onClick={onSave} aria-label={saved ? '저장됨' : '저장'}>
+          <Icon path={ICON.save} size={19} stroke={saved ? '#fff' : '#0f2a22'} fill={saved ? '#fff' : 'none'} />
+        </button>
+        <button className="btn-ghost btn-with-icon" onClick={onMapView}><Icon path={ICON.map} size={17} />지도에서 보기</button>
+        <a className="btn-primary btn-with-icon" href={directionsUrl(it, base)} target="_blank" rel="noopener noreferrer">
+          <Icon path={ICON.nav} size={18} stroke="#fff" />{isRoute ? '출발지 길찾기' : '길찾기'}
+        </a>
       </div>
     </section>
   );

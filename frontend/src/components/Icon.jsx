@@ -3,6 +3,8 @@ export const ICON = {
   save: '<path d="M7 4h10a1 1 0 011 1v15l-6-4-6 4V5a1 1 0 011-1z"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  nav: '<path d="M12 2.8l9.2 9.2-9.2 9.2L2.8 12z"/><path d="M9.2 14.6v-2.3a1.5 1.5 0 011.5-1.5h4.2M13.2 8.8l1.9 2-1.9 2"/>',
+  map: '<path d="M9 4.5L3.5 6.6v13l5.5-2.1 6 2.1 5.5-2.1v-13L15 6.6z"/><path d="M9 4.5v13M15 6.6v13"/>',
   filter: '<path d="M3 6h18M6 12h12M10 18h4"/>',
   locate: '<path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.7" fill="#0f2a22" stroke="none"/>',
   pin: '<path d="M12 21s7-6.3 7-11a7 7 0 10-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/>',

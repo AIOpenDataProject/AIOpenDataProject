@@ -124,6 +124,17 @@ export function whyText(it, { items, weather: w, slot, mode }) {
   return s.join(' ');
 }
 
+/* ───────── 카카오맵 길찾기 ───────── */
+// 카카오맵 링크(https://apis.map.kakao.com/web/guide/#routeurl). 휴대폰에서는 카카오맵 앱이 있으면 앱으로 열린다.
+// 기준 위치가 실제 내 위치일 때만 출발지를 넣고, 아니면 카카오맵이 출발지를 묻게 둔다.
+const linkName = (s) => encodeURIComponent(String(s).replace(/,/g, ' '));
+export function directionsUrl(it, base) {
+  const name = it.kind === 'ROUTE' ? `${it.start_name}(${it.name} 출발지)` : it.name;
+  const to = `${linkName(name)},${it.lat},${it.lng}`;
+  if (base?.label === '현재 위치') return `https://map.kakao.com/link/from/${linkName('내 위치')},${base.lat},${base.lng}/to/${to}`;
+  return `https://map.kakao.com/link/to/${to}`;
+}
+
 /* ───────── 검색어 → 조건 (정해진 낱말로 읽음) ───────── */
 export function parseQuery(q, items, baseLabel) {
   const chips = [], f = { ...EMPTY_FILTERS, needs: [] };

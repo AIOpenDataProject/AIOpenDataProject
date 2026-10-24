@@ -1,5 +1,5 @@
 import { keyOf, slotLabel, whyText } from '../lib/logic.js';
-import { sportInfo } from '../lib/sports.js';
+import SportIcon from './SportIcon.jsx';
 import ListState from './ListState.jsx';
 import Row from './Row.jsx';
 import SlotSeg from './SlotSeg.jsx';
@@ -19,7 +19,7 @@ export default function RecTab({ results, ctx, loading, error, onReload, onSlot,
         {loading || error || !top ? empty : (
           <>
             <div className="hero" onClick={() => onOpen(keyOf(top))}>
-              <div className="hero-kicker"><i style={{ background: sportInfo(top.sport_code).color }} />AI 추천 · {slotLabel(ctx.slot)} 기준 1위</div>
+              <div className="hero-kicker"><SportIcon code={top.sport_code} size={14} />AI 추천 · {slotLabel(ctx.slot)} 기준 1위</div>
               <div className="hero-main">
                 <div style={{ minWidth: 0 }}>
                   <div className="hero-name">{top.name}</div>
