@@ -1,0 +1,299 @@
+"""FastAPI 서버. 실행: 레포 맨 위 폴더에서  uvicorn server.app.main:app --reload
+브라우저에서 http://localhost:8000 (화면), http://localhost:8000/docs (API 명세 자동 페이지)
+"""
+from datetime import datetime, timedelta, timezone
+from typing import Literal, Optional
+
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from . import config, scoring
+from .geo import distance_km, travel_min_est
+from .hours import hours_dict, open_status
+from .repository import get_dataset
+from .weather import get_weather
+
+KST = timezone(timedelta(hours=9))
+Mode = Literal["WALK", "BIKE", "CAR"]
+
+app = FastAPI(title="플레이리스트 API", version="0.1.0")
+
+
+# ---------- 오류 응답 모양 통일: {"error": {"code", "message"}} ----------
+class ApiError(HTTPException):
+    def __init__(self, status, code, message):
+        super().__init__(status_code=status, detail={"code": code, "message": message})
+
+
+@app.exception_handler(HTTPException)
+async def http_error(request: Request, exc: HTTPException):
+    detail = exc.detail if isinstance(exc.detail, dict) else {"code": "ERROR", "message": str(exc.detail)}
+    return JSONResponse(status_code=exc.status_code, content={"error": detail})
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    first = exc.errors()[0]
+    field = ".".join(str(x) for x in first["loc"][1:])
+    return JSONResponse(
+        status_code=400,
+        content={"error": {"code": "BAD_REQUEST", "message": f"{field}: {first['msg']}"}},
+    )
+
+
+# ---------- 공통 도우미 ----------
+def parse_at(at: Optional[str]):
+    if not at:
+        return datetime.now(KST)
+    try:
+        dt = datetime.fromisoformat(at)
+    except ValueError:
+        raise ApiError(400, "BAD_AT", "at 은 2026-11-02T18:00:00+09:00 형식이어야 해요")
+    return dt if dt.tzinfo else dt.replace(tzinfo=KST)
+
+
+def split_codes(text: Optional[str]):
+    return {s.strip().upper() for s in text.split(",") if s.strip()} if text else set()
+
+
+def address(row):
+    if row.get("road_address"):
+        return row["road_address"], "ROAD"
+    return row.get("parcel_address"), "PARCEL"
+
+
+def place_matches(p, municipality, fee, indoor):
+    if municipality and p["municipality"] != municipality:
+        return False
+    if fee and p["fee_type"] != fee:
+        return False
+    if indoor is not None and (p["is_indoor"] == "Y") != indoor:
+        return False
+    return True
+
+
+def place_summary(ds, p):
+    addr, kind = address(p)
+    near = ds.nearby(p["place_id"])
+    return {
+        "place_id": p["place_id"],
+        "name": p["name"],
+        "place_type": p["place_type"],
+        "municipality": p["municipality"],
+        "address": addr,
+        "address_kind": kind,
+        "lat": p["latitude"],
+        "lng": p["longitude"],
+        "is_indoor": p["is_indoor"] == "Y",
+        "fee_type": p["fee_type"],
+        "has_parking": bool(near["parking"]),
+        "has_toilet": bool(near["toilets"]),
+        "sports": [
+            {"sport_code": s["sport_code"], "sport_name": ds.sport_names.get(s["sport_code"])}
+            for s in ds.place_sports.get(p["place_id"], [])
+        ],
+    }
+
+
+# ---------- API ----------
+@app.get("/api/health")
+def health():
+    ds = get_dataset()
+    return {"status": "ok", "data_source": config.DATA_SOURCE, "place_count": len(ds.places)}
+
+
+@app.get("/api/config")
+def client_config():
+    """화면이 쓰는 공개 설정. 카카오 JS 키는 원래 브라우저에 노출되는 키라 내려줘도 된다
+    (대신 카카오 개발자 콘솔에서 허용 도메인을 등록해 둘 것)."""
+    return {"kakao_js_key": config.KAKAO_JS_KEY or None}
+
+
+@app.get("/api/sports")
+def sports():
+    ds = get_dataset()
+    counts = {}
+    for rows in ds.place_sports.values():
+        for r in rows:
+            counts[r["sport_code"]] = counts.get(r["sport_code"], 0) + 1
+    return {
+        "items": [
+            {"sport_code": s["sport_code"], "sport_name": s["sport_name"], "place_count": counts.get(s["sport_code"], 0)}
+            for s in ds.sports
+        ]
+    }
+
+
+@app.get("/api/places")
+def places(
+    sports: Optional[str] = Query(None, description="쉼표로 여러 개, OR 조건 (예: RUNNING,TENNIS)"),
+    municipality: Optional[str] = None,
+    fee: Optional[Literal["FREE", "PAID"]] = None,
+    indoor: Optional[bool] = None,
+):
+    """점수 없이 장소 목록 (종목이 연결되지 않은 장소도 포함)."""
+    ds = get_dataset()
+    wanted = split_codes(sports)
+    items = []
+    for p in ds.places.values():
+        if not place_matches(p, municipality, fee, indoor):
+            continue
+        codes = {s["sport_code"] for s in ds.place_sports.get(p["place_id"], [])}
+        if wanted and not (codes & wanted):
+            continue
+        items.append(place_summary(ds, p))
+    return {"count": len(items), "items": items}
+
+
+@app.get("/api/places/{place_id}")
+def place_detail(
+    place_id: str,
+    lat: Optional[float] = None,
+    lng: Optional[float] = None,
+    at: Optional[str] = None,
+    mode: Mode = "WALK",
+):
+    ds = get_dataset()
+    p = ds.places.get(place_id)
+    if p is None:
+        raise ApiError(404, "PLACE_NOT_FOUND", "장소를 찾을 수 없어요")
+    when = parse_at(at)
+    item = place_summary(ds, p)
+    near = ds.nearby(place_id)
+    if lat is not None and lng is not None:
+        d = distance_km(lat, lng, p["latitude"], p["longitude"])
+        item["distance_km"] = round(d, 1)
+        item["travel_min_est"] = travel_min_est(d, mode)
+    item.update(
+        {
+            "road_address": p.get("road_address"),
+            "parcel_address": p.get("parcel_address"),
+            "facility_type": p.get("facility_type"),
+            "open_status": open_status(p, when),
+            "hours": hours_dict(p),
+            "fee_text": p.get("fee_text"),
+            "application_method": p.get("application_method"),
+            "phone": p.get("phone"),
+            "website": p.get("website"),
+            "park": None
+            if p["place_type"] != "PARK"
+            else {
+                "category": p.get("park_category"),
+                "area_m2": p.get("park_area_m2"),
+                "sport_facilities": p.get("park_sport_facilities"),
+                "running_spot": p.get("running_spot") == "Y",
+            },
+            "nearby_parking": [
+                {"parking_id": r["parking_id"], "name": r["name"], "distance_m": d, "fee_type": r["fee_type"], "capacity": r.get("capacity")}
+                for d, r in near["parking"][:5]
+            ],
+            "nearby_toilets": [
+                {"toilet_id": r["toilet_id"], "name": r["name"], "distance_m": d, "open_hours": r.get("open_hours")}
+                for d, r in near["toilets"][:5]
+            ],
+        }
+    )
+    return item
+
+
+@app.get("/api/weather")
+def weather(lat: float, lng: float, at: Optional[str] = None):
+    return get_weather(lat, lng, parse_at(at))
+
+
+@app.get("/api/recommendations")
+def recommendations(
+    lat: float,
+    lng: float,
+    sports: Optional[str] = Query(None, description="쉼표로 여러 개, OR 조건"),
+    municipality: Optional[str] = None,
+    fee: Optional[Literal["FREE", "PAID"]] = None,
+    indoor: Optional[bool] = None,
+    max_km: Optional[float] = None,
+    at: Optional[str] = None,
+    mode: Mode = "WALK",
+    limit: int = Query(50, ge=1, le=500),
+):
+    """장소 x 종목 단위 추천 목록, 점수 높은 순.
+    날씨는 기준 위치 한 곳의 예보를 모든 장소에 같이 쓴다 (장소마다 기상청을 부르지 않기 위해)."""
+    ds = get_dataset()
+    when = parse_at(at)
+    wanted = split_codes(sports)
+    w = get_weather(lat, lng, when)
+    w_used = w if w["available"] else None
+
+    items = []
+    for p in ds.places.values():
+        if not place_matches(p, municipality, fee, indoor):
+            continue
+        d = distance_km(lat, lng, p["latitude"], p["longitude"])
+        if max_km is not None and d > max_km:
+            continue
+        near = ds.nearby(p["place_id"])
+        addr, kind = address(p)
+        for ps in ds.place_sports.get(p["place_id"], []):
+            if wanted and ps["sport_code"] not in wanted:
+                continue
+            item = {
+                "place_id": p["place_id"],
+                "sport_code": ps["sport_code"],
+                "sport_name": ds.sport_names.get(ps["sport_code"]),
+                "name": p["name"],
+                "place_type": p["place_type"],
+                "municipality": p["municipality"],
+                "address": addr,
+                "address_kind": kind,
+                "lat": p["latitude"],
+                "lng": p["longitude"],
+                "distance_km": round(d, 1),
+                "travel_min_est": travel_min_est(d, mode),
+                "is_indoor": p["is_indoor"] == "Y",
+                "fee_type": p["fee_type"],
+                "open_status": open_status(p, when),
+                "has_parking": bool(near["parking"]),
+                "has_toilet": bool(near["toilets"]),
+            }
+            item["score"] = scoring.score(
+                ps["evidence_level"], item["travel_min_est"], item["has_parking"],
+                item["has_toilet"], item["is_indoor"], w_used,
+            )
+            item["reasons"] = scoring.reasons(item, w_used)
+            items.append(item)
+
+    items.sort(key=lambda x: (-x["score"]["total"], x["distance_km"]))
+    return {
+        "base": {"lat": lat, "lng": lng, "at": when.isoformat(), "mode": mode},
+        "weather_used": w_used is not None,
+        "score_weights": scoring.WEIGHTS,
+        "count": len(items),
+        "items": items[:limit],
+    }
+
+
+@app.get("/api/bike-routes")
+def bike_routes(municipality: Optional[str] = None):
+    """자전거 추천코스. 경유지를 직선으로 이은 것이라 실제 도로 모양이 아님(is_road_geometry=false)."""
+    ds = get_dataset()
+    return {
+        "items": [
+            {
+                "route_id": r["route_id"],
+                "route_name": r["route_name"],
+                "distance_km": r.get("distance_km"),
+                "municipality": r["municipality"],
+                "is_road_geometry": False,
+                "points": [
+                    {"order": pt["point_order"], "name": pt["place_name"], "lat": pt["latitude"], "lng": pt["longitude"]}
+                    for pt in r["points"]
+                ],
+            }
+            for r in ds.bike_routes
+            if not municipality or r["municipality"] == municipality
+        ]
+    }
+
+
+# 화면 파일(web/)은 맨 마지막에 붙인다. /api 로 시작하지 않는 주소는 전부 여기로 간다.
+app.mount("/", StaticFiles(directory=config.WEB_DIR, html=True), name="web")
