@@ -5,7 +5,8 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
-load_dotenv(ROOT_DIR / ".env")
+# utf-8-sig: 메모장·PowerShell 이 파일 앞에 붙이는 BOM 문자를 무시하기 위해
+load_dotenv(ROOT_DIR / ".env", encoding="utf-8-sig")
 
 DATA_SOURCE = os.getenv("DATA_SOURCE", "oracle").strip().lower()  # oracle | csv
 CSV_DIR = ROOT_DIR / "data" / "clean"
