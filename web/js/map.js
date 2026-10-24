@@ -91,6 +91,10 @@ export function showBikeRoutes(routes) {
     line.setMap(map);
     routeLines.push(line);
   }
+  // 코스가 모두 보이도록 지도 범위를 맞춤
+  const bounds = new kakao.maps.LatLngBounds();
+  routes.forEach((r) => r.points.forEach((p) => bounds.extend(new kakao.maps.LatLng(p.lat, p.lng))));
+  if (!bounds.isEmpty()) map.setBounds(bounds);
 }
 
 export function hideBikeRoutes() {

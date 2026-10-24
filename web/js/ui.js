@@ -31,8 +31,9 @@ export function renderWeather(el, w) {
     el.textContent = `날씨 정보 없음 (${why}) · 날씨 점수 제외`;
     return;
   }
-  const t = new Date(w.issued_at);
-  el.textContent = `${w.sky ?? ''} ${w.temp_c ?? '-'}°C · 강수 ${w.pop ?? '-'}% · 바람 ${w.wind_ms ?? '-'}m/s · 습도 ${w.humidity ?? '-'}% (기상청 ${t.getHours()}시 발표)`;
+  // 브라우저 시간대와 상관없이 한국 시각 그대로 보여주기 위해 문자열에서 시(hour)를 꺼냄
+  const issuedHour = Number(w.issued_at.slice(11, 13));
+  el.textContent = `${w.sky ?? ''} ${w.temp_c ?? '-'}°C · 강수 ${w.pop ?? '-'}% · 바람 ${w.wind_ms ?? '-'}m/s · 습도 ${w.humidity ?? '-'}% (기상청 ${issuedHour}시 발표)`;
 }
 
 function tags(item) {
