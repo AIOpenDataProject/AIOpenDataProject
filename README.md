@@ -13,6 +13,7 @@
 
 ```
 ├─ README.md
+├─ run_dev.bat         Windows: 더블클릭하면 서버 두 개 실행 + 브라우저 열기
 ├─ .env.example        접속 정보 양식 (복사해서 .env 로. .env 는 커밋 금지)
 ├─ design/
 │  └─ prototype_v1.html  Claude 디자인으로 만든 시안 (참고용, 수정 안 함)
@@ -57,6 +58,8 @@ cd ..
 ```
 
 ### A. Oracle 없이 바로 보기 (CSV 모드)
+
+> Windows에서는 레포 맨 위의 `run_dev.bat` 를 더블클릭하면 아래 과정을 한 번에 한다. 막히면 [docs/실행_가이드.md](docs/실행_가이드.md).
 
 `.env` 에서 `DATA_SOURCE=csv` 로 바꾸고, 터미널 두 개를 연다.
 
