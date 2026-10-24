@@ -21,3 +21,16 @@ export const api = {
   bikeRoutes: () => get('/api/bike-routes'),
   bikeRoute: (id, params) => get(`/api/bike-routes/${encodeURIComponent(id)}`, params),
 };
+
+// 자전거 코스 상세는 같은 조건이면 다시 부르지 않음 (지도 점선·상세 화면이 같이 씀)
+const routeCache = new Map();
+export function cachedBikeRoute(routeId, { lat, lng, mode }) {
+  const key = `${routeId}:${lat}:${lng}:${mode}`;
+  if (!routeCache.has(key)) {
+    routeCache.set(key, api.bikeRoute(routeId, { lat, lng, mode }).catch((e) => {
+      routeCache.delete(key);
+      throw e;
+    }));
+  }
+  return routeCache.get(key);
+}

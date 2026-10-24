@@ -3,7 +3,7 @@
 전북특별자치도 공공체육시설·공원·러닝·자전거 장소를 지도에서 찾고, 종목·날씨·거리·편의시설 점수로 추천하는 웹 서비스.
 
 ```
-화면(web/, HTML·CSS·JS)  ──/api/...──▶  서버(server/, Python FastAPI)  ──▶  Oracle DB
+화면(frontend/, React)  ──/api/...──▶  서버(server/, Python FastAPI)  ──▶  Oracle DB
                                                      └──▶  기상청 단기예보 API
 ```
 
@@ -31,46 +31,61 @@
 │     ├─ hours.py      운영 중/종료 판단
 │     ├─ geo.py        거리·이동시간
 │     └─ weather.py    기상청 단기예보
-├─ web/
-│  ├─ index.html
-│  ├─ css/style.css
-│  └─ js/  api.js(서버 호출) · map.js(카카오맵 마커·코스 점선) · sports.js(종목 색·아이콘) · main.js(화면 동작)
+├─ frontend/           화면 (React + Vite)
+│  ├─ package.json     npm 명령과 사용하는 라이브러리
+│  ├─ vite.config.js   개발 서버(5173) 설정, /api 는 FastAPI(8000)로 넘김
+│  └─ src/
+│     ├─ App.jsx       앱 전체 상태와 화면 배치
+│     ├─ style.css     디자인 (폭 900px 기준으로 스마트폰/넓은 화면 배치가 바뀜)
+│     ├─ components/   화면 조각 (지도, 목록, 상세, 검색, 필터·날씨 창, 로그인 …)
+│     └─ lib/          api.js(서버 호출) · kakao.js(카카오맵) · logic.js(필터·문구) · sports.js(종목 색·아이콘)
 └─ tests/              pytest
 ```
 
 ## 처음 실행하기
 
-Python 3.10 이상. 명령은 모두 레포 맨 위 폴더에서 실행한다.
+Python 3.10 이상, Node.js 20 이상(https://nodejs.org 의 LTS). 서버 명령은 레포 맨 위 폴더에서 실행한다.
 
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -r server/requirements.txt
 copy .env.example .env      # macOS/Linux: cp .env.example .env
+cd frontend
+npm install                 # 처음 한 번 (node_modules 폴더가 생김, 커밋 안 함)
+cd ..
 ```
 
 ### A. Oracle 없이 바로 보기 (CSV 모드)
 
-`.env` 에서 `DATA_SOURCE=csv` 로 바꾸고:
+`.env` 에서 `DATA_SOURCE=csv` 로 바꾸고, 터미널 두 개를 연다.
 
 ```bash
+# 터미널 1: API 서버 (레포 맨 위 폴더)
 uvicorn server.app.main:app --reload
+
+# 터미널 2: 화면 개발 서버
+cd frontend
+npm run dev
 ```
 
-- 화면: http://localhost:8000 (PC에서는 휴대폰 틀 안에, 폭 500px 이하 화면에서는 전체 화면으로 보임)
+- 화면: http://localhost:5173 (코드를 저장하면 바로 반영됨)
+- 창 폭 900px 이상은 왼쪽 목록 + 오른쪽 지도, 그보다 좁으면 스마트폰 앱 화면. 한 벌의 코드라 PC에서 창 폭만 줄여 보면 모바일 화면도 확인된다
 - API 명세(자동 생성): http://localhost:8000/docs
+
+배포처럼 서버 하나로 보려면 `cd frontend && npm run build` 후 http://localhost:8000 (FastAPI가 `frontend/dist` 를 보여 줌).
 
 ### 스마트폰에서 보기 (같은 Wi-Fi)
 
 ```bash
-uvicorn server.app.main:app --host 0.0.0.0 --port 8000
+uvicorn server.app.main:app --reload     # 터미널 1
+cd frontend && npm run dev -- --host     # 터미널 2, Network 주소가 출력됨
 ```
 
-1. PC의 내부 IP 확인 (Windows: `ipconfig` 의 IPv4 주소, 예: 192.168.0.12)
-2. 휴대폰 브라우저에서 `http://192.168.0.12:8000`
-3. 카카오 개발자 콘솔 > 플랫폼 > Web 에 `http://192.168.0.12:8000` 도 등록해야 지도가 뜸
-4. 위치 권한은 https 또는 localhost 에서만 동작해서, IP 주소로 열면 '전북특별자치도청 기준'으로 보임
-   (Windows 방화벽이 8000번을 막으면 허용 필요)
+1. 터미널 2에 나온 `Network: http://192.168.x.x:5173` 주소를 휴대폰 브라우저에서 연다
+2. 카카오 개발자 콘솔 > 플랫폼 > Web 에 그 주소도 등록해야 지도가 뜸
+3. 위치 권한은 https 또는 localhost 에서만 동작해서, IP 주소로 열면 '전북특별자치도청 기준'으로 보임
+   (Windows 방화벽이 막으면 허용 필요)
 
 ### B. Oracle 연결하기
 
@@ -91,6 +106,7 @@ uvicorn server.app.main:app --host 0.0.0.0 --port 8000
 | `/api/recommendations` | 장소×종목 추천 목록, 점수 높은 순 (`lat`,`lng` 필수, `at`, `mode`, `max_km`, `limit`) |
 | `/api/weather` | 기상청 단기예보 (키 없으면 `available:false`) |
 | `/api/bike-routes` | 군산 자전거 코스 9개와 경유지 (점선으로 그림, 실제 도로 아님) |
+| `/api/bike-routes/{route_id}` | 코스 상세: 시작점 + 경유지 + 시작점 근처 주차장·화장실 |
 
 규칙: 이름은 snake_case, 종목 코드는 DB 기준(`RUNNING` 등), 모르는 값은 `null`(화면에서 "미확인"),
 시각은 `2026-11-02T18:00:00+09:00`, 오류는 `{"error": {"code", "message"}}`.
@@ -104,5 +120,5 @@ uvicorn server.app.main:app --host 0.0.0.0 --port 8000
 ## 지켜야 할 것
 
 - **비밀번호·API 키는 `.env` 에만.** 코드나 노션, 커밋에 적지 않기 (`.env` 는 `.gitignore` 에 있음)
-- 카카오맵 JavaScript 키는 브라우저에 보이는 키라 괜찮지만, 카카오 개발자 콘솔 > 플랫폼 > Web 에 `http://localhost:8000` 을 등록해야 지도가 뜸
+- 카카오맵 JavaScript 키는 브라우저에 보이는 키라 괜찮지만, 카카오 개발자 콘솔 > 플랫폼 > Web 에 `http://localhost:5173`, `http://localhost:8000` 을 등록해야 지도가 뜸
 - 테스트: `pytest` (Oracle 없이 CSV로 돌아감)

@@ -382,5 +382,14 @@ def bike_routes(municipality: Optional[str] = None):
     }
 
 
-# 화면 파일(web/)은 맨 마지막에 붙인다. /api 로 시작하지 않는 주소는 전부 여기로 간다.
-app.mount("/", StaticFiles(directory=config.WEB_DIR, html=True), name="web")
+# 화면(React 빌드 결과, frontend/dist)은 맨 마지막에 붙인다. /api 로 시작하지 않는 주소는 전부 여기로 간다.
+# 개발 중에는 npm run dev(5173 포트)로 화면을 띄우므로 dist 가 없어도 API는 동작한다.
+if config.WEB_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=config.WEB_DIR, html=True), name="web")
+else:
+
+    @app.get("/", include_in_schema=False)
+    def no_build():
+        return JSONResponse(
+            {"message": "화면 빌드가 없어요. frontend 폴더에서 npm install 후 npm run dev(개발) 또는 npm run build(배포)를 실행하세요."}
+        )

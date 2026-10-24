@@ -1,0 +1,41 @@
+import { sportInfo } from '../lib/sports.js';
+import { MODES, summary, tagsFor } from '../lib/logic.js';
+import Icon, { ICON } from './Icon.jsx';
+
+export function RowMeta({ it, mode }) {
+  const info = sportInfo(it.sport_code);
+  return (
+    <div className="row-meta">
+      <i style={{ background: info.color }} />
+      <span className="act" style={{ color: info.color }}>{it.sport_name}</span>
+      <span className="sep">·</span>
+      <span>{it.distance_km}km</span>
+      <span className="sep">·</span>
+      <span>{MODES[mode]} {it.travel_min_est}분</span>
+    </div>
+  );
+}
+
+// 목록 한 줄. rank 를 주면 왼쪽에 순위, onUnsave 를 주면 점수 대신 저장 해제 버튼
+export default function Row({ it, rank, mode, weather, onOpen, onUnsave }) {
+  return (
+    <div className="row" onClick={onOpen}>
+      {rank !== undefined && <div className="rank">{String(rank).padStart(2, '0')}</div>}
+      <div className="row-main">
+        <RowMeta it={it} mode={mode} />
+        <div className="row-name">{it.name}</div>
+        <div className="row-summary">{summary(it)}</div>
+        <div className="tags">
+          {tagsFor(it, weather).map(([kind, text]) => <span key={text} className={`tag ${kind}`}>{text}</span>)}
+        </div>
+      </div>
+      {onUnsave ? (
+        <button className="unsave" aria-label="저장 해제" onClick={(e) => { e.stopPropagation(); onUnsave(); }}>
+          <Icon path={ICON.save} size={17} fill="#0f2a22" />
+        </button>
+      ) : (
+        <div className="score"><b>{it.score.total}</b><span>적합도</span></div>
+      )}
+    </div>
+  );
+}

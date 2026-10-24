@@ -10,7 +10,7 @@ load_dotenv(ROOT_DIR / ".env", encoding="utf-8-sig")
 
 DATA_SOURCE = os.getenv("DATA_SOURCE", "oracle").strip().lower()  # oracle | csv
 CSV_DIR = ROOT_DIR / "data" / "clean"
-WEB_DIR = ROOT_DIR / "web"
+WEB_DIR = ROOT_DIR / "frontend" / "dist"  # cd frontend && npm run build 로 만들어짐
 
 ORACLE_USER = os.getenv("ORACLE_USER", "")
 ORACLE_PASSWORD = os.getenv("ORACLE_PASSWORD", "")

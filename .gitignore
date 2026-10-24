@@ -13,3 +13,7 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# 프론트엔드 (npm install / npm run build 결과물)
+node_modules/
+frontend/dist/
