@@ -141,3 +141,14 @@ SELECT EVIDENCE_LEVEL, COUNT(*) FROM PLACE_SPORT GROUP BY EVIDENCE_LEVEL ORDER B
 SELECT P.PLACE_ID, P.NAME FROM PLACE P
 WHERE NOT EXISTS (SELECT 1 FROM PLACE_SPORT S WHERE S.PLACE_ID = P.PLACE_ID);
 ```
+
+## 2026-10-26 좌표·주소 보정 (팀원 수정본 반영)
+
+카카오맵 API와 도로명주소 API로 대조해서 고친 값을 반영했어요. 컬럼 구조는 그대로예요.
+
+- `db_place.csv`: 같은 좌표를 공유하던 48곳을 시설별 위치로 옮김(장수 한누리전당·종합경기장·가야운동장·의암공원 등). 주소 보완, `배드맨턴장` → `배드민턴장` 2건.
+  - 기린공원(PARK_011958): 잘못 들어가 있던 도로명(아중체련공원 주소)을 비움.
+  - 의암공원(PARK_005133): 지번은 확인된 "두산리"까지만 씀. 공식 자료로 확인되지 않는 번지는 동네 이름까지만 쓰는 게 규칙이에요.
+- `db_toilet.csv`: 주소·좌표 77곳 수정(그중 좌표 변경 35곳). 이름·좌표·주소·운영시간이 같은 중복 30행 삭제(2,716 → 2,686행).
+- `db_parking.csv`, `db_bike_route_point.csv`: 좌표를 소수점 6자리로 통일(위치 변화 0.1m 이하).
+- 남은 확인 거리: 주소 검토 102행, 화장실 중복 후보 24쌍.
