@@ -1,0 +1,102 @@
+/* 운동 모임 전용 스타일. 색은 style.css 의 변수를 쓰고, 이름은 모두 gm- 로 시작해 다른 화면과 겹치지 않게 한다 */
+
+/* 탭이 3개에서 4개로 늘어남 (이 파일을 불러오면 적용) */
+.screen .tabbar { grid-template-columns: repeat(4, 1fr); }
+
+.tab-screen.gm { background: linear-gradient(180deg, #d9f7e8 0, #eefaf4 160px, var(--bg) 280px); }
+.gm-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.btn-primary.gm-new { height: 40px; border-radius: 13px; padding: 0 14px; flex: none; }
+.gm-new, .gm-reset { white-space: nowrap; }
+.btn-ghost.gm-reset { margin-top: 14px; padding: 0 18px; height: 42px; }
+
+.gm-demo { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted-2); margin-bottom: 10px; }
+.gm select { height: 36px; max-width: 100%; min-width: 0; border: 1px solid var(--line-2); border-radius: 999px; background: #fff; padding: 0 10px; font: inherit; font-size: 12.5px; color: var(--ink); }
+
+.gm-seg { display: flex; background: var(--chip-bg); border-radius: 12px; padding: 3px; }
+.gm-seg button { flex: 1; height: 36px; border: 0; border-radius: 10px; background: none; font-size: 12.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.gm-seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(15,42,34,.08); }
+
+.gm-search { display: flex; gap: 8px; margin-top: 10px; }
+.gm-search input { flex: 1; min-width: 0; height: 46px; border: 1px solid var(--line-2); border-radius: 14px; background: #fff; padding: 0 14px; font-size: 13.5px; color: var(--ink); outline: none; }
+.gm-search .btn-ghost { flex: none; height: 46px; padding: 0 16px; }
+.gm-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+.gm-note { margin: 8px 2px; font-size: 11.5px; color: var(--muted-2); line-height: 1.6; }
+
+.gm-card { display: flex; gap: 12px; align-items: center; width: 100%; border: 0; border-radius: 18px; background: #fff; box-shadow: var(--shadow-card); padding: 12px; margin-bottom: 10px; text-align: left; }
+.gm-thumb { flex: none; width: 64px; height: 64px; border-radius: 16px; background: var(--chip-bg); display: grid; place-items: center; }
+.gm-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.gm-when { font-size: 11.5px; font-weight: 600; color: #00875c; }
+.gm-title { font-size: 15px; font-weight: 700; letter-spacing: -.02em; }
+.gm-title, .gm-sub { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.gm-sub { font-size: 12px; color: var(--ink-2); }
+
+/* 상세 */
+.gm-hero { display: flex; gap: 14px; align-items: center; padding: 18px; }
+.gm-hero .gm-thumb { background: #fff; }
+.gm-hero h1 { margin: 3px 0; font-size: 21px; font-weight: 700; letter-spacing: -.03em; line-height: 1.3; }
+.gm-hero p { margin: 0; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.gm-box { margin: 0 16px 12px; padding: 14px 16px; border-radius: 18px; background: #fff; box-shadow: var(--shadow-card); }
+.gm-box h2 { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
+.gm-text { font-size: 13px; line-height: 1.7; color: var(--ink-2); white-space: pre-line; }
+p.gm-text { margin: 0; }
+p.gm-box { margin: 0 16px 12px; }
+.gm-place { margin: 0; font-size: 14.5px; font-weight: 600; }
+.gm-kv { display: flex; align-items: center; gap: 10px; min-height: 34px; font-size: 13px; }
+.gm-kv > span:first-child { flex: none; width: 32px; color: var(--muted-2); }
+.gm-bar { flex: 1; height: 8px; border-radius: 999px; background: var(--chip-bg); overflow: hidden; }
+.gm-bar i { display: block; height: 8px; border-radius: 999px; }
+.gm-row { display: flex; gap: 8px; width: 100%; }
+.gm-row > button { flex: 1; min-width: 0; }
+.gm-box .gm-row > button { height: 42px; font-size: 12.5px; }
+.gm-code { border: 2px solid #f26b4a; }
+.gm-code-label { margin: 0 0 6px; font-size: 12.5px; font-weight: 700; color: #a93f1c; }
+.gm-code-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gm-code-row b { font-size: 26px; font-weight: 600; letter-spacing: .14em; user-select: all; }
+.gm-code-row .btn-ghost { flex: none; height: 38px; padding: 0 12px; font-size: 12.5px; }
+.gm-invite { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: var(--bg); font-size: 12px; line-height: 1.6; color: var(--ink-2); white-space: pre-line; user-select: all; }
+.gm-kakao { border: 0; border-radius: 14px; background: #fee500; color: #191919; font-weight: 600; }
+.gm-ok { margin: 0 16px 12px; padding: 12px 14px; border-radius: 14px; background: #e3f7ee; font-size: 13px; font-weight: 600; color: #00875c; }
+.gm-members { display: flex; flex-wrap: wrap; gap: 8px; }
+.gm-members span { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px 0 4px; border-radius: 999px; background: var(--bg); font-size: 13px; }
+.gm-members i { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-style: normal; font-size: 12px; font-weight: 700; }
+.gm-members em { font-style: normal; font-size: 11px; font-weight: 700; color: #00875c; }
+.bottom-bar.gm-bottom { flex-direction: column; }
+.gm-bottom p { margin: 0; font-size: 13.5px; font-weight: 600; color: #a93f1c; }
+.bottom-bar.gm-bottom .btn-ghost, .bottom-bar.gm-bottom .btn-primary { flex: none; height: 50px; border-radius: 15px; }
+.bottom-bar.gm-bottom .gm-row > button { flex: 1; }
+.gm-bottom button:disabled { background: var(--chip-bg); border-color: var(--chip-bg); color: var(--muted-2); cursor: default; }
+.gm-bottom .gm-danger { background: #a93f1c; }
+
+/* 만들기 창 · 코드 입력 창 */
+.gm-form { display: flex; flex-direction: column; gap: 14px; padding-bottom: 16px; }
+.gm-form .gm-note { margin: 0; }
+.gm-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 12.5px; font-weight: 600; }
+.gm-input { width: 100%; min-width: 0; min-height: 48px; border: 1px solid var(--line-2); border-radius: 14px; background: #fff; padding: 0 14px; font-size: 14px; font-weight: 400; color: var(--ink); outline: none; }
+textarea.gm-input { padding: 12px 14px; line-height: 1.5; resize: vertical; }
+.gm-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.gm-tile { display: flex; flex-direction: column; gap: 2px; align-items: center; justify-content: center; min-height: 62px; border: 1.5px solid transparent; border-radius: 14px; background: var(--chip-bg); padding: 8px; }
+.gm-tile b { font-size: 13.5px; }
+.gm-tile span { font-size: 11px; font-weight: 400; color: var(--ink-2); }
+.gm-tile.on { border-color: var(--green); background: #e3f7ee; }
+.gm-warn { margin: 0; padding: 10px 12px; border-radius: 12px; background: #fdece6; font-size: 12.5px; font-weight: 400; line-height: 1.5; color: #a93f1c; }
+.gm-place-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; }
+.gm-place-btn span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.gm-place-btn em { flex: none; font-style: normal; font-size: 12.5px; font-weight: 600; color: #00875c; }
+.gm-sports { display: flex; flex-wrap: wrap; gap: 6px; max-height: 148px; overflow-y: auto; font-weight: 500; }
+.gm-stepper { display: flex; align-items: center; gap: 12px; }
+.gm-stepper .btn-ghost { width: 48px; font-size: 20px; }
+.gm-stepper b { min-width: 60px; text-align: center; font-size: 18px; }
+.gm-pick { display: flex; flex-direction: column; gap: 3px; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 11px 2px; text-align: left; }
+.gm-pick b { font-size: 14px; font-weight: 600; }
+.gm-pick span { font-size: 11.5px; color: var(--muted-2); }
+.gm-code-input { height: 62px; font-size: 24px; font-weight: 600; letter-spacing: .25em; text-align: center; }
+.gm-code-form .btn-primary { width: 100%; }
+
+@media (min-width: 900px) {
+  /* 넓은 화면의 위 메뉴에 탭 4개가 한 줄로 들어가도록 간격을 줄임 */
+  .screen .tabbar { gap: 2px; padding: 0 8px 0 14px; }
+  .screen .tab-brand { font-size: 15px; gap: 7px; white-space: nowrap; }
+  .screen .tabbar button { gap: 4px; padding: 0 7px; white-space: nowrap; }
+  .screen .tab-icon { flex: none; margin-right: 0; }
+}
