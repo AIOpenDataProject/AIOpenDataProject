@@ -16,7 +16,8 @@
 ├─ run_dev.bat         Windows: 더블클릭하면 서버 두 개 실행 + 브라우저 열기
 ├─ .env.example        접속 정보 양식 (복사해서 .env 로. .env 는 커밋 금지)
 ├─ design/
-│  └─ prototype_v1.html  Claude 디자인으로 만든 시안 (참고용, 수정 안 함)
+│  ├─ prototype_v1.html  Claude 디자인으로 만든 시안 (참고용, 수정 안 함)
+│  └─ prototype_v2.html  Claude 디자인 시안 v2 "오늘, 뭐 하고 운동하지?" (시연 방법은 아래)
 ├─ data/
 │  ├─ clean/           DB에 넣을 CSV 7개 (v1021_enriched + 군산 자전거 코스)
 │  └─ sql/             00 계정 만들기, 01 테이블 5개, 02 자전거 코스 2개, 99 전부 삭제
@@ -42,6 +43,14 @@
 │     └─ lib/          api.js(서버 호출) · kakao.js(카카오맵) · logic.js(필터·문구) · sports.js(종목 색·아이콘)
 └─ tests/              pytest
 ```
+
+## 시안 v2 시연 방법
+
+`design/prototype_v2.html` 을 내려받아 더블클릭하면 브라우저에서 열린다. 인증 서버가 연결되지 않은 시연 모드라서 비밀번호는 저장·확인하지 않는다.
+
+- 로그인: 아이디 `jimin`, `seoyeon`, `doyun`, `hajun` 중 하나 + 비밀번호는 아무거나
+- 모임장 화면: `seoyeon` 으로 로그인
+- 초대 전용 모임 코드: `482915`
 
 ## 처음 실행하기
 
