@@ -1,0 +1,231 @@
+/*
+ * jimin-design-v2 / design/prototype_v2.html 디자인 토큰을 React(main)에 이식한 스타일.
+ * 기능 로직·API·카카오맵 구현은 기존 코드를 그대로 사용한다.
+ */
+:root {
+  --ink: #15191e; --ink-2: #5b6470; --muted: #7c8691; --muted-2: #5b6470;
+  --faint: #b0b8c0; --green: #0f6e7e; --dark-card: #0b4f5b;
+  --bg: #f5f6f8; --line: #e6e9ed; --line-2: #e6e9ed; --line-3: #e6e9ed;
+  --line-soft: #f0f2f4; --chip-bg: #f1f3f5; --side: 394px;
+  --shadow-card: 0 1px 3px rgba(21,25,30,.05), 0 12px 24px -20px rgba(21,25,30,.25);
+}
+body { font-family: 'Noto Sans KR', Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif; }
+.screen { background: #f5f6f8; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #0f6e7e; outline-offset: 2px; }
+
+/* 시안 네비게이션: 모바일 상단 브랜드 + 하단 탭, PC 상단 탭 */
+.v2-mobile-header { position: absolute; z-index: 68; top: 0; left: 0; right: 0; height: calc(60px + var(--top));
+  padding: var(--top) 20px 0; display: flex; align-items: center; gap: 9px; background: #fff; border-bottom: 1px solid var(--line); }
+.v2-mobile-header strong { font-size: 15px; font-weight: 800; letter-spacing: -.03em; }
+.v2-brand-mark, .tab-brand span { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: #0f6e7e; flex: none; }
+.tabbar { z-index: 70; height: calc(74px + env(safe-area-inset-bottom,0px)); background: #fff; border-color: var(--line);
+  grid-template-columns: repeat(var(--tab-count, 5),minmax(0,1fr)); padding: 4px 6px calc(12px + env(safe-area-inset-bottom,0px)); backdrop-filter: none; }
+.tabbar button { font-size: 10.5px; font-weight: 700; gap: 4px; color: #7c8691; border-radius: 12px; }
+.tabbar button.on { color: #0f6e7e; }
+.tab-icon { display: grid; place-items: center; width: 24px; height: 24px; margin: 0; }
+.tab-icon svg { width: 22px; height: 22px; }
+.tab-badge { background: #f26b4a; }
+
+/* 홈 / 시설: 시안의 고정 폭 반응형 컨테이너와 카드 */
+.v2-scroll-page { position: absolute; inset: calc(60px + var(--top)) 0 calc(74px + env(safe-area-inset-bottom,0px));
+  overflow-y: auto; overflow-x: hidden; background: #f5f6f8; scrollbar-width: thin; }
+.v2-container { max-width: 1120px; margin: 0 auto; padding: 20px 20px 48px; }
+.v2-home .v2-container { display: flex; flex-direction: column; gap: 32px; }
+.v2-welcome { display: flex; flex-direction: column; gap: 16px; }
+.v2-eyebrow { margin: 0; color: #0f6e7e !important; font-weight: 800; font-size: 10.5px !important; letter-spacing: .1em; }
+.v2-welcome h1 { font-size: clamp(26px, 4vw, 34px); line-height: 1.25; font-weight: 800; margin: -4px 0 -10px; letter-spacing: -.045em; }
+.v2-welcome > p:not(.v2-eyebrow) { margin: 0; color: #5b6470; font-size: 14px; line-height: 1.7; }
+.v2-searchbox { background: #fff; border: 1px solid #e6e9ed; height: 52px; border-radius: 14px; display: flex; align-items: center;
+  padding: 0 14px; gap: 10px; color: #5b6470; min-width: 0; }
+button.v2-searchbox { width: 100%; text-align: left; }
+.v2-searchbox > span { flex: 1; min-width: 0; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; color: #7c8691; font-size: 14px; }
+.v2-searchbox b { background: #e3f1f3; color: #0b4f5b; font-size: 13px; padding: 9px 14px; border-radius: 11px; }
+.v2-searchbox input { flex: 1; min-width: 0; border: 0; outline: 0; height: 100%; background: transparent; font-size: 14px; color: #15191e; }
+.v2-recommend-teaser { border: 0; background: #fff; display: flex; width: 100%; align-items: center; gap: 14px; padding: 16px;
+  border-radius: 20px; text-align: left; box-shadow: 0 1px 1px rgba(21,25,30,.03); }
+.v2-teaser-symbol { width: 46px; height: 46px; flex: none; border-radius: 14px; display: grid; place-items: center; background: #e3f1f3; color: #0b4f5b; font-size: 24px; }
+.v2-recommend-teaser > span:nth-child(2) { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.v2-recommend-teaser strong { font-size: 15px; font-weight: 700; }
+.v2-recommend-teaser small { font-size: 12px; color: #5b6470; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v2-recommend-teaser > span:last-child { color: #7c8691; font-size: 24px; }
+.v2-section { display: flex; flex-direction: column; gap: 14px; }
+.v2-section-title { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.v2-section-title h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.03em; }
+.v2-section-title p { font-size: 12px; line-height: 1.6; color: #7c8691; margin: 4px 0 0; }
+.v2-section-title button { flex: none; font-size: 13px; color: #5b6470; border: 0; background: transparent; padding: 7px 0; }
+.v2-section-title button:hover { color: #0b4f5b; }
+.v2-sports-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }
+.v2-sport-tile { padding: 0; border: 0; background: transparent; text-align: left; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.v2-sport-tile > span { width: 100%; aspect-ratio: 1; background: #e9edef; border-radius: 18px; display: grid; place-items: center; }
+.v2-sport-tile strong { padding-left: 2px; font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v2-featured-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.v2-place-card { position: relative; background: #fff; border-radius: 20px; overflow: hidden; min-width: 0; box-shadow: 0 1px 2px rgba(21,25,30,.03); }
+.v2-place-open { width: 100%; border: 0; padding: 0; background: transparent; text-align: left; display: block; }
+.v2-place-visual { height: 130px; display: flex; align-items: center; justify-content: center; position: relative; background: #e3f1f3; }
+.v2-place-card:nth-child(4n+2) .v2-place-visual { background: #f1eae3; }
+.v2-place-card:nth-child(4n+3) .v2-place-visual { background: #eaf0e5; }
+.v2-place-card:nth-child(4n+4) .v2-place-visual { background: #ece9f3; }
+.v2-sport-icon { width: 68px; height: 68px; display: grid; place-items: center; background: rgba(255,255,255,.42); border-radius: 21px; }
+.v2-place-score { position: absolute; bottom: 9px; left: 12px; background: rgba(255,255,255,.90); border-radius: 9px; padding: 5px 8px; font-size: 10px; font-weight: 700; color: #0b4f5b; }
+.v2-place-content { display: flex; flex-direction: column; gap: 5px; padding: 14px 15px 18px; }
+.v2-place-content strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 700; font-size: 15px; }
+.v2-place-content p { margin: 0; color: #5b6470; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; }
+.v2-place-content > span { font-size: 11px; color: #7c8691; }
+.v2-heart { position: absolute; top: 10px; right: 10px; width: 38px; height: 38px; border-radius: 50%; border: 0;
+  background: #fff; color: #f26b4a; display: grid; place-items: center; box-shadow: 0 2px 12px rgba(21,25,30,.07); }
+.v2-heart.on { color: #f26b4a; }
+.v2-about { background: #0b4f5b; color: #fff; border-radius: 20px; padding: 20px; gap: 15px; }
+.v2-about > div { display: flex; align-items: center; gap: 12px; }
+.v2-about > div > span { width: 48px; height: 48px; border-radius: 14px; background: rgba(255,255,255,.15); display: grid; place-items: center; font-size: 22px; flex: none; }
+.v2-about h2 { font-size: 17px; margin: 0 0 6px; }
+.v2-about p { font-size: 12px; margin: 0; line-height: 1.7; color: #d1e6e9; }
+.v2-about button { align-self: flex-start; border: 0; background: #fff; color: #0b4f5b; font-weight: 700; padding: 11px 14px; border-radius: 11px; font-size: 12px; }
+.v2-hint { color: #7c8691; font-size: 13px; }
+
+/* 시설 목록 */
+.v2-places .v2-container { display: flex; flex-direction: column; gap: 14px; }
+.v2-places-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.v2-places-head h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.04em; }
+.v2-places-head p { margin: 5px 0 0; font-size: 13px; color: #5b6470; }
+.v2-places-head p b { color: #0f6e7e; }
+.v2-seg { display: flex; align-items: center; background: #e9ecef; padding: 3px; border-radius: 12px; flex: none; }
+.v2-seg button { height: 34px; border: 0; background: transparent; color: #5b6470; padding: 0 12px; font-size: 12px; font-weight: 700; border-radius: 10px; white-space: nowrap; }
+.v2-seg button.on { background: #fff; color: #15191e; box-shadow: 0 1px 2px rgba(21,25,30,.08); }
+.v2-places-filters { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.v2-places-filters select { appearance: auto; min-height: 38px; border-radius: 20px; border: 1px solid #e6e9ed; background: #fff; padding: 0 13px; color: #15191e; font-size: 12px; }
+.v2-places-filters .v2-seg button { height: 32px; padding: 0 10px; }
+.v2-places-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 0 0 4px; }
+.v2-places-chips::-webkit-scrollbar { display: none; }
+.v2-places-chips button { flex: none; height: 36px; padding: 0 14px; border-radius: 100px; border: 1px solid #e6e9ed; background: #fff; font-size: 12px; }
+.v2-places-chips button.on { color: #fff; background: #0b4f5b; border-color: #0b4f5b; }
+.v2-places-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 6px; }
+.v2-load-more { align-self: center; margin: 10px 0; background: #fff; border: 1px solid #e6e9ed; border-radius: 14px; padding: 12px 24px; font-weight: 700; font-size: 13px; }
+.v2-no-results { background: #fff; padding: 32px 16px; text-align: center; border-radius: 20px; }
+.v2-no-results strong { font-size: 16px; }
+.v2-no-results p { color: #5b6470; font-size: 13px; }
+.v2-no-results button { padding: 10px 16px; color: #fff; background: #0f6e7e; border: 0; border-radius: 12px; font-size: 13px; }
+
+/* 기존 화면들은 API/상태를 유지하고, 시안의 컬러·라운딩·타이포그래피 적용 */
+.map-screen { top: calc(60px + var(--top)); bottom: 0; }
+.map { background: #e9f0f2; }
+.map-top { top: 14px; }
+.map-top-row .search-btn { border-radius: 14px; box-shadow: var(--shadow-card); }
+.ai-badge { background: #0f6e7e; }
+.weather-btn, .fab { border-radius: 14px; }
+.chip.on, .opt.on { background: #0b4f5b; border-color: #0b4f5b; }
+.chip { border-radius: 999px; }
+.research { background: #0f6e7e; }
+.fab-badge { background: #f26b4a; }
+.sheet { bottom: calc(74px + env(safe-area-inset-bottom,0px)); max-height: calc(100% - 160px); border-radius: 24px 24px 0 0; }
+.grab i { background: #d7dee3; }
+.sheet-list { padding-bottom: 20px; }
+.fabs, .preview { transform: translateY(calc(-74px - env(safe-area-inset-bottom,0px))); }
+.preview { border-radius: 20px; }
+.row { border-bottom-color: #f0f2f4; }
+.row-name { color: #15191e; }
+.tag.good { color: #0b4f5b; }
+.tab-screen { top: calc(60px + var(--top)); bottom: calc(74px + env(safe-area-inset-bottom,0px)); background: #f5f6f8 !important; }
+.tab-head { padding: 24px 20px 8px; }
+.tab-head h1 { color: #15191e; font-weight: 800; font-size: 25px; }
+.tab-head p { color: #5b6470; }
+.tab-seg { padding: 6px 20px 0; }
+.tab-body { padding: 16px 20px 36px; }
+.hero { background: #0b4f5b; border-radius: 20px; }
+.hero-kicker, .hero-meta { color: #cfe6ea; }
+.tab-body .row { background: #fff; border: 0; border-radius: 16px; padding: 16px; margin: 8px 0; }
+.tab-body .row .rank { display: none; }
+.empty-icon { background: #e3f1f3; }
+.btn-primary { background: #0f6e7e; }
+.seg-lg { background: #e9ecef; }
+.seg button.on { color: #0b4f5b; }
+.overlay { background: #f5f6f8; }
+.topbar { background: #fff; border-color: #e6e9ed; }
+.photo { background: #e3f1f3; }
+.why { background: #0b4f5b; }
+.scrim { background: rgba(21,25,30,.45); }
+.toast { background: #0b4f5b; }
+
+/* 인증은 기존 main의 시연 로직을 그대로 사용. 실제 가입·로그인은 다음 단계. */
+.login { background: #fff; justify-content: center; }
+.login-top { max-width: 440px; }
+.login-logo { background: #0f6e7e; }
+.login-top h1 { color: #15191e; }
+.login-top p { color: #5b6470; }
+.login-form { max-width: 440px; }
+.login-field.filled { border-color: #0f6e7e; }
+.login .btn-login { box-shadow: none; }
+.login-links .link-strong { color: #0f6e7e; font-weight: 700; }
+.login-links .link-soft { color: #7c8691; }
+.login-foot { color: #7c8691; }
+.perm { background: rgba(21,25,30,.5); }
+
+@media (min-width: 640px) {
+  .v2-sports-grid { grid-template-columns: repeat(8,minmax(0,1fr)); }
+  .v2-featured-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; }
+  .v2-places-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+}
+@media (min-width: 900px) {
+  .v2-mobile-header { display: none; }
+  .tabbar { top: 0; bottom: auto; left: 0; right: 0; width: 100%; height: 76px; padding: 0 max(24px, calc((100vw - 1120px) / 2));
+    display: flex; align-items: center; gap: 5px; border: 0; border-bottom: 1px solid #e6e9ed; justify-content: flex-start; }
+  .tab-brand { display: flex; flex: none; margin-right: 26px; gap: 10px; font-size: 16px; font-weight: 800; letter-spacing: -.025em; white-space: nowrap; }
+  .tab-brand span { width: 34px; height: 34px; background: #0f6e7e; }
+  .tabbar button { font-size: 14px; padding: 10px 14px; height: 44px; border-radius: 12px; gap: 8px; }
+  .tabbar button.on { background: #e3f1f3; color: #0b4f5b; }
+  .tab-icon { width: 20px; height: 20px; margin: 0; }
+  .tab-icon svg { width: 20px; height: 20px; }
+  .v2-scroll-page { top: 76px; bottom: 0; }
+  .v2-container { padding: 30px 20px 64px; }
+  .v2-home .v2-container { gap: 38px; }
+  .v2-welcome { max-width: 100%; }
+  .v2-welcome h1 { font-size: 34px; }
+  .v2-welcome > p:not(.v2-eyebrow) { font-size: 15px; }
+  .v2-sport-tile strong { font-size: 14px; }
+  .v2-places-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .v2-featured-grid { gap: 16px; }
+  .v2-place-visual { height: 142px; }
+  .v2-about { flex-direction: row; justify-content: space-between; align-items: center; }
+  .v2-about button { align-self: center; }
+
+  /* 지도 페이지는 넓은 지도 위에 독립된 왼쪽 목록 패널을 띄운다. */
+  .map-screen { top: 76px; bottom: 0; }
+  .map { left: 0; }
+  .sheet { left: max(20px,calc((100vw - 1320px) / 2)); top: 22px; bottom: 22px; right: auto; width: var(--side); height: auto !important;
+    max-height: none; border-radius: 20px; box-shadow: 0 14px 48px rgba(21,25,30,.17); }
+  .sheet-head { padding: 20px 16px 12px; }
+  .map-top { top: 18px; left: calc(var(--side) + max(40px,(100vw - 1320px) / 2) + 12px); right: 18px; }
+  .map-top-row { max-width: 560px; }
+  .chips { padding: 0 16px 4px; }
+  .map-msg { left: calc(var(--side) + 64px); top: 120px; }
+  .research { left: calc(50% + var(--side) / 2); top: 124px; }
+  .fabs { transform: none; right: 24px; bottom: 26px !important; }
+  .preview { transform: none; left: calc(var(--side) + 50px); right: auto; width: 390px; bottom: 24px !important; }
+  .tab-screen { top: 76px; right: 0; bottom: 0; left: 0; width: 100%; box-shadow: none; }
+  .tab-head { width: min(1120px,100%); margin: 0 auto; padding: 32px 20px 10px; }
+  .tab-head h1 { font-size: 30px; }
+  .tab-seg { width: min(1120px,100%); margin: 0 auto; padding: 8px 20px 0; }
+  .tab-body { width: min(1120px,100%); margin: 0 auto; padding: 18px 20px 64px; }
+  .tab-body .row { max-width: 100%; }
+  .overlay.detail { left: auto; right: 0; width: min(480px,100%); box-shadow: -12px 0 38px rgba(21,25,30,.15); }
+  .overlay.search { left: auto; right: 0; width: min(480px,100%); box-shadow: -12px 0 38px rgba(21,25,30,.15); }
+  .overlay .topbar { margin-top: 0; }
+  .toast { left: 50%; bottom: 30px; }
+  .login { flex-direction: row; align-items: stretch; padding: 0; }
+  .login-top { width: 50%; max-width: none; background: #0b4f5b; color: #fff; padding: 0 8%; display: flex; flex-direction: column; justify-content: center; }
+  .login-top h1 { color: #fff; font-size: 37px; line-height: 1.3; }
+  .login-top p { color: #cfe6ea; font-size: 16px; }
+  .login-logo { background: #fff; }
+  .login-logo svg { stroke: #0b4f5b; }
+  .login-form { width: min(380px,40%); margin: auto 0 auto auto; margin-right: max(6%,calc((50vw - 440px) / 2)); flex: none; }
+  .login-foot { position: absolute; right: 9%; bottom: 28px; }
+}
+@media (max-width: 390px) {
+  .v2-container { padding-left: 14px; padding-right: 14px; }
+  .v2-sports-grid { gap: 7px; }
+  .v2-recommend-teaser strong { font-size: 13px; }
+  .v2-recommend-teaser small { font-size: 11px; }
+  .v2-places-head h1 { font-size: 22px; }
+  .v2-place-content { padding: 10px 11px 14px; }
+  .v2-place-content strong { font-size: 13px; }
+  .v2-place-content p { font-size: 11px; }
+}

@@ -1,0 +1,164 @@
+"""기상청 단기예보(getVilageFcst) 호출.
+
+- 인증키는 .env 의 KMA_SERVICE_KEY 에서만 읽는다 (노션 코드처럼 코드에 적지 않기).
+- 기상청은 위경도가 아니라 5km 격자(nx, ny)를 쓰므로 좌표를 격자로 바꿔서 부른다.
+- 같은 격자·같은 발표시각은 30분 동안 다시 부르지 않는다(캐시).
+- 실패하거나 키가 없으면 available=False 를 돌려주고, 추천은 날씨 점수 없이 계산된다.
+"""
+import json
+import math
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta
+
+from . import config
+
+URL = "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst"
+BASE_HOURS = [2, 5, 8, 11, 14, 17, 20, 23]  # 하루 8번 발표, 발표 10분 뒤부터 조회 가능
+CACHE_SECONDS = 30 * 60
+
+SKY = {"1": "맑음", "3": "구름많음", "4": "흐림"}
+PTY = {"0": "없음", "1": "비", "2": "비/눈", "3": "눈", "4": "소나기"}
+
+_cache = {}
+
+
+def to_grid(lat, lng):
+    """위경도 -> 기상청 격자 (기상청 제공 LCC 변환식)."""
+    re, grid = 6371.00877, 5.0
+    slat1, slat2, olon, olat = 30.0, 60.0, 126.0, 38.0
+    xo, yo = 43, 136
+    degrad = math.pi / 180.0
+    re /= grid
+    slat1, slat2, olon, olat = slat1 * degrad, slat2 * degrad, olon * degrad, olat * degrad
+    sn = math.log(math.cos(slat1) / math.cos(slat2)) / math.log(
+        math.tan(math.pi * 0.25 + slat2 * 0.5) / math.tan(math.pi * 0.25 + slat1 * 0.5)
+    )
+    sf = math.tan(math.pi * 0.25 + slat1 * 0.5) ** sn * math.cos(slat1) / sn
+    ro = re * sf / math.tan(math.pi * 0.25 + olat * 0.5) ** sn
+    ra = re * sf / math.tan(math.pi * 0.25 + lat * degrad * 0.5) ** sn
+    theta = lng * degrad - olon
+    if theta > math.pi:
+        theta -= 2.0 * math.pi
+    if theta < -math.pi:
+        theta += 2.0 * math.pi
+    theta *= sn
+    nx = math.floor(ra * math.sin(theta) + xo + 0.5)
+    ny = math.floor(ro - ra * math.cos(theta) + yo + 0.5)
+    return nx, ny
+
+
+def latest_base(now):
+    """지금 조회할 수 있는 가장 최근 발표시각."""
+    t = now - timedelta(minutes=10)
+    for h in reversed(BASE_HOURS):
+        if t.hour >= h:
+            return t.replace(hour=h, minute=0, second=0, microsecond=0)
+    prev = t - timedelta(days=1)
+    return prev.replace(hour=23, minute=0, second=0, microsecond=0)
+
+
+def _service_key():
+    key = config.KMA_SERVICE_KEY
+    # data.go.kr 의 "Encoding" 키(이미 %가 들어 있음)를 넣어도, "Decoding" 키를 넣어도 동작하게
+    return key if "%" in key else urllib.parse.quote(key, safe="")
+
+
+def _fetch(nx, ny, base):
+    params = urllib.parse.urlencode(
+        {
+            "pageNo": 1,
+            "numOfRows": 1000,
+            "dataType": "JSON",
+            "base_date": base.strftime("%Y%m%d"),
+            "base_time": base.strftime("%H%M"),
+            "nx": nx,
+            "ny": ny,
+        }
+    )
+    url = f"{URL}?serviceKey={_service_key()}&{params}"
+    try:
+        with urllib.request.urlopen(url, timeout=10) as res:
+            raw = res.read()
+    except urllib.error.URLError as e:
+        # 일부 PC에서 https 인증서 검증이 실패하는 경우가 있어 http 로 한 번 더 시도
+        if "CERTIFICATE" not in str(e).upper() and "SSL" not in str(e).upper():
+            raise
+        with urllib.request.urlopen(url.replace("https://", "http://", 1), timeout=10) as res:
+            raw = res.read()
+    try:
+        body = json.loads(raw.decode("utf-8"))
+    except ValueError:
+        # 키 오류 등은 JSON이 아니라 XML로 옴 (예: SERVICE_KEY_IS_NOT_REGISTERED_ERROR)
+        raise RuntimeError(raw.decode("utf-8", "replace")[:200])
+    header = body["response"]["header"]
+    if header["resultCode"] != "00":
+        raise RuntimeError(header.get("resultMsg", "기상청 오류"))
+
+    by_time = {}  # "YYYYMMDDHHMM" -> {category: value}
+    for item in body["response"]["body"]["items"]["item"]:
+        key = item["fcstDate"] + item["fcstTime"]
+        by_time.setdefault(key, {})[item["category"]] = item["fcstValue"]
+    return by_time
+
+
+def _forecasts(nx, ny, base):
+    key = (nx, ny, base)
+    hit = _cache.get(key)
+    if hit and time.time() - hit[0] < CACHE_SECONDS:
+        return hit[1]
+    data = _fetch(nx, ny, base)
+    _cache[key] = (time.time(), data)
+    return data
+
+
+def get_weather(lat, lng, at, now=None):
+    now = now or datetime.now(at.tzinfo)
+    nx, ny = to_grid(lat, lng)
+    result = {"available": False, "nx": nx, "ny": ny, "reason": None}
+    if not config.KMA_SERVICE_KEY:
+        result["reason"] = "NO_API_KEY"
+        return result
+    slot = at.replace(minute=0, second=0, microsecond=0)
+    base = latest_base(now)
+    values = None
+    try:
+        # 발표 자료는 발표 1시간 뒤부터 들어 있어서, '지금' 시각이 최신 발표에 없으면 바로 전 발표를 본다
+        # (예: 23:30 조회 → 23시 발표는 00시부터 → 20시 발표의 23시 값을 사용)
+        for b in (base, base - timedelta(hours=3)):
+            data = _forecasts(nx, ny, b)
+            values = data.get(slot.strftime("%Y%m%d%H%M"))
+            if values is not None:
+                base = b
+                break
+    except Exception as e:  # 네트워크·키 오류 등. 날씨가 없어도 추천은 동작해야 함
+        result["reason"] = f"FETCH_FAILED: {e}"
+        return result
+
+    if values is None:
+        result["reason"] = "OUT_OF_RANGE"  # 예보 범위(약 3일) 밖이거나 이미 지난 시각
+        return result
+
+    def num(code):
+        v = values.get(code)
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            return None
+
+    result.update(
+        {
+            "available": True,
+            "issued_at": base.isoformat(),
+            "forecast_at": slot.isoformat(),
+            "temp_c": num("TMP"),
+            "pop": num("POP"),  # 강수확률 %
+            "wind_ms": num("WSD"),
+            "humidity": num("REH"),
+            "sky": SKY.get(values.get("SKY")),
+            "precip_type": PTY.get(values.get("PTY")),
+        }
+    )
+    return result

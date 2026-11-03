@@ -1,0 +1,19 @@
+# 비밀 정보
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# 편집기·OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 프론트엔드 (npm install / npm run build 결과물)
+node_modules/
+frontend/dist/
