@@ -159,8 +159,8 @@ def places(
 @app.get("/api/places/{place_id}")
 def place_detail(
     place_id: str,
-    lat: Optional[float] = None,
-    lng: Optional[float] = None,
+    lat: Optional[float] = Query(None, ge=-90, le=90, allow_inf_nan=False),
+    lng: Optional[float] = Query(None, ge=-180, le=180, allow_inf_nan=False),
     at: Optional[str] = None,
     mode: Mode = "WALK",
 ):
@@ -208,14 +208,18 @@ def place_detail(
 
 
 @app.get("/api/weather")
-def weather(lat: float, lng: float, at: Optional[str] = None):
+def weather(
+    lat: float = Query(..., ge=-90, le=90, allow_inf_nan=False),
+    lng: float = Query(..., ge=-180, le=180, allow_inf_nan=False),
+    at: Optional[str] = None,
+):
     return get_weather(lat, lng, parse_at(at))
 
 
 @app.get("/api/recommendations")
 def recommendations(
-    lat: float,
-    lng: float,
+    lat: float = Query(..., ge=-90, le=90, allow_inf_nan=False),
+    lng: float = Query(..., ge=-180, le=180, allow_inf_nan=False),
     sports: Optional[str] = Query(None, description="쉼표로 여러 개, OR 조건"),
     municipality: Optional[str] = None,
     fee: Optional[Literal["FREE", "PAID"]] = None,
@@ -338,7 +342,12 @@ def route_item(ds, r, lat=None, lng=None, mode="WALK"):
 
 
 @app.get("/api/bike-routes/{route_id}")
-def bike_route_detail(route_id: int, lat: Optional[float] = None, lng: Optional[float] = None, mode: Mode = "WALK"):
+def bike_route_detail(
+    route_id: int,
+    lat: Optional[float] = Query(None, ge=-90, le=90, allow_inf_nan=False),
+    lng: Optional[float] = Query(None, ge=-180, le=180, allow_inf_nan=False),
+    mode: Mode = "WALK",
+):
     """자전거 코스 상세: 시작점 정보 + 경유지 + 시작점 근처 주차장·화장실."""
     ds = get_dataset()
     r = ds.bike_route_by_id.get(route_id)
