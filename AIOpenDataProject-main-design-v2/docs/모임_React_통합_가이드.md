@@ -21,7 +21,9 @@
 
 ## 검증
 
-`frontend`에서 `npm test`, `npm run build`; 프로젝트 루트에서 `python -m pytest -q`.
+`frontend`에서 `npm test`, `npm run build`; 프로젝트 루트에서 `python -m pytest -q`. PowerShell에서 npm.ps1 실행이 제한되면 `npm.cmd test`, `npm.cmd run build`를 사용합니다.
+
+이번 통합에서 모임 규칙 테스트 21개, 기존 API 테스트 13개, 브라우저 통합 시나리오 6개와 Vite 프로덕션 빌드가 통과했습니다. 모바일 390×844와 PC 1440×1000 화면을 확인했습니다. 브라우저 검증은 실제 CSV API와 지도 대역을 사용했으며, 실제 Oracle 연결 및 카카오 SDK 검증은 포함하지 않았습니다.
 
 확인할 화면 흐름: 생성 → 다른 시연 계정으로 참여 → 정원 마감 → 참여 취소 → 모임장 수정/취소, 초대 코드 참여·재발급, 새로고침 후 저장 유지, 홈/시설 상세 연동, 모바일·PC 내비게이션.
 
