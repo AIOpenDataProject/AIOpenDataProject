@@ -9,6 +9,8 @@ import {
 } from './lib/logic.js';
 import { sportInfo } from './lib/sports.js';
 import Detail from './components/Detail.jsx';
+import HomeView from './components/HomeView.jsx';
+import PlacesView from './components/PlacesView.jsx';
 import FilterModal from './components/FilterModal.jsx';
 import Icon, { ICON } from './components/Icon.jsx';
 import KakaoMap from './components/KakaoMap.jsx';
@@ -26,6 +28,9 @@ import SlotSeg from './components/SlotSeg.jsx';
 import Tabbar from './components/Tabbar.jsx';
 import WeatherModal from './components/WeatherModal.jsx';
 import useWindowSize from './lib/useWindow.js';
+import GroupsTab from './features/groups/GroupsTab.jsx';
+import GroupDialogs from './features/groups/GroupDialogs.jsx';
+import useGroupManager from './features/groups/useGroupManager.js';
 
 const SAVE_KEY = 'playlist.saved.v3';
 
@@ -66,13 +71,15 @@ export default function App() {
   /* ───── 조건 ───── */
   const [mode, setMode] = useState('WALK');
   const [slot, setSlot] = useState('now');
-  const [tab, setTab] = useState('map');
+  const [tab, setTab] = useState('home');
+  const [mapActivated, setMapActivated] = useState(false);
+  const [mapReady, setMapReady] = useState(false);
   const [act, setAct] = useState('ALL');
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [bounds, setBounds] = useState(null);
   const [showResearch, setShowResearch] = useState(false);
   const [selected, setSelected] = useState(null); // keyOf(item)
-  const flyNext = useRef(false);
+  const [mapFocus, setMapFocus] = useState(null); // 지도 준비 전의 이동 요청도 보관
 
   /* ───── 데이터 ───── */
   const [data, setData] = useState({ items: [], weights: {}, loading: true, error: null });
@@ -85,6 +92,7 @@ export default function App() {
   const [sheet, setSheet] = useState(1);
   const [dragPx, setDragPx] = useState(null);
   const [detailKey, detailOut, openDetail, closeDetail] = useClosable();
+  const [groupPlaceView, setGroupPlaceView] = useState(false);
   const [searchOpen, searchOut, openSearch, closeSearch] = useClosable();
   const [modal, modalOut, openModal, closeModal] = useClosable();
   const [parsed, setParsed] = useState(null);
@@ -97,6 +105,14 @@ export default function App() {
     setToastMsg({ msg, id: Date.now() });
     toastTimer.current = setTimeout(() => setToastMsg(null), 2000);
   }, []);
+
+  const groupsState = useGroupManager({ items: data.items, toast });
+  const groupModel = {
+    ...groupsState,
+    openGroup: (id) => { setGroupPlaceView(false); groupsState.openGroup(id); },
+    createGroup: (...args) => { setGroupPlaceView(false); groupsState.createGroup(...args); },
+  };
+  useEffect(() => { if (!detailKey) setGroupPlaceView(false); }, [detailKey]);
 
   // 추천 목록: 위치·시간대·이동수단이 바뀔 때만 서버에 다시 묻고, 나머지 필터는 브라우저에서 거른다
   useEffect(() => {
@@ -131,15 +147,24 @@ export default function App() {
   const snaps = [136, Math.round(height * 0.355), Math.round(height * 0.616), Math.round(height * 0.834)];
   const sheetH = dragPx ?? snaps[sheet];
 
+  // 초기 위치·마커 설정이 끝난 뒤 요청한 장소로 이동한다.
+  useEffect(() => {
+    if (!mapReady || !selectedItem || mapFocus?.key !== keyOf(selectedItem)) return;
+    kakao.relayout();
+    kakao.flyTo(selectedItem.lat, selectedItem.lng, 5);
+    // 같은 시설의 추천 데이터가 갱신돼도 지도를 다시 이동하지 않는다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapReady, mapFocus, selectedItem?.place_id, selectedItem?.sport_code]);
+
   /* ───── 자전거 코스 점선 ───── */
   useEffect(() => {
+    if (!mapReady) return undefined;
     if (!selectedItem || selectedItem.kind !== 'ROUTE') {
       kakao.hideRoute();
       return undefined;
     }
     let alive = true;
-    const fit = flyNext.current;
-    flyNext.current = false;
+    const fit = mapFocus?.key === keyOf(selectedItem);
     cachedBikeRoute(selectedItem.route_id, { lat: here.lat, lng: here.lng, mode }).then((r) => {
       if (!alive) return;
       const pad = wide ? { top: 140, right: 80, bottom: 200, left: 60 } : { top: 150, right: 60, bottom: sheetH + 160, left: 40 };
@@ -148,15 +173,11 @@ export default function App() {
     return () => { alive = false; };
     // 선택이 바뀔 때만 다시 그린다
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedItem?.place_id, selectedItem?.kind]);
+  }, [mapReady, selectedItem?.place_id, selectedItem?.kind, mapFocus]);
 
   /* ───── 동작 ───── */
   const select = (key, fly) => {
-    const it = key && byKey.get(key);
-    if (it && fly) {
-      flyNext.current = true;
-      kakao.flyTo(it.lat, it.lng, 5);
-    }
+    setMapFocus(fly ? { key } : null);
     setSelected(key);
   };
 
@@ -177,6 +198,13 @@ export default function App() {
   const pickAct = (code) => {
     setAct(code);
     setSelected(null);
+  };
+
+  const resetPlaceFilters = () => {
+    pickAct('ALL');
+    setFilters({ ...EMPTY_FILTERS, needs: [] });
+    setBounds(null);
+    setShowResearch(false);
   };
 
   const applyBase = (b, msg) => {
@@ -230,34 +258,35 @@ export default function App() {
     setSlot(p.slot);
   };
 
-  const mapView = () => {
-    const key = detailKey;
-    closeDetail();
+  const showPlaceOnMap = (key) => {
     setTab('map');
     setBounds(null);
     setShowResearch(false);
     setSheet((s) => Math.min(s, 1));
-    setTimeout(() => select(key, true), 120);
+    select(key, true);
   };
+  const mapView = () => { closeDetail(); showPlaceOnMap(detailKey); };
 
   const filterCount = (filters.price !== 'ALL') + (filters.io !== 'ALL') + filters.needs.length
     + !!filters.muni + (filters.maxDist < DIST_ALL) + (mode !== 'WALK');
   const fl = filterLabels(filters, mode);
   const sheetTitle = bounds ? '이 지역의 활동' : act === 'ALL' ? '내 주변 추천' : `${counts.find(([c]) => c === act)?.[1].name || ''} 추천`;
-  const mapVisible = wide || tab === 'map';
+  const mapVisible = tab === 'map';
+  // 새 홈 화면에서 시작할 때 0px짜리 숨겨진 지도에 SDK를 초기화하지 않는다.
+  useEffect(() => { if (mapVisible) setMapActivated(true); }, [mapVisible]);
   const listState = <ListState loading={loading} error={error} count={results.length} onReload={() => setReload((n) => n + 1)} />;
   const detailItem = detailKey && byKey.get(detailKey);
 
   return (
     <div className="screen">
       <section className="map-screen" hidden={!mapVisible}>
-        <KakaoMap
+        {mapActivated && <KakaoMap
           base={here} items={results} selected={selectedItem} visible={mapVisible} wide={wide}
           onSelect={(it) => select(keyOf(it), false)}
           onMoved={() => setShowResearch(true)}
           onDragStart={() => setSelected(null)}
-          onError={setMapMsg}
-        />
+          onError={setMapMsg} onReady={setMapReady}
+        />}
         {mapMsg && <div className="map-msg">{mapMsg}</div>}
         <MapTop
           weather={curWeather} counts={counts} total={items.length} act={act} onAct={pickAct}
@@ -296,6 +325,29 @@ export default function App() {
         </Sheet>
       </section>
 
+      {tab === 'home' && (
+        <HomeView
+          items={items} counts={counts} loading={loading} error={error}
+          onReload={() => setReload((n) => n + 1)}
+          onSport={(code) => { pickAct(code); setBounds(null); setTab('places'); }}
+          onGoPlaces={() => { pickAct('ALL'); setBounds(null); setTab('places'); }}
+          onGoRec={() => setTab('rec')}
+          onSearch={() => {
+            setBounds(null); setTab('places');
+            setTimeout(() => document.getElementById('v2-place-search')?.focus(), 80);
+          }} onOpen={openDetail}
+          saved={saved} onSave={toggleSave} groupModel={groupModel} onGoGroups={() => setTab('groups')}
+        />
+      )}
+      {tab === 'places' && (
+        <PlacesView
+          items={results} counts={counts} loading={loading} error={error}
+          onReload={() => setReload((n) => n + 1)}
+          act={act} onAct={pickAct} filters={filters} onFilters={setFilters} onReset={resetPlaceFilters}
+          onGoMap={() => setTab('map')} onOpen={openDetail}
+          saved={saved} onSave={toggleSave}
+        />
+      )}
       {tab === 'rec' && (
         <RecTab results={results} ctx={ctx} loading={loading} error={error} onReload={() => setReload((n) => n + 1)} onSlot={changeSlot} onOpen={openDetail} />
       )}
@@ -303,11 +355,13 @@ export default function App() {
         <SavedTab saved={saved} byKey={byKey} ctx={ctx} onOpen={openDetail} onToggle={toggleSave} onGoMap={() => setTab('map')} />
       )}
 
-      <Tabbar tab={tab} savedCount={saved.length} onTab={setTab} />
+      {tab === 'groups' && <GroupsTab model={groupModel} wide={wide} />}
+
+      <Tabbar wide={wide} tab={tab} savedCount={saved.length} onTab={(next) => { groupModel.close(); setTab(next); }} />
 
       {detailItem && (
         <Detail
-          it={detailItem} out={detailOut} ctx={ctx} base={here} weights={weights}
+          it={detailItem} out={detailOut} ctx={ctx} base={here} weights={weights} groupModel={groupModel}
           saved={saved.includes(detailKey)} onSave={() => toggleSave(detailKey)}
           onClose={closeDetail} onMapView={mapView} onOpen={openDetail}
         />
@@ -336,6 +390,14 @@ export default function App() {
       {modal === 'weather' && (
         <WeatherModal out={modalOut} onClose={closeModal} weather={weather} slot={slot} baseLabel={here.label} onSlot={changeSlot} />
       )}
+
+      <GroupDialogs model={groupModel} toast={toast} suspended={groupPlaceView && !!detailItem}
+        onOpenPlace={(key) => { setGroupPlaceView(true); openDetail(key); }}
+        onShowMap={(key) => {
+          groupModel.close(); closeDetail(); setGroupPlaceView(false);
+          setAct('ALL'); setFilters({ ...EMPTY_FILTERS, needs: [] }); showPlaceOnMap(key);
+        }}
+      />
 
       {toastMsg && <div className="toast" key={toastMsg.id}>{toastMsg.msg}</div>}
 

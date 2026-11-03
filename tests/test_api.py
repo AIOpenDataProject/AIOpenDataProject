@@ -68,7 +68,16 @@ def test_bike_routes():
 
 
 def test_web_index():
-    assert "플레이리스트" in client.get("/").text
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    assert "오늘, 뭐 하고 운동하지?" in (root / "frontend" / "index.html").read_text(encoding="utf-8")
+    page = client.get("/")
+    assert page.status_code == 200
+    if (root / "frontend" / "dist" / "index.html").exists():
+        assert "오늘, 뭐 하고 운동하지?" in page.text
+    else:
+        assert "화면 빌드가 없어요" in page.text
 
 
 def test_open_status():

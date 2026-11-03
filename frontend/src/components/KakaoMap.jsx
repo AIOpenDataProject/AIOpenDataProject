@@ -4,7 +4,7 @@ import * as kakao from '../lib/kakao.js';
 import { sportInfo } from '../lib/sports.js';
 
 // 카카오맵 영역. 지도 자체는 lib/kakao.js 가 다루고, 이 컴포넌트는 데이터가 바뀔 때 알려 준다.
-export default function KakaoMap({ base, items, selected, visible, wide, onSelect, onMoved, onDragStart, onError }) {
+export default function KakaoMap({ base, items, selected, visible, wide, onSelect, onMoved, onDragStart, onError, onReady }) {
   const el = useRef(null);
   const [ready, setReady] = useState(false);
   const handlers = useRef({});
@@ -37,6 +37,11 @@ export default function KakaoMap({ base, items, selected, visible, wide, onSelec
   useEffect(() => {
     if (ready && visible) setTimeout(kakao.relayout, 30);
   }, [ready, visible, wide]);
+
+  // 기준 위치·마커 설정 이후 App의 대기 중인 지도 이동을 실행하게 한다.
+  useEffect(() => {
+    if (ready) onReady?.(true);
+  }, [ready, onReady]);
 
   return <div ref={el} className="map" />;
 }

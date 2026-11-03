@@ -14,7 +14,7 @@ function uniquePlaces(items, limit = Infinity) {
   });
 }
 
-// jimin/prototype_v2.html의 HOME 화면을 main 추천 API와 연동한 React 구현.
+// 홈 화면을 추천 API와 연동한 React 구현.
 export default function HomeView({ items, counts, loading, error, onReload, onSport, onGoPlaces, onGoRec,
   onSearch, onOpen, saved, onSave, groupModel, onGoGroups }) {
   const featured = uniquePlaces(items, 4);

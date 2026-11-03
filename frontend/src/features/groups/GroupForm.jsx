@@ -10,7 +10,7 @@ function PlacePicker({ items, sport, sportName, onPick, onBack }) {
   const [q, setQ] = useState('');
   const list = useMemo(() => placeOptions(items, sport, q), [items, sport, q]);
   return (
-    <Modal title="모임 장소 선택" onClose={onBack}>
+    <Modal title="모임 장소 선택" onClose={onBack} className="gm-form-modal">
       <div className="gm-form">
         <input
           className="gm-input" type="search" value={q} autoFocus aria-label="장소 검색"
@@ -65,7 +65,7 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
     </div>
   );
   return (
-    <Modal title={f.id ? '운동 모임 수정' : '운동 모임 만들기'} onClose={onClose} foot={foot}>
+    <Modal title={f.id ? '운동 모임 수정' : '운동 모임 만들기'} onClose={onClose} foot={foot} className="gm-form-modal">
       <div className="gm-form">
         <p className="gm-note">만드는 사람: {hostName} · 참여 인원 1명으로 포함돼요</p>
         <div className="gm-field">
@@ -109,7 +109,7 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
           모임 날짜
           <input className="gm-input" type="date" value={f.date} min={ymd(new Date())} onChange={(e) => set({ date: e.target.value })} />
         </label>
-        <div className="gm-two">
+        <div className="gm-two gm-time-fields">
           <label className="gm-field">시작 시간<input className="gm-input" type="time" value={f.start} onChange={(e) => changeStart(e.target.value)} /></label>
           <label className="gm-field">종료 시간<input className="gm-input" type="time" value={f.end} onChange={(e) => set({ end: e.target.value })} /></label>
         </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Icon, { ICON } from './Icon.jsx';
+import BrandMark from './BrandMark.jsx';
 
 // 시안과 같은 로그인 화면. 회원 기능은 아직 없어서 형식만 확인하고 들어간다.
 export default function Login({ onDone, toast }) {
@@ -21,9 +22,9 @@ export default function Login({ onDone, toast }) {
   return (
     <section className="login">
       <div className="login-top">
-        <span className="login-logo"><Icon path={ICON.logo} size={26} stroke="#fff" width={1.8} /></span>
-        <h1>오늘, 뭐 하지?<br />근처에서 바로 찾기</h1>
-        <p>날씨와 거리, 편의시설까지 계산해 지금 하기 좋은 운동과 장소를 추천합니다.</p>
+        <span className="login-logo"><BrandMark size={26} /></span>
+        <h1>오늘, 뭐 하고 운동하지?<br />전북의 운동 장소를 찾고</h1>
+        <p>내 주변 운동시설을 찾고, 날씨와 거리까지 고려해 운동 장소를 추천받아 보세요.</p>
       </div>
       <form className="login-form" onSubmit={submit}>
         <div className={field(email, err && !email)}>
@@ -42,10 +43,10 @@ export default function Login({ onDone, toast }) {
         <div className="login-links">
           <button type="button" className="link-strong" onClick={onDone}>가입 없이 둘러보기</button>
           <span className="divider" />
-          <button type="button" className="link-soft" onClick={() => toast('가입한 이메일로 재설정 링크를 보냅니다')}>비밀번호 찾기</button>
+          <span className="link-soft">시연 모드</span>
         </div>
       </form>
-      <div className="login-foot">로그인하면 이용약관과 개인정보 처리방침에<br />동의하는 것으로 봅니다</div>
+      <div className="login-foot">현재 main은 인증 서버가 연결되지 않은 시연 버전입니다.<br />실제 로그인·회원가입은 추후 통합됩니다.</div>
     </section>
   );
 }

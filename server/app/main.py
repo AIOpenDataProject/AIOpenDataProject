@@ -1,5 +1,5 @@
-"""FastAPI 서버. 실행: 레포 맨 위 폴더에서  uvicorn server.app.main:app --reload
-브라우저에서 http://localhost:8000 (화면), http://localhost:8000/docs (API 명세 자동 페이지)
+"""FastAPI 서버. 실행: 레포 맨 위 폴더에서  uvicorn server.app.main:app --reload --host 127.0.0.1 --port 8001
+브라우저에서 http://localhost:8001 (화면), http://localhost:8001/docs (API 명세 자동 페이지)
 """
 from datetime import datetime, timedelta, timezone
 from typing import Literal, Optional
@@ -383,7 +383,7 @@ def bike_routes(municipality: Optional[str] = None):
 
 
 # 화면(React 빌드 결과, frontend/dist)은 맨 마지막에 붙인다. /api 로 시작하지 않는 주소는 전부 여기로 간다.
-# 개발 중에는 npm run dev(5173 포트)로 화면을 띄우므로 dist 가 없어도 API는 동작한다.
+# 개발 중에는 npm run dev(5174 포트)로 화면을 띄우므로 dist 가 없어도 API는 동작한다.
 if config.WEB_DIR.is_dir():
     app.mount("/", StaticFiles(directory=config.WEB_DIR, html=True), name="web")
 else:
