@@ -120,6 +120,8 @@ def main():
         html=html.replace(old,new)
     from .connect_activity_v2 import connect
     html=connect(html)
+    from .connect_main_features import connect as connect_main
+    html=connect_main(html)
     (out/'index.html').write_text(html,encoding='utf-8')
     print('V2 connected HTML and',len(manifest),'local assets written.')
 

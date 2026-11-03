@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta name="viewport" content="width=device-width, initial-scale=1"><script>window.__resources={"https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js": "/v2-assets/a9c3708a-8ff8-4f62-a5b8-e7425d3fdc9b.js", "https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js": "/v2-assets/a59409ec-10ca-42cc-a9b0-9083e010f04e.js"};</script>
+<html lang="ko"><head><script src="/v2-assets/main-logic.js"></script><script src="/v2-assets/map-adapter.js"></script><link rel="stylesheet" href="/v2-assets/main-features.css"><meta name="viewport" content="width=device-width, initial-scale=1"><script>window.__resources={"https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js": "/v2-assets/a9c3708a-8ff8-4f62-a5b8-e7425d3fdc9b.js", "https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js": "/v2-assets/a59409ec-10ca-42cc-a9b0-9083e010f04e.js"};</script>
 <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230F6E7E%22/%3E%3C/svg%3E">
 <title>오늘, 뭐 하고 운동하지?</title>
 <script src="/v2-assets/97de22e3-8fda-4417-8911-80c06957368d.js"></script>
@@ -269,6 +269,47 @@ input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{out
 </div>
 </div>
 
+<sc-if value="{{ showMainTools }}">
+<section class="wrap main-tools" aria-label="위치와 검색 조건">
+ <div class="main-tool-row">
+  <button type="button" class="btn btn-t btn-sm main-base" sc-camel-on-click="{{ mainOpenLocation }}">기준 위치 · {{ mainBaseLabel }}</button>
+  <button type="button" class="btn btn-s btn-sm" sc-camel-on-click="{{ mainOpenFilters }}">{{ mainFilterLabel }}</button>
+  <button type="button" class="btn btn-s btn-sm" sc-camel-on-click="{{ mainOpenWeather }}">{{ mainWeatherLabel }}</button>
+ </div>
+ <sc-if value="{{ hasMainParsed }}"><p class="small" role="status">검색 조건: {{ mainParsed }}</p></sc-if>
+ <sc-if value="{{ mainLoading }}"><p class="small" role="status">위치·시간·이동수단으로 추천 점수를 계산하고 있어요.</p></sc-if>
+ <sc-if value="{{ hasMainError }}"><p role="alert" class="main-error">{{ mainError }} <button type="button" class="btn btn-t btn-sm" sc-camel-on-click="{{ mainRetry }}">다시 조회</button></p></sc-if>
+</section>
+</sc-if>
+<sc-if value="{{ mainHasSheet }}">
+<div class="sheetwrap fade" sc-camel-on-click="{{ mainClose }}">
+ <section class="sheet main-sheet" role="dialog" aria-label="{{ mainTitle }}" sc-camel-on-click="{{ stop }}">
+  <div class="sec-h"><h2 class="h2">{{ mainTitle }}</h2><button type="button" class="btn btn-s btn-sm" sc-camel-on-click="{{ mainClose }}">닫기</button></div>
+  <sc-if value="{{ mainIsFilter }}">
+   <div class="main-field"><h3>이용료</h3><div class="main-options"><sc-for list="{{ mainFees }}" as="x"><button type="button" class="pick {{ x.cls }}" aria-pressed="{{ x.pressed }}" sc-camel-on-click="{{ x.pick }}">{{ x.name }}</button></sc-for></div></div>
+   <div class="main-field"><h3>실내 / 실외</h3><div class="main-options"><sc-for list="{{ mainIOS }}" as="x"><button type="button" class="pick {{ x.cls }}" aria-pressed="{{ x.pressed }}" sc-camel-on-click="{{ x.pick }}">{{ x.name }}</button></sc-for></div></div>
+   <div class="main-field"><h3>편의시설 · 반경 500m</h3><div class="main-options"><sc-for list="{{ mainNeeds }}" as="x"><button type="button" class="pick {{ x.cls }}" sc-camel-on-click="{{ x.pick }}">{{ x.name }}</button></sc-for></div></div>
+   <div class="main-field"><h3>이동수단 · 예상 이동시간과 점수에 반영</h3><div class="main-options"><sc-for list="{{ mainModes }}" as="x"><button type="button" class="pick {{ x.cls }}" aria-pressed="{{ x.pressed }}" sc-camel-on-click="{{ x.pick }}">{{ x.name }}</button></sc-for></div></div>
+   <label class="field">거리 · {{ mainDistanceLabel }}<input type="range" aria-label="거리 제한" min="1" max="30" step="1" value="{{ mainDistance }}" sc-camel-on-change="{{ mainDistanceChange }}"></label>
+   <p class="small">직선 거리·우회계수 1.3·이동수단별 속도로 계산한 예상 시간이에요. 실제 도로 경로·시설 예약 여부와는 다를 수 있어요.</p>
+   <div class="main-tool-row"><button type="button" class="btn btn-s" sc-camel-on-click="{{ mainReset }}">초기화</button><button type="button" class="btn btn-p" sc-camel-on-click="{{ mainApply }}">조건 적용</button></div>
+  </sc-if>
+  <sc-if value="{{ mainIsLocation }}">
+   <button type="button" class="btn btn-p btn-block" sc-camel-on-click="{{ mainLocate }}">현재 위치 사용</button>
+   <button type="button" class="btn btn-s btn-block" sc-camel-on-click="{{ mainResetLocation }}">선택 지역 중심 사용</button>
+   <label class="field">시설·주소로 기준 위치 찾기<input class="input" type="search" aria-label="기준 위치 검색" value="{{ mainLocationQuery }}" sc-camel-on-input="{{ mainLocationInput }}" placeholder="예: 덕진공원, 전주시"></label>
+   <div class="main-location-list"><sc-for list="{{ mainLocationResults }}" as="x"><button type="button" class="main-location" sc-camel-on-click="{{ x.pick }}"><b>{{ x.name }}</b><span>{{ x.address }}</span></button></sc-for></div>
+   <p class="small">DB에 등록된 시설·주소에서 선택해요. 현재 위치를 허용하지 않아도 지역 중심으로 사용할 수 있어요.</p>
+  </sc-if>
+  <sc-if value="{{ mainIsWeather }}">
+   <p class="sub">시간대를 선택하면 추천 기준도 바뀌어요.</p>
+   <sc-for list="{{ mainWeatherCards }}" as="x"><button type="button" class="main-weather card" sc-camel-on-click="{{ x.pick }}"><b>{{ x.label }}</b><span>{{ x.text }}</span><small>{{ x.detail }}</small></button></sc-for>
+   <p class="small">{{ mainWeatherNote }}</p>
+  </sc-if>
+ </section>
+</div>
+</sc-if>
+
 <!-- ---------- HOME ---------- -->
 <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
 <div class="wrap fade" style="display: flex; flex-direction: column; gap: 32px; padding-top: 8px">
@@ -279,7 +320,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{out
 </div>
 <div class="searchbox" role="search" sc-camel-on-key-down="{{ enterHomeSearch }}">
 <svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="#5B6470" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-<input id="home-q" type="search" value="{{ homeQ }}" sc-camel-on-input="{{ onHomeQ }}" sc-camel-on-change="{{ onHomeQ }}" placeholder="시설 이름, 주소로 검색" aria-label="운동시설 검색">
+<input id="home-q" type="search" value="{{ homeQ }}" sc-camel-on-input="{{ onHomeQ }}" sc-camel-on-change="{{ onHomeQ }}" placeholder="시설·주소 또는 무료 러닝 주차처럼 검색" aria-label="운동시설 검색">
 <button type="button" class="btn btn-t btn-sm" sc-camel-on-click="{{ homeSearch }}" style="height: 36px; flex-shrink: 0">검색</button>
 </div>
 <button type="button" class="card tap" sc-camel-on-click="{{ openRec }}" style="border: 0; text-align: left; padding: 16px; display: flex; align-items: center; gap: 14px">
@@ -432,7 +473,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{out
 <div style="display: flex; gap: 8px">
 <div class="searchbox" style="flex: 1; min-width: 0">
 <svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="#5B6470" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-<input type="search" value="{{ exQ }}" sc-camel-on-change="{{ onExQ }}" placeholder="지도에서 시설 검색" aria-label="지도에서 시설 검색">
+<input type="search" value="{{ exQ }}" sc-camel-on-change="{{ onExQ }}" placeholder="지도에서 시설 검색" aria-label="지도에서 시설 검색" sc-camel-on-key-down="{{ mainSearchEnter }}">
 </div>
 <button type="button" class="btn btn-s" sc-camel-on-click="{{ tabPlaces }}" style="flex-shrink: 0; padding: 0 14px">목록</button>
 </div>
@@ -445,7 +486,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{out
 </div>
 </div>
 <div class="mapwrap">
-<div class="mapbg" style="position: relative; width: min(100%, calc((100vh - 250px) * {{ map.arNum }})); max-width: 100%; aspect-ratio: {{ map.ar }}; margin: 0 auto; border-radius: 22px; overflow: hidden; border: 1px solid #DCE3E6">
+<div class="mapbg" style="position: relative; width: min(100%, calc((100vh - 250px) * {{ map.arNum }})); max-width: 100%; aspect-ratio: {{ map.ar }}; margin: 0 auto; border-radius: 22px; overflow: hidden; border: 1px solid #DCE3E6"><div id="v2-live-map" class="main-map-container" style="display: {{ mainLiveDisplay }}; visibility: {{ mainLiveVisibility }}"></div><sc-if value="{{ mainMiniMap }}">
 <sc-for list="{{ map.labels }}" as="l" hint-placeholder-count="3">
 <span style="position: absolute; left: {{ l.x }}%; top: {{ l.y }}%; transform: translate(-50%, -50%); font-size: 12px; font-weight: 700; color: #4E5A66; pointer-events: none; white-space: nowrap">{{ l.name }}</span>
 </sc-for>
@@ -455,9 +496,9 @@ input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{out
 <sc-if value="{{ map.empty }}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #5B6470">조건에 맞는 시설이 없어요</div>
 </sc-if>
-<span style="position: absolute; left: 12px; bottom: 10px; font-size: 11px; color: #5B6470; background: rgba(255,255,255,.85); border-radius: 8px; padding: 3px 8px">{{ map.shown }} · 카카오맵 연동 전 간이 지도</span>
+<span style="position: absolute; left: 12px; bottom: 10px; font-size: 11px; color: #5B6470; background: rgba(255,255,255,.85); border-radius: 8px; padding: 3px 8px">{{ map.shown }} · {{ mainMapMessage }}</span></sc-if>
 </div>
-<sc-if value="{{ hasMapSel }}" hint-placeholder-val="{{ false }}">
+<p class="main-map-status">{{ mainMapMessage }}</p><sc-if value="{{ mainCanRetryMap }}"><button type="button" class="btn btn-t btn-sm" sc-camel-on-click="{{ mainRetryMap }}">지도 다시 불러오기</button></sc-if><sc-if value="{{ mainCanResearch }}"><button type="button" class="btn btn-p btn-sm" sc-camel-on-click="{{ mainResearch }}">이 지역에서 다시 검색</button></sc-if><sc-if value="{{ hasMapSel }}" hint-placeholder-val="{{ false }}">
 <div class="card fade" style="padding: 14px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(21,25,30,.08)">
 <div style="display: flex; gap: 12px; align-items: center">
 <div class="thumb" style="width: 60px; height: 60px; background: {{ mapSel.tint }}"><img sc-camel-src="{{ mapSel.icon }}" alt="" style="width: 28px; height: 28px"></div>
@@ -590,7 +631,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{out
 <sc-if value="{{ subRec }}" hint-placeholder-val="{{ false }}">
 <sc-if value="{{ recCondStage }}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column; gap: 22px; max-width: 640px">
-<p class="sub">고른 조건과 내 관심 종목, 시설의 실제 운영시간·실내 여부를 함께 계산해요. 날씨·대기질은 API 연결 전이라 직접 골라요.</p>
+<p class="sub">고른 조건과 내 관심 종목, 시설의 실제 운영시간·실내 여부를 함께 계산해요. 서버의 종목·거리·편의시설 점수를 사용해요. 외부 API 활성화 전에는 날씨 점수를 제외해요.</p>
 <sc-for list="{{ condGroups }}" as="g" hint-placeholder-count="4">
 <div>
 <h2 class="h2" style="font-size: 16px; margin-bottom: 10px">{{ g.title }}</h2>
@@ -867,6 +908,8 @@ input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{out
 <button type="button" class="btn btn-s" style="flex: 1" sc-camel-on-click="{{ dt.showMap }}">지도에서 보기</button>
 <a href="{{ dt.mapUrl }}" target="_blank" rel="noopener" class="btn btn-s" style="flex: 1; text-decoration: none">카카오맵에서 열기</a>
 </div>
+<sc-if value="{{ mainHasDetailScore }}"><section class="main-score"><b>{{ mainDetailTotal }}</b><div class="main-score-parts"><sc-for list="{{ mainScoreParts }}" as="x"><div><span>{{ x.name }}</span><b>{{ x.value }}</b></div></sc-for></div><p class="small">{{ mainDetailReasons }}</p><p class="small">기준 시설의 점수예요. 날씨 미사용 시 나머지 항목을 100점으로 환산해요.</p></section></sc-if>
+<a href="{{ mainDirections }}" target="_blank" rel="noopener" class="btn btn-p">카카오맵 길찾기</a>
 <p class="small" style="margin: 0; line-height: 1.6">출처: 전북 공공체육시설·도시공원·공영주차장·공중화장실 공공데이터 (v1021 정제본). 확인되지 않은 항목은 '정보 없음'으로 표시해요.</p>
 </div>
 </div>
@@ -883,15 +926,15 @@ input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{out
 <div style="max-width: 760px; margin: 0 auto; padding: 14px 20px 120px; display: flex; flex-direction: column; gap: 16px">
 <button type="button" class="icon-btn" aria-label="뒤로" sc-camel-on-click="{{ closeRoute }}" style="background: #FFFFFF"><svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
 <div><p class="small" style="margin: 0 0 4px; color: #A93F1C; font-weight: 700">자전거 코스 · {{ rt.muni }} · {{ rt.km }}km</p><h1 class="h1">{{ rt.name }}</h1></div>
-<div class="mapbg" style="position: relative; width: 100%; aspect-ratio: {{ rt.ar }}; max-height: 46vh; border-radius: 22px; overflow: hidden; border: 1px solid #DCE3E6">
-<sc-for list="{{ rt.dots }}" as="m" hint-placeholder-count="6"><span style="position: absolute; left: {{ m.x }}%; top: {{ m.y }}%; transform: translate(-50%, -50%); width: 22px; height: 22px; border-radius: 999px; background: {{ m.c }}; color: #FFFFFF; border: 2px solid #FFFFFF; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{ m.n }}</span></sc-for>
+<div class="mapbg" style="position: relative; width: 100%; aspect-ratio: {{ rt.ar }}; max-height: 46vh; border-radius: 22px; overflow: hidden; border: 1px solid #DCE3E6"><div id="v2-route-map" class="main-map-container" style="display: {{ mainRouteDisplay }}; visibility: {{ mainRouteVisibility }}"></div><sc-if value="{{ mainMiniRoute }}"><svg class="main-route-line" sc-camel-view-box="0 0 100 100" preserveAspectRatio="none" aria-label="경유지를 순서대로 이은 선"><polyline points="{{ mainRouteLine }}" fill="none" stroke="#0F6E7E" stroke-width="0.7" vector-effect="non-scaling-stroke"></polyline></svg>
+<sc-for list="{{ rt.dots }}" as="m" hint-placeholder-count="6"><span style="position: absolute; left: {{ m.x }}%; top: {{ m.y }}%; transform: translate(-50%, -50%); width: 22px; height: 22px; border-radius: 999px; background: {{ m.c }}; color: #FFFFFF; border: 2px solid #FFFFFF; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{ m.n }}</span></sc-for></sc-if>
 </div>
 <div class="card" style="padding: 16px">
 <h2 class="h2" style="font-size: 16px; margin-bottom: 8px">경유지 {{ rt.count }}곳</h2>
 <sc-for list="{{ rt.points }}" as="p" hint-placeholder-count="5"><div style="display: flex; gap: 12px; align-items: center; padding: 6px 0"><span style="width: 26px; height: 26px; border-radius: 999px; background: {{ p.c }}; color: #FFFFFF; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{ p.n }}</span><span style="font-size: 14px">{{ p.name }}</span></div></sc-for>
 </div>
 <p class="small" style="margin: 0; line-height: 1.6">경유지 좌표만 있어 실제 도로를 따라 그린 경로는 아니에요. 운영시간·요금 정보는 데이터에 없어요.</p>
-<a href="{{ rt.mapUrl }}" target="_blank" rel="noopener" class="btn btn-s" style="text-decoration: none">출발지 카카오맵에서 열기</a>
+<button type="button" class="btn btn-t" sc-camel-on-click="{{ mainRouteMap }}">지도에서 경유지 보기</button><button type="button" class="btn btn-s" sc-camel-on-click="{{ mainRouteFav }}">{{ mainRouteFavLabel }}</button><a href="{{ mainDirections }}" target="_blank" rel="noopener" class="btn btn-p">출발지 길찾기</a><a href="{{ rt.mapUrl }}" target="_blank" rel="noopener" class="btn btn-s" style="text-decoration: none">출발지 카카오맵에서 열기</a>
 </div>
 <div class="detailbar"><button type="button" class="btn btn-p btn-block" sc-camel-on-click="{{ planRoute }}" style="height: 52px">이 코스로 개인 라이딩 일정 잡기</button></div>
 </div>
@@ -1195,6 +1238,159 @@ class Component extends DCLogic {
     try{await this.mutateActivity('/schedules/'+id,null,'DELETE');this.say('일정을 삭제했어요');}
     catch(e){this.say(e.message);}
   }
+  initMainFeatures() {
+    this.setState({mainFilters:V2MainLogic.defaults(),mainBase:null,mainBounds:null,mainMoved:false,mainSheet:'',mainMapReady:false,mainRouteReady:false,mainMapError:'',mainParsed:'',mainWeather:{},mainConfig:{external_apis_enabled:false},mainRec:{items:[],loading:true},mainLocationQuery:''});
+    fetch('/api/config').then(r=>{if(!r.ok)throw new Error();return r.json();}).then(c=>this.setState({mainConfig:c})).catch(()=>this.setState({mainMapError:'지도 설정을 불러오지 못했어요.'}));
+  }
+  componentDidUpdate() {
+    if(!this.state.ready || !this.state.me){this.disposeMainMaps();return;}
+    if(this._mainUser!==this.state.me){
+      this._mainUser=this.state.me;let saved=null;
+      try{saved=JSON.parse(sessionStorage.getItem('v2.main.base.'+this.state.me) || 'null');}catch(e){}
+      if(saved && !(Number.isFinite(saved.lat) && Number.isFinite(saved.lng) && Math.abs(saved.lat)<=90 && Math.abs(saved.lng)<=180 && typeof saved.label==='string'))saved=null;
+      if(JSON.stringify(saved)!==JSON.stringify(this.state.mainBase || null)){this.setState({mainBase:saved});return;}
+    }
+    const center=this.center() || [35.8203,127.1088],f=this.state.mainFilters || V2MainLogic.defaults();
+    const key=JSON.stringify([center[0],center[1],f.mode,this.state.cond.slot]);
+    if(this._mainRequestKey!==key){this._mainRequestKey=key;this.loadMainServices(key);}
+    this.syncMainMaps();
+  }
+  disposeMainMaps() {
+    for(const key of ['_mainMap','_routeMap'])if(this[key]){this[key].destroy();this[key]=null;}
+  }
+  mainAt(slot) {
+    if(!slot || slot==='now')return '';
+    const d=this.slotDate(slot);return this.ymd(d)+'T'+String(d.getHours()).padStart(2,'0')+':00:00+09:00';
+  }
+  async mainGet(path,params) {
+    const q=new URLSearchParams();Object.entries(params || {}).forEach(([k,v])=>{if(v!=='' && v!=null)q.set(k,v);});
+    const res=await fetch(path+'?'+q,{cache:'no-store'}),body=await res.json();if(!res.ok)throw new Error(body.error?.message || '서버 조회에 실패했어요.');return body;
+  }
+  async loadMainServices(key) {
+    const me=this.state.me,c=this.center(),mode=(this.state.mainFilters || {}).mode || 'WALK';
+    this.setState({mainRec:Object.assign({},this.state.mainRec,{loading:true,error:''})});
+    const slots=['now','evening','tmrAM'];
+    const params={lat:c[0],lng:c[1],mode,at:this.mainAt(this.state.cond.slot),limit:5000};
+    const weatherPromise=Promise.all(slots.map(slot=>this.mainGet('/api/weather',{lat:c[0],lng:c[1],at:this.mainAt(slot)}).catch(()=>({available:false,reason:'FETCH_FAILED'}))));
+    try{
+      const data=await this.mainGet('/api/recommendations',params);
+      if(this._mainRequestKey===key && this.state.me===me)this.setState({mainRec:Object.assign({},data,{loading:false})});
+    }catch(e){if(this._mainRequestKey===key && this.state.me===me)this.setState({mainRec:{items:[],loading:false,error:e.message}});}
+    const forecast=await weatherPromise;
+    if(this._mainRequestKey===key && this.state.me===me)this.setState({mainWeather:Object.fromEntries(slots.map((s,i)=>[s,forecast[i]]))});
+  }
+  mainFilter(patch) {
+    this.setState({mainFilters:Object.assign(V2MainLogic.defaults(),this.state.mainFilters,patch),mainParsed:'',ex:Object.assign({},this.state.ex,{limit:20,sel:''})});
+  }
+  resetMainFilters() {
+    this.setState({mainFilters:V2MainLogic.defaults(),mainBounds:null,mainMoved:false,mainParsed:'',ex:Object.assign({},this.state.ex,{q:'',sport:'',io:'all',all:false,sel:'',limit:20})});
+  }
+  matchesMain(s) {
+    return V2MainLogic.matches(s,this.state.mainFilters,this.state.ex,this.center(),this.state.tab==='map'?this.state.mainBounds:null);
+  }
+  setMainBase(base) {
+    try{const key='v2.main.base.'+this.state.me;if(base)sessionStorage.setItem(key,JSON.stringify(base));else sessionStorage.removeItem(key);}catch(e){}
+    this.setState({mainBase:base,mainBounds:null,mainMoved:false});
+  }
+  clearMainSessionBase() {
+    try{sessionStorage.removeItem('v2.main.base.'+this.state.me);}catch(e){}
+    this._mainUser='';
+  }
+  async askMainLocation() {
+    if(!navigator.geolocation){this.say('현재 위치를 지원하지 않아 지역 중심을 사용해요.');return;}
+    const me=this.state.me;this.say('현재 위치를 확인하고 있어요');
+    navigator.geolocation.getCurrentPosition(pos=>{
+      if(this.state.me!==me)return;
+      this.setMainBase({lat:pos.coords.latitude,lng:pos.coords.longitude,label:'현재 위치',gps:true});
+      this.setState({mainSheet:'',prefs:Object.assign({},this.state.prefs,{region:'전북 전체'})});
+      this.say('현재 위치를 기준으로 조회했어요');
+    },()=>this.say('위치를 가져오지 못했어요. 지역 또는 시설을 기준 위치로 선택해 주세요.'),{enableHighAccuracy:true,timeout:8000,maximumAge:60000});
+  }
+  searchMain(text,keepMap) {
+    const q=String(text || '').trim(),parsed=V2MainLogic.parse(q,this.D.name,this.D.munis);
+    const prefs=Object.assign({},this.state.prefs);if(parsed.muni)prefs.region=parsed.muni;
+    const f=parsed.natural?parsed.filters:(this.state.mainFilters || V2MainLogic.defaults());
+    const ex=Object.assign({},this.state.ex,{q:parsed.query,sport:parsed.sport || '',io:parsed.io,sel:'',limit:20});
+    const labels=[parsed.sport?this.D.name[parsed.sport]:'전체 종목',parsed.filters.fee==='FREE'?'무료':'',parsed.filters.parking?'주차':'',parsed.filters.toilet?'화장실':'',parsed.io==='in'?'실내':'',parsed.muni,parsed.filters.maxDist<30?parsed.filters.maxDist+'km 이내':''].filter(Boolean);
+    this.setState({prefs,mainFilters:f,mainBounds:null,mainMoved:false,mainParsed:parsed.natural?labels.join(' · '):'',cond:Object.assign({},this.state.cond,{slot:parsed.natural?parsed.slot:this.state.cond.slot}),tab:keepMap?'map':'places',sub:'',ex,detail:'',route:'',group:'',sheet:''});
+  }
+  mainCandidates(s,code) {
+    if(this.state.mainRec?.loading || this.state.mainRec?.error)return [];
+    const f=this.state.mainFilters || V2MainLogic.defaults(),ex=this.state.ex;
+    return (this.state.mainRec?.items || []).filter(it=>{
+      const id=it.kind==='ROUTE'?'R'+it.route_id:this.D.facSite[it.place_id];
+      if(id!==s.id || (code && it.sport_code!==code))return false;
+      return (f.fee==='ALL' || it.fee_type===f.fee) && (ex.io!=='in' || it.is_indoor) && (ex.io!=='out' || !it.is_indoor);
+    });
+  }
+  async syncMainMaps() {
+    const cfg=this.state.mainConfig || {};if(!cfg.external_apis_enabled || !cfg.kakao_js_key)return;
+    if(!this._mainLoadingNodes)this._mainLoadingNodes=new WeakSet();
+    if(!this._mainFailedNodes)this._mainFailedNodes=new WeakSet();
+    const el=document.getElementById('v2-live-map'),routeEl=document.getElementById('v2-route-map');
+    if(!el && this._mainMap){this._mainMap.destroy();this._mainMap=null;}
+    if(!routeEl && this._routeMap){this._routeMap.destroy();this._routeMap=null;}
+    for(const [node,key,ready] of [[el,'_mainMap','mainMapReady'],[routeEl,'_routeMap','mainRouteReady']]){
+      if(!node || this._mainLoadingNodes.has(node) || this._mainFailedNodes.has(node))continue;
+      if(!this[key] || this[key].el!==node){
+        this._mainLoadingNodes.add(node);
+        try{await V2MapAdapter.loadSdk(cfg.kakao_js_key);if(!node.isConnected)return;this[key]?.destroy();this[key]=new V2MapAdapter.Controller(node,{center:this.center()});this.setState({[ready]:true,mainMapError:''});}
+        catch(e){this._mainFailedNodes.add(node);this.setState({mainMapError:e.message,[ready]:false});}
+        finally{this._mainLoadingNodes.delete(node);}
+      }
+      if(!this[key])continue;
+      const route=key==='_routeMap'?this.D.byId[this.state.route]:this.D.byId[this.state.mainRoute];
+      const center=this.center(),items=key==='_routeMap'?[]:(this._mainVisibleSites || []);
+      const signature=JSON.stringify([items.map(s=>s.id),this.state.ex.sel,route?.id,center]);
+      if(this[key].signature===signature)continue;this[key].signature=signature;
+      this[key].update(items,{center,baseLabel:this.state.mainBase?.label || this.state.prefs.region+' 중심',selected:key==='_routeMap'?'':this.state.ex.sel,route:route?.points,
+        fitKey:JSON.stringify([this.state.prefs.region,center,route?.id]),select:id=>{const s=this.D.byId[id];if(s?.isRoute)this.showOnMap(id);else this.setEx({sel:id});},moved:()=>this.setState({mainMoved:true})});
+    }
+  }
+  renderVals() {
+    const V=this.renderBaseVals(),st=this.state,f=st.mainFilters || V2MainLogic.defaults(),base=st.mainBase,center=this.center();
+    V.showMainTools=V.showMain && (V.isHome || V.isMap || V.isPlaces || V.subRec);
+    V.mainBaseLabel=base?base.label:(st.prefs.region==='전북 전체'?'전북특별자치도청':st.prefs.region+' 중심');
+    V.mainFilterLabel='필터'+((f.fee!=='ALL')+f.parking+f.toilet+(f.maxDist<30)+(f.mode!=='WALK')?' · '+((f.fee!=='ALL')+f.parking+f.toilet+(f.maxDist<30)+(f.mode!=='WALK')):'');
+    V.mainParsed=st.mainParsed || '';V.hasMainParsed=!!V.mainParsed;V.mainLoading=!!st.mainRec?.loading;V.mainError=st.mainRec?.error || '';V.hasMainError=!!V.mainError;
+    V.mainOpenFilters=()=>this.setState({mainSheet:'filters'});V.mainOpenLocation=()=>this.setState({mainSheet:'location',mainLocationQuery:''});V.mainOpenWeather=()=>this.setState({mainSheet:'weather'});V.mainClose=()=>this.setState({mainSheet:''});
+    V.mainHasSheet=!!st.mainSheet;V.mainIsFilter=st.mainSheet==='filters';V.mainIsLocation=st.mainSheet==='location';V.mainIsWeather=st.mainSheet==='weather';
+    V.mainTitle={filters:'검색 필터',location:'기준 위치',weather:'날씨 예보'}[st.mainSheet] || '';
+    V.mainReset=()=>this.resetMainFilters();V.mainApply=()=>this.setState({mainSheet:''});V.mainLocate=()=>this.askMainLocation();
+    const options=(list,current,pick)=>list.map(([id,name])=>({name,cls:id===current?'on':'',pressed:id===current?'true':'false',pick:()=>pick(id)}));
+    V.mainFees=options([['ALL','전체'],['FREE','무료'],['PAID','유료']],f.fee,fee=>this.mainFilter({fee}));
+    V.mainModes=options([['WALK','도보'],['BIKE','자전거'],['CAR','자동차']],f.mode,mode=>this.mainFilter({mode}));
+    V.mainNeeds=[{name:'주차장',cls:f.parking?'on':'',pick:()=>this.mainFilter({parking:!f.parking})},{name:'화장실',cls:f.toilet?'on':'',pick:()=>this.mainFilter({toilet:!f.toilet})}];
+    V.mainDistance=f.maxDist;V.mainDistanceLabel=f.maxDist<30?f.maxDist+'km 이내':'제한 없음';V.mainDistanceChange=e=>this.mainFilter({maxDist:Number(e.target.value)});
+    V.mainIOS=options([['all','전체'],['in','실내'],['out','실외']],st.ex.io,io=>this.setEx({io,sel:''}));
+    V.mainLocationQuery=st.mainLocationQuery || '';V.mainLocationInput=e=>this.setState({mainLocationQuery:e.target.value});
+    const query=V.mainLocationQuery.trim().toLowerCase();
+    V.mainLocationResults=this.D.sites.filter(s=>!query || s.search.includes(query)).slice(0,8).map(s=>({name:s.name,address:s.road || s.parcel,pick:()=>{this.setMainBase({lat:s.lat,lng:s.lng,label:s.name,gps:false});this.setState({mainSheet:'',prefs:Object.assign({},st.prefs,{region:s.muni})});}}));
+    V.mainResetLocation=()=>{this.setMainBase(null);this.setState({mainSheet:''});};
+    V.mainSearchEnter=e=>{if(e.key==='Enter' && !e.isComposing){e.preventDefault();this.searchMain(st.ex.q,st.tab==='map');}};
+    V.mainMapReady=!!(st.mainMapReady && this._mainMap?.el.isConnected);V.mainMiniMap=!V.mainMapReady;V.mainRouteReady=!!(st.mainRouteReady && this._routeMap?.el.isConnected);V.mainMiniRoute=!V.mainRouteReady;
+    V.mainLiveDisplay=(st.mainConfig || {}).external_apis_enabled?'block':'none';V.mainRouteDisplay=V.mainLiveDisplay;
+    V.mainLiveVisibility=V.mainMapReady?'visible':'hidden';V.mainRouteVisibility=V.mainRouteReady?'visible':'hidden';
+    V.mainMapMessage=st.mainMapError || (V.mainMapReady?'카카오맵 · 시설 위치':((st.mainConfig || {}).external_apis_enabled?'지도 준비 중':'지도 API 연결 대기 · 좌표 지도'));
+    V.mainCanRetryMap=!!st.mainMapError;V.mainRetryMap=()=>{this._mainFailedNodes=new WeakSet();V2MapAdapter.reset();this.setState({mainMapError:''});this.syncMainMaps();};
+    V.mainResearch=()=>{if(this._mainMap)this.setState({mainBounds:this._mainMap.bounds(),mainMoved:false,ex:Object.assign({},st.ex,{sel:'',limit:20})});};V.mainCanResearch=!!(st.mainMapReady && st.mainMoved);
+    V.mainRetry=()=>{this._mainRequestKey='';this.forceUpdate();};
+    const weatherLabels={NO_API_KEY:'날씨 키 미설정',DISABLED:'외부 API 연결 대기',OUT_OF_RANGE:'예보 범위 밖',FETCH_FAILED:'예보를 가져오지 못했어요'};
+    V.mainWeatherNote=(st.mainConfig || {}).external_apis_enabled?'기상청 예보를 사용해요. 조회 실패나 예보 범위 밖인 경우 날씨 점수를 제외합니다.':'외부 API는 현재 연결 대기 상태예요. API 활성화 후 기상청 예보를 표시하며, 조회 실패 시 날씨 점수를 제외합니다.';
+    V.mainWeatherCards=['now','evening','tmrAM'].map(slot=>{const w=st.mainWeather?.[slot],label=this.label(this.K().SLOT,slot);return {label,available:!!w?.available,text:w?.available?Math.round(w.temp_c)+'° · '+(w.precip_type==='없음'?w.sky:w.precip_type):(weatherLabels[w?.reason] || '예보 준비 중'),detail:w?.available?'강수 '+w.pop+'% · 바람 '+w.wind_ms+'m/s · '+w.issued_at.slice(11,13)+'시 발표':'날씨 없이 거리·종목·편의시설 점수로 추천해요',pick:()=>this.setState({cond:Object.assign({},st.cond,{slot}),mainSheet:''})};});
+    const weather=st.mainWeather?.[st.cond.slot] || st.mainWeather?.now;V.mainWeatherLabel=weather?.available?Math.round(weather.temp_c)+'° '+(weather.sky || ''):'날씨 · API 대기';
+    V.recTeaser='관심 종목 · '+this.label(this.K().SLOT,st.cond.slot)+' · 서버 점수 기준';
+    V.recCondLine=V.mainBaseLabel+' · '+this.label(this.K().SLOT,st.cond.slot)+' · '+({WALK:'도보',BIKE:'자전거',CAR:'자동차'}[f.mode])+' · '+(st.mainRec?.weather_used?'날씨 반영':'날씨 점수 제외');
+    V.runRec=()=>this.setState({recStage:'result'});V.noRecs=!V.mainLoading && !V.mainError && !V.recs.length;
+    const selected=this.D.byId[st.detail] || this.D.byId[st.route],best=selected?this.mainCandidates(selected)[0]:null;
+    V.mainHasDetailScore=!!best;V.mainDetailTotal=best?'서버 추천 점수 '+best.score.total+'점':'';
+    V.mainScoreParts=best?[['종목 적합성','sport'],['거리·접근성','distance'],['편의시설','amenity'],['날씨','weather']].map(([name,k])=>({name,value:best.score[k]==null?'제외':best.score[k]+' / '+(st.mainRec.score_weights || {})[k]})):[];
+    V.mainDetailReasons=best?best.reasons.join(' · '):'';V.mainDirections=selected?V2MainLogic.directions(selected,base):'#';V.mainHasSelected=!!selected;
+    V.mainRouteMap=()=>{if(st.route)this.showOnMap(st.route);};V.mainRouteFav=()=>{if(st.route)this.toggleFav(st.route);};V.mainRouteFavLabel=st.favs.includes(st.route)?'즐겨찾기 해제':'즐겨찾기';
+    if(V.hasDetail && V.dt.quick)V.dt.quick=V.dt.quick.map(row=>row.k==='거리'?{k:'거리·이동',v:V.mainBaseLabel+'에서 '+this.fmtDist(this.km(center[0],center[1],selected.lat,selected.lng))+(best?' · 약 '+best.travel_min_est+'분':''),c:'#15191E'}:row);
+    if(V.hasRoute){const route=this.D.byId[st.route],coords={};route.points.forEach(pt=>{if(!coords[pt[1]+','+pt[2]])coords[pt[1]+','+pt[2]]=null;});const unique=Object.keys(coords),fake=unique.map((key,i)=>({lat:Number(key.split(',')[0]),lng:Number(key.split(',')[1]),id:'x'+i,name:'',muni:''}));const map=this.mapVM(fake,'');unique.forEach((key,i)=>coords[key]=map.markers[i]);V.mainRouteLine=route.points.map(pt=>coords[pt[1]+','+pt[2]].x+','+coords[pt[1]+','+pt[2]].y).join(' ');}
+    return V;
+  }
   K() {
     if (this._k) return this._k;
     var IC = {
@@ -1270,7 +1466,7 @@ class Component extends DCLogic {
       ['prefs','cond','favs'].forEach(function(k){if(raw[k]!=null)patch[k]=raw[k];});
       if((raw.groups || raw.schedules) && !window.localStorage.getItem(this.K().KEY+'-before-db-activity')) window.localStorage.setItem(this.K().KEY+'-before-db-activity',text);
     } catch(e) {}
-    this.setState(patch);this.load();
+    this.initMainFeatures();this.setState(patch);this.load();
     this.callAuth('/me').then(function(r){self.applyMember(r.user);}).catch(function(e){if(e.status!==401)self.setAuth({err:e.message});});
     this._activityTimer=setInterval(function(){if(self.state.me && self.state.ready && !document.hidden && !self._activityBusy)self.refreshActivity(true).catch(function(){});},15000);
     this._onActivityFocus=function(){if(self.state.me && !self._activityBusy)self.refreshActivity(true).catch(function(){});};
@@ -1279,7 +1475,7 @@ class Component extends DCLogic {
 
   componentWillUnmount() {
     if(this._tt)clearTimeout(this._tt);
-    clearInterval(this._activityTimer);
+    clearInterval(this._activityTimer);this.disposeMainMaps();
     window.removeEventListener('focus',this._onActivityFocus);
   }
 
@@ -1366,7 +1562,7 @@ class Component extends DCLogic {
 
   async logout() {
     try{
-      await this.callAuth('/logout',{});this._pendingSignup=null;this.setSession();this._activityVersion=(this._activityVersion || 0)+1;
+      await this.callAuth('/logout',{});this.clearMainSessionBase();this._pendingSignup=null;this.setSession();this._activityVersion=(this._activityVersion || 0)+1;
       this.setState({me:'',accounts:[],groups:[],schedules:[],tab:'home',sub:'',detail:'',route:'',group:'',gform:null,form:null,sheet:'',codeOk:{},auth:{view:'login',loginId:'',pw:'',pw2:'',nick:'',remember:true,err:'',likes:[],fromSignup:false}});
     }catch(e){this.say(e.message);}
   }
@@ -1404,7 +1600,7 @@ class Component extends DCLogic {
       (munis[s.muni] = munis[s.muni] || []).push(s);
       byId[s.id] = s;
     });
-    d.routes.forEach(function (r) { r.isRoute = true; byId[r.id] = r; });
+    d.routes.forEach(function (r) { r.isRoute=true;r.lat=r.points[0][1];r.lng=r.points[0][2];r.codes=['CYCLING'];r.ci={CYCLING:[]};r.indoor=false;r.outdoor=true;r.feeKey='FREE';r.icon=K.IC.bike;r.tint=K.TINT.bike;r.kind='bike';r.kindLabel='자전거 추천코스';r.facs=[];r.search=(r.name+' '+r.muni+' 자전거').toLowerCase();byId[r.id]=r; });
     var centers = {};
     Object.keys(munis).forEach(function (m) {
       var a = munis[m];
@@ -1461,17 +1657,21 @@ class Component extends DCLogic {
   fmtDist(k) { return k < 1 ? Math.round(k * 1000) + 'm' : (k < 10 ? k.toFixed(1) : String(Math.round(k))) + 'km'; }
   fmtNum(s) { return String(s).replace(/\d+/g, function (n) { return Number(n).toLocaleString('ko-KR'); }); }
   label(list, k) { for (var i = 0; i < list.length; i++) if (list[i][0] === k) return list[i][1]; return ''; }
-  center() { return this.D.centers[this.state.prefs.region] || null; }
+  center() {
+    const b=this.state.mainBase;return b?[b.lat,b.lng]:(this.D.centers[this.state.prefs.region] || [35.8203,127.1088]);
+  }
+
   regionSites() { var r = this.state.prefs.region; return r === '전북 전체' ? this.D.sites : this.D.sites.filter(function (s) { return s.muni === r; }); }
   user(id) { var u = this.account(id); return u ? [u.id, u.nickname, u.color] : [id, '알 수 없음', '#5B6470']; }
 
   slotDate(slot) {
-    var n = new Date(), d = new Date(n.getTime());
-    if (slot === 'evening') { d.setHours(19, 0, 0, 0); return d; }
-    if (slot === 'tmrAM') { d.setDate(d.getDate() + 1); d.setHours(7, 0, 0, 0); return d; }
-    if (slot === 'weekend') { var add = (6 - d.getDay() + 7) % 7; d.setDate(d.getDate() + add); d.setHours(10, 0, 0, 0); return d; }
-    return n;
+    const d=new Date();
+    if(slot==='evening'){d.setHours(19,0,0,0);if(d<=new Date())d.setDate(d.getDate()+1);}
+    else if(slot==='tmrAM'){d.setDate(d.getDate()+1);d.setHours(7,0,0,0);}
+    else if(slot==='weekend'){const add=(6-d.getDay()+7)%7;d.setDate(d.getDate()+add);d.setHours(10,0,0,0);if(d<=new Date())d.setDate(d.getDate()+7);}
+    return d;
   }
+
   closedOn(txt, day) {
     if (!txt || txt === '연중무휴' || txt === '없음') return false;
     var nm = '일월화수목금토'.charAt(day);
@@ -1602,101 +1802,45 @@ class Component extends DCLogic {
   }
 
   recommend() {
-    var self = this, D = this.D, K = this.K(), st = this.state, c = st.cond;
-    var p = Object.assign({}, st.prefs, { likes: this.myLikes() });
-    var sites = this.regionSites(), dt = this.slotDate(c.slot), cen = this.center();
-    var rainy = c.weather === 'rain' || c.weather === 'snow';
-    var badAir = c.air === 'bad' || c.air === 'verybad';
-    var badOut = rainy || badAir;
-    var slotL = this.label(K.SLOT, c.slot), wL = this.label(K.W, c.weather), aL = this.label(K.AIR, c.air);
-    var per = {};
-    sites.forEach(function (s) {
-      s.codes.forEach(function (code) {
-        var hasIn = s.ci[code].some(function (x) { return x.fac.indoor === 'Y'; });
-        var P = per[code] = per[code] || { usable: [] };
-        var o = self.siteOpen(s, code, dt);
-        if (o === false) return;
-        if (badOut && !hasIn) return;
-        P.usable.push({ s: s, o: o, hasIn: hasIn, dist: cen ? self.km(cen[0], cen[1], s.lat, s.lng) : null });
-      });
-    });
-    var iv = { low: 1, mid: 2, high: 3 }[p.intensity];
-    var out = [];
-    Object.keys(per).forEach(function (code) {
-      var P = per[code], m = K.META[code];
-      if (!m || !P.usable.length) return;
-      var n = P.usable.length, inN = P.usable.filter(function (u) { return u.hasIn; }).length, outN = n - inN;
-      var sc = 50, why = [];
-      var liked = p.likes.indexOf(code) >= 0;
-      if (liked) { sc += 24; why.push('관심 종목'); }
-      if (badOut) { sc += 10; why.push(rainy ? wL + ' 와도 실내 ' + inN + '곳' : '대기질 ' + aL + ' · 실내 ' + inN + '곳'); }
-      else if ((c.weather === 'clear' || c.weather === 'cloudy') && c.air !== 'bad' && outN > 0 && m[3] !== 'in') { sc += 8; why.push('야외 운동하기 좋은 날'); }
-      if (c.weather === 'hot') {
-        if (code === 'SWIMMING') { sc += 14; why.push('더운 날엔 물속으로'); }
-        else if (inN > 0) { sc += 6; why.push('더위 피해 실내에서'); }
-        else sc -= (c.slot === 'now' ? 14 : 6);
-      }
-      if (c.weather === 'cold') { if (inN > 0) { sc += 8; why.push('추운 날엔 실내에서'); } else sc -= 10; }
-      if (p.withWho === 'solo') { if (m[1] === 'solo') { sc += 8; why.push('혼자서도 바로 가능'); } else if (m[1] === 'team') sc -= 8; }
-      if (p.withWho === 'group') { if (m[1] !== 'solo') { sc += 8; why.push('함께 하기 좋은 운동'); } else sc -= 3; }
-      if (iv) { var df = Math.abs(m[2] - iv); if (df === 0) { sc += 7; why.push(['', '가볍게 즐기기 좋아요', '적당한 강도', '땀 흘리기 좋은 강도'][iv]); } else if (df === 2) sc -= 7; }
-      if (p.setting === 'indoor' && inN > 0) { sc += 5; if (!badOut) why.push('실내 시설 ' + inN + '곳'); }
-      if (p.setting === 'outdoor' && outN > 0) sc += 5;
-      if (c.mins === 30) { if (m[1] === 'solo') { sc += 5; why.push('짧은 시간에도 OK'); } else if (m[1] === 'team') sc -= 6; }
-      if (c.mins === 90 && m[1] === 'team') sc += 4;
-      sc += Math.min(10, Math.round(Math.log(1 + n) / Math.LN2 * 3));
-      var places = P.usable.slice().sort(function (a, b) {
-        var oa = a.o === true ? 0 : 1, ob = b.o === true ? 0 : 1;
-        if (oa !== ob) return oa - ob;
-        if (a.dist != null && b.dist != null) return a.dist - b.dist;
-        return a.s.name.localeCompare(b.s.name, 'ko');
-      });
-      var unknown = P.usable.filter(function (u) { return u.o === null; }).length;
-      out.push({ code: code, score: sc, liked: liked, why: why, n: n, unknown: unknown, places: places, m: m });
-    });
-    out.sort(function (a, b) { return b.score - a.score; });
-    var top = out.slice(0, 3);
-    if (p.likes.length && out.length > 3) {
-      var picked = out.slice(0, 2);
-      var nov = out.slice(2).filter(function (r) { return !r.liked; })[0];
-      if (nov && picked.every(function (r) { return r.liked; })) { nov.novel = true; top = picked.concat([nov]); }
+    const data=this.state.mainRec;if(!data || data.loading || data.error)return [];
+    const pools={},K=this.K(),D=this.D,p=this.state.prefs,likes=this.myLikes();
+    for(const it of data.items || []){
+      const id=it.kind==='ROUTE'?'R'+it.route_id:D.facSite[it.place_id],s=D.byId[id];if(!s || !this.matchesMain(s))continue;
+      if(p.region!=='전북 전체' && s.muni!==p.region)continue;
+      if(it.open_status==='CLOSED')continue;
+      if(p.setting==='indoor' && !it.is_indoor)continue;if(p.setting==='outdoor' && it.is_indoor)continue;
+      const code=it.sport_code;if(!K.META[code])continue;
+      const list=pools[code] || (pools[code]=[]);if(!list.some(x=>x.s.id===id))list.push({s,it});
     }
-    var now = new Date();
-    var openBySport = {};
-    (st.groups || []).forEach(function (g) { if (self.visible(g, st.me) && self.gStatus(g, now) === 'RECRUITING') openBySport[g.sport] = (openBySport[g.sport] || 0) + 1; });
-    return top.map(function (r, i) {
-      var why = r.why.slice();
-      if (r.novel) why.unshift('새롭게 도전해 보기');
-      why = why.slice(0, 3);
-      why.push(slotL + ' 이용 가능 ' + r.n + '곳');
-      var socialL = { solo: '혼자', pair: '2인 이상', team: '여럿이' }[r.m[1]], intL = ['', '가벼운 강도', '중간 강도', '높은 강도'][r.m[2]];
-      var gN = openBySport[r.code] || 0;
-      return {
-        code: r.code, name: D.name[r.code], icon: K.IC[r.m[0]], tint: K.TINT[r.m[0]],
-        rankLabel: r.novel ? '새로운 시도' : (i + 1) + '순위 추천', rankC: r.novel ? '#A93F1C' : '#0F6E7E',
-        meta: socialL + ' · ' + intL + (r.unknown ? ' · 운영시간 미확인 ' + r.unknown + '곳 포함' : ''),
-        why: why, whyText: why.join(' · '), count: r.n,
-        groupsLabel: gN ? '모집 중 모임 ' + gN : '모임 찾기',
-        places: r.places.slice(0, 2).map(function (u) {
-          var ot = self.openTxt(u.o, slotL === '지금' ? '' : slotL + ' ');
-          return { name: u.s.name, open: ot[0], openColor: ot[1], go: function () { self.openDetail(u.s.id); } };
-        }),
-        more: function () { self.goPlaces(r.code); },
-        groups: function () { self.goGroups(r.code); }
-      };
+    const groups=Object.entries(pools).map(([code,items])=>{
+      const meta=K.META[code],liked=likes.includes(code),social=p.withWho==='group' && meta[1]!=='solo' || p.withWho==='solo' && meta[1]==='solo';
+      const intensity={low:1,mid:2,high:3}[p.intensity];
+      const intensityBonus=intensity && intensity===meta[2]?2:0;
+      const durationBonus=this.state.cond.mins===30 && meta[1]==='solo' || this.state.cond.mins===90 && meta[1]==='team'?2:0;
+      return {code,items,liked,rank:items[0].it.score.total+(liked?8:0)+(social?3:0)+intensityBonus+durationBonus};
+    }).sort((a,b)=>b.rank-a.rank);
+    return groups.slice(0,3).map((g,i)=>{
+      const it=g.items[0].it,code=g.code,m=K.META[code],gn=(this.state.groups || []).filter(x=>x.sport===code && this.visible(x,this.state.me) && this.gStatus(x,new Date())==='RECRUITING').length;
+      return {code,name:D.name[code],icon:K.IC[m[0]],tint:K.TINT[m[0]],rankLabel:(i+1)+'순위 추천 · 서버 '+it.score.total+'점',rankC:'#0F6E7E',
+        meta:(g.liked?'관심 종목 · ':'')+((this.state.mainFilters || {}).mode==='CAR'?'자동차':(this.state.mainFilters || {}).mode==='BIKE'?'자전거':'도보')+' 이동 기준',
+        whyText:it.reasons.join(' · ')+(data.weather_used?'':' · 날씨 점수 제외'),count:g.items.length,groupsLabel:gn?'모집 중 모임 '+gn:'모임 찾기',
+        places:g.items.slice(0,2).map(x=>({name:x.s.name,open:x.it.open_status==='OPEN'?'운영 중':x.it.open_status==='CLOSED'?'운영시간 아님':'운영시간 확인 필요',openColor:x.it.open_status==='OPEN'?'#1F7A4D':'#7C8691',go:()=>this.openDetail(x.s.id)})),
+        more:()=>this.goPlaces(code),groups:()=>this.goGroups(code)};
     });
   }
 
-  // ---------- navigation ----------
   openDetail(id) { var s = this.D.byId[id]; if (!s) return; if (s.isRoute) this.setState({ route: id, sheet: '', group: '' }); else this.setState({ detail: id, sheet: '', group: '' }); }
-  goPlaces(code, q) { var ex = Object.assign({}, this.state.ex, { sport: code || '', limit: 20, sel: '', q: q || '' }); this.setState({ tab: 'places', sub: '', ex: ex, detail: '', route: '', group: '', sheet: '' }); }
-  goGroups(code) { this.setState({ tab: 'groups', sub: '', gSeg: 'all', gfl: Object.assign({}, this.state.gfl, { sport: code || '' }), detail: '', route: '', group: '', sheet: '' }); }
-  showOnMap(siteId) {
-    var s = this.D.byId[siteId]; if (!s) return;
-    var prefs = this.state.prefs.region === '전북 전체' || this.state.prefs.region === s.muni ? this.state.prefs : Object.assign({}, this.state.prefs, { region: s.muni });
-    this.save({ prefs: prefs, tab: 'map', sub: '', detail: '', route: '', group: '',
-      ex: Object.assign({}, this.state.ex, { q: '', sport: '', io: 'all', all: true, sel: siteId, limit: 20 }) });
+  goPlaces(code,q) {
+    if(q){this.searchMain(q,false);return;}
+    this.setState({tab:'places',sub:'',detail:'',route:'',group:'',sheet:'',mainParsed:'',ex:Object.assign({},this.state.ex,{sport:code || '',q:'',limit:20,sel:''})});
   }
+
+  goGroups(code) { this.setState({ tab: 'groups', sub: '', gSeg: 'all', gfl: Object.assign({}, this.state.gfl, { sport: code || '' }), detail: '', route: '', group: '', sheet: '' }); }
+  showOnMap(id) {
+    const s=this.D.byId[id];if(!s)return;
+    this.setState({tab:'map',sub:'',detail:'',route:'',group:'',mainBounds:null,mainMoved:false,mainRoute:s.isRoute?id:'',mainFilters:Object.assign(V2MainLogic.defaults(),{mode:(this.state.mainFilters || {}).mode || 'WALK'}),prefs:Object.assign({},this.state.prefs,{region:s.muni}),ex:Object.assign({},this.state.ex,{q:'',sport:s.isRoute?'CYCLING':'',io:'all',all:true,sel:id,limit:20})});
+  }
+
   setEx(patch) { this.setState({ ex: Object.assign({}, this.state.ex, patch, patch.limit ? {} : { limit: 20 }) }); }
   openForm(pre) {
     pre = pre || {};
@@ -1747,16 +1891,14 @@ class Component extends DCLogic {
     return { markers: markers, labels: labels, ar: ar.toFixed(3) + ' / 1', arNum: ar.toFixed(3), empty: false, shown: (sites.length > 400 ? '400곳 표시' : pts.length + '곳') };
   }
 
-  siteCard(s, cen, gCount) {
-    var self = this, favs = this.state.favs;
-    var dist = cen ? this.km(cen[0], cen[1], s.lat, s.lng) : null, gn = (gCount && gCount[s.id]) || 0, fav = favs.indexOf(s.id) >= 0;
-    return { id: s.id, name: s.name, kind: s.kindLabel, muni: s.muni, icon: s.icon, tint: s.tint,
-      sports: s.codes.length ? s.codes.slice(0, 3).map(function (c) { return self.D.name[c]; }).join(' · ') : '종목 정보 없음',
-      dist: dist != null ? this.fmtDist(dist) : s.muni, io: this.ioTxt(s),
-      hasGroups: gn > 0, groupsLabel: '모집 중인 모임 ' + gn + '개',
-      favFill: fav ? '#F26B4A' : 'none', favLabel: fav ? '즐겨찾기에서 빼기' : '즐겨찾기에 담기', favPressed: fav ? 'true' : 'false',
-      fav: function () { self.toggleFav(s.id); },
-      go: function () { self.openDetail(s.id); } };
+  siteCard(s,cen,gCount) {
+    const route=!!s.isRoute,dist=cen?this.km(cen[0],cen[1],s.lat,s.lng):null,fav=this.state.favs.includes(s.id),gn=(gCount || {})[s.id] || 0;
+    const candidates=this.mainCandidates(s,this.state.ex.sport),best=candidates[0];
+    return {id:s.id,name:s.name,kind:route?'자전거 추천코스':s.kindLabel,muni:s.muni,icon:route?this.K().IC.bike:s.icon,tint:route?this.K().TINT.bike:s.tint,
+      sports:route?'자전거':(s.codes.length?s.codes.slice(0,3).map(c=>this.D.name[c]).join(' · '):'종목 정보 없음'),
+      dist:dist!=null?this.fmtDist(dist):s.muni,io:route?'실외':this.ioTxt(s),hasGroups:gn>0,groupsLabel:'모집 중인 모임 '+gn+'개',
+      scoreText:best?'추천 '+best.score.total+'점 · 약 '+best.travel_min_est+'분':(dist!=null?'예상 이동 '+V2MainLogic.travel(dist,(this.state.mainFilters || {}).mode)+'분':''),
+      favFill:fav?'#F26B4A':'none',favLabel:fav?'즐겨찾기에서 빼기':'즐겨찾기에 담기',favPressed:fav?'true':'false',fav:()=>this.toggleFav(s.id),go:()=>this.openDetail(s.id)};
   }
 
   groupVM(g, now) {
@@ -1779,7 +1921,7 @@ class Component extends DCLogic {
     };
   }
 
-  renderVals() {
+  renderBaseVals() {
     var self = this, st = this.state, K = this.K(), D = this.D, now = new Date();
     var today = this.ymd(now), p = st.prefs, c = st.cond, ex = st.ex, gfl = st.gfl, a = st.auth;
     var cen = this.center(), groups = st.groups || [];
@@ -1865,7 +2007,7 @@ class Component extends DCLogic {
     V.regionVal = p.region;
     V.regionSelCls = on(p.region !== '전북 전체');
     V.regionOpts = ['전북 전체'].concat(D.munis).map(function (m) { return { v: m, l: m === '전북 전체' ? '전북 전체' : m + ' (' + D.centers[m][2] + ')' }; });
-    V.onRegion = function (e) { self.save({ prefs: Object.assign({}, self.state.prefs, { region: e.target.value }), ex: Object.assign({}, self.state.ex, { sel: '', limit: 20 }) }); };
+    V.onRegion = function (e) { self.setMainBase(null);self.save({ prefs: Object.assign({}, self.state.prefs, { region: e.target.value }), ex: Object.assign({}, self.state.ex, { sel: '', limit: 20 }) }); };
 
     // ----- groups shared -----
     var gAll = groups.map(function (g) { return { g: g, vm: self.groupVM(g, now) }; });
@@ -1911,8 +2053,10 @@ class Component extends DCLogic {
       if (q && s.search.indexOf(q) < 0) return false;
       return true;
     });
-    var list = base.filter(function (s) { return ex.all || s.codes.length; });
-    var unknownN = base.length - base.filter(function (s) { return s.codes.length; }).length;
+    var list = base.filter(function (s) { return (ex.all || s.codes.length) && self.matchesMain(s); });
+    if(V.isMap && ex.sport==='CYCLING')list=list.concat(D.routes.filter(function(r){return (p.region==='전북 전체' || p.region===r.muni) && (!q || r.search.indexOf(q)>=0) && self.matchesMain(r);}));
+    self._mainVisibleSites=V.isMap?list:[];
+    var unknownN = base.filter(function(s){return !s.codes.length && self.matchesMain(s);}).length;
     if (cen) list = list.map(function (s) { return [self.km(cen[0], cen[1], s.lat, s.lng), s]; }).sort(function (x, y) { return x[0] - y[0]; }).map(function (x) { return x[1]; });
     else list = list.slice().sort(function (x, y) { return x.name.localeCompare(y.name, 'ko'); });
     V.exQ = ex.q; V.onExQ = function (e) { self.setEx({ q: e.target.value, sel: '' }); };
@@ -1925,12 +2069,12 @@ class Component extends DCLogic {
     V.plHasMore = list.length > ex.limit; V.plMoreLabel = '더 보기 (' + (list.length - ex.limit) + '곳)';
     V.plMore = function () { self.setState({ ex: Object.assign({}, self.state.ex, { limit: self.state.ex.limit + 20 }) }); };
     V.plEmpty = list.length === 0;
-    V.plReset = function () { self.setState({ ex: Object.assign({}, self.state.ex, { q: '', sport: '', io: 'all', sel: '', limit: 20 }) }); };
+    V.plReset = function () { self.resetMainFilters(); };
     V.plShowUnknown = unknownN > 0 && !ex.sport;
     V.plUnknownLabel = ex.all ? '종목 정보가 없는 시설 숨기기' : '종목 정보가 없는 시설 ' + unknownN + '곳도 보기';
     V.plToggleUnknown = function () { self.setEx({ all: !self.state.ex.all }); };
-    V.routeCards = D.routes.map(function (r) { return { name: r.name, km: r.km, n: r.points.length, icon: K.IC.bike, go: function () { self.setState({ route: r.id }); } }; });
-    V.plShowRoutes = (ex.sport === 'CYCLING' || (!ex.sport && !q && p.region === '군산시')) && D.routes.length > 0;
+    V.routeCards = D.routes.filter(function(r){return (p.region==='전북 전체' || r.muni===p.region) && (!q || r.search.indexOf(q)>=0) && self.matchesMain(r);}).map(function (r) { return { name: r.name, km: r.km, n: r.points.length, icon: K.IC.bike, go: function () { self.setState({ route: r.id }); } }; });
+    V.plShowRoutes = (ex.sport === 'CYCLING' || (!ex.sport && !q && p.region === '군산시')) && V.routeCards.length > 0;
 
     // ----- map -----
     V.map = V.isMap ? this.mapVM(list, ex.sel) : { markers: [], labels: [], ar: '1 / 1', arNum: 1, empty: true, shown: '' };
@@ -1998,7 +2142,7 @@ class Component extends DCLogic {
     // ----- my -----
     var mine = gAll.filter(function (x) { return self.isIn(x.g, st.me); });
     var created = mine.filter(function (x) { return x.g.hostId === st.me; }), joinedL = mine.filter(function (x) { return x.g.hostId !== st.me; });
-    var favSites = st.favs.map(function (id) { return D.byId[id]; }).filter(function (s) { return s && !s.isRoute; });
+    var favSites = st.favs.map(function (id) { return D.byId[id]; }).filter(function (s) { return !!s; });
     var openSub = function (s) { return function () { self.setState({ tab: 'my', sub: s, myTiming: 'upcoming', confirmReset: false }); }; };
     V.myStats = [{ n: created.length, l: '만든 모임', go: openSub('created') }, { n: joinedL.length, l: '참여한 모임', go: openSub('joined') }, { n: favSites.length, l: '즐겨찾기', go: openSub('favs') }];
     var sty = { solo: '혼자', group: '함께', any: '상관없음' };
@@ -2038,7 +2182,7 @@ class Component extends DCLogic {
       '장소 데이터: v1021 정제본 — 체육시설·공원·자전거길 ' + (D.counts.placeRows || 0) + '행, 공영주차장 ' + (D.counts.parking || 0) + '곳, 공중화장실 ' + (D.counts.toilets || 0) + '곳',
       '같은 주소의 공공체육시설은 한 장소로 묶어 보여줘요 (' + (D.counts.placeRows || 0) + '행 → ' + (D.counts.sites || 0) + '곳). 모임은 그 안의 실제 시설(PLACE_ID) 하나에 연결돼요',
       '운영시간·요금·실내 여부·연락처는 데이터에 있는 경우만 보여주고, 없으면 ‘정보 없음’으로 표시해요. 사진·평점·리뷰 데이터는 없어서 보여주지 않아요',
-      '날씨·대기질 API와 카카오맵은 아직 연결 전이에요. 조건은 직접 고르고, 지도는 좌표로 그린 간이 지도예요',
+      '위치·이동수단·필터·문장 검색과 서버 추천을 연결했어요. 외부 API는 현재 비활성화되어 좌표 지도를 표시하고 날씨 점수는 제외해요',
       '모임·참여 내역·개인 일정은 Oracle DB에 저장돼요. 다른 기기의 변경은 최대 15초 간격 또는 화면으로 돌아올 때 반영돼요. 즐겨찾기는 이 브라우저에 저장돼요',
       '목록에는 회원이 실제로 만든 모임만 표시해요. 초대 전용 모임은 참여 코드로 찾아볼 수 있어요'
     ];
@@ -2061,8 +2205,6 @@ class Component extends DCLogic {
       return { title: title, cols: cols, items: list2.map(function (o) { var sel = c[key] === o[0]; var pt = {}; pt[key] = o[0]; return { name: o[1], sub: o[2] || '', cls: on(sel), pressed: pr(sel), pick: function () { setCond(pt); } }; }) };
     };
     V.condGroups = [
-      condGroup('날씨 (직접 선택)', 'weather', K.W, 3),
-      condGroup('대기질 (직접 선택)', 'air', K.AIR.map(function (x) { return [x[0], x[1], '']; }), 4),
       condGroup('언제 운동할까요?', 'slot', K.SLOT, 4),
       condGroup('운동할 시간', 'mins', K.MINS, 3)
     ];

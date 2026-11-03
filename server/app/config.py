@@ -18,6 +18,8 @@ ORACLE_DSN = os.getenv("ORACLE_DSN", "localhost:1521/XEPDB1")
 
 KMA_SERVICE_KEY = os.getenv("KMA_SERVICE_KEY", "").strip()
 KAKAO_JS_KEY = os.getenv("KAKAO_JS_KEY", "").strip()
+KAKAO_REST_API_KEY = os.getenv("KAKAO_REST_API_KEY", "").strip()
+EXTERNAL_APIS_ENABLED = os.getenv("EXTERNAL_APIS_ENABLED", "false").strip().lower() in {"1", "true", "yes"}
 
 # DB에서 읽은 데이터를 몇 초 동안 메모리에 들고 있을지 (데이터 수정 후 반영까지 걸리는 시간)
 CACHE_SECONDS = int(os.getenv("CACHE_SECONDS", "60"))

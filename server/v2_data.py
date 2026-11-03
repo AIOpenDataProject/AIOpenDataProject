@@ -30,7 +30,12 @@ def data():
             parking=[[r['name'],d,r['capacity'],r['fee_type']] for d,r in near['parking'][:5]],
             toilets=[[r['name'],d,r['open_hours']] for d,r in near['toilets'][:5]],
             parkCat=p['park_category'],area=p['park_area_m2'],parkFac=p['park_sport_facilities'],running=p['running_spot']))
+    routes=[]
+    for r in ds.bike_routes:
+        near=ds.route_nearby(r)
+        routes.append(dict(id='R'+str(r['route_id']),name=r['route_name'],km=r['distance_km'],muni=r['municipality'],
+            parkingN=len(near['parking']),toiletN=len(near['toilets']),
+            points=[[p['place_name'],p['latitude'],p['longitude']] for p in r['points']]))
     return dict(version='oracle-normalized',sports=[[s['sport_code'],s['sport_name']] for s in ds.sports],sites=result,
-        routes=[dict(id='R'+str(r['route_id']),name=r['route_name'],km=r['distance_km'],muni=r['municipality'],
-            points=[[p['place_name'],p['latitude'],p['longitude']] for p in r['points']]) for r in ds.bike_routes],
+        routes=routes,
         counts=dict(placeRows=len(ds.places),sites=len(result),parking=len(ds.parking),toilets=len(ds.toilets)))

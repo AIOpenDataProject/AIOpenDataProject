@@ -10,6 +10,6 @@
     "Another account cannot see personal schedule"
   ],
   "errors": [],
-  "base": "https://ending-chemical-cosmetic-scenic.trycloudflare.com",
+  "base": "http://127.0.0.1:8001",
   "temporary_records_removed": true
 }

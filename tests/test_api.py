@@ -93,6 +93,7 @@ def test_weather_parsing(monkeypatch):
     from server.app import weather
 
     monkeypatch.setattr(config, "KMA_SERVICE_KEY", "dummy")
+    monkeypatch.setattr(config, "EXTERNAL_APIS_ENABLED", True)
     fake = {"202611021800": {"TMP": "12", "POP": "60", "WSD": "3.1", "REH": "70", "SKY": "4", "PTY": "1"}}
     monkeypatch.setattr(weather, "_fetch", lambda nx, ny, base: fake)
     weather._cache.clear()
@@ -109,6 +110,7 @@ def test_weather_uses_previous_base_for_current_hour(monkeypatch):
     from server.app import weather
 
     monkeypatch.setattr(config, "KMA_SERVICE_KEY", "dummy")
+    monkeypatch.setattr(config, "EXTERNAL_APIS_ENABLED", True)
     by_base = {
         23: {"202611030000": {"TMP": "9"}},
         20: {"202611022300": {"TMP": "10", "SKY": "1", "PTY": "0"}},

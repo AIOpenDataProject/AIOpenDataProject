@@ -1,0 +1,40 @@
+<sc-if value="{{ showMainTools }}">
+<section class="wrap main-tools" aria-label="위치와 검색 조건">
+ <div class="main-tool-row">
+  <button type="button" class="btn btn-t btn-sm main-base" sc-camel-on-click="{{ mainOpenLocation }}">기준 위치 · {{ mainBaseLabel }}</button>
+  <button type="button" class="btn btn-s btn-sm" sc-camel-on-click="{{ mainOpenFilters }}">{{ mainFilterLabel }}</button>
+  <button type="button" class="btn btn-s btn-sm" sc-camel-on-click="{{ mainOpenWeather }}">{{ mainWeatherLabel }}</button>
+ </div>
+ <sc-if value="{{ hasMainParsed }}"><p class="small" role="status">검색 조건: {{ mainParsed }}</p></sc-if>
+ <sc-if value="{{ mainLoading }}"><p class="small" role="status">위치·시간·이동수단으로 추천 점수를 계산하고 있어요.</p></sc-if>
+ <sc-if value="{{ hasMainError }}"><p role="alert" class="main-error">{{ mainError }} <button type="button" class="btn btn-t btn-sm" sc-camel-on-click="{{ mainRetry }}">다시 조회</button></p></sc-if>
+</section>
+</sc-if>
+<sc-if value="{{ mainHasSheet }}">
+<div class="sheetwrap fade" sc-camel-on-click="{{ mainClose }}">
+ <section class="sheet main-sheet" role="dialog" aria-label="{{ mainTitle }}" sc-camel-on-click="{{ stop }}">
+  <div class="sec-h"><h2 class="h2">{{ mainTitle }}</h2><button type="button" class="btn btn-s btn-sm" sc-camel-on-click="{{ mainClose }}">닫기</button></div>
+  <sc-if value="{{ mainIsFilter }}">
+   <div class="main-field"><h3>이용료</h3><div class="main-options"><sc-for list="{{ mainFees }}" as="x"><button type="button" class="pick {{ x.cls }}" aria-pressed="{{ x.pressed }}" sc-camel-on-click="{{ x.pick }}">{{ x.name }}</button></sc-for></div></div>
+   <div class="main-field"><h3>실내 / 실외</h3><div class="main-options"><sc-for list="{{ mainIOS }}" as="x"><button type="button" class="pick {{ x.cls }}" aria-pressed="{{ x.pressed }}" sc-camel-on-click="{{ x.pick }}">{{ x.name }}</button></sc-for></div></div>
+   <div class="main-field"><h3>편의시설 · 반경 500m</h3><div class="main-options"><sc-for list="{{ mainNeeds }}" as="x"><button type="button" class="pick {{ x.cls }}" sc-camel-on-click="{{ x.pick }}">{{ x.name }}</button></sc-for></div></div>
+   <div class="main-field"><h3>이동수단 · 예상 이동시간과 점수에 반영</h3><div class="main-options"><sc-for list="{{ mainModes }}" as="x"><button type="button" class="pick {{ x.cls }}" aria-pressed="{{ x.pressed }}" sc-camel-on-click="{{ x.pick }}">{{ x.name }}</button></sc-for></div></div>
+   <label class="field">거리 · {{ mainDistanceLabel }}<input type="range" aria-label="거리 제한" min="1" max="30" step="1" value="{{ mainDistance }}" sc-camel-on-change="{{ mainDistanceChange }}"></label>
+   <p class="small">직선 거리·우회계수 1.3·이동수단별 속도로 계산한 예상 시간이에요. 실제 도로 경로·시설 예약 여부와는 다를 수 있어요.</p>
+   <div class="main-tool-row"><button type="button" class="btn btn-s" sc-camel-on-click="{{ mainReset }}">초기화</button><button type="button" class="btn btn-p" sc-camel-on-click="{{ mainApply }}">조건 적용</button></div>
+  </sc-if>
+  <sc-if value="{{ mainIsLocation }}">
+   <button type="button" class="btn btn-p btn-block" sc-camel-on-click="{{ mainLocate }}">현재 위치 사용</button>
+   <button type="button" class="btn btn-s btn-block" sc-camel-on-click="{{ mainResetLocation }}">선택 지역 중심 사용</button>
+   <label class="field">시설·주소로 기준 위치 찾기<input class="input" type="search" aria-label="기준 위치 검색" value="{{ mainLocationQuery }}" sc-camel-on-input="{{ mainLocationInput }}" placeholder="예: 덕진공원, 전주시"></label>
+   <div class="main-location-list"><sc-for list="{{ mainLocationResults }}" as="x"><button type="button" class="main-location" sc-camel-on-click="{{ x.pick }}"><b>{{ x.name }}</b><span>{{ x.address }}</span></button></sc-for></div>
+   <p class="small">DB에 등록된 시설·주소에서 선택해요. 현재 위치를 허용하지 않아도 지역 중심으로 사용할 수 있어요.</p>
+  </sc-if>
+  <sc-if value="{{ mainIsWeather }}">
+   <p class="sub">시간대를 선택하면 추천 기준도 바뀌어요.</p>
+   <sc-for list="{{ mainWeatherCards }}" as="x"><button type="button" class="main-weather card" sc-camel-on-click="{{ x.pick }}"><b>{{ x.label }}</b><span>{{ x.text }}</span><small>{{ x.detail }}</small></button></sc-for>
+   <p class="small">{{ mainWeatherNote }}</p>
+  </sc-if>
+ </section>
+</div>
+</sc-if>

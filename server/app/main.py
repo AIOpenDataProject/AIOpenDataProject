@@ -114,7 +114,10 @@ def health():
 def client_config():
     """화면이 쓰는 공개 설정. 카카오 JS 키는 원래 브라우저에 노출되는 키라 내려줘도 된다
     (대신 카카오 개발자 콘솔에서 허용 도메인을 등록해 둘 것)."""
-    return {"kakao_js_key": config.KAKAO_JS_KEY or None}
+    return {"kakao_js_key": (config.KAKAO_JS_KEY or None) if config.EXTERNAL_APIS_ENABLED else None,
+            "external_apis_enabled": config.EXTERNAL_APIS_ENABLED,
+            "maps_configured": bool(config.KAKAO_JS_KEY),
+            "weather_configured": bool(config.KMA_SERVICE_KEY)}
 
 
 @app.get("/api/sports")

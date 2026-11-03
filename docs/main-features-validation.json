@@ -1,0 +1,24 @@
+{
+  "status": "ok",
+  "base": "https://ending-chemical-cosmetic-scenic.trycloudflare.com",
+  "checks": [
+    "Main location/filter/weather controls render in final V2",
+    "External APIs stay disabled and map key is not emitted",
+    "Natural query applies sport, fee, parking and municipality",
+    "Travel mode recalculates real backend scores",
+    "Mini-map selection opens detail with real score breakdown and directions",
+    "Weather panel shows pending state without simulated weather",
+    "Facility/address basis selection works from DB data",
+    "User-requested browser geolocation changes the basis",
+    "Ordered bicycle-route polyline and departure directions are present",
+    "Selected location survives reload for the same account",
+    "Bicycle route favorites survive reload without losing V2 account features",
+    "New controls and score panels fit mobile and desktop layouts",
+    "No external API requests and no JavaScript page errors"
+  ],
+  "errors": [],
+  "external_provider_requests": 0,
+  "fixtures_removed": true,
+  "python_tests_passed": 21,
+  "javascript_tests_passed": 12
+}

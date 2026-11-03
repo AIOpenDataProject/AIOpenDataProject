@@ -16,7 +16,7 @@ CSV 7개 4,474행을 전부 정규화 적재했다. Oracle PLAYLIST / localhost:
 
 v2 화면은 `/api/v2/data`에서 최신 DB 데이터를 읽는다. 회원가입·로그인·프로필·관심 종목·세션은 Oracle에 저장한다. 예전 `jimin` 등 시연 계정의 임의 비밀번호 로그인은 지원하지 않으며 직접 회원가입한다. 비밀번호는 scrypt 해시로 저장하고 세션은 HttpOnly 쿠키를 사용한다. HTTPS 접속에서는 Secure 속성도 설정한다.
 
-모임 생성·수정·취소, 참여·탈퇴, 초대 코드와 개인 일정 생성·수정·완료·삭제도 Oracle DB에 저장한다. 공개 모임은 회원 사이에 공유하고 개인 일정은 본인 계정에만 보여준다. 다른 기기의 변경은 최대 15초 간격 또는 화면으로 돌아올 때 갱신한다. 즐겨찾기는 브라우저에 저장한다. 날씨는 직접 선택, 지도는 간이 좌표 지도다.
+모임 생성·수정·취소, 참여·탈퇴, 초대 코드와 개인 일정 생성·수정·완료·삭제도 Oracle DB에 저장한다. 공개 모임은 회원 사이에 공유하고 개인 일정은 본인 계정에만 보여준다. 다른 기기의 변경은 최대 15초 간격 또는 화면으로 돌아올 때 갱신한다. 시설·코스 즐겨찾기는 브라우저에 저장한다. main의 문장형 검색, 상세 필터, 기준 위치·현재 위치, 이동수단별 서버 추천 점수, 점수 근거, 길찾기 링크, 자전거 경유지 표시를 최종 v2 화면에 연결했다. 외부 API는 현재 비활성화 상태로 지도는 좌표 지도이며 실시간 날씨 점수는 제외한다. 자세한 이관 범위는 `docs/main_기능_이관.md`를 참고한다.
 
 ## 코드 위치
 
@@ -28,6 +28,10 @@ v2 화면은 `/api/v2/data`에서 최신 DB 데이터를 읽는다. 회원가입
 - `server/auth.py`: 회원가입·로그인·관심 종목·세션 API
 - `server/activity.py`: 모임·참여·초대 코드·개인 일정 API
 - `frontend_v2_src/activity.js`: 모임·일정 화면의 API 연결 소스
+- `frontend_v2_src/main-features.js`, `main-controls.html`, `main-features.css`: 검색·필터·기준 위치·추천·상세 화면 연결
+- `frontend_v2_src/main-logic.js`: 문장형 검색 해석·복합 조건·이동시간 계산
+- `frontend_v2_src/map-adapter.js`: 카카오 지도 SDK 어댑터 (외부 API 활성화 시 사용)
+- `server/connect_main_features.py`: 빌드 시 위 기능을 최종 v2 화면에 반영
 - `server/migrate_activity.py`: 기존 데이터 보존 + 활동 테이블 6개 추가
 - `server/app/repository.py`: 정규화 뷰 → 공통 데이터셋
 - `data/clean/`: 원본 CSV 7개
@@ -41,6 +45,7 @@ v2 화면은 `/api/v2/data`에서 최신 DB 데이터를 읽는다. 회원가입
 
 ```bat
 .venv\Scripts\python.exe -m pytest -q
+node --test frontend_v2_src/main-logic.test.cjs
 .venv\Scripts\python.exe -m server.normalize_data --validate
 .venv\Scripts\python.exe -m server.verify_integration
 .venv\Scripts\python.exe -m server.verify_activity
