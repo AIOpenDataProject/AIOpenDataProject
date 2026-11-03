@@ -1,0 +1,2361 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta name="viewport" content="width=device-width, initial-scale=1"><script>window.__resources={"https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js": "/v2-assets/a9c3708a-8ff8-4f62-a5b8-e7425d3fdc9b.js", "https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js": "/v2-assets/a59409ec-10ca-42cc-a9b0-9083e010f04e.js"};</script>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230F6E7E%22/%3E%3C/svg%3E">
+<title>오늘, 뭐 하고 운동하지?</title>
+<script src="/v2-assets/97de22e3-8fda-4417-8911-80c06957368d.js"></script>
+<meta name="hz:slide-selector" content="[data-canvas-width]"><meta name="hz:canvas-width" content="390"><meta name="hz:canvas-height" content="844"></head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&amp;display=swap">
+<style>
+:root{--bg:#F5F6F8;--card:#FFFFFF;--ink:#15191E;--sub:#5B6470;--mute:#7C8691;--line:#E6E9ED;--chip:#F1F3F5;--pri:#0F6E7E;--pri-d:#0B4F5B;--pri-t:#E3F1F3;--co:#F26B4A;--co-t:#FDECE6;--co-d:#A93F1C;--ok:#1F7A4D}
+body{margin:0;background:#F5F6F8}
+*{box-sizing:border-box}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default}
+a{color:#0F6E7E}a:hover{color:#0B4F5B}
+input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid #0F6E7E;outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:20px;padding-right:20px}
+.card{background:#FFFFFF;border-radius:20px}
+.h1{margin:0;font-size:24px;line-height:1.3;font-weight:800;letter-spacing:-0.03em}
+.h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.02em}
+.sub{margin:0;font-size:14px;color:#5B6470;line-height:1.5}
+.small{font-size:12px;color:#7C8691}
+.sec{display:flex;flex-direction:column;gap:14px}
+.sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.more{border:0;background:transparent;color:#5B6470;font-size:13px;font-weight:500;height:32px;padding:0;display:inline-flex;align-items:center;gap:2px;flex-shrink:0}
+.btn{height:50px;border-radius:14px;border:0;font-weight:700;font-size:15px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn-p{background:#0F6E7E;color:#FFFFFF}
+.btn-s{background:#FFFFFF;color:#15191E;border:1px solid #E6E9ED}
+.btn-t{background:#E3F1F3;color:#0B4F5B}
+.btn-sm{height:38px;border-radius:12px;font-size:13px;padding:0 14px}
+.btn-block{width:100%}
+.input{height:52px;border-radius:14px;border:1px solid #E6E9ED;background:#FFFFFF;padding:0 16px;font-size:15px;width:100%}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#15191E}
+.searchbox{height:50px;border-radius:14px;background:#FFFFFF;border:1px solid #E6E9ED;display:flex;align-items:center;gap:8px;padding:0 14px}
+.searchbox input{flex:1;min-width:0;border:0;outline:none;background:transparent;font-size:15px;height:46px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-left:-20px;margin-right:-20px;padding:0 20px 2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;height:36px;padding:0 14px;border-radius:999px;border:1px solid #E6E9ED;background:#FFFFFF;font-size:13px;font-weight:500;color:#15191E;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:#0B4F5B;border-color:#0B4F5B;color:#FFFFFF}
+.pick{border:1.5px solid transparent;background:#F1F3F5;border-radius:999px;height:42px;padding:0 16px 0 12px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:7px}
+.pick.on{background:#D7EEF1;border-color:#0F6E7E}
+.tilebtn{border:1.5px solid transparent;background:#F1F3F5;border-radius:16px;min-height:64px;padding:8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tilebtn.on{background:#D7EEF1;border-color:#0F6E7E}
+.segbar{display:flex;background:#E9ECEF;border-radius:12px;padding:3px}
+.seg{flex:1;height:36px;border:0;border-radius:10px;background:transparent;color:#5B6470;font-size:13px;font-weight:700;padding:0 12px;white-space:nowrap}
+.seg.on{background:#FFFFFF;color:#15191E;box-shadow:0 1px 2px rgba(21,25,30,.08)}
+.sel{white-space:nowrap;text-align:left;display:inline-flex;align-items:center;height:36px;border-radius:999px;border:1px solid #E6E9ED;background:#FFFFFF;font-size:13px;font-weight:500;padding:0 30px 0 14px;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#5B6470 50%),linear-gradient(135deg,#5B6470 50%,transparent 50%);background-position:calc(100% - 15px) 15px,calc(100% - 10px) 15px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.sel.on{border-color:#0B4F5B;color:#0B4F5B;font-weight:700}
+.thumb{border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rail{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin-left:-20px;margin-right:-20px;padding:0 20px 4px}
+.rail::-webkit-scrollbar{display:none}
+.rail>*{flex:0 0 250px}
+.sports{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.places{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.lst{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.icon-btn{width:44px;height:44px;border-radius:999px;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;position:relative;color:#15191E}
+.avatar{width:36px;height:36px;border-radius:999px;background:#0B4F5B;color:#FFFFFF;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.dot{position:absolute;right:10px;top:10px;width:8px;height:8px;border-radius:999px;background:#F26B4A;border:2px solid #F5F6F8}
+.mtop{display:flex;align-items:center;justify-content:space-between;height:60px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#FFFFFF;border-top:1px solid #E6E9ED}
+.navin{max-width:560px;margin:0 auto;display:flex;justify-content:space-around;align-items:center;padding:6px 4px 12px}
+.navbtn{border:0;background:transparent;min-width:62px;padding:6px 2px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700}
+.brand,.navx{display:none}
+.menu-row{width:100%;border:0;background:transparent;display:flex;align-items:center;gap:12px;padding:15px 16px;text-align:left;font-size:15px;font-weight:500;border-top:1px solid #E6E9ED}
+.menu-row:first-child{border-top:0}
+.kv{display:flex;gap:12px;padding:10px 0;font-size:14px;border-top:1px solid #F0F2F4}
+.kv:first-child{border-top:0}
+.kv>span:first-child{width:84px;flex-shrink:0;color:#5B6470}
+.sheetwrap{position:fixed;inset:0;z-index:60;background:rgba(21,25,30,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#FFFFFF;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;border-radius:24px 24px 0 0}
+.overlay{position:fixed;inset:0;z-index:40;background:#F5F6F8;overflow-y:auto}
+.overlay2{z-index:42}
+.detailbar{position:fixed;left:0;right:0;bottom:0;background:#FFFFFF;border-top:1px solid #E6E9ED;padding:12px 20px 20px;z-index:45}
+.fade{animation:fd .22s ease}
+.mapbg{background-color:#E9F0F2;background-image:linear-gradient(#DDE6E9 1px,transparent 1px),linear-gradient(90deg,#DDE6E9 1px,transparent 1px);background-size:44px 44px}
+.split{display:flex;flex-direction:column;gap:24px}
+.clip1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clip2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tap{transition:transform .12s ease}
+.tap:active{transform:scale(.98)}
+.mapwrap{display:flex;flex-direction:column;gap:12px}
+.deskonly{display:none !important}
+.authgrid{min-height:100vh;display:flex;align-items:stretch;justify-content:center}
+.authside{display:none}
+@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.fade{animation:none}.tap{transition:none}}
+@media (min-width:900px){
+.app{padding-top:76px !important;padding-bottom:48px !important}
+.mtop{display:none}
+.nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid #E6E9ED}
+.navin{max-width:1120px;justify-content:flex-start;gap:4px;padding:10px 20px}
+.brand{display:flex;margin-right:28px}
+.navx{display:flex;margin-left:auto;align-items:center;gap:4px}
+.navbtn{flex-direction:row;gap:8px;padding:10px 14px;min-width:0;font-size:14px}
+.rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;margin:0;padding:0}
+.rail>*{flex:auto}
+.sports{grid-template-columns:repeat(8,minmax(0,1fr))}
+.lst{grid-template-columns:repeat(2,minmax(0,1fr))}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.sheetwrap{align-items:center}
+.sheet{border-radius:24px}
+.detailbar{left:50%;transform:translateX(-50%);max-width:760px;border-radius:20px 20px 0 0}
+.authgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.authside{display:flex}
+.mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.deskonly{display:flex !important}
+}
+</style>
+</helmet>
+
+<div class="app" style="font-family: 'Noto Sans KR', -apple-system, 'Apple SD Gothic Neo', sans-serif; color: #15191E; background: #F5F6F8; min-height: 100vh; padding-bottom: 96px; letter-spacing: -0.01em" data-canvas-width="390" data-canvas-height="844" data-document-role="page" data-label="앱 · 모바일 기준 (전체 화면에서 반응형)">
+
+<sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px">
+<div style="width: 56px; height: 56px; border-radius: 18px; background: #0F6E7E; display: flex; align-items: center; justify-content: center">
+<svg width="28" height="28" sc-camel-view-box="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"></path></svg>
+</div>
+<p class="sub">전북 운동시설 데이터를 불러오는 중이에요…</p>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center">
+<p style="margin: 0; font-size: 17px; font-weight: 700">데이터를 불러오지 못했어요</p>
+<p class="sub">{{ loadErr }}</p>
+<button type="button" class="btn btn-p" sc-camel-on-click="{{ retry }}">다시 시도</button>
+</div>
+</sc-if>
+
+<!-- ================= AUTH ================= -->
+<sc-if value="{{ showAuth }}" hint-placeholder-val="{{ false }}">
+<div class="authgrid" style="background: #FFFFFF">
+<div class="authside" style="background: #0B4F5B; color: #FFFFFF; flex-direction: column; justify-content: space-between; padding: 56px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="width: 40px; height: 40px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="#0B4F5B" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"></path></svg></div>
+<span style="font-size: 17px; font-weight: 800">오늘, 뭐 하고 운동하지?</span>
+</div>
+<div>
+<p style="margin: 0 0 14px; font-size: 38px; line-height: 1.25; font-weight: 800; letter-spacing: -0.03em">전북의 운동 장소를 찾고,<br>함께할 사람을 만나요</p>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #CFE6EA">공공데이터 속 체육시설·공원 370곳과 25개 종목을 한곳에서 볼 수 있어요.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 360px">
+<sc-for list="{{ authIcons }}" as="i" hint-placeholder-count="8">
+<div style="aspect-ratio: 1 / 1; border-radius: 16px; background: rgba(255,255,255,.1); display: flex; align-items: center; justify-content: center"><img sc-camel-src="{{ i }}" alt="" style="width: 30px; height: 30px; filter: brightness(0) invert(1); opacity: .9"></div>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; justify-content: center; padding: 40px 20px 48px">
+<div style="width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 22px">
+
+<sc-if value="{{ authLogin }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 14px; padding-top: 24px">
+<div style="width: 52px; height: 52px; border-radius: 16px; background: #0F6E7E; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" sc-camel-view-box="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"></path></svg></div>
+<h1 class="h1" style="font-size: 27px">오늘, 뭐 하고 운동하지?</h1>
+<p class="sub" style="font-size: 15px">내 주변 운동시설을 찾고, 함께 운동할 사람을 만나보세요.</p>
+</div>
+<div role="form" aria-label="로그인" sc-camel-on-key-down="{{ enterLogin }}" style="display: flex; flex-direction: column; gap: 14px">
+<label class="field" for="login-id">아이디 또는 이메일
+<input id="login-id" class="input" type="text" value="{{ af.loginId }}" sc-camel-on-input="{{ af.onId }}" sc-camel-on-change="{{ af.onId }}" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="예: jimin">
+</label>
+<label class="field" for="login-pw">비밀번호
+<input id="login-pw" class="input" type="password" value="{{ af.pw }}" sc-camel-on-input="{{ af.onPw }}" sc-camel-on-change="{{ af.onPw }}" autocomplete="current-password" placeholder="비밀번호">
+</label>
+<button type="button" role="checkbox" aria-checked="{{ af.rememberAria }}" sc-camel-on-click="{{ af.toggleRemember }}" style="align-self: flex-start; border: 0; background: transparent; padding: 4px 0; display: flex; align-items: center; gap: 8px; font-size: 14px; color: #15191E">
+<span style="width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid {{ af.chkBd }}; background: {{ af.chkBg }}; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+로그인 상태 유지
+</button>
+<sc-if value="{{ af.hasErr }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: 0; font-size: 13px; font-weight: 500; color: #A93F1C; background: #FDECE6; border-radius: 12px; padding: 10px 12px">{{ af.err }}</p>
+</sc-if>
+<button type="button" class="btn btn-p btn-block tap" sc-camel-on-click="{{ doLogin }}" style="height: 54px; font-size: 16px">로그인</button>
+</div>
+<div style="display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; color: #5B6470">
+아직 계정이 없나요?
+<button type="button" sc-camel-on-click="{{ goSignup }}" style="border: 0; background: transparent; color: #0F6E7E; font-weight: 700; font-size: 14px; padding: 6px 2px">회원가입</button>
+</div>
+<div style="background: #F5F6F8; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 13px; font-weight: 700">DB 연결 안내</p>
+<p style="margin: 0; font-size: 12px; color: #5B6470; line-height: 1.6">회원가입 후 로그인해 주세요. 회원정보와 관심 종목은 Oracle DB에 저장됩니다.</p>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ authSignup }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="height: 4px; border-radius: 999px; background: #ECEEF0; overflow: hidden"><div style="height: 4px; width: 50%; background: #F26B4A; border-radius: 999px"></div></div>
+<div style="display: flex; align-items: center; gap: 6px">
+<button type="button" class="icon-btn" aria-label="로그인으로 돌아가기" sc-camel-on-click="{{ goLogin }}" style="margin-left: -12px"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg></button>
+<span class="small">1 / 2</span>
+</div>
+<div>
+<h1 class="h1">회원가입</h1>
+<p class="sub" style="margin-top: 6px">함께 운동할 때 다른 사람에게 보이는 닉네임도 정해 주세요.</p>
+</div>
+<div role="form" aria-label="회원가입" sc-camel-on-key-down="{{ enterSignup }}" style="display: flex; flex-direction: column; gap: 14px">
+<label class="field" for="su-id">아이디 또는 이메일
+<input id="su-id" class="input" type="text" value="{{ af.loginId }}" sc-camel-on-input="{{ af.onId }}" sc-camel-on-change="{{ af.onId }}" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="영문 소문자·숫자 4자 이상">
+</label>
+<label class="field" for="su-pw">비밀번호
+<input id="su-pw" class="input" type="password" value="{{ af.pw }}" sc-camel-on-input="{{ af.onPw }}" sc-camel-on-change="{{ af.onPw }}" autocomplete="new-password" placeholder="영문과 숫자를 섞어 8자 이상">
+</label>
+<label class="field" for="su-pw2">비밀번호 확인
+<input id="su-pw2" class="input" type="password" value="{{ af.pw2 }}" sc-camel-on-input="{{ af.onPw2 }}" sc-camel-on-change="{{ af.onPw2 }}" autocomplete="new-password" placeholder="한 번 더 입력">
+</label>
+<label class="field" for="su-nick">닉네임
+<input id="su-nick" class="input" type="text" value="{{ af.nick }}" sc-camel-on-input="{{ af.onNick }}" sc-camel-on-change="{{ af.onNick }}" maxlength="10" placeholder="2~10자">
+</label>
+<sc-if value="{{ af.hasErr }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: 0; font-size: 13px; font-weight: 500; color: #A93F1C; background: #FDECE6; border-radius: 12px; padding: 10px 12px">{{ af.err }}</p>
+</sc-if>
+<button type="button" class="btn btn-p btn-block tap" sc-camel-on-click="{{ signupNext }}" style="height: 54px; font-size: 16px">다음 · 관심 운동 고르기</button>
+</div>
+<p class="small" style="margin: 0; line-height: 1.6">가입 정보와 관심 종목은 서버 DB에 저장되며, 비밀번호는 소금값을 더한 해시로 저장됩니다.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{ authInterests }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px; padding-bottom: 90px">
+<div style="height: 4px; border-radius: 999px; background: #ECEEF0; overflow: hidden"><div style="height: 4px; width: 100%; background: #F26B4A; border-radius: 999px"></div></div>
+<div style="display: flex; align-items: center; gap: 6px">
+<sc-if value="{{ af.canBack }}" hint-placeholder-val="{{ true }}"><button type="button" class="icon-btn" aria-label="이전 단계" sc-camel-on-click="{{ goSignupBack }}" style="margin-left: -12px"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg></button></sc-if>
+<span class="small">{{ af.stepLabel }}</span>
+</div>
+<div>
+<h1 class="h1">어떤 운동에 관심 있나요?</h1>
+<p class="sub" style="margin-top: 6px">1개 이상 골라 주세요. 추천과 홈 화면에 반영되고, 마이페이지에서 언제든 바꿀 수 있어요.</p>
+</div>
+<sc-for list="{{ interestGroups }}" as="g" hint-placeholder-count="4">
+<div>
+<h2 class="h2" style="font-size: 16px; margin-bottom: 10px">{{ g.title }}</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ g.items }}" as="c" hint-placeholder-count="5">
+<button type="button" class="pick {{ c.cls }}" aria-pressed="{{ c.pressed }}" sc-camel-on-click="{{ c.pick }}"><img sc-camel-src="{{ c.icon }}" alt="" style="width: 18px; height: 18px">{{ c.name }}</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{ af.hasErr }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: 0; font-size: 13px; font-weight: 500; color: #A93F1C; background: #FDECE6; border-radius: 12px; padding: 10px 12px">{{ af.err }}</p>
+</sc-if>
+<div style="position: fixed; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-top: 1px solid #E6E9ED; padding: 12px 20px 20px; z-index: 5">
+<button type="button" class="btn btn-p tap" sc-camel-on-click="{{ finishInterests }}" style="display: flex; width: 100%; max-width: 400px; margin: 0 auto; height: 54px; font-size: 16px">{{ af.startLabel }}</button>
+</div>
+</div>
+</sc-if>
+
+</div>
+</div>
+</div>
+</sc-if>
+
+<!-- ================= MAIN ================= -->
+<sc-if value="{{ showMain }}" hint-placeholder-val="{{ true }}">
+
+<!-- mobile top bar -->
+<div class="wrap mtop">
+<div style="display: flex; align-items: center; gap: 8px">
+<div style="width: 32px; height: 32px; border-radius: 10px; background: #0F6E7E; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"></path></svg></div>
+<span style="font-size: 15px; font-weight: 800; letter-spacing: -0.02em">오늘, 뭐 하고 운동하지?</span>
+</div>
+<div style="display: flex; align-items: center; gap: 2px">
+<button type="button" class="icon-btn" aria-label="알림" sc-camel-on-click="{{ openAlerts }}"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"></path><path d="M10 20a2.2 2.2 0 0 0 4 0"></path></svg><sc-if value="{{ hasAlert }}" hint-placeholder-val="{{ false }}"><span class="dot"></span></sc-if></button>
+<button type="button" class="icon-btn" aria-label="마이페이지" sc-camel-on-click="{{ tabMy }}"><span class="avatar" style="background: {{ meColor }}">{{ meInitial }}</span></button>
+</div>
+</div>
+
+<!-- ---------- HOME ---------- -->
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+<div class="wrap fade" style="display: flex; flex-direction: column; gap: 32px; padding-top: 8px">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div>
+<h1 class="h1" style="font-size: 26px">{{ welcome }}</h1>
+<p class="sub" style="margin-top: 6px">{{ welcomeSub }}</p>
+</div>
+<div class="searchbox" role="search" sc-camel-on-key-down="{{ enterHomeSearch }}">
+<svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="#5B6470" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+<input id="home-q" type="search" value="{{ homeQ }}" sc-camel-on-input="{{ onHomeQ }}" sc-camel-on-change="{{ onHomeQ }}" placeholder="시설 이름, 주소로 검색" aria-label="운동시설 검색">
+<button type="button" class="btn btn-t btn-sm" sc-camel-on-click="{{ homeSearch }}" style="height: 36px; flex-shrink: 0">검색</button>
+</div>
+<button type="button" class="card tap" sc-camel-on-click="{{ openRec }}" style="border: 0; text-align: left; padding: 16px; display: flex; align-items: center; gap: 14px">
+<div class="thumb" style="width: 44px; height: 44px; border-radius: 14px; background: #E3F1F3"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="#0B4F5B" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"></path></svg></div>
+<div style="flex: 1; min-width: 0">
+<p style="margin: 0 0 2px; font-size: 15px; font-weight: 700">지금 나에게 맞는 운동 추천받기</p>
+<p class="clip1" style="margin: 0; font-size: 13px; color: #5B6470">{{ recTeaser }}</p>
+</div>
+<svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="#7C8691" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+<sc-if value="{{ hasNextMine }}" hint-placeholder-val="{{ false }}">
+<button type="button" class="tap" sc-camel-on-click="{{ nextMine.open }}" style="border: 0; text-align: left; border-radius: 16px; background: #0B4F5B; color: #FFFFFF; padding: 14px 16px; display: flex; align-items: center; gap: 12px">
+<span style="font-size: 12px; font-weight: 700; background: rgba(255,255,255,.16); border-radius: 999px; padding: 4px 9px; flex-shrink: 0">{{ nextMine.dday }}</span>
+<span class="clip1" style="flex: 1; min-width: 0; font-size: 14px; font-weight: 500">{{ nextMine.time }} · {{ nextMine.title }}</span>
+<svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</sc-if>
+</div>
+
+<section class="sec" aria-label="운동 종목">
+<div class="sec-h"><h2 class="h2">운동 종목</h2><button type="button" class="more" sc-camel-on-click="{{ goPlacesAll }}">전체보기 ›</button></div>
+<div class="sports">
+<sc-for list="{{ homeSports }}" as="s" hint-placeholder-count="8">
+<button type="button" class="tap" sc-camel-on-click="{{ s.go }}" style="border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; gap: 8px; text-align: left">
+<div class="thumb" style="width: 100%; aspect-ratio: 1 / 1; background: #ECEEF1; border-radius: 18px"><img sc-camel-src="{{ s.icon }}" alt="" style="width: 40%; height: 40%"></div>
+<span style="font-size: 14px; font-weight: 700; padding-left: 2px">{{ s.name }}</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<section class="sec" aria-label="추천 운동시설">
+<div class="sec-h"><div><h2 class="h2">추천 운동시설</h2><p class="small" style="margin: 4px 0 0">{{ homePlacesSub }}</p></div><button type="button" class="more" sc-camel-on-click="{{ goPlacesAll }}">전체보기 ›</button></div>
+<div class="rail">
+<sc-for list="{{ homePlaces }}" as="p" hint-placeholder-count="4">
+<div class="card" style="position: relative; overflow: hidden">
+<button type="button" class="tap" sc-camel-on-click="{{ p.go }}" style="border: 0; background: transparent; padding: 0; width: 100%; text-align: left; display: flex; flex-direction: column">
+<div class="thumb" style="width: 100%; height: 132px; border-radius: 0; background: {{ p.tint }}"><img sc-camel-src="{{ p.icon }}" alt="" style="width: 52px; height: 52px"></div>
+<div style="padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px">
+<span class="clip1" style="font-size: 16px; font-weight: 700">{{ p.name }}</span>
+<span class="clip1" style="font-size: 13px; color: #5B6470">{{ p.muni }} · {{ p.sports }}</span>
+<span style="font-size: 12px; color: #7C8691">{{ p.io }}</span>
+</div>
+</button>
+<button type="button" aria-label="{{ p.favLabel }}" aria-pressed="{{ p.favPressed }}" sc-camel-on-click="{{ p.fav }}" style="position: absolute; right: 10px; top: 10px; width: 38px; height: 38px; border-radius: 999px; border: 0; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="{{ p.favFill }}" stroke="#F26B4A" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.3 8.3 3.1 5 6.4 5c2 0 3.6 1.2 4.6 2.6l1 1.3 1-1.3C14 6.2 15.6 5 17.6 5c3.3 0 5.1 3.3 3.6 6.4C19 15.6 12 20 12 20z"></path></svg></button>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section class="sec" aria-label="모집 중인 운동 모임">
+<div class="sec-h"><div><h2 class="h2">모집 중인 운동 모임</h2><p class="small" style="margin: 4px 0 0">{{ homeGroupsSub }}</p></div><button type="button" class="more" sc-camel-on-click="{{ goGroupsAll }}">전체보기 ›</button></div>
+<div class="lst">
+<sc-for list="{{ homeGroups }}" as="g" hint-placeholder-count="3">
+<button type="button" class="card tap" sc-camel-on-click="{{ g.open }}" style="border: 0; text-align: left; padding: 12px; display: flex; gap: 14px; align-items: center">
+<div class="thumb" style="width: 76px; height: 76px; background: {{ g.tint }}"><img sc-camel-src="{{ g.icon }}" alt="" style="width: 34px; height: 34px"></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 12px; font-weight: 700; color: #0F6E7E">{{ g.whenShort }}</span>
+<span class="clip1" style="font-size: 16px; font-weight: 700">{{ g.title }}</span>
+<span class="clip1" style="font-size: 13px; color: #5B6470">{{ g.place }}</span>
+<span style="font-size: 12px; color: #5B6470">{{ g.sport }} · <b style="color: #15191E">{{ g.count }}</b></span>
+</div>
+<span class="btn btn-t btn-sm" style="flex-shrink: 0; height: 34px">상세보기</span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{ homeGroupsEmpty }}" hint-placeholder-val="{{ false }}">
+<div class="card" style="padding: 18px; display: flex; align-items: center; gap: 12px">
+<p class="sub" style="flex: 1">지금 모집 중인 모임이 없어요. 운동시설에서 첫 모임을 열어 보세요.</p>
+<button type="button" class="btn btn-t btn-sm" sc-camel-on-click="{{ goGroupsAll }}">모임 보기</button>
+</div>
+</sc-if>
+</section>
+</div>
+</sc-if>
+
+<!-- ---------- PLACES ---------- -->
+<sc-if value="{{ isPlaces }}" hint-placeholder-val="{{ false }}">
+<div class="wrap fade" style="display: flex; flex-direction: column; gap: 14px; padding-top: 8px">
+<div class="sec-h">
+<div><h1 class="h1">운동시설</h1><p class="sub" style="margin-top: 4px">{{ plCountLabel }}</p></div>
+<div class="segbar" role="group" aria-label="보기 방식" style="flex-shrink: 0">
+<button type="button" class="seg on" aria-pressed="true">목록</button>
+<button type="button" class="seg" sc-camel-on-click="{{ tabMap }}">지도</button>
+</div>
+</div>
+<div class="searchbox">
+<svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="#5B6470" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+<input type="search" value="{{ exQ }}" sc-camel-on-change="{{ onExQ }}" placeholder="시설 이름, 주소로 검색" aria-label="운동시설 검색">
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+<button type="button" class="sel {{ regionSelCls }}" aria-label="시/군 선택" aria-haspopup="dialog" sc-camel-on-click="{{ pickRegion }}">{{ regionLabel }}</button>
+<div class="segbar" role="group" aria-label="실내 또는 실외" style="padding: 2px">
+<sc-for list="{{ ioOpts }}" as="o" hint-placeholder-count="3"><button type="button" class="seg {{ o.cls }}" aria-pressed="{{ o.pressed }}" sc-camel-on-click="{{ o.pick }}" style="height: 32px; font-size: 12px">{{ o.l }}</button></sc-for>
+</div>
+</div>
+<div class="chips">
+<sc-for list="{{ sportChips }}" as="s" hint-placeholder-count="6">
+<button type="button" class="chip {{ s.cls }}" aria-pressed="{{ s.pressed }}" sc-camel-on-click="{{ s.pick }}">{{ s.label }}</button>
+</sc-for>
+</div>
+<div class="places" style="margin-top: 4px">
+<sc-for list="{{ plItems }}" as="p" hint-placeholder-count="6">
+<div class="card" style="position: relative; overflow: hidden">
+<button type="button" class="tap" sc-camel-on-click="{{ p.go }}" style="border: 0; background: transparent; padding: 0; width: 100%; text-align: left; display: flex; flex-direction: column">
+<div class="thumb" style="width: 100%; height: 128px; border-radius: 0; background: {{ p.tint }}"><img sc-camel-src="{{ p.icon }}" alt="" style="width: 48px; height: 48px"></div>
+<div style="padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px">
+<span class="clip1" style="font-size: 16px; font-weight: 700">{{ p.name }}</span>
+<span class="clip1" style="font-size: 13px; color: #5B6470">{{ p.sports }}</span>
+<span class="clip1" style="font-size: 12px; color: #7C8691">{{ p.muni }} · {{ p.dist }} · {{ p.io }}</span>
+<sc-if value="{{ p.hasGroups }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 700; color: #A93F1C; margin-top: 2px">{{ p.groupsLabel }}</span></sc-if>
+</div>
+</button>
+<button type="button" aria-label="{{ p.favLabel }}" aria-pressed="{{ p.favPressed }}" sc-camel-on-click="{{ p.fav }}" style="position: absolute; right: 10px; top: 10px; width: 38px; height: 38px; border-radius: 999px; border: 0; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="{{ p.favFill }}" stroke="#F26B4A" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.3 8.3 3.1 5 6.4 5c2 0 3.6 1.2 4.6 2.6l1 1.3 1-1.3C14 6.2 15.6 5 17.6 5c3.3 0 5.1 3.3 3.6 6.4C19 15.6 12 20 12 20z"></path></svg></button>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{ plHasMore }}" hint-placeholder-val="{{ false }}">
+<button type="button" class="btn btn-s btn-block" sc-camel-on-click="{{ plMore }}">{{ plMoreLabel }}</button>
+</sc-if>
+<sc-if value="{{ plEmpty }}" hint-placeholder-val="{{ false }}">
+<div class="card" style="padding: 28px; text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center">
+<p style="margin: 0; font-size: 16px; font-weight: 700">조건에 맞는 시설이 없어요</p>
+<p class="sub">검색어나 필터를 줄이거나 시/군을 '전북 전체'로 바꿔 보세요.</p>
+<button type="button" class="btn btn-t btn-sm" sc-camel-on-click="{{ plReset }}">필터 초기화</button>
+</div>
+</sc-if>
+<sc-if value="{{ plShowUnknown }}" hint-placeholder-val="{{ false }}">
+<button type="button" sc-camel-on-click="{{ plToggleUnknown }}" style="border: 0; background: transparent; color: #5B6470; font-size: 13px; text-decoration: underline; padding: 8px 0; align-self: center">{{ plUnknownLabel }}</button>
+</sc-if>
+<sc-if value="{{ plShowRoutes }}" hint-placeholder-val="{{ false }}">
+<section class="sec" style="margin-top: 10px">
+<h2 class="h2">자전거 코스 · 군산시</h2>
+<div class="lst">
+<sc-for list="{{ routeCards }}" as="r" hint-placeholder-count="3">
+<button type="button" class="card tap" sc-camel-on-click="{{ r.go }}" style="border: 0; text-align: left; padding: 14px; display: flex; gap: 12px; align-items: center">
+<div class="thumb" style="width: 44px; height: 44px; border-radius: 14px; background: #FDECE6"><img sc-camel-src="{{ r.icon }}" alt="" style="width: 24px; height: 24px"></div>
+<div style="min-width: 0"><p class="clip1" style="margin: 0 0 2px; font-size: 15px; font-weight: 700">{{ r.name }}</p><p class="small" style="margin: 0">{{ r.km }}km · 경유 {{ r.n }}곳</p></div>
+</button>
+</sc-for>
+</div>
+</section>
+</sc-if>
+</div>
+</sc-if>
+
+<!-- ---------- MAP ---------- -->
+<sc-if value="{{ isMap }}" hint-placeholder-val="{{ false }}">
+<div class="wrap fade" style="display: flex; flex-direction: column; gap: 12px; padding-top: 8px">
+<div style="display: flex; gap: 8px">
+<div class="searchbox" style="flex: 1; min-width: 0">
+<svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="#5B6470" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+<input type="search" value="{{ exQ }}" sc-camel-on-change="{{ onExQ }}" placeholder="지도에서 시설 검색" aria-label="지도에서 시설 검색">
+</div>
+<button type="button" class="btn btn-s" sc-camel-on-click="{{ tabPlaces }}" style="flex-shrink: 0; padding: 0 14px">목록</button>
+</div>
+<div style="display: flex; gap: 8px; align-items: center">
+<button type="button" class="sel {{ regionSelCls }}" aria-label="시/군 선택" aria-haspopup="dialog" sc-camel-on-click="{{ pickRegion }}" style="flex-shrink: 0">{{ regionLabel }}</button>
+<div class="chips" style="margin-right: -20px; margin-left: 0; padding-left: 0">
+<sc-for list="{{ sportChips }}" as="s" hint-placeholder-count="6">
+<button type="button" class="chip {{ s.cls }}" aria-pressed="{{ s.pressed }}" sc-camel-on-click="{{ s.pick }}">{{ s.label }}</button>
+</sc-for>
+</div>
+</div>
+<div class="mapwrap">
+<div class="mapbg" style="position: relative; width: min(100%, calc((100vh - 250px) * {{ map.arNum }})); max-width: 100%; aspect-ratio: {{ map.ar }}; margin: 0 auto; border-radius: 22px; overflow: hidden; border: 1px solid #DCE3E6">
+<sc-for list="{{ map.labels }}" as="l" hint-placeholder-count="3">
+<span style="position: absolute; left: {{ l.x }}%; top: {{ l.y }}%; transform: translate(-50%, -50%); font-size: 12px; font-weight: 700; color: #4E5A66; pointer-events: none; white-space: nowrap">{{ l.name }}</span>
+</sc-for>
+<sc-for list="{{ map.markers }}" as="m" hint-placeholder-count="12">
+<button type="button" aria-label="{{ m.label }}" sc-camel-on-click="{{ m.pick }}" style="position: absolute; left: {{ m.x }}%; top: {{ m.y }}%; width: {{ m.size }}px; height: {{ m.size }}px; transform: translate(-50%, -50%); border-radius: 999px; border: 2px solid #FFFFFF; background: {{ m.color }}; padding: 0; box-shadow: 0 1px 3px rgba(21,25,30,.25); z-index: {{ m.z }}"></button>
+</sc-for>
+<sc-if value="{{ map.empty }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #5B6470">조건에 맞는 시설이 없어요</div>
+</sc-if>
+<span style="position: absolute; left: 12px; bottom: 10px; font-size: 11px; color: #5B6470; background: rgba(255,255,255,.85); border-radius: 8px; padding: 3px 8px">{{ map.shown }} · 카카오맵 연동 전 간이 지도</span>
+</div>
+<sc-if value="{{ hasMapSel }}" hint-placeholder-val="{{ false }}">
+<div class="card fade" style="padding: 14px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(21,25,30,.08)">
+<div style="display: flex; gap: 12px; align-items: center">
+<div class="thumb" style="width: 60px; height: 60px; background: {{ mapSel.tint }}"><img sc-camel-src="{{ mapSel.icon }}" alt="" style="width: 28px; height: 28px"></div>
+<div style="flex: 1; min-width: 0">
+<p class="clip1" style="margin: 0 0 2px; font-size: 16px; font-weight: 700">{{ mapSel.name }}</p>
+<p class="clip1" style="margin: 0; font-size: 13px; color: #5B6470">{{ mapSel.muni }} · {{ mapSel.sports }}</p>
+<p class="small" style="margin: 2px 0 0">{{ mapSel.io }}</p>
+</div>
+<button type="button" class="icon-btn" aria-label="선택 해제" sc-camel-on-click="{{ clearMapSel }}"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<sc-for list="{{ mapSelGroups }}" as="g" hint-placeholder-count="1">
+<button type="button" sc-camel-on-click="{{ g.open }}" style="border: 0; background: #FDECE6; border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 8px; text-align: left">
+<span style="font-size: 12px; font-weight: 700; color: #A93F1C; flex-shrink: 0">모집 중</span>
+<span class="clip1" style="flex: 1; font-size: 13px; font-weight: 500">{{ g.title }} · {{ g.whenShort }}</span>
+<span style="font-size: 12px; font-weight: 700; flex-shrink: 0">{{ g.count }}</span>
+</button>
+</sc-for>
+<button type="button" class="btn btn-p btn-block" sc-camel-on-click="{{ mapSel.go }}" style="height: 46px">상세보기</button>
+</div>
+</sc-if>
+<sc-if value="{{ noMapSel }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<p class="small" style="margin: 0; text-align: center">마커를 누르면 시설 정보와 모집 중인 모임을 볼 수 있어요.</p>
+<div class="card deskonly" style="flex-direction: column; padding: 6px 0">
+<p class="small" style="margin: 8px 16px 4px; font-weight: 700">가까운 시설</p>
+<sc-for list="{{ mapList }}" as="m" hint-placeholder-count="6">
+<button type="button" sc-camel-on-click="{{ m.pick }}" style="border: 0; background: transparent; text-align: left; padding: 10px 16px; display: flex; gap: 10px; align-items: center">
+<div class="thumb" style="width: 36px; height: 36px; border-radius: 10px; background: {{ m.tint }}"><img sc-camel-src="{{ m.icon }}" alt="" style="width: 20px; height: 20px"></div>
+<span style="flex: 1; min-width: 0"><span class="clip1" style="display: block; font-size: 14px; font-weight: 700">{{ m.name }}</span><span class="clip1 small" style="display: block">{{ m.sports }} · {{ m.dist }}</span></span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<!-- ---------- GROUPS ---------- -->
+<sc-if value="{{ isGroups }}" hint-placeholder-val="{{ false }}">
+<div class="wrap fade" style="display: flex; flex-direction: column; gap: 14px; padding-top: 8px">
+<div class="sec-h">
+<h1 class="h1">운동 모임</h1>
+<button type="button" class="btn btn-p btn-sm tap" sc-camel-on-click="{{ newGroup }}" style="height: 40px"><svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>모임 만들기</button>
+</div>
+<div class="segbar" role="group" aria-label="모임 보기">
+<sc-for list="{{ gSegs }}" as="s" hint-placeholder-count="3"><button type="button" class="seg {{ s.cls }}" aria-pressed="{{ s.pressed }}" sc-camel-on-click="{{ s.pick }}">{{ s.l }}</button></sc-for>
+</div>
+<div style="display: flex; gap: 8px">
+<div class="searchbox" style="flex: 1; min-width: 0">
+<svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="#5B6470" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+<input type="search" value="{{ gfQ }}" sc-camel-on-change="{{ onGfQ }}" placeholder="모임 제목, 장소로 검색" aria-label="모임 검색">
+</div>
+<button type="button" class="btn btn-s" sc-camel-on-click="{{ openCode }}" aria-label="참여 코드로 들어가기" style="flex-shrink: 0; padding: 0 14px; gap: 6px"><svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="#A93F1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"></rect><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"></path></svg>코드</button>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" class="sel {{ gfSportCls }}" aria-label="운동 종목 선택" aria-haspopup="dialog" sc-camel-on-click="{{ pickGfSport }}">{{ gfSportLabel }}</button>
+<button type="button" class="sel {{ gfRegionCls }}" aria-label="지역 선택" aria-haspopup="dialog" sc-camel-on-click="{{ pickGfRegion }}">{{ gfRegionLabel }}</button>
+<button type="button" class="sel {{ gfDateCls }}" aria-label="날짜 선택" aria-haspopup="dialog" sc-camel-on-click="{{ pickGfDate }}">{{ gfDateLabel }}</button>
+<button type="button" class="chip {{ gfOpenCls }}" aria-pressed="{{ gfOpenPressed }}" sc-camel-on-click="{{ gfToggleOpen }}">모집 중만</button>
+</div>
+<p class="small" style="margin: 2px 0 0">{{ gfCountLabel }}</p>
+<div class="lst">
+<sc-for list="{{ gList }}" as="g" hint-placeholder-count="4">
+<button type="button" class="card tap" sc-camel-on-click="{{ g.open }}" style="border: 0; text-align: left; padding: 12px; display: flex; gap: 14px; align-items: center; opacity: {{ g.op }}">
+<div class="thumb" style="width: 84px; height: 84px; background: {{ g.tint }}"><img sc-camel-src="{{ g.icon }}" alt="" style="width: 36px; height: 36px"></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 12px; font-weight: 700; color: #0F6E7E">{{ g.whenShort }}</span>
+<span class="clip1" style="font-size: 16px; font-weight: 700">{{ g.title }}</span>
+<span class="clip1" style="font-size: 13px; color: #5B6470">{{ g.place }}</span>
+<span class="clip1" style="font-size: 12px; color: #5B6470">{{ g.sport }} · <b style="color: #15191E">{{ g.count }}</b> · <span style="color: {{ g.stFg }}; font-weight: 700">{{ g.stLabel }}</span>{{ g.extra }}</span>
+</div>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{ gEmpty }}" hint-placeholder-val="{{ false }}">
+<div class="card" style="padding: 28px; text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center">
+<p style="margin: 0; font-size: 16px; font-weight: 700">{{ gEmptyTitle }}</p>
+<p class="sub">필터를 바꾸거나 직접 모임을 만들어 보세요.</p>
+<div style="display: flex; gap: 8px"><button type="button" class="btn btn-s btn-sm" sc-camel-on-click="{{ gfReset }}">필터 초기화</button><button type="button" class="btn btn-p btn-sm" sc-camel-on-click="{{ newGroup }}">모임 만들기</button></div>
+</div>
+</sc-if>
+<p class="small" style="margin: 4px 0 0; line-height: 1.6">초대 전용 모임은 목록에 나오지 않아요. 받은 참여 코드로 들어갈 수 있어요. 모임 참여는 시설 예약이 아니에요.</p>
+</div>
+</sc-if>
+
+<!-- ---------- MY ---------- -->
+<sc-if value="{{ isMyRoot }}" hint-placeholder-val="{{ false }}">
+<div class="wrap fade" style="display: flex; flex-direction: column; gap: 16px; padding-top: 8px; max-width: 760px">
+<h1 class="h1">마이페이지</h1>
+<div class="card" style="padding: 18px; display: flex; align-items: center; gap: 14px">
+<span class="avatar" style="width: 56px; height: 56px; font-size: 22px; background: {{ meColor }}">{{ meInitial }}</span>
+<div style="flex: 1; min-width: 0">
+<p style="margin: 0; font-size: 18px; font-weight: 800">{{ meName }}</p>
+<p class="small" style="margin: 2px 0 0">@{{ meLogin }} · {{ meAccountType }}</p>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ myStats }}" as="s" hint-placeholder-count="3">
+<button type="button" class="card tap" sc-camel-on-click="{{ s.go }}" style="border: 0; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px">
+<span style="font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums">{{ s.n }}</span>
+<span class="small">{{ s.l }}</span>
+</button>
+</sc-for>
+</div>
+<div class="card" style="overflow: hidden">
+<sc-for list="{{ myMenu }}" as="m" hint-placeholder-count="7">
+<button type="button" class="menu-row" sc-camel-on-click="{{ m.go }}">
+<span style="flex: 1">{{ m.l }}</span>
+<span class="clip1" style="max-width: 50%; font-size: 13px; color: #7C8691">{{ m.v }}</span>
+<svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="#7C8691" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</sc-for>
+</div>
+<div class="card" style="overflow: hidden">
+<button type="button" class="menu-row" sc-camel-on-click="{{ logout }}" style="color: #A93F1C; font-weight: 700">로그아웃</button>
+</div>
+</div>
+</sc-if>
+
+<!-- ---------- SUB PAGES ---------- -->
+<sc-if value="{{ hasSub }}" hint-placeholder-val="{{ false }}">
+<div class="wrap fade" style="display: flex; flex-direction: column; gap: 16px; padding-top: 4px; max-width: 900px">
+<div style="display: flex; align-items: center; gap: 4px">
+<button type="button" class="icon-btn" aria-label="뒤로" sc-camel-on-click="{{ closeSub }}" style="margin-left: -12px"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
+<h1 class="h1" style="font-size: 21px">{{ subTitle }}</h1>
+</div>
+
+<!-- recommendation -->
+<sc-if value="{{ subRec }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ recCondStage }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 22px; max-width: 640px">
+<p class="sub">고른 조건과 내 관심 종목, 시설의 실제 운영시간·실내 여부를 함께 계산해요. 날씨·대기질은 API 연결 전이라 직접 골라요.</p>
+<sc-for list="{{ condGroups }}" as="g" hint-placeholder-count="4">
+<div>
+<h2 class="h2" style="font-size: 16px; margin-bottom: 10px">{{ g.title }}</h2>
+<div style="display: grid; grid-template-columns: repeat({{ g.cols }}, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ g.items }}" as="c" hint-placeholder-count="4">
+<button type="button" class="tilebtn {{ c.cls }}" aria-pressed="{{ c.pressed }}" sc-camel-on-click="{{ c.pick }}"><span style="font-size: 14px; font-weight: 700">{{ c.name }}</span><span style="font-size: 11px; color: #5B6470">{{ c.sub }}</span></button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<button type="button" class="btn btn-p btn-block tap" sc-camel-on-click="{{ runRec }}" style="height: 54px">이 조건으로 추천받기</button>
+</div>
+</sc-if>
+<sc-if value="{{ recResultStage }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span class="small" style="flex: 1">{{ recCondLine }}</span>
+<button type="button" class="btn btn-s btn-sm" sc-camel-on-click="{{ recEdit }}">조건 변경</button>
+</div>
+<div class="lst" style="gap: 14px">
+<sc-for list="{{ recs }}" as="r" hint-placeholder-count="3">
+<div class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; gap: 14px; align-items: center">
+<div class="thumb" style="width: 60px; height: 60px; background: {{ r.tint }}"><img sc-camel-src="{{ r.icon }}" alt="" style="width: 30px; height: 30px"></div>
+<div style="min-width: 0">
+<p style="margin: 0 0 2px; font-size: 12px; font-weight: 700; color: {{ r.rankC }}">{{ r.rankLabel }}</p>
+<p style="margin: 0; font-size: 20px; font-weight: 800">{{ r.name }}</p>
+<p class="small" style="margin: 2px 0 0">{{ r.meta }}</p>
+</div>
+</div>
+<p style="margin: 0; font-size: 13px; color: #5B6470; line-height: 1.6">{{ r.whyText }}</p>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ r.places }}" as="p" hint-placeholder-count="2">
+<button type="button" sc-camel-on-click="{{ p.go }}" style="border: 0; border-top: 1px solid #F0F2F4; background: transparent; text-align: left; padding: 10px 0; display: flex; align-items: center; gap: 10px">
+<span class="clip1" style="flex: 1; font-size: 14px; font-weight: 500">{{ p.name }}</span>
+<span style="font-size: 12px; color: {{ p.openColor }}; flex-shrink: 0">{{ p.open }}</span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; gap: 8px">
+<button type="button" class="btn btn-s btn-sm" style="flex: 1" sc-camel-on-click="{{ r.more }}">시설 {{ r.count }}곳</button>
+<button type="button" class="btn btn-t btn-sm" style="flex: 1" sc-camel-on-click="{{ r.groups }}">{{ r.groupsLabel }}</button>
+</div>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{ noRecs }}" hint-placeholder-val="{{ false }}"><div class="card" style="padding: 24px"><p class="sub">이 조건에 맞는 운동을 찾지 못했어요. 시간대나 지역을 바꿔 보세요.</p></div></sc-if>
+</div>
+</sc-if>
+</sc-if>
+
+<!-- interests edit -->
+<sc-if value="{{ subInterests }}" hint-placeholder-val="{{ false }}">
+<div class="card" style="display: flex; flex-direction: column; gap: 18px; padding: 20px">
+<p class="sub">공공데이터에 있는 25개 종목 중에서 골라요. 바꾸면 바로 저장돼요.</p>
+<sc-for list="{{ interestGroups }}" as="g" hint-placeholder-count="4">
+<div>
+<h2 class="h2" style="font-size: 16px; margin-bottom: 10px">{{ g.title }}</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ g.items }}" as="c" hint-placeholder-count="5">
+<button type="button" class="pick {{ c.cls }}" aria-pressed="{{ c.pressed }}" sc-camel-on-click="{{ c.pick }}"><img sc-camel-src="{{ c.icon }}" alt="" style="width: 18px; height: 18px">{{ c.name }}</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<!-- favorites -->
+<sc-if value="{{ subFavs }}" hint-placeholder-val="{{ false }}">
+<div class="lst">
+<sc-for list="{{ favItems }}" as="p" hint-placeholder-count="2">
+<button type="button" class="card tap" sc-camel-on-click="{{ p.go }}" style="border: 0; text-align: left; padding: 12px; display: flex; gap: 12px; align-items: center">
+<div class="thumb" style="width: 56px; height: 56px; background: {{ p.tint }}"><img sc-camel-src="{{ p.icon }}" alt="" style="width: 26px; height: 26px"></div>
+<div style="min-width: 0"><p class="clip1" style="margin: 0 0 2px; font-size: 15px; font-weight: 700">{{ p.name }}</p><p class="small" style="margin: 0">{{ p.muni }} · {{ p.kind }}</p></div>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{ favEmpty }}" hint-placeholder-val="{{ false }}"><div class="card" style="padding: 22px"><p class="sub">시설 카드나 상세 화면의 하트를 누르면 여기에 모여요.</p></div></sc-if>
+</sc-if>
+
+<!-- my groups (created / joined) -->
+<sc-if value="{{ subMyGroups }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div class="segbar" role="group" aria-label="예정 또는 지난 모임" style="max-width: 320px">
+<sc-for list="{{ timingSegs }}" as="s" hint-placeholder-count="2"><button type="button" class="seg {{ s.cls }}" aria-pressed="{{ s.pressed }}" sc-camel-on-click="{{ s.pick }}">{{ s.l }}</button></sc-for>
+</div>
+<div class="lst">
+<sc-for list="{{ myGroupList }}" as="g" hint-placeholder-count="2">
+<button type="button" class="card tap" sc-camel-on-click="{{ g.open }}" style="border: 0; text-align: left; padding: 12px; display: flex; gap: 14px; align-items: center; opacity: {{ g.op }}">
+<div class="thumb" style="width: 64px; height: 64px; background: {{ g.tint }}"><img sc-camel-src="{{ g.icon }}" alt="" style="width: 30px; height: 30px"></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 12px; font-weight: 700; color: #0F6E7E">{{ g.whenShort }}</span>
+<span class="clip1" style="font-size: 15px; font-weight: 700">{{ g.title }}</span>
+<span class="clip1" style="font-size: 12px; color: #5B6470">{{ g.place }} · {{ g.count }} · <span style="color: {{ g.stFg }}; font-weight: 700">{{ g.stLabel }}</span>{{ g.extra }}</span>
+</div>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{ myGroupEmpty }}" hint-placeholder-val="{{ false }}"><div class="card" style="padding: 22px; display: flex; align-items: center; gap: 12px"><p class="sub" style="flex: 1">{{ myGroupEmptyTxt }}</p><button type="button" class="btn btn-t btn-sm" sc-camel-on-click="{{ goGroupsAll }}">모임 보기</button></div></sc-if>
+</div>
+</sc-if>
+
+<!-- personal schedule -->
+<sc-if value="{{ subSched }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px">
+<p class="sub" style="flex: 1">혼자 하는 운동 계획이에요. 함께하려면 모임을 만들어 보세요.</p>
+<button type="button" class="btn btn-p btn-sm" sc-camel-on-click="{{ newSchedule }}" style="flex-shrink: 0">+ 일정</button>
+</div>
+<div class="card" style="padding: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px">
+<button type="button" class="icon-btn" aria-label="이전 주" sc-camel-on-click="{{ weekPrev }}"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<span style="font-size: 15px; font-weight: 700">{{ weekTitle }}</span>
+<button type="button" class="icon-btn" aria-label="다음 주" sc-camel-on-click="{{ weekNext }}"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{ week }}" as="d" hint-placeholder-count="7">
+<button type="button" sc-camel-on-click="{{ d.pick }}" style="border: 0; border-radius: 14px; background: {{ d.bg }}; color: {{ d.fg }}; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0">
+<span style="font-size: 11px; opacity: .8">{{ d.dow }}</span><span style="font-size: 16px; font-weight: 700">{{ d.n }}</span><span style="width: 5px; height: 5px; border-radius: 999px; background: {{ d.dot }}"></span>
+</button>
+</sc-for>
+</div>
+</div>
+<h2 class="h2" style="font-size: 16px">{{ selDayLabel }}</h2>
+<sc-for list="{{ dayItems }}" as="x" hint-placeholder-count="1">
+<div class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 10px; opacity: {{ x.op }}">
+<div style="display: flex; gap: 12px; align-items: center">
+<div class="thumb" style="width: 44px; height: 44px; border-radius: 14px; background: {{ x.tint }}"><img sc-camel-src="{{ x.icon }}" alt="" style="width: 24px; height: 24px"></div>
+<div style="flex: 1; min-width: 0">
+<p style="margin: 0 0 2px; font-size: 15px; font-weight: 700; text-decoration: {{ x.deco }}">{{ x.time }} · {{ x.sport }} <span style="font-weight: 400; color: #5B6470; font-size: 13px">{{ x.dur }}</span></p>
+<button type="button" sc-camel-on-click="{{ x.go }}" class="clip1" style="display: block; max-width: 100%; border: 0; background: transparent; padding: 0; font-size: 13px; color: #0F6E7E; text-align: left">{{ x.place }}</button>
+</div>
+<button type="button" aria-label="{{ x.doneLabel }}" sc-camel-on-click="{{ x.toggle }}" style="width: 40px; height: 40px; border-radius: 999px; border: 1.5px solid {{ x.chkBd }}; background: {{ x.chkBg }}; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="{{ x.chkFg }}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></button>
+</div>
+<sc-if value="{{ x.hasNote }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: #5B6470; line-height: 1.5">{{ x.note }}</p></sc-if>
+<div style="display: flex; justify-content: flex-end; gap: 6px">
+<button type="button" class="btn btn-s btn-sm" sc-camel-on-click="{{ x.edit }}" style="height: 32px">수정</button>
+<button type="button" class="btn btn-sm" sc-camel-on-click="{{ x.del }}" style="height: 32px; background: #FDECE6; color: #A93F1C">삭제</button>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{ dayEmpty }}" hint-placeholder-val="{{ true }}"><div class="card" style="padding: 20px; display: flex; align-items: center; gap: 12px"><p class="sub" style="flex: 1">이 날은 개인 운동 일정이 없어요.</p><button type="button" class="btn btn-t btn-sm" sc-camel-on-click="{{ newScheduleOnDay }}">이 날 추가</button></div></sc-if>
+</div>
+</sc-if>
+
+<!-- recommendation settings -->
+<sc-if value="{{ subPrefs }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px; max-width: 640px">
+<div class="field">기본 지역
+<button type="button" class="input" aria-haspopup="dialog" sc-camel-on-click="{{ pickRegion }}" style="display: flex; align-items: center; justify-content: space-between; text-align: left; font-weight: 500">{{ regionLabel }}<span style="font-size: 13px; color: #0F6E7E; font-weight: 700">변경</span></button>
+</div>
+<sc-for list="{{ styleGroups }}" as="g" hint-placeholder-count="3">
+<div>
+<h2 class="h2" style="font-size: 16px; margin-bottom: 10px">{{ g.title }}</h2>
+<div style="display: grid; grid-template-columns: repeat({{ g.cols }}, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ g.items }}" as="c" hint-placeholder-count="3">
+<button type="button" class="tilebtn {{ c.cls }}" aria-pressed="{{ c.pressed }}" sc-camel-on-click="{{ c.pick }}"><span style="font-size: 14px; font-weight: 700">{{ c.name }}</span><span style="font-size: 11px; color: #5B6470">{{ c.sub }}</span></button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<!-- info -->
+<sc-if value="{{ subInfo }}" hint-placeholder-val="{{ false }}">
+<div class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ dataNotes }}" as="n" hint-placeholder-count="5"><p style="margin: 0; font-size: 13px; color: #15191E; line-height: 1.7">· {{ n }}</p></sc-for>
+<sc-if value="{{ confirmReset }}" hint-placeholder-val="{{ false }}">
+<div style="background: #FDECE6; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; margin-top: 6px">
+<p style="margin: 0; font-size: 13px; font-weight: 700; color: #A93F1C">이 브라우저의 화면 설정과 즐겨찾기를 초기화할까요? DB에 저장한 회원·모임·일정은 유지됩니다.</p>
+<div style="display: flex; gap: 8px"><button type="button" class="btn btn-sm" sc-camel-on-click="{{ resetAll }}" style="background: #A93F1C; color: #FFFFFF">모두 지우기</button><button type="button" class="btn btn-s btn-sm" sc-camel-on-click="{{ resetCancel }}">취소</button></div>
+</div>
+</sc-if>
+<sc-if value="{{ noConfirmReset }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn btn-sm" sc-camel-on-click="{{ resetAsk }}" style="align-self: flex-start; margin-top: 6px; background: #FDECE6; color: #A93F1C">화면 설정 초기화</button></sc-if>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<!-- ---------- NAV ---------- -->
+<sc-if value="{{ showNav }}" hint-placeholder-val="{{ true }}">
+<nav class="nav" aria-label="주요 메뉴">
+<div class="navin">
+<div class="brand" style="align-items: center; gap: 10px">
+<div style="width: 34px; height: 34px; border-radius: 11px; background: #0F6E7E; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"></path></svg></div>
+<span style="font-size: 16px; font-weight: 800; letter-spacing: -0.02em">오늘, 뭐 하고 운동하지?</span>
+</div>
+<sc-for list="{{ navItems }}" as="n" hint-placeholder-count="5">
+<button type="button" class="navbtn" sc-camel-on-click="{{ n.go }}" aria-current="{{ n.cur }}" style="color: {{ n.c }}">
+<sc-if value="{{ n.iHome }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5L12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"></path></svg></sc-if>
+<sc-if value="{{ n.iPlaces }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="7" height="7" rx="2"></rect><rect x="13.5" y="4" width="7" height="7" rx="2"></rect><rect x="3.5" y="14" width="7" height="7" rx="2"></rect><rect x="13.5" y="14" width="7" height="7" rx="2"></rect></svg></sc-if>
+<sc-if value="{{ n.iMap }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg></sc-if>
+<sc-if value="{{ n.iGroups }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 20c.8-3.4 3.2-5.2 6-5.2s5.2 1.8 6 5.2"></path><circle cx="17" cy="9" r="2.6"></circle><path d="M16.4 14.6c2.4.2 4 1.8 4.6 4.4"></path></svg></sc-if>
+<sc-if value="{{ n.iMy }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></sc-if>
+{{ n.l }}</button>
+</sc-for>
+<div class="navx">
+<button type="button" class="icon-btn" aria-label="알림" sc-camel-on-click="{{ openAlerts }}"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"></path><path d="M10 20a2.2 2.2 0 0 0 4 0"></path></svg><sc-if value="{{ hasAlert }}" hint-placeholder-val="{{ false }}"><span class="dot"></span></sc-if></button>
+<button type="button" class="icon-btn" aria-label="마이페이지" sc-camel-on-click="{{ tabMy }}"><span class="avatar" style="background: {{ meColor }}">{{ meInitial }}</span></button>
+</div>
+</div>
+</nav>
+</sc-if>
+
+<!-- ---------- PLACE DETAIL ---------- -->
+<sc-if value="{{ hasDetail }}" hint-placeholder-val="{{ false }}">
+<div class="overlay fade" role="dialog" aria-label="운동시설 상세">
+<div style="max-width: 760px; margin: 0 auto; padding-bottom: 130px">
+<div style="position: relative; height: 200px; background: {{ dt.tint }}; display: flex; align-items: center; justify-content: center">
+<img sc-camel-src="{{ dt.icon }}" alt="" style="width: 72px; height: 72px">
+<button type="button" aria-label="뒤로" sc-camel-on-click="{{ closeDetail }}" style="position: absolute; left: 14px; top: 14px; width: 44px; height: 44px; border-radius: 999px; border: 0; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="#15191E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
+<button type="button" aria-label="{{ dt.favLabel }}" aria-pressed="{{ dt.favPressed }}" sc-camel-on-click="{{ toggleFav }}" style="position: absolute; right: 14px; top: 14px; width: 44px; height: 44px; border-radius: 999px; border: 0; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="{{ dt.favFill }}" stroke="#F26B4A" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.3 8.3 3.1 5 6.4 5c2 0 3.6 1.2 4.6 2.6l1 1.3 1-1.3C14 6.2 15.6 5 17.6 5c3.3 0 5.1 3.3 3.6 6.4C19 15.6 12 20 12 20z"></path></svg></button>
+</div>
+<div style="padding: 20px 20px 0; display: flex; flex-direction: column; gap: 16px">
+<div>
+<p class="small" style="margin: 0 0 4px; color: #0F6E7E; font-weight: 700">{{ dt.muni }} · {{ dt.kind }}</p>
+<h1 class="h1">{{ dt.name }}</h1>
+<p class="sub" style="margin-top: 6px">{{ dt.addr }}</p>
+<sc-if value="{{ dt.hasParcel }}" hint-placeholder-val="{{ false }}"><p class="small" style="margin: 2px 0 0">지번 {{ dt.parcel }}</p></sc-if>
+<div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px">
+<sc-for list="{{ dt.sports }}" as="s" hint-placeholder-count="2"><span style="height: 30px; padding: 0 10px 0 6px; border-radius: 999px; background: #FFFFFF; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 500"><img sc-camel-src="{{ s.icon }}" alt="" style="width: 16px; height: 16px">{{ s.name }}</span></sc-for>
+<sc-if value="{{ dt.noSports }}" hint-placeholder-val="{{ false }}"><span class="small">종목 정보 없음 (확인 필요)</span></sc-if>
+</div>
+</div>
+<div class="card" style="padding: 4px 16px">
+<sc-for list="{{ dt.quick }}" as="q" hint-placeholder-count="3"><div class="kv"><span>{{ q.k }}</span><span style="font-weight: 500; color: {{ q.c }}">{{ q.v }}</span></div></sc-for>
+</div>
+
+<section class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div class="sec-h" style="align-items: center"><h2 class="h2" style="font-size: 16px">이 장소의 운동 모임</h2><sc-if value="{{ dt.canGroup }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn btn-t btn-sm" sc-camel-on-click="{{ groupHere }}" style="height: 34px">+ 모임 만들기</button></sc-if></div>
+<sc-for list="{{ dt.groups }}" as="g" hint-placeholder-count="1">
+<button type="button" sc-camel-on-click="{{ g.open }}" style="text-align: left; border: 0; background: #F5F6F8; border-radius: 14px; padding: 12px; display: flex; gap: 12px; align-items: center">
+<div style="flex: 1; min-width: 0">
+<p class="clip1" style="margin: 0 0 2px; font-size: 15px; font-weight: 700">{{ g.title }}</p>
+<p class="clip1" style="margin: 0; font-size: 12px; color: #5B6470">{{ g.whenShort }} · {{ g.count }}</p>
+</div>
+<span style="font-size: 12px; font-weight: 700; color: {{ g.stFg }}; flex-shrink: 0">{{ g.stLabel }}</span>
+</button>
+</sc-for>
+<sc-if value="{{ dt.noGroups }}" hint-placeholder-val="{{ true }}"><p class="sub" style="font-size: 13px">{{ dt.noGroupsTxt }}</p></sc-if>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 class="h2" style="font-size: 16px">{{ dt.facTitle }}</h2>
+<sc-for list="{{ dt.facs }}" as="f" hint-placeholder-count="1">
+<div class="card" style="padding: 16px">
+<p style="margin: 0 0 2px; font-size: 15px; font-weight: 700">{{ f.name }}</p>
+<p class="small" style="margin: 0 0 6px">{{ f.type }} · {{ f.sports }}</p>
+<sc-for list="{{ f.rows }}" as="r" hint-placeholder-count="5"><div class="kv"><span>{{ r.k }}</span><span style="font-weight: 500; color: {{ r.c }}">{{ r.v }}</span></div></sc-for>
+<div style="display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap">
+<sc-if value="{{ f.hasWeb }}" hint-placeholder-val="{{ false }}"><a href="{{ f.web }}" target="_blank" rel="noopener" class="btn btn-s btn-sm" style="text-decoration: none; height: 34px">홈페이지</a></sc-if>
+</div>
+</div>
+</sc-for>
+</section>
+
+<sc-if value="{{ dt.isPark }}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding: 4px 16px">
+<sc-for list="{{ dt.parkRows }}" as="r" hint-placeholder-count="3"><div class="kv"><span>{{ r.k }}</span><span style="font-weight: 500">{{ r.v }}</span></div></sc-for>
+</section>
+</sc-if>
+
+<section class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 6px">
+<h2 class="h2" style="font-size: 16px; margin-bottom: 4px">주변 편의시설</h2>
+<p style="margin: 0; font-size: 13px; font-weight: 700; color: #5B6470">공영주차장 · 1km 안 {{ dt.parkingN }}곳</p>
+<sc-for list="{{ dt.parking }}" as="r" hint-placeholder-count="2"><div style="display: flex; gap: 10px; padding: 4px 0; font-size: 14px"><span class="clip1" style="flex: 1">{{ r.name }}</span><span class="small" style="flex-shrink: 0">{{ r.meta }}</span></div></sc-for>
+<p style="margin: 8px 0 0; font-size: 13px; font-weight: 700; color: #5B6470">공중화장실 · 500m 안 {{ dt.toiletN }}곳</p>
+<sc-for list="{{ dt.toilets }}" as="r" hint-placeholder-count="2"><div style="display: flex; gap: 10px; padding: 4px 0; font-size: 14px"><span class="clip1" style="flex: 1">{{ r.name }}</span><span class="small" style="flex-shrink: 0">{{ r.meta }}</span></div></sc-for>
+</section>
+
+<div style="display: flex; gap: 8px">
+<button type="button" class="btn btn-s" style="flex: 1" sc-camel-on-click="{{ dt.showMap }}">지도에서 보기</button>
+<a href="{{ dt.mapUrl }}" target="_blank" rel="noopener" class="btn btn-s" style="flex: 1; text-decoration: none">카카오맵에서 열기</a>
+</div>
+<p class="small" style="margin: 0; line-height: 1.6">출처: 전북 공공체육시설·도시공원·공영주차장·공중화장실 공공데이터 (v1021 정제본). 확인되지 않은 항목은 '정보 없음'으로 표시해요.</p>
+</div>
+</div>
+<div class="detailbar" style="display: flex; gap: 8px">
+<button type="button" class="btn btn-s" sc-camel-on-click="{{ planHere }}" style="height: 52px">개인 일정</button>
+<button type="button" class="btn tap" sc-camel-on-click="{{ groupHere }}" disabled="{{ dt.noSports }}" style="flex: 1; height: 52px; background: {{ dt.cBg }}; color: {{ dt.cFg }}">{{ dt.cLabel }}</button>
+</div>
+</div>
+</sc-if>
+
+<!-- ---------- ROUTE DETAIL ---------- -->
+<sc-if value="{{ hasRoute }}" hint-placeholder-val="{{ false }}">
+<div class="overlay fade" role="dialog" aria-label="자전거 코스 상세">
+<div style="max-width: 760px; margin: 0 auto; padding: 14px 20px 120px; display: flex; flex-direction: column; gap: 16px">
+<button type="button" class="icon-btn" aria-label="뒤로" sc-camel-on-click="{{ closeRoute }}" style="background: #FFFFFF"><svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
+<div><p class="small" style="margin: 0 0 4px; color: #A93F1C; font-weight: 700">자전거 코스 · {{ rt.muni }} · {{ rt.km }}km</p><h1 class="h1">{{ rt.name }}</h1></div>
+<div class="mapbg" style="position: relative; width: 100%; aspect-ratio: {{ rt.ar }}; max-height: 46vh; border-radius: 22px; overflow: hidden; border: 1px solid #DCE3E6">
+<sc-for list="{{ rt.dots }}" as="m" hint-placeholder-count="6"><span style="position: absolute; left: {{ m.x }}%; top: {{ m.y }}%; transform: translate(-50%, -50%); width: 22px; height: 22px; border-radius: 999px; background: {{ m.c }}; color: #FFFFFF; border: 2px solid #FFFFFF; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{ m.n }}</span></sc-for>
+</div>
+<div class="card" style="padding: 16px">
+<h2 class="h2" style="font-size: 16px; margin-bottom: 8px">경유지 {{ rt.count }}곳</h2>
+<sc-for list="{{ rt.points }}" as="p" hint-placeholder-count="5"><div style="display: flex; gap: 12px; align-items: center; padding: 6px 0"><span style="width: 26px; height: 26px; border-radius: 999px; background: {{ p.c }}; color: #FFFFFF; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{ p.n }}</span><span style="font-size: 14px">{{ p.name }}</span></div></sc-for>
+</div>
+<p class="small" style="margin: 0; line-height: 1.6">경유지 좌표만 있어 실제 도로를 따라 그린 경로는 아니에요. 운영시간·요금 정보는 데이터에 없어요.</p>
+<a href="{{ rt.mapUrl }}" target="_blank" rel="noopener" class="btn btn-s" style="text-decoration: none">출발지 카카오맵에서 열기</a>
+</div>
+<div class="detailbar"><button type="button" class="btn btn-p btn-block" sc-camel-on-click="{{ planRoute }}" style="height: 52px">이 코스로 개인 라이딩 일정 잡기</button></div>
+</div>
+</sc-if>
+
+<!-- ---------- GROUP DETAIL ---------- -->
+<sc-if value="{{ hasGroup }}" hint-placeholder-val="{{ false }}">
+<div class="overlay overlay2 fade" role="dialog" aria-label="운동 모임 상세">
+<div style="max-width: 760px; margin: 0 auto; padding-bottom: 160px">
+<div style="background: {{ gd.tint }}; padding: 14px 20px 22px; display: flex; flex-direction: column; gap: 16px">
+<button type="button" aria-label="뒤로" sc-camel-on-click="{{ closeGroup }}" style="width: 44px; height: 44px; border-radius: 999px; border: 0; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="#15191E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
+<div style="display: flex; gap: 14px; align-items: center">
+<div class="thumb" style="width: 64px; height: 64px; border-radius: 20px; background: #FFFFFF"><img sc-camel-src="{{ gd.icon }}" alt="" style="width: 34px; height: 34px"></div>
+<div style="min-width: 0">
+<p style="margin: 0 0 4px; font-size: 12px; font-weight: 700; color: {{ gd.stFg }}">{{ gd.stLabel }}{{ gd.extra }}</p>
+<h1 class="h1" style="font-size: 22px">{{ gd.title }}</h1>
+<p style="margin: 4px 0 0; font-size: 13px; color: #5B6470">{{ gd.sport }} · {{ gd.host }}님이 만든 모임</p>
+</div>
+</div>
+</div>
+<div style="padding: 18px 20px 0; display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{ gd.showCode }}" hint-placeholder-val="{{ false }}">
+<div class="card" style="border: 2px solid #F26B4A; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<div><p style="margin: 0 0 4px; font-size: 13px; font-weight: 700; color: #A93F1C">참여 코드 · 모임장에게만 보여요</p><p style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: 0.18em; font-variant-numeric: tabular-nums; user-select: all">{{ gd.code }}</p></div>
+<button type="button" class="btn btn-s btn-sm" sc-camel-on-click="{{ gd.copyCode }}">코드 복사</button>
+</div>
+<p style="margin: 0; font-size: 13px; color: #5B6470; background: #F5F6F8; border-radius: 12px; padding: 10px 12px; line-height: 1.6; white-space: pre-line; user-select: all">{{ gd.inviteText }}</p>
+<div style="display: flex; gap: 8px">
+<button type="button" class="btn btn-sm" sc-camel-on-click="{{ gd.copyInvite }}" style="flex: 1; background: #FEE500; color: #191919">카톡에 보낼 초대 문구 복사</button>
+<button type="button" class="btn btn-s btn-sm" sc-camel-on-click="{{ gd.askRegen }}">코드 바꾸기</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ gd.memberPrivNote }}" hint-placeholder-val="{{ false }}"><p class="card" style="margin: 0; font-size: 13px; color: #5B6470; padding: 12px 14px; line-height: 1.5">초대 전용 모임이에요. 다른 사람을 부르려면 모임장에게 참여 코드를 받아 주세요.</p></sc-if>
+<sc-if value="{{ gd.guestCodeOk }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; font-weight: 700; color: #1F7A4D; background: #E6F3EC; border-radius: 16px; padding: 12px 14px">참여 코드가 확인됐어요. 아래에서 참여할 수 있어요.</p></sc-if>
+<div class="card" style="padding: 4px 16px">
+<div class="kv"><span>일시</span><span style="font-weight: 700">{{ gd.when }}</span></div>
+<div class="kv" style="align-items: center"><span>인원</span><span style="flex: 1; display: flex; align-items: center; gap: 10px"><span style="flex: 1; height: 8px; border-radius: 999px; background: #ECEEF0; overflow: hidden"><span style="display: block; height: 8px; width: {{ gd.pct }}%; background: {{ gd.barC }}; border-radius: 999px"></span></span><b>{{ gd.count }}</b></span></div>
+<p class="small" style="margin: 0 0 10px">최대 인원에는 모임을 만든 사람도 포함돼요.</p>
+</div>
+<div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 class="h2" style="font-size: 16px">운동 장소</h2>
+<button type="button" sc-camel-on-click="{{ gd.openPlace }}" style="text-align: left; border: 0; background: #F5F6F8; border-radius: 14px; padding: 12px; display: flex; gap: 12px; align-items: center">
+<div class="thumb" style="width: 48px; height: 48px; border-radius: 14px; background: {{ gd.placeTint }}"><img sc-camel-src="{{ gd.placeIcon }}" alt="" style="width: 24px; height: 24px"></div>
+<div style="flex: 1; min-width: 0"><p class="clip1" style="margin: 0 0 2px; font-size: 15px; font-weight: 700">{{ gd.facName }}</p><p class="clip1" style="margin: 0; font-size: 12px; color: #5B6470">{{ gd.addr }}</p><p class="clip1 small" style="margin: 2px 0 0">{{ gd.placeMeta }}</p></div>
+<svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="#7C8691" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+<div style="display: flex; gap: 8px"><button type="button" class="btn btn-s btn-sm" style="flex: 1" sc-camel-on-click="{{ gd.openPlace }}">시설 상세</button><button type="button" class="btn btn-s btn-sm" style="flex: 1" sc-camel-on-click="{{ gd.showMap }}">지도에서 보기</button></div>
+<p class="small" style="margin: 0; line-height: 1.5">모임 참여는 시설 예약이 아니에요. 시설 이용 방법은 각자 확인해 주세요 · 신청 방법: {{ gd.apply }}</p>
+</div>
+<div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<h2 class="h2" style="font-size: 16px">모임 소개</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.7; white-space: pre-line; color: #5B6470">{{ gd.desc }}</p>
+</div>
+<div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 class="h2" style="font-size: 16px">참여자 {{ gd.joinedN }}명</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ gd.members }}" as="m" hint-placeholder-count="3"><span style="height: 36px; padding: 0 12px 0 4px; border-radius: 999px; background: #F5F6F8; display: flex; align-items: center; gap: 8px; font-size: 14px"><span class="avatar" style="width: 28px; height: 28px; font-size: 12px; background: {{ m.bg }}">{{ m.initial }}</span>{{ m.name }}<span style="font-size: 11px; color: #0F6E7E; font-weight: 700">{{ m.role }}</span></span></sc-for>
+</div>
+</div>
+</div>
+</div>
+<div class="detailbar" style="z-index: 46; display: flex; flex-direction: column; gap: 8px">
+<sc-if value="{{ gd.confirming }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 14px; font-weight: 700; color: #A93F1C">{{ gd.confirmTxt }}</p>
+<div style="display: flex; gap: 8px"><button type="button" class="btn btn-s" style="flex: 1" sc-camel-on-click="{{ gd.confirmNo }}">아니요</button><button type="button" class="btn" style="flex: 1; background: #A93F1C; color: #FFFFFF" sc-camel-on-click="{{ gd.confirmYes }}">{{ gd.confirmYesLabel }}</button></div>
+</sc-if>
+<sc-if value="{{ gd.notConfirming }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ gd.isHost }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 8px"><button type="button" class="btn btn-s" style="flex: 1; height: 52px; color: {{ gd.hostBtnFg }}" sc-camel-on-click="{{ gd.askCancel }}" disabled="{{ gd.hostLocked }}">모임 취소</button><button type="button" class="btn" style="flex: 1; height: 52px; background: {{ gd.editBg }}; color: #FFFFFF" sc-camel-on-click="{{ gd.edit }}" disabled="{{ gd.hostLocked }}">모임 수정</button></div>
+</sc-if>
+<sc-if value="{{ gd.isGuest }}" hint-placeholder-val="{{ true }}">
+<button type="button" class="btn btn-block tap" sc-camel-on-click="{{ gd.action }}" disabled="{{ gd.actionDisabled }}" style="height: 52px; border: {{ gd.actionBd }}; background: {{ gd.actionBg }}; color: {{ gd.actionFg }}">{{ gd.actionLabel }}</button>
+</sc-if>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<!-- ---------- ALERTS SHEET ---------- -->
+<sc-if value="{{ sheetAlerts }}" hint-placeholder-val="{{ false }}">
+<div class="sheetwrap fade" sc-camel-on-click="{{ closeSheet }}">
+<div class="sheet" role="dialog" aria-label="알림" sc-camel-on-click="{{ stop }}" style="padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+<div class="sec-h" style="align-items: center"><h2 class="h2">알림</h2><button type="button" class="icon-btn" aria-label="닫기" sc-camel-on-click="{{ closeSheet }}" style="background: #F1F3F5"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<sc-for list="{{ alerts }}" as="a" hint-placeholder-count="2">
+<button type="button" sc-camel-on-click="{{ a.go }}" style="border: 0; background: #F5F6F8; border-radius: 14px; padding: 12px 14px; text-align: left; display: flex; gap: 12px; align-items: center">
+<span style="font-size: 12px; font-weight: 700; color: #A93F1C; background: #FDECE6; border-radius: 999px; padding: 4px 9px; flex-shrink: 0">{{ a.badge }}</span>
+<span style="flex: 1; min-width: 0"><span class="clip1" style="display: block; font-size: 14px; font-weight: 700">{{ a.title }}</span><span class="clip1" style="display: block; font-size: 12px; color: #5B6470">{{ a.sub }}</span></span>
+</button>
+</sc-for>
+<sc-if value="{{ alertsEmpty }}" hint-placeholder-val="{{ false }}"><p class="sub">7일 안에 예정된 모임이나 개인 일정이 없어요.</p></sc-if>
+<p class="small" style="margin: 0">앱 안에서만 보이는 일정 알림이에요. 푸시 알림은 아직 없어요.</p>
+</div>
+</div>
+</sc-if>
+
+<!-- ---------- PERSONAL SCHEDULE FORM ---------- -->
+<sc-if value="{{ hasForm }}" hint-placeholder-val="{{ false }}">
+<div class="sheetwrap fade" sc-camel-on-click="{{ closeForm }}">
+<div class="sheet" role="dialog" aria-label="개인 운동 일정" sc-camel-on-click="{{ stop }}" style="padding: 20px 20px 24px">
+<sc-if value="{{ fm.notPicking }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div class="sec-h" style="align-items: center"><h2 class="h2">{{ fm.title }}</h2><button type="button" class="icon-btn" aria-label="닫기" sc-camel-on-click="{{ closeForm }}" style="background: #F1F3F5"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="field">장소
+<button type="button" sc-camel-on-click="{{ fm.openPicker }}" class="input" style="display: flex; align-items: center; gap: 10px; text-align: left; border-color: {{ fm.placeBd }}"><span class="clip1" style="flex: 1; font-weight: {{ fm.placeW }}; color: {{ fm.placeC }}">{{ fm.placeLabel }}</span><span style="font-size: 13px; color: #0F6E7E; font-weight: 700">{{ fm.placeAction }}</span></button>
+</div>
+<div class="field">종목
+<div style="display: flex; flex-wrap: wrap; gap: 8px; font-weight: 500">
+<sc-for list="{{ fm.sportOpts }}" as="s" hint-placeholder-count="4"><button type="button" class="pick {{ s.cls }}" sc-camel-on-click="{{ s.pick }}"><img sc-camel-src="{{ s.icon }}" alt="" style="width: 18px; height: 18px">{{ s.name }}</button></sc-for>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<label class="field" for="sc-date">날짜<input id="sc-date" class="input" type="date" value="{{ fm.date }}" sc-camel-on-change="{{ fm.onDate }}"></label>
+<label class="field" for="sc-time">시작 시간<input id="sc-time" class="input" type="time" value="{{ fm.time }}" sc-camel-on-change="{{ fm.onTime }}"></label>
+</div>
+<div class="field">운동 시간
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ fm.durOpts }}" as="d" hint-placeholder-count="4"><button type="button" class="tilebtn {{ d.cls }}" sc-camel-on-click="{{ d.pick }}" style="min-height: 44px; font-size: 14px; font-weight: 700">{{ d.label }}</button></sc-for>
+</div>
+</div>
+<label class="field" for="sc-memo">메모 (선택)<textarea id="sc-memo" class="input" value="{{ fm.memo }}" sc-camel-on-change="{{ fm.onMemo }}" rows="3" placeholder="준비물, 목표 등" style="height: auto; padding: 12px 14px; resize: vertical; line-height: 1.5"></textarea></label>
+<sc-if value="{{ fm.hasWarn }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 13px; color: #A93F1C; background: #FDECE6; border-radius: 12px; padding: 10px 12px">{{ fm.warn }}</p></sc-if>
+<button type="button" class="btn btn-p btn-block tap" sc-camel-on-click="{{ fm.save }}" style="height: 54px">{{ fm.saveLabel }}</button>
+</div>
+</sc-if>
+<sc-if value="{{ fm.picking }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 6px"><button type="button" class="icon-btn" aria-label="뒤로" sc-camel-on-click="{{ fm.closePicker }}" style="background: #F1F3F5"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><h2 class="h2">장소 선택</h2></div>
+<div class="searchbox" style="background: #F5F6F8"><input type="search" value="{{ fm.pq }}" sc-camel-on-change="{{ fm.onPq }}" placeholder="{{ fm.pickHint }}" aria-label="장소 검색"></div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ fm.pickList }}" as="p" hint-placeholder-count="6"><button type="button" sc-camel-on-click="{{ p.pick }}" style="border: 0; border-bottom: 1px solid #F0F2F4; background: transparent; text-align: left; padding: 12px 2px; display: flex; gap: 12px; align-items: center"><div class="thumb" style="width: 40px; height: 40px; border-radius: 12px; background: {{ p.tint }}"><img sc-camel-src="{{ p.icon }}" alt="" style="width: 22px; height: 22px"></div><div style="min-width: 0; flex: 1"><p class="clip1" style="margin: 0 0 2px; font-size: 15px; font-weight: 700">{{ p.name }}</p><p class="clip1 small" style="margin: 0">{{ p.sub }}</p></div></button></sc-for>
+<sc-if value="{{ fm.pickEmpty }}" hint-placeholder-val="{{ false }}"><p class="sub">검색 결과가 없어요.</p></sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<!-- ---------- GROUP FORM ---------- -->
+<sc-if value="{{ hasGForm }}" hint-placeholder-val="{{ false }}">
+<div class="sheetwrap fade" sc-camel-on-click="{{ closeGForm }}">
+<div class="sheet" role="dialog" aria-label="운동 모임 만들기" sc-camel-on-click="{{ stop }}" style="padding: 20px 20px 24px">
+<sc-if value="{{ gf.notPicking }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div class="sec-h" style="align-items: center"><div><h2 class="h2">{{ gf.heading }}</h2><p class="small" style="margin: 2px 0 0">만드는 사람: {{ meName }} · 참여 인원 1명으로 포함돼요</p></div><button type="button" class="icon-btn" aria-label="닫기" sc-camel-on-click="{{ closeGForm }}" style="background: #F1F3F5; flex-shrink: 0"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="field">공개 범위
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ gf.visOpts }}" as="v" hint-placeholder-count="2"><button type="button" class="tilebtn {{ v.cls }}" aria-pressed="{{ v.pressed }}" sc-camel-on-click="{{ v.pick }}"><span style="font-size: 14px; font-weight: 700">{{ v.name }}</span><span style="font-size: 11px; color: #5B6470; font-weight: 400">{{ v.sub }}</span></button></sc-for>
+</div>
+<sc-if value="{{ gf.isPrivate }}" hint-placeholder-val="{{ false }}"><p style="margin: 2px 0 0; font-size: 12px; font-weight: 400; color: #A93F1C; background: #FDECE6; border-radius: 12px; padding: 10px 12px; line-height: 1.5">{{ gf.visNote }}</p></sc-if>
+</div>
+<div class="field">운동 장소 <span class="small" style="font-weight: 400">공공데이터에 등록된 시설에서 선택</span>
+<button type="button" sc-camel-on-click="{{ gf.openPicker }}" class="input" style="display: flex; align-items: center; gap: 10px; text-align: left; border-color: {{ gf.placeBd }}"><span class="clip1" style="flex: 1; font-weight: {{ gf.placeW }}; color: {{ gf.placeC }}">{{ gf.placeLabel }}</span><span style="font-size: 13px; color: #0F6E7E; font-weight: 700">{{ gf.placeAction }}</span></button>
+</div>
+<div class="field">운동 종목 <span class="small" style="font-weight: 400">{{ gf.sportHint }}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; font-weight: 500">
+<sc-for list="{{ gf.sportOpts }}" as="s" hint-placeholder-count="4"><button type="button" class="pick {{ s.cls }}" sc-camel-on-click="{{ s.pick }}"><img sc-camel-src="{{ s.icon }}" alt="" style="width: 18px; height: 18px">{{ s.name }}</button></sc-for>
+</div>
+</div>
+<sc-if value="{{ gf.hasFacChoice }}" hint-placeholder-val="{{ false }}">
+<div class="field">시설 선택 <span class="small" style="font-weight: 400">이 장소에 해당 종목 시설이 여러 개예요</span>
+<div style="display: flex; flex-direction: column; gap: 6px; font-weight: 500">
+<sc-for list="{{ gf.facOpts }}" as="f" hint-placeholder-count="2"><button type="button" class="tilebtn {{ f.cls }}" sc-camel-on-click="{{ f.pick }}" style="align-items: flex-start; min-height: 44px; border-radius: 12px; text-align: left; font-size: 14px">{{ f.name }} <span class="small">{{ f.sub }}</span></button></sc-for>
+</div>
+</div>
+</sc-if>
+<label class="field" for="gf-title">모임 제목<input id="gf-title" class="input" type="text" value="{{ gf.title }}" sc-camel-on-change="{{ gf.onTitle }}" maxlength="40" placeholder="예: 목요일 저녁 풋살 5:5"></label>
+<label class="field" for="gf-date">모임 날짜<input id="gf-date" class="input" type="date" value="{{ gf.date }}" sc-camel-on-change="{{ gf.onDate }}" min="{{ gf.minDate }}"></label>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<label class="field" for="gf-start">시작 시간<input id="gf-start" class="input" type="time" value="{{ gf.start }}" sc-camel-on-change="{{ gf.onStart }}"></label>
+<label class="field" for="gf-end">종료 시간<input id="gf-end" class="input" type="time" value="{{ gf.end }}" sc-camel-on-change="{{ gf.onEnd }}"></label>
+</div>
+<div class="field">최대 참여 인원 <span class="small" style="font-weight: 400">나 포함 · 2~30명</span>
+<div style="display: flex; align-items: center; gap: 12px">
+<button type="button" class="btn btn-s" aria-label="인원 줄이기" sc-camel-on-click="{{ gf.dec }}" style="width: 48px; padding: 0; font-size: 20px">−</button>
+<span style="min-width: 64px; text-align: center; font-size: 20px; font-weight: 800">{{ gf.max }}명</span>
+<button type="button" class="btn btn-s" aria-label="인원 늘리기" sc-camel-on-click="{{ gf.inc }}" style="width: 48px; padding: 0; font-size: 20px">+</button>
+</div>
+</div>
+<label class="field" for="gf-desc">모임 설명<textarea id="gf-desc" class="input" value="{{ gf.desc }}" sc-camel-on-change="{{ gf.onDesc }}" rows="4" maxlength="500" placeholder="실력, 준비물, 만나는 곳 등을 적어 주세요. 시설 예약이 필요하면 누가 예약하는지도 알려 주세요." style="height: auto; padding: 12px 14px; resize: vertical; line-height: 1.5; font-weight: 400"></textarea></label>
+<sc-if value="{{ gf.hasWarn }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 13px; color: #A93F1C; background: #FDECE6; border-radius: 12px; padding: 10px 12px">{{ gf.warn }}</p></sc-if>
+<button type="button" class="btn btn-p btn-block tap" sc-camel-on-click="{{ gf.save }}" style="height: 54px">{{ gf.saveLabel }}</button>
+</div>
+</sc-if>
+<sc-if value="{{ gf.picking }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 6px"><button type="button" class="icon-btn" aria-label="뒤로" sc-camel-on-click="{{ gf.closePicker }}" style="background: #F1F3F5"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><h2 class="h2">모임 장소 선택</h2></div>
+<div class="searchbox" style="background: #F5F6F8"><input type="search" value="{{ gf.pq }}" sc-camel-on-change="{{ gf.onPq }}" placeholder="{{ gf.pickHint }}" aria-label="장소 검색"></div>
+<p class="small" style="margin: 0">종목이 확인된 시설만 보여요 ({{ regionVal }}). 다른 지역은 운동시설 탭에서 시/군을 바꿔 주세요.</p>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ gf.pickList }}" as="p" hint-placeholder-count="6"><button type="button" sc-camel-on-click="{{ p.pick }}" style="border: 0; border-bottom: 1px solid #F0F2F4; background: transparent; text-align: left; padding: 12px 2px; display: flex; gap: 12px; align-items: center"><div class="thumb" style="width: 40px; height: 40px; border-radius: 12px; background: {{ p.tint }}"><img sc-camel-src="{{ p.icon }}" alt="" style="width: 22px; height: 22px"></div><div style="min-width: 0; flex: 1"><p class="clip1" style="margin: 0 0 2px; font-size: 15px; font-weight: 700">{{ p.name }}</p><p class="clip1 small" style="margin: 0">{{ p.sub }}</p></div></button></sc-for>
+<sc-if value="{{ gf.pickEmpty }}" hint-placeholder-val="{{ false }}"><p class="sub">검색 결과가 없어요.</p></sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<!-- ---------- JOIN BY CODE ---------- -->
+<sc-if value="{{ hasCodeSheet }}" hint-placeholder-val="{{ false }}">
+<div class="sheetwrap fade" style="z-index: 70" sc-camel-on-click="{{ closeCode }}">
+<div class="sheet" role="dialog" aria-label="참여 코드 입력" sc-camel-on-click="{{ stop }}" style="padding: 20px 20px 28px">
+<div role="form" aria-label="참여 코드 입력" sc-camel-on-key-down="{{ enterCode }}" style="display: flex; flex-direction: column; gap: 16px">
+<div class="sec-h" style="align-items: center"><h2 class="h2">참여 코드 입력</h2><button type="button" class="icon-btn" aria-label="닫기" sc-camel-on-click="{{ closeCode }}" style="background: #F1F3F5"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<p class="sub">모임장이 단톡방 등에 공유한 숫자 6자리 코드를 입력하세요. 코드를 모르면 초대 전용 모임에 참여할 수 없어요.</p>
+<label for="join-code" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">참여 코드</label>
+<input id="join-code" class="input" type="text" value="{{ codeInput }}" sc-camel-on-input="{{ onCodeInput }}" sc-camel-on-change="{{ onCodeInput }}" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" placeholder="숫자 6자리" style="height: 64px; font-size: 26px; font-weight: 800; letter-spacing: 0.25em; text-align: center; font-variant-numeric: tabular-nums">
+<sc-if value="{{ hasCodeErr }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 13px; color: #A93F1C; background: #FDECE6; border-radius: 12px; padding: 10px 12px">{{ codeErr }}</p></sc-if>
+<button type="button" class="btn btn-p btn-block tap" sc-camel-on-click="{{ submitCode }}" style="height: 54px">모임 찾기</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<!-- ---------- OPTION PICKER ---------- -->
+<sc-if value="{{ hasPicker }}" hint-placeholder-val="{{ false }}">
+<div class="sheetwrap fade" style="z-index: 65" sc-camel-on-click="{{ closePicker }}">
+<div class="sheet" role="dialog" aria-label="{{ pk.title }}" sc-camel-on-click="{{ stop }}" style="padding: 20px 20px 28px; max-width: 480px">
+<div class="sec-h" style="align-items: center; margin-bottom: 8px"><h2 class="h2">{{ pk.title }}</h2><button type="button" class="icon-btn" aria-label="닫기" sc-camel-on-click="{{ closePicker }}" style="background: #F1F3F5"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ pk.opts }}" as="o" hint-placeholder-count="6">
+<button type="button" role="option" aria-selected="{{ o.pressed }}" sc-camel-on-click="{{ o.pick }}" style="border: 0; border-bottom: 1px solid #F0F2F4; background: transparent; text-align: left; padding: 14px 4px; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: {{ o.w }}; color: {{ o.c }}">
+<span style="flex: 1">{{ o.l }}</span><span class="small">{{ o.n }}</span>
+<sc-if value="{{ o.on }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="#0F6E7E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+</button>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: fixed; left: 50%; bottom: 104px; transform: translateX(-50%); z-index: 80; background: #15191E; color: #FFFFFF; font-size: 14px; font-weight: 500; border-radius: 999px; padding: 12px 18px; white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis">{{ toast }}</div>
+</sc-if>
+
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    var today = this.ymd(new Date());
+    this.D = this.emptyD();
+    this.state = {
+      ready: false, err: '',
+      accounts: null, me: '',
+      auth: { view: 'login', loginId: '', pw: '', pw2: '', nick: '', remember: true, err: '', likes: [], fromSignup: false },
+      prefs: { region: '전주시', withWho: 'any', intensity: 'any', setting: 'any' },
+      cond: { weather: 'clear', air: 'normal', slot: 'now', mins: 60 },
+      tab: 'home', sub: '', picker: '', recStage: 'cond', myTiming: 'upcoming', gSeg: 'all', homeQ: '',
+      ex: { q: '', sport: '', io: 'all', all: false, limit: 20, sel: '' },
+      gfl: { q: '', sport: '', region: '', date: 'all', openOnly: false },
+      detail: '', route: '', group: '', gConfirm: '', confirmReset: false,
+      favs: [], schedules: [], schedSel: today, form: null, gform: null, sheet: '', toast: '',
+      groups: null,
+      codeSheet: false, codeInput: '', codeErr: '', codeTries: 0, codeLockUntil: 0, codeOk: {}
+    };
+  }
+
+  async callActivity(path,body,method) {
+    var response=await fetch('/api/activity'+path,{method:method || (body?'POST':'GET'),credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+    var data=await response.json();
+    if(!response.ok){var e=new Error((data.error || {}).message || '저장하지 못했습니다.');e.status=response.status;throw e;}
+    return data;
+  }
+  async refreshActivity(quiet) {
+    var me=this.state.me;if(!me)return;
+    var version=this._activityVersion || 0,serial=(this._activitySerial || 0)+1;this._activitySerial=serial;
+    try{
+      var result=await this.callActivity('/state');
+      if(me!==this.state.me || version!==(this._activityVersion || 0) || serial!==this._activitySerial)return;
+      var selected=this.state.group,previous=(this.state.groups || []).filter(function(g){return g.id===selected;})[0];
+      if(previous && previous.visibility==='PRIVATE' && !result.groups.some(function(g){return g.id===selected;}) && this.state.codeOk[selected]){
+        try{var preview=await this.callActivity('/groups/'+selected+'/preview',{code:this.state.codeOk[selected]});result.groups.push(preview.group);result.profiles=result.profiles.concat(preview.profiles);}catch(e){if(e.status===403 || e.status===404)this.setState({group:'',codeOk:{}});else throw e;}
+      }
+      if(me!==this.state.me || version!==(this._activityVersion || 0) || serial!==this._activitySerial)return;
+      var own=this.account(me),seen={};seen[me]=true;
+      var accounts=own?[own]:[];
+      result.profiles.forEach(function(u){if(!seen[u.id]){seen[u.id]=true;accounts.push(u);}});
+      this.setState({groups:result.groups,schedules:result.schedules,accounts:accounts});
+    }catch(e){
+      if(e.status===401){this._activityVersion=(this._activityVersion || 0)+1;this.setState({me:'',accounts:[],groups:[],schedules:[],codeOk:{},auth:{view:'login',loginId:'',pw:'',pw2:'',nick:'',remember:true,err:'로그인이 만료되었습니다. 다시 로그인해 주세요.',likes:[],fromSignup:false}});}
+      if(!quiet)this.say(e.message);throw e;
+    }
+  }
+  async mutateActivity(path,body,method) {
+    if(this._activityBusy)throw new Error('처리 중입니다. 잠시 기다려 주세요.');
+    this._activityBusy=true;this._activityVersion=(this._activityVersion || 0)+1;
+    try{var result=await this.callActivity(path,body,method);await this.refreshActivity();return result;}
+    finally{this._activityBusy=false;}
+  }
+  async changeSchedule(id,done) {
+    try{await this.mutateActivity('/schedules/'+id,{done:done},'PATCH');this.say(done?'운동 완료! 수고했어요':'완료를 취소했어요');}
+    catch(e){this.say(e.message);}
+  }
+  async deleteSchedule(id) {
+    try{await this.mutateActivity('/schedules/'+id,null,'DELETE');this.say('일정을 삭제했어요');}
+    catch(e){this.say(e.message);}
+  }
+  K() {
+    if (this._k) return this._k;
+    var IC = {
+      run: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEU0QTVDIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxNC41IiBjeT0iNC4yIiByPSIxLjkiPjwvY2lyY2xlPjxwYXRoIGQ9Ik04IDkuNWwzLjItMi4yIDMuMyAxLjEgMS42IDMuMSAzIC45Ij48L3BhdGg+PHBhdGggZD0iTTE0LjUgOC40bC0yLjMgNS4xIDMuNiAyLjYtMS4yIDUiPjwvcGF0aD48cGF0aCBkPSJNMTIuMiAxMy41bC0yIDMuMy00LjYuNiI+PC9wYXRoPjwvc3ZnPg==',
+      soccer: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEU0QTVDIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI5Ij48L2NpcmNsZT48cGF0aCBkPSJNMTIgNy42bDMuNCAyLjUtMS4zIDRoLTQuMmwtMS4zLTR6Ij48L3BhdGg+PHBhdGggZD0iTTEyIDcuNlYzLjJNMTUuNCAxMC4xbDQuMi0xLjRNMTQuMSAxNC4xbDIuNiAzLjZNOS45IDE0LjFsLTIuNiAzLjZNOC42IDEwLjFMNC40IDguNyI+PC9wYXRoPjwvc3ZnPg==',
+      basket: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEU0QTVDIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI5Ij48L2NpcmNsZT48cGF0aCBkPSJNMyAxMmgxOE0xMiAzdjE4Ij48L3BhdGg+PHBhdGggZD0iTTUuNiA1LjZhMTIgMTIgMCAwIDEgMCAxMi44TTE4LjQgNS42YTEyIDEyIDAgMCAwIDAgMTIuOCI+PC9wYXRoPjwvc3ZnPg==',
+      racket: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEU0QTVDIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48ZWxsaXBzZSBjeD0iOS41IiBjeT0iOSIgcng9IjUuMiIgcnk9IjYuMiIgdHJhbnNmb3JtPSJyb3RhdGUoLTQwIDkuNSA5KSI+PC9lbGxpcHNlPjxwYXRoIGQ9Ik0xMy4yIDEzLjNsNi4zIDYuMyI+PC9wYXRoPjxwYXRoIGQ9Ik03IDYuNWw1IDVNNS42IDkuNmwzLjYgMy42TTkuOSA0LjlsMy42IDMuNiI+PC9wYXRoPjxjaXJjbGUgY3g9IjE5IiBjeT0iNSIgcj0iMS42Ij48L2NpcmNsZT48L3N2Zz4=',
+      swim: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEU0QTVDIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMi41IDE3LjVjMS42IDEuMiAzLjIgMS4yIDQuOCAwczMuMi0xLjIgNC44IDAgMy4yIDEuMiA0LjggMCAzLjItMS4yIDQuNiAwIj48L3BhdGg+PHBhdGggZD0iTTIuNSAyMWMxLjYgMS4yIDMuMiAxLjIgNC44IDBzMy4yLTEuMiA0LjggMCAzLjIgMS4yIDQuOCAwIDMuMi0xLjIgNC42IDAiPjwvcGF0aD48Y2lyY2xlIGN4PSIxNi41IiBjeT0iNy41IiByPSIxLjkiPjwvY2lyY2xlPjxwYXRoIGQ9Ik01IDEzLjVsNC42LTQuNCAzLjIgMi42IDIuNC0xLjQiPjwvcGF0aD48L3N2Zz4=',
+      bike: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEU0QTVDIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSI1LjgiIGN5PSIxNi4yIiByPSIzLjYiPjwvY2lyY2xlPjxjaXJjbGUgY3g9IjE4LjIiIGN5PSIxNi4yIiByPSIzLjYiPjwvY2lyY2xlPjxwYXRoIGQ9Ik01LjggMTYuMmwzLjYtN2g2bDIuOCA3TTkuNCA5LjJsMy4zIDdoLTYuOSI+PC9wYXRoPjxwYXRoIGQ9Ik0xNC42IDYuMmgyLjJsLjYgMyI+PC9wYXRoPjxwYXRoIGQ9Ik04LjIgNi42aDMiPjwvcGF0aD48L3N2Zz4=',
+      golf: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEU0QTVDIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgMTguNVYzLjJsNi4zIDMuMS02LjMgMy4xIj48L3BhdGg+PGVsbGlwc2UgY3g9IjEyIiBjeT0iMTkiIHJ4PSI3IiByeT0iMiI+PC9lbGxpcHNlPjwvc3ZnPg==',
+      gym: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEU0QTVDIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNi41IDYuNXYxMU0xNy41IDYuNXYxMU0zLjUgOXY2TTIwLjUgOXY2TTYuNSAxMmgxMSI+PC9wYXRoPjwvc3ZnPg==',
+      climb: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEU0QTVDIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMi44IDIwLjVsNi40LTExIDMuOCA2IDIuOC00IDUuNCA5eiI+PC9wYXRoPjxwYXRoIGQ9Ik05LjIgOS41bC0xLjQgMi40TTEyIDQuMnYzTTEwLjYgNS41bDEuNC0xLjMgMS40IDEuMyI+PC9wYXRoPjwvc3ZnPg==',
+      skate: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEU0QTVDIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNSAzLjVoNS41bC44IDcuMiA2LjcgMi4xYzEuMi40IDIgMS40IDIgMi42di45SDQuNnoiPjwvcGF0aD48Y2lyY2xlIGN4PSI3IiBjeT0iMTkuOCIgcj0iMS41Ij48L2NpcmNsZT48Y2lyY2xlIGN4PSIxMiIgY3k9IjE5LjgiIHI9IjEuNSI+PC9jaXJjbGU+PGNpcmNsZSBjeD0iMTciIGN5PSIxOS44IiByPSIxLjUiPjwvY2lyY2xlPjxwYXRoIGQ9Ik04IDguNWgzIj48L3BhdGg+PC9zdmc+',
+      track: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEU0QTVDIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEzLjUiIHI9IjcuNSI+PC9jaXJjbGU+PHBhdGggZD0iTTEyIDEzLjVsMy0zTTEwIDIuOGg0TTEyIDIuOFY2TTE4LjYgNi40bDEuNC0xLjQiPjwvcGF0aD48L3N2Zz4=',
+      target: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEU0QTVDIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI5Ij48L2NpcmNsZT48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI1LjIiPjwvY2lyY2xlPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjEuNiI+PC9jaXJjbGU+PC9zdmc+',
+      tree: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEU0QTVDIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgMjEuMnYtNi41Ij48L3BhdGg+PHBhdGggZD0iTTEyIDMuMmwtNS44IDcuNmgzLjFMNS41IDE1LjZoMTNMMTQuNyAxMC44aDMuMXoiPjwvcGF0aD48L3N2Zz4='
+    };
+    var TINT = { run: '#E3F1F3', bike: '#FCE9E2', track: '#E3F1F3', soccer: '#EAF0DC', basket: '#F6E8DA', racket: '#F7EEDB', swim: '#E0EBF7', golf: '#E7F0E1', gym: '#ECE8F5', climb: '#F2E8E2', skate: '#E6E9F6', target: '#EFEDE5', tree: '#E4F0E6' };
+    // [아이콘, 인원(solo/pair/team), 강도(1~3), 주 환경(in/out/both)] — 종목 일반 특성. 시설의 실내 여부는 데이터(is_indoor)로 판단
+    var META = {
+      RUNNING: ['run', 'solo', 2, 'out'], SOCCER: ['soccer', 'team', 3, 'out'], FUTSAL: ['soccer', 'team', 3, 'both'],
+      BASKETBALL: ['basket', 'team', 3, 'both'], TENNIS: ['racket', 'pair', 2, 'out'], SWIMMING: ['swim', 'solo', 2, 'in'],
+      CYCLING: ['bike', 'solo', 2, 'out'], BADMINTON: ['racket', 'pair', 2, 'in'], BASEBALL: ['target', 'team', 2, 'out'],
+      JOKGU: ['soccer', 'team', 2, 'out'], GATEBALL: ['golf', 'team', 1, 'out'], GOLF: ['golf', 'solo', 1, 'both'],
+      PARK_GOLF: ['golf', 'solo', 1, 'out'], GROUND_GOLF: ['golf', 'solo', 1, 'out'], VOLLEYBALL: ['basket', 'team', 2, 'both'],
+      INLINE_SKATING: ['skate', 'solo', 2, 'out'], SOFT_TENNIS: ['racket', 'pair', 2, 'out'], ATHLETICS: ['track', 'solo', 3, 'out'],
+      LAWN_BOWLS: ['target', 'team', 1, 'both'], HORSE_RIDING: ['target', 'solo', 2, 'out'], SSIREUM: ['target', 'pair', 3, 'in'],
+      CLIMBING: ['climb', 'solo', 3, 'both'], ICE_SPORTS: ['skate', 'solo', 2, 'in'], TRADITIONAL_ARCHERY: ['target', 'solo', 1, 'out'],
+      FITNESS: ['gym', 'solo', 2, 'in']
+    };
+    var EV = {
+      SOURCE_DECLARED: '공공데이터에 종목 명시',
+      FACILITY_INFO_DECLARED: '부대시설 정보에 명시',
+      PARK_TEXT_CANDIDATE: '공원 운동시설 정보 기반',
+      RUNNING_CANDIDATE: '러닝 후보 (근린·수변·체육공원, 1만㎡ 이상)',
+      CURATED_RUNNING_SPOT: '대표 러닝 지점 (선정 후보)',
+      BIKE_ROUTE_CANDIDATE: '자전거길 진입점'
+    };
+    var W = [['clear', '맑음', ''], ['cloudy', '흐림', ''], ['rain', '비', '실내 위주'], ['snow', '눈', '실내 위주'], ['hot', '무더위', ''], ['cold', '한파', '']];
+    var AIR = [['good', '좋음'], ['normal', '보통'], ['bad', '나쁨'], ['verybad', '매우 나쁨']];
+    var SLOT = [['now', '지금', ''], ['evening', '오늘 저녁', '19시'], ['tmrAM', '내일 아침', '7시'], ['weekend', '이번 주말', '토 10시']];
+    var MINS = [[30, '30분', '가볍게'], [60, '1시간', '보통'], [90, '1시간 30분+', '여유 있게']];
+    var GROUPS = [
+      ['달리기·라이딩', ['RUNNING', 'CYCLING', 'INLINE_SKATING', 'ATHLETICS']],
+      ['구기 종목', ['SOCCER', 'FUTSAL', 'BASKETBALL', 'VOLLEYBALL', 'JOKGU', 'BASEBALL']],
+      ['라켓 종목', ['TENNIS', 'BADMINTON', 'SOFT_TENNIS']],
+      ['실내·체력', ['SWIMMING', 'FITNESS', 'CLIMBING', 'ICE_SPORTS', 'SSIREUM']],
+      ['여가·생활체육', ['GOLF', 'PARK_GOLF', 'GROUND_GOLF', 'GATEBALL', 'LAWN_BOWLS', 'TRADITIONAL_ARCHERY', 'HORSE_RIDING']]
+    ];
+    // 시연용 계정 (비밀번호 없음)
+    var DEMO = [
+      { id: 'u1', loginId: 'jimin', nickname: '지민', color: '#0B4F5B', likes: ['RUNNING', 'BADMINTON'], onboarded: true, demo: true },
+      { id: 'u2', loginId: 'seoyeon', nickname: '서연', color: '#A93F1C', likes: ['FUTSAL', 'SWIMMING'], onboarded: true, demo: true },
+      { id: 'u3', loginId: 'doyun', nickname: '도윤', color: '#2F6B45', likes: ['BADMINTON', 'BASKETBALL'], onboarded: true, demo: true },
+      { id: 'u4', loginId: 'hajun', nickname: '하준', color: '#5B4A9C', likes: ['RUNNING', 'SOCCER'], onboarded: true, demo: true }
+    ];
+    var COLORS = ['#0B4F5B', '#A93F1C', '#2F6B45', '#5B4A9C', '#7A4E12', '#23447A'];
+    var GST = {
+      RECRUITING: ['모집 중', '#E3F1F3', '#0F6E7E'], FULL: ['모집 완료', '#FDECE6', '#A93F1C'],
+      IN_PROGRESS: ['진행 중', '#ECE8F5', '#4B3A86'], COMPLETED: ['종료', '#F1F3F5', '#5B6470'], CANCELLED: ['취소됨', '#F1F3F5', '#5B6470']
+    };
+    this._k = { IC: IC, TINT: TINT, META: META, EV: EV, W: W, AIR: AIR, SLOT: SLOT, MINS: MINS, GROUPS: GROUPS, DEMO: DEMO, COLORS: COLORS, GST: GST,
+      URL: '/api/v2/data', KEY: 'oneul-undong-v1', SKEY: 'oneul-undong-session' };
+    return this._k;
+  }
+
+  emptyD() { return { name: {}, sites: [], routes: [], byId: {}, facSite: {}, facById: {}, centers: {}, munis: [], counts: {} }; }
+
+  componentDidMount() {
+    var patch={groups:[],schedules:[],accounts:[],me:''},self=this;
+    try {
+      var text=window.localStorage.getItem(this.K().KEY),raw=JSON.parse(text || '{}');
+      ['prefs','cond','favs'].forEach(function(k){if(raw[k]!=null)patch[k]=raw[k];});
+      if((raw.groups || raw.schedules) && !window.localStorage.getItem(this.K().KEY+'-before-db-activity')) window.localStorage.setItem(this.K().KEY+'-before-db-activity',text);
+    } catch(e) {}
+    this.setState(patch);this.load();
+    this.callAuth('/me').then(function(r){self.applyMember(r.user);}).catch(function(e){if(e.status!==401)self.setAuth({err:e.message});});
+    this._activityTimer=setInterval(function(){if(self.state.me && self.state.ready && !document.hidden && !self._activityBusy)self.refreshActivity(true).catch(function(){});},15000);
+    this._onActivityFocus=function(){if(self.state.me && !self._activityBusy)self.refreshActivity(true).catch(function(){});};
+    window.addEventListener('focus',this._onActivityFocus);
+  }
+
+  componentWillUnmount() {
+    if(this._tt)clearTimeout(this._tt);
+    clearInterval(this._activityTimer);
+    window.removeEventListener('focus',this._onActivityFocus);
+  }
+
+  load() {
+    var self=this;
+    this.setState({err:''});
+    fetch('/api/v2/data',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(d){self.prep(d);self.setState({ready:true});}).catch(function(e){self.setState({err:'DB 데이터를 불러오지 못했어요. '+e.message});});
+  }
+
+  persist() {
+    try{var s=this.state;window.localStorage.setItem(this.K().KEY,JSON.stringify({prefs:s.prefs,cond:s.cond,favs:s.favs}));}catch(e){}
+  }
+
+  save(patch) { var self = this; this.setState(patch, function () { self.persist(); }); }
+  say(msg) {
+    var self = this;
+    if (this._tt) clearTimeout(this._tt);
+    this.setState({ toast: msg });
+    this._tt = setTimeout(function () { self.setState({ toast: '' }); }, 2400);
+  }
+
+  // ---------- 인증 (시연 모드: 백엔드 연동 전) ----------
+  account(id) { return (this.state.accounts || []).filter(function (u) { return u.id === id; })[0] || null; }
+  setAuth(patch) { this.setState({ auth: Object.assign({}, this.state.auth, patch) }); }
+  setSession() {
+    // Server-issued HttpOnly cookies are the sole authentication credential.
+    try { window.localStorage.removeItem(this.K().SKEY); window.sessionStorage.removeItem(this.K().SKEY); } catch(e) {}
+  }
+  async callAuth(path, body, method) {
+    var response=await fetch('/api/auth'+path,{method:method || (body ? 'POST':'GET'),credentials:'same-origin',headers:{'Content-Type':'application/json'},body:body ? JSON.stringify(body):undefined});
+    var data=await response.json();
+    if(!response.ok) { var e=new Error((data.error||{}).message || '요청에 실패했습니다.');e.status=response.status;throw e; }
+    return data;
+  }
+  applyMember(u) {
+    var self=this;this.setSession();this._activityVersion=(this._activityVersion || 0)+1;
+    this.setState({accounts:[u],me:u.id,groups:[],schedules:[],codeOk:{},auth:{view:'login',loginId:'',pw:'',pw2:'',nick:'',remember:true,err:'',likes:[],fromSignup:false},tab:'home',sub:'',detail:'',route:'',group:''},function(){self.refreshActivity().catch(function(e){self.say(e.message);});});
+  }
+
+  dom(id) { try { var el = document.getElementById(id); return el ? el.value : null; } catch (e) { return null; } }
+  liveAuth(map) {
+    var a = Object.assign({}, this.state.auth), self = this;
+    Object.keys(map).forEach(function (k) { var v = self.dom(map[k]); if (v !== null) a[k] = v; });
+    return a;
+  }
+  async login() {
+    var a=this.liveAuth({loginId:'login-id',pw:'login-pw'});
+    if(this._authBusy) return;
+    this._authBusy=true;
+    try { var r=await this.callAuth('/login',{login_id:a.loginId.trim(),password:a.pw,remember:a.remember}); this.applyMember(r.user); }
+    catch(e) { this.setAuth({err:e.message,pw:''}); }
+    finally { this._authBusy=false; }
+  }
+
+  signupNext() {
+    var a = this.liveAuth({ loginId: 'su-id', pw: 'su-pw', pw2: 'su-pw2', nick: 'su-nick' });
+    this.state.auth = a;
+    var loginId = a.loginId.trim().toLowerCase(), nick = a.nick.trim();
+    var accts = this.state.accounts || [];
+    if (!/^[a-z0-9._@-]{4,30}$/.test(loginId)) return this.setAuth({ err: '아이디는 영문 소문자·숫자·._@- 로 4~30자로 입력해 주세요.' });
+    if (accts.some(function (x) { return x.loginId === loginId; })) return this.setAuth({ err: '이미 사용 중인 아이디예요.' });
+    if (a.pw.length < 8 || !/[A-Za-z]/.test(a.pw) || !/\d/.test(a.pw)) return this.setAuth({ err: '비밀번호는 영문과 숫자를 섞어 8자 이상으로 만들어 주세요.' });
+    if (a.pw !== a.pw2) return this.setAuth({ err: '비밀번호 확인이 일치하지 않아요.' });
+    if (nick.length < 2 || nick.length > 10) return this.setAuth({ err: '닉네임은 2~10자로 입력해 주세요.' });
+    if (accts.some(function (x) { return x.nickname === nick; })) return this.setAuth({ err: '이미 사용 중인 닉네임이에요.' });
+    this._pendingSignup = {login_id:loginId,password:a.pw,nickname:nick,remember:a.remember};
+    this.setAuth({ view: 'interests', loginId: loginId, nick: nick, pw: '', pw2: '', err: '', likes: [], fromSignup: true });
+  }
+  async finishInterests() {
+    var a=this.state.auth;
+    if(!a.likes.length) return this.setAuth({err:'관심 운동을 1개 이상 골라 주세요.'});
+    if(this._authBusy) return;
+    this._authBusy=true;
+    try {
+      var r;
+      if(a.fromSignup) {
+        if(!this._pendingSignup) return this.setAuth({view:'signup',err:'가입 정보를 다시 입력해 주세요.'});
+        r=await this.callAuth('/signup',Object.assign({},this._pendingSignup,{sports:a.likes}));
+      } else r=await this.callAuth('/interests',{sports:a.likes},'PUT');
+      this._pendingSignup=null; this.applyMember(r.user); this.say(r.user.nickname+'님, 환영해요');
+    } catch(e) { this.setAuth({err:e.message}); }
+    finally { this._authBusy=false; }
+  }
+
+  async logout() {
+    try{
+      await this.callAuth('/logout',{});this._pendingSignup=null;this.setSession();this._activityVersion=(this._activityVersion || 0)+1;
+      this.setState({me:'',accounts:[],groups:[],schedules:[],tab:'home',sub:'',detail:'',route:'',group:'',gform:null,form:null,sheet:'',codeOk:{},auth:{view:'login',loginId:'',pw:'',pw2:'',nick:'',remember:true,err:'',likes:[],fromSignup:false}});
+    }catch(e){this.say(e.message);}
+  }
+
+  myLikes() { var u = this.account(this.state.me); return u ? u.likes : []; }
+  async toggleLike(code) {
+    var u=this.account(this.state.me); if(!u || this._authBusy) return;
+    var likes=u.likes.slice(), i=likes.indexOf(code); if(i>=0) likes.splice(i,1); else likes.push(code);
+    if(!likes.length) return this.say('관심 운동을 1개 이상 선택해 주세요.');
+    this._authBusy=true;
+    try { var r=await this.callAuth('/interests',{sports:likes},'PUT'); this.setState({accounts:this.state.accounts.map(function(x){return x.id===r.user.id?r.user:x;})}); }
+    catch(e) { this.say(e.message); } finally {this._authBusy=false;}
+  }
+
+  prep(d) {
+    var K = this.K(), name = {}, munis = {}, byId = {}, facSite = {}, facById = {};
+    d.sports.forEach(function (x) { name[x[0]] = x[1]; });
+    d.sites.forEach(function (s) {
+      var ci = {};
+      s.facs.forEach(function (f) {
+        facSite[f.id] = s.id; facById[f.id] = f;
+        f.sports.forEach(function (x) { (ci[x[0]] = ci[x[0]] || []).push({ fac: f, ev: x[1] }); });
+      });
+      s.ci = ci;
+      s.codes = Object.keys(ci).filter(function (c) { return K.META[c]; }).sort(function (a, b) { return ci[b].length - ci[a].length; });
+      s.indoor = s.facs.some(function (f) { return f.indoor === 'Y'; });
+      s.outdoor = s.facs.some(function (f) { return f.indoor !== 'Y'; });
+      var fees = s.facs.map(function (f) { return f.fee; });
+      var hasFree = fees.indexOf('FREE') >= 0, hasPaid = fees.indexOf('PAID') >= 0;
+      s.feeKey = fees.every(function (x) { return x === 'FREE'; }) ? 'FREE' : (hasPaid ? (hasFree ? 'MIX' : 'PAID') : 'UNKNOWN');
+      s.fam = s.codes.length ? K.META[s.codes[0]][0] : (s.kind === 'park' ? 'tree' : (s.kind === 'bike' ? 'bike' : 'target'));
+      s.icon = K.IC[s.fam]; s.tint = K.TINT[s.fam];
+      s.kindLabel = s.kind === 'park' ? '공원' : (s.kind === 'bike' ? '자전거길 진입점' : (s.facs.length > 1 ? '공공체육시설 · ' + s.facs.length + '개 시설' : '공공체육시설'));
+      s.search = (s.name + ' ' + s.road + ' ' + s.parcel + ' ' + s.muni + ' ' + s.facs.map(function (f) { return f.name; }).join(' ')).toLowerCase();
+      (munis[s.muni] = munis[s.muni] || []).push(s);
+      byId[s.id] = s;
+    });
+    d.routes.forEach(function (r) { r.isRoute = true; byId[r.id] = r; });
+    var centers = {};
+    Object.keys(munis).forEach(function (m) {
+      var a = munis[m];
+      centers[m] = [a.reduce(function (t, s) { return t + s.lat; }, 0) / a.length, a.reduce(function (t, s) { return t + s.lng; }, 0) / a.length, a.length];
+    });
+    this.D = { name: name, sites: d.sites, routes: d.routes, byId: byId, facSite: facSite, facById: facById, centers: centers, counts: d.counts || {},
+      munis: Object.keys(munis).sort(function (a, b) { return munis[b].length - munis[a].length; }) };
+  }
+
+  // 시연용 예시 모임: 실제 PLACE_ID + PLACE_SPORT 에 있는 종목 조합만 사용
+  seedGroups() {
+    var self = this, now = new Date();
+    var day = function (n) { var d = new Date(now.getTime()); d.setDate(d.getDate() + n); return self.ymd(d); };
+    var mem = function (ids) { return ids.map(function (u, i) { return { userId: u, role: i === 0 ? 'HOST' : 'MEMBER', status: 'JOINED', joinedAt: now.toISOString(), leftAt: null }; }); };
+    var rows = [
+      ['g1', 'SPORT_00127', 'FUTSAL', '목요일 저녁 풋살 5:5', '실력 상관없이 즐겁게 뛰어요. 조끼는 제가 챙겨 갈게요. 구장 이용은 시설에 문의해서 제가 신청해 둘게요.', 3, '19:00', '21:00', 10, ['u2', 'u3', 'u4']],
+      ['g2', 'SPORT_00120', 'BADMINTON', '평일 저녁 배드민턴 복식', '초보도 환영해요. 셔틀콕은 각자 하나씩 가져와 주세요.', 1, '20:00', '22:00', 4, ['u3', 'u2', 'u4']],
+      ['g3', 'PARK_018247', 'RUNNING', '덕진공원 아침 러닝 5km', '천천히 대화하면서 달리는 페이스예요(6분 30초/km). 연꽃광장 쪽에서 만나요.', 2, '07:00', '08:00', 8, ['u4']],
+      ['g4', 'SPORT_00059', 'BASKETBALL', '배산체육공원 3:3 농구', '반코트 3:3이에요. 인원이 다 찼어요.', 4, '18:00', '20:00', 3, ['u2', 'u3', 'u4']],
+      ['g5', 'PARK_005260', 'RUNNING', '은파호수 새벽 러닝', '호수 한 바퀴 돌아요. 주차장 근처에서 출발해요.', 5, '06:30', '07:30', 6, ['u3']],
+      ['g6', 'SPORT_00125', 'TENNIS', '주말 테니스 랠리', '랠리 위주로 쳐요.', -3, '10:00', '12:00', 4, ['u1', 'u2']],
+      ['g7', 'SPORT_00102', 'SWIMMING', '아침 자유 수영 같이 가요', '자유 수영 시간에 같이 가요. 이용료는 각자 내요.', 6, '07:00', '08:00', 5, ['u2', 'u1']],
+      ['g8', 'SPORT_00063', 'BADMINTON', '회사 동호회 배드민턴 정모', '단톡방에서 정한 정기 모임이에요. 참여 코드는 단톡방 공지에 있어요.', 2, '19:30', '21:30', 8, ['u2', 'u3'], 'PRIVATE', '482915']
+    ];
+    return rows.filter(function (r) {
+      var f = self.D.facById[r[1]];
+      return f && f.sports.some(function (x) { return x[0] === r[2]; });
+    }).map(function (r) {
+      var members = mem(r[9]);
+      return { id: r[0], hostId: r[9][0], placeId: r[1], sport: r[2], title: r[3], desc: r[4], date: day(r[5]), start: r[6], end: r[7], max: r[8],
+        status: members.length >= r[8] ? 'FULL' : 'RECRUITING', createdAt: now.toISOString(), members: members, demo: true,
+        visibility: r[10] || 'PUBLIC', code: r[11] || '' };
+    });
+  }
+
+  // ---------- helpers ----------
+  ymd(d) { var p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+  pd(s) { var a = String(s).split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); }
+  at(date, time) { var d = this.pd(date), t = String(time).split(':').map(Number); d.setHours(t[0], t[1] || 0, 0, 0); return d; }
+  dow(d) { return '일월화수목금토'.charAt(d.getDay()); }
+  dlabel(s) { var d = this.pd(s); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + this.dow(d) + ')'; }
+  dayWord(s) {
+    var diff = Math.round((this.pd(s) - this.pd(this.ymd(new Date()))) / 86400000);
+    if (diff === 0) return '오늘'; if (diff === 1) return '내일';
+    return this.dlabel(s);
+  }
+  toMin(t) { var a = String(t).split(':').map(Number); return a[0] * 60 + (a[1] || 0); }
+  addMin(t, m) { var x = this.toMin(t) + m; var h = Math.floor(x / 60) % 24, mm = x % 60; return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm; }
+  km(a, b, c, d) {
+    var R = 6371, r = Math.PI / 180, dp = (c - a) * r, dl = (d - b) * r;
+    var x = Math.sin(dp / 2) * Math.sin(dp / 2) + Math.cos(a * r) * Math.cos(c * r) * Math.sin(dl / 2) * Math.sin(dl / 2);
+    return 2 * R * Math.asin(Math.sqrt(x));
+  }
+  fmtDist(k) { return k < 1 ? Math.round(k * 1000) + 'm' : (k < 10 ? k.toFixed(1) : String(Math.round(k))) + 'km'; }
+  fmtNum(s) { return String(s).replace(/\d+/g, function (n) { return Number(n).toLocaleString('ko-KR'); }); }
+  label(list, k) { for (var i = 0; i < list.length; i++) if (list[i][0] === k) return list[i][1]; return ''; }
+  center() { return this.D.centers[this.state.prefs.region] || null; }
+  regionSites() { var r = this.state.prefs.region; return r === '전북 전체' ? this.D.sites : this.D.sites.filter(function (s) { return s.muni === r; }); }
+  user(id) { var u = this.account(id); return u ? [u.id, u.nickname, u.color] : [id, '알 수 없음', '#5B6470']; }
+
+  slotDate(slot) {
+    var n = new Date(), d = new Date(n.getTime());
+    if (slot === 'evening') { d.setHours(19, 0, 0, 0); return d; }
+    if (slot === 'tmrAM') { d.setDate(d.getDate() + 1); d.setHours(7, 0, 0, 0); return d; }
+    if (slot === 'weekend') { var add = (6 - d.getDay() + 7) % 7; d.setDate(d.getDate() + add); d.setHours(10, 0, 0, 0); return d; }
+    return n;
+  }
+  closedOn(txt, day) {
+    if (!txt || txt === '연중무휴' || txt === '없음') return false;
+    var nm = '일월화수목금토'.charAt(day);
+    return txt.split('+').some(function (t) { t = t.trim(); return t === nm || t === nm + '요일'; });
+  }
+  facOpen(f, dt) {
+    var wk = dt.getDay() === 0 || dt.getDay() === 6;
+    var o = wk ? f.eo : f.wo, c = wk ? f.ec : f.wc;
+    if (!o || !c) return null;
+    if (this.closedOn(f.closed, dt.getDay())) return false;
+    var m = dt.getHours() * 60 + dt.getMinutes(), om = this.toMin(o), cm = this.toMin(c);
+    if (cm <= om) return m >= om || m < cm;
+    return m >= om && m < cm;
+  }
+  siteOpen(s, code, dt) {
+    var self = this;
+    var facs = code && s.ci[code] ? s.ci[code].map(function (x) { return x.fac; }) : s.facs;
+    var res = facs.map(function (f) { return self.facOpen(f, dt); });
+    if (res.indexOf(true) >= 0) return true;
+    if (res.indexOf(null) >= 0) return null;
+    return false;
+  }
+  openTxt(o, prefix) {
+    if (o === true) return [(prefix || '') + '운영 중', '#1F7A4D'];
+    if (o === false) return [(prefix || '') + '운영 안 함', '#A93F1C'];
+    return ['운영시간 정보 없음', '#5B6470'];
+  }
+  ioTxt(s) { return s.indoor && s.outdoor ? '실내·실외' : (s.indoor ? '실내' : '실외'); }
+  feeTxt(s) { return { FREE: '무료', PAID: '유료', MIX: '시설별 요금', UNKNOWN: '요금 정보 없음' }[s.feeKey]; }
+  toggleFav(id) {
+    var F = this.state.favs.slice(), i = F.indexOf(id);
+    if (i >= 0) F.splice(i, 1); else F.push(id);
+    this.save({ favs: F }); this.say(i >= 0 ? '즐겨찾기에서 뺐어요' : '즐겨찾기에 담았어요');
+  }
+
+  // ---------- 운동 모임: DB 프로시저와 같은 규칙 ----------
+  joined(g) { return g.members.filter(function (m) { return m.status === 'JOINED'; }); }
+  gStatus(g, now) {
+    if (g.status === 'CANCELLED') return 'CANCELLED';
+    if (this.at(g.date, g.end) <= now) return 'COMPLETED';
+    if (this.at(g.date, g.start) <= now) return 'IN_PROGRESS';
+    if (this.joined(g).length >= g.max) return 'FULL';
+    return 'RECRUITING';
+  }
+  isIn(g, uid) { return g.members.some(function (m) { return m.userId === uid && m.status === 'JOINED'; }); }
+  copyGroups() { return this.state.groups.map(function (g) { return Object.assign({}, g, { members: g.members.map(function (m) { return Object.assign({}, m); }) }); }); }
+  visible(g, uid) { return g.visibility !== 'PRIVATE' || g.hostId === uid || this.isIn(g, uid); }
+  genCode() {
+    var chars = '0123456789', used = {}, code;
+    (this.state.groups || []).forEach(function (g) { if (g.code) used[g.code] = true; });
+    do { code = ''; for (var i = 0; i < 6; i++) code += chars.charAt(Math.floor(Math.random() * chars.length)); } while (used[code]);
+    return code;
+  }
+  normCode(s) { return String(s || '').replace(/[^0-9]/g, ''); }
+  async findByCode() {
+    var live=this.dom('join-code'),code=this.normCode(live!==null?live:this.state.codeInput);
+    if(code.length!==6)return this.setState({codeErr:'참여 코드는 숫자 6자리예요.'});
+    try{
+      var r=await this.callActivity('/groups/lookup',{code:code}),ok=Object.assign({},this.state.codeOk),g=r.group;
+      ok[g.id]=code;
+      var groups=(this.state.groups || []).filter(function(x){return x.id!==g.id;});groups.push(g);
+      var accounts=this.state.accounts.slice();r.profiles.forEach(function(u){if(!accounts.some(function(x){return x.id===u.id;}))accounts.push(u);});
+      this.setState({groups:groups,accounts:accounts,codeOk:ok,codeSheet:false,codeInput:'',codeErr:'',group:g.id,gConfirm:'',detail:'',route:''});
+    }catch(e){this.setState({codeErr:e.message});}
+  }
+
+  async regenCode(id) {
+    try{var r=await this.mutateActivity('/groups/'+id+'/regenerate-code',{});this.setState({gConfirm:''});this.say('새 참여 코드 '+r.group.code+' · 이전 코드는 사용할 수 없어요');}
+    catch(e){this.say(e.message);}
+  }
+
+  copyText(text, okMsg) {
+    var self = this;
+    try {
+      navigator.clipboard.writeText(text).then(function () { self.say(okMsg); }, function () { self.say('복사가 안 되면 문구를 길게 눌러 복사해 주세요'); });
+    } catch (e) { this.say('복사가 안 되면 문구를 길게 눌러 복사해 주세요'); }
+  }
+  async joinGroup(id,code) {
+    try{await this.mutateActivity('/groups/'+id+'/join',{code:code || ''});this.setState({gConfirm:''});this.say('모임에 참여했어요');}
+    catch(e){this.say(e.message);}
+  }
+
+  async leaveGroup(id) {
+    try{await this.mutateActivity('/groups/'+id+'/leave',{});this.setState({gConfirm:'',group:''});this.say('참여를 취소했어요');}
+    catch(e){this.say(e.message);}
+  }
+
+  async cancelGroup(id) {
+    try{await this.mutateActivity('/groups/'+id+'/cancel',{});this.setState({gConfirm:''});this.say('모임을 취소했어요 · 참여 기록은 남아요');}
+    catch(e){this.say(e.message);}
+  }
+
+  openGroupForm(pre) {
+    pre = pre || {};
+    var now = new Date(), f;
+    if (pre.id) {
+      var g = this.state.groups.filter(function (x) { return x.id === pre.id; })[0];
+      f = { id: g.id, siteId: this.D.facSite[g.placeId] || '', placeId: g.placeId, sport: g.sport, title: g.title, date: g.date, start: g.start, end: g.end, max: g.max, desc: g.desc || '', visibility: g.visibility || 'PUBLIC' };
+    } else {
+      var h = now.getHours() + 1, date = this.ymd(now);
+      if (h > 21) { var t = new Date(now.getTime()); t.setDate(t.getDate() + 1); date = this.ymd(t); h = 19; }
+      var hh = (h < 10 ? '0' : '') + h + ':00';
+      var site = pre.siteId ? this.D.byId[pre.siteId] : null;
+      var sport = pre.sport || '';
+      if (site && sport && !site.ci[sport]) sport = '';
+      if (site && !sport && site.codes.length === 1) sport = site.codes[0];
+      f = { id: '', siteId: site ? site.id : '', placeId: '', sport: sport, title: '', date: date, start: hh, end: this.addMin(hh, 120), max: 6, desc: '', visibility: pre.visibility || 'PUBLIC' };
+      f.placeId = this.autoFac(f.siteId, f.sport);
+    }
+    f.warn = ''; f.picking = false; f.pq = '';
+    this.setState({ gform: f, gConfirm: '' });
+  }
+  autoFac(siteId, sport) {
+    var s = siteId ? this.D.byId[siteId] : null;
+    if (!s || !sport || !s.ci[sport]) return '';
+    var facs = s.ci[sport].map(function (x) { return x.fac.id; });
+    return facs.length === 1 ? facs[0] : '';
+  }
+  setGForm(patch) { this.setState({ gform: Object.assign({}, this.state.gform, patch) }); }
+  async saveGroupForm() {
+    var f=this.state.gform;if(!f)return;
+    if(!f.placeId || !f.sport)return this.setGForm({warn:'장소와 운동 종목을 골라 주세요.'});
+    try{
+      var r=await this.mutateActivity('/groups'+(f.id?'/'+f.id:''),{placeId:f.placeId,sport:f.sport,title:f.title,desc:f.desc || '',date:f.date,start:f.start,end:f.end,max:f.max,visibility:f.visibility || 'PUBLIC'},f.id?'PUT':'POST');
+      this.setState({gform:null,group:r.group.id,gConfirm:''});
+      this.say(r.group.visibility==='PRIVATE'?'초대 전용 모임 저장 · 참여 코드 '+r.group.code:(f.id?'모임을 수정했어요':'모임을 만들었어요'));
+    }catch(e){this.setGForm({warn:e.message});}
+  }
+
+  recommend() {
+    var self = this, D = this.D, K = this.K(), st = this.state, c = st.cond;
+    var p = Object.assign({}, st.prefs, { likes: this.myLikes() });
+    var sites = this.regionSites(), dt = this.slotDate(c.slot), cen = this.center();
+    var rainy = c.weather === 'rain' || c.weather === 'snow';
+    var badAir = c.air === 'bad' || c.air === 'verybad';
+    var badOut = rainy || badAir;
+    var slotL = this.label(K.SLOT, c.slot), wL = this.label(K.W, c.weather), aL = this.label(K.AIR, c.air);
+    var per = {};
+    sites.forEach(function (s) {
+      s.codes.forEach(function (code) {
+        var hasIn = s.ci[code].some(function (x) { return x.fac.indoor === 'Y'; });
+        var P = per[code] = per[code] || { usable: [] };
+        var o = self.siteOpen(s, code, dt);
+        if (o === false) return;
+        if (badOut && !hasIn) return;
+        P.usable.push({ s: s, o: o, hasIn: hasIn, dist: cen ? self.km(cen[0], cen[1], s.lat, s.lng) : null });
+      });
+    });
+    var iv = { low: 1, mid: 2, high: 3 }[p.intensity];
+    var out = [];
+    Object.keys(per).forEach(function (code) {
+      var P = per[code], m = K.META[code];
+      if (!m || !P.usable.length) return;
+      var n = P.usable.length, inN = P.usable.filter(function (u) { return u.hasIn; }).length, outN = n - inN;
+      var sc = 50, why = [];
+      var liked = p.likes.indexOf(code) >= 0;
+      if (liked) { sc += 24; why.push('관심 종목'); }
+      if (badOut) { sc += 10; why.push(rainy ? wL + ' 와도 실내 ' + inN + '곳' : '대기질 ' + aL + ' · 실내 ' + inN + '곳'); }
+      else if ((c.weather === 'clear' || c.weather === 'cloudy') && c.air !== 'bad' && outN > 0 && m[3] !== 'in') { sc += 8; why.push('야외 운동하기 좋은 날'); }
+      if (c.weather === 'hot') {
+        if (code === 'SWIMMING') { sc += 14; why.push('더운 날엔 물속으로'); }
+        else if (inN > 0) { sc += 6; why.push('더위 피해 실내에서'); }
+        else sc -= (c.slot === 'now' ? 14 : 6);
+      }
+      if (c.weather === 'cold') { if (inN > 0) { sc += 8; why.push('추운 날엔 실내에서'); } else sc -= 10; }
+      if (p.withWho === 'solo') { if (m[1] === 'solo') { sc += 8; why.push('혼자서도 바로 가능'); } else if (m[1] === 'team') sc -= 8; }
+      if (p.withWho === 'group') { if (m[1] !== 'solo') { sc += 8; why.push('함께 하기 좋은 운동'); } else sc -= 3; }
+      if (iv) { var df = Math.abs(m[2] - iv); if (df === 0) { sc += 7; why.push(['', '가볍게 즐기기 좋아요', '적당한 강도', '땀 흘리기 좋은 강도'][iv]); } else if (df === 2) sc -= 7; }
+      if (p.setting === 'indoor' && inN > 0) { sc += 5; if (!badOut) why.push('실내 시설 ' + inN + '곳'); }
+      if (p.setting === 'outdoor' && outN > 0) sc += 5;
+      if (c.mins === 30) { if (m[1] === 'solo') { sc += 5; why.push('짧은 시간에도 OK'); } else if (m[1] === 'team') sc -= 6; }
+      if (c.mins === 90 && m[1] === 'team') sc += 4;
+      sc += Math.min(10, Math.round(Math.log(1 + n) / Math.LN2 * 3));
+      var places = P.usable.slice().sort(function (a, b) {
+        var oa = a.o === true ? 0 : 1, ob = b.o === true ? 0 : 1;
+        if (oa !== ob) return oa - ob;
+        if (a.dist != null && b.dist != null) return a.dist - b.dist;
+        return a.s.name.localeCompare(b.s.name, 'ko');
+      });
+      var unknown = P.usable.filter(function (u) { return u.o === null; }).length;
+      out.push({ code: code, score: sc, liked: liked, why: why, n: n, unknown: unknown, places: places, m: m });
+    });
+    out.sort(function (a, b) { return b.score - a.score; });
+    var top = out.slice(0, 3);
+    if (p.likes.length && out.length > 3) {
+      var picked = out.slice(0, 2);
+      var nov = out.slice(2).filter(function (r) { return !r.liked; })[0];
+      if (nov && picked.every(function (r) { return r.liked; })) { nov.novel = true; top = picked.concat([nov]); }
+    }
+    var now = new Date();
+    var openBySport = {};
+    (st.groups || []).forEach(function (g) { if (self.visible(g, st.me) && self.gStatus(g, now) === 'RECRUITING') openBySport[g.sport] = (openBySport[g.sport] || 0) + 1; });
+    return top.map(function (r, i) {
+      var why = r.why.slice();
+      if (r.novel) why.unshift('새롭게 도전해 보기');
+      why = why.slice(0, 3);
+      why.push(slotL + ' 이용 가능 ' + r.n + '곳');
+      var socialL = { solo: '혼자', pair: '2인 이상', team: '여럿이' }[r.m[1]], intL = ['', '가벼운 강도', '중간 강도', '높은 강도'][r.m[2]];
+      var gN = openBySport[r.code] || 0;
+      return {
+        code: r.code, name: D.name[r.code], icon: K.IC[r.m[0]], tint: K.TINT[r.m[0]],
+        rankLabel: r.novel ? '새로운 시도' : (i + 1) + '순위 추천', rankC: r.novel ? '#A93F1C' : '#0F6E7E',
+        meta: socialL + ' · ' + intL + (r.unknown ? ' · 운영시간 미확인 ' + r.unknown + '곳 포함' : ''),
+        why: why, whyText: why.join(' · '), count: r.n,
+        groupsLabel: gN ? '모집 중 모임 ' + gN : '모임 찾기',
+        places: r.places.slice(0, 2).map(function (u) {
+          var ot = self.openTxt(u.o, slotL === '지금' ? '' : slotL + ' ');
+          return { name: u.s.name, open: ot[0], openColor: ot[1], go: function () { self.openDetail(u.s.id); } };
+        }),
+        more: function () { self.goPlaces(r.code); },
+        groups: function () { self.goGroups(r.code); }
+      };
+    });
+  }
+
+  // ---------- navigation ----------
+  openDetail(id) { var s = this.D.byId[id]; if (!s) return; if (s.isRoute) this.setState({ route: id, sheet: '', group: '' }); else this.setState({ detail: id, sheet: '', group: '' }); }
+  goPlaces(code, q) { var ex = Object.assign({}, this.state.ex, { sport: code || '', limit: 20, sel: '', q: q || '' }); this.setState({ tab: 'places', sub: '', ex: ex, detail: '', route: '', group: '', sheet: '' }); }
+  goGroups(code) { this.setState({ tab: 'groups', sub: '', gSeg: 'all', gfl: Object.assign({}, this.state.gfl, { sport: code || '' }), detail: '', route: '', group: '', sheet: '' }); }
+  showOnMap(siteId) {
+    var s = this.D.byId[siteId]; if (!s) return;
+    var prefs = this.state.prefs.region === '전북 전체' || this.state.prefs.region === s.muni ? this.state.prefs : Object.assign({}, this.state.prefs, { region: s.muni });
+    this.save({ prefs: prefs, tab: 'map', sub: '', detail: '', route: '', group: '',
+      ex: Object.assign({}, this.state.ex, { q: '', sport: '', io: 'all', all: true, sel: siteId, limit: 20 }) });
+  }
+  setEx(patch) { this.setState({ ex: Object.assign({}, this.state.ex, patch, patch.limit ? {} : { limit: 20 }) }); }
+  openForm(pre) {
+    pre = pre || {};
+    var now = new Date(), st = this.state;
+    var date = pre.date || st.schedSel || this.ymd(now);
+    if (date < this.ymd(now)) date = this.ymd(now);
+    var h = now.getHours() + 1; if (h > 21) h = 19;
+    var site = pre.siteId ? this.D.byId[pre.siteId] : null;
+    var sport = pre.sport || (site && site.codes && site.codes.length === 1 ? site.codes[0] : '') || (site && site.isRoute ? 'CYCLING' : '');
+    this.setState({ form: {
+      id: pre.id || '', date: date, time: pre.time || ((h < 10 ? '0' : '') + h + ':00'), dur: pre.dur || this.state.cond.mins || 60,
+      sport: sport, siteId: pre.siteId || '', siteName: site ? site.name : (pre.siteName || ''),
+      memo: pre.memo || '', warn: '', picking: false, pq: ''
+    } });
+  }
+  setForm(patch) { this.setState({ form: Object.assign({}, this.state.form, patch) }); }
+  async saveForm() {
+    var f=this.state.form;if(!f)return;
+    if(!f.siteId || !f.sport)return this.setForm({warn:'장소와 운동 종목을 골라 주세요.'});
+    try{
+      var result=await this.mutateActivity('/schedules'+(f.id?'/'+f.id:''),{siteId:f.siteId,sport:f.sport,date:f.date,time:f.time,dur:f.dur,memo:f.memo || ''},f.id?'PUT':'POST');
+      this.setState({form:null,tab:'my',sub:'sched',schedSel:f.date,detail:'',route:'',group:''});this.say(result.overlap?'저장했어요 · 같은 시간대에 다른 일정이 있어요':(f.id?'일정을 수정했어요':'개인 운동 일정을 DB에 저장했어요'));
+    }catch(e){this.setForm({warn:e.message});}
+  }
+
+  mapVM(sites, selId) {
+    var self = this;
+    var pts = sites.slice(0, 400);
+    if (selId && pts.indexOf(this.D.byId[selId]) < 0 && sites.indexOf(this.D.byId[selId]) >= 0) pts.push(this.D.byId[selId]);
+    if (!pts.length) return { markers: [], labels: [], ar: '1 / 1', arNum: 1, empty: true, shown: '0곳' };
+    var a = 90, b = -90, c = 180, d = -180;
+    pts.forEach(function (s) { a = Math.min(a, s.lat); b = Math.max(b, s.lat); c = Math.min(c, s.lng); d = Math.max(d, s.lng); });
+    var kx = Math.cos((a + b) / 2 * Math.PI / 180);
+    var H = Math.max(b - a, 0.02), Wd = Math.max((d - c) * kx, 0.02);
+    var midLat = (a + b) / 2, midLng = (c + d) / 2;
+    var ar = Math.max(0.7, Math.min(1.6, Wd / H));
+    if (Wd / H < ar) Wd = H * ar; else H = Wd / ar;
+    var proj = function (lat, lng) { return [6 + 88 * (((lng - midLng) * kx) / Wd + 0.5), 6 + 88 * (0.5 - (lat - midLat) / H)]; };
+    var munis = {};
+    var markers = pts.map(function (s) {
+      var xy = proj(s.lat, s.lng), sel = s.id === selId;
+      (munis[s.muni] = munis[s.muni] || []).push(xy);
+      return { x: xy[0].toFixed(2), y: xy[1].toFixed(2), size: sel ? 26 : 14, z: sel ? 5 : 1, color: sel ? '#F26B4A' : '#0F6E7E', label: s.name + ' 선택', pick: function () { self.setEx({ sel: s.id, limit: self.state.ex.limit }); } };
+    });
+    var labels = Object.keys(munis).length > 1 ? Object.keys(munis).map(function (m) {
+      var L = munis[m]; return { name: m, x: (L.reduce(function (t, p) { return t + p[0]; }, 0) / L.length).toFixed(1), y: Math.max(4, L.reduce(function (t, p) { return t + p[1]; }, 0) / L.length - 5).toFixed(1) };
+    }) : [];
+    return { markers: markers, labels: labels, ar: ar.toFixed(3) + ' / 1', arNum: ar.toFixed(3), empty: false, shown: (sites.length > 400 ? '400곳 표시' : pts.length + '곳') };
+  }
+
+  siteCard(s, cen, gCount) {
+    var self = this, favs = this.state.favs;
+    var dist = cen ? this.km(cen[0], cen[1], s.lat, s.lng) : null, gn = (gCount && gCount[s.id]) || 0, fav = favs.indexOf(s.id) >= 0;
+    return { id: s.id, name: s.name, kind: s.kindLabel, muni: s.muni, icon: s.icon, tint: s.tint,
+      sports: s.codes.length ? s.codes.slice(0, 3).map(function (c) { return self.D.name[c]; }).join(' · ') : '종목 정보 없음',
+      dist: dist != null ? this.fmtDist(dist) : s.muni, io: this.ioTxt(s),
+      hasGroups: gn > 0, groupsLabel: '모집 중인 모임 ' + gn + '개',
+      favFill: fav ? '#F26B4A' : 'none', favLabel: fav ? '즐겨찾기에서 빼기' : '즐겨찾기에 담기', favPressed: fav ? 'true' : 'false',
+      fav: function () { self.toggleFav(s.id); },
+      go: function () { self.openDetail(s.id); } };
+  }
+
+  groupVM(g, now) {
+    var self = this, K = this.K(), D = this.D, me = this.state.me;
+    var m = K.META[g.sport] || ['target'], st = this.gStatus(g, now), S = K.GST[st];
+    var fac = D.facById[g.placeId], site = D.byId[D.facSite[g.placeId]];
+    var n = this.joined(g).length;
+    var diff = Math.round((this.pd(g.date) - this.pd(this.ymd(now))) / 86400000);
+    var extra = (g.visibility === 'PRIVATE' ? ' · 초대 전용' : '') + (g.demo ? ' · 예시' : '');
+    return {
+      id: g.id, title: g.title, sport: D.name[g.sport] || g.sport, icon: K.IC[m[0]], tint: K.TINT[m[0]],
+      place: fac ? fac.name : '장소 정보 없음', muni: site ? site.muni : '', siteId: site ? site.id : '',
+      when: this.dlabel(g.date) + ' ' + g.start + '–' + g.end, whenShort: this.dayWord(g.date) + ' · ' + g.start, time: g.start,
+      dday: diff === 0 ? '오늘' : (diff === 1 ? '내일' : (diff > 0 ? 'D-' + diff : '')),
+      count: n + '/' + g.max + '명', pct: Math.min(100, Math.round(n / g.max * 100)), barC: n >= g.max ? '#F26B4A' : '#0F6E7E',
+      stKey: st, stLabel: S[0], stFg: S[2], op: st === 'COMPLETED' || st === 'CANCELLED' ? 0.6 : 1,
+      desc: g.desc || '설명이 없어요.', demo: !!g.demo, extra: extra,
+      host: this.user(g.hostId)[1], isHost: g.hostId === me, isIn: this.isIn(g, me),
+      open: function () { self.setState({ group: g.id, gConfirm: '', sheet: '' }); }
+    };
+  }
+
+  renderVals() {
+    var self = this, st = this.state, K = this.K(), D = this.D, now = new Date();
+    var today = this.ymd(now), p = st.prefs, c = st.cond, ex = st.ex, gfl = st.gfl, a = st.auth;
+    var cen = this.center(), groups = st.groups || [];
+    var meAcc = this.account(st.me), likes = meAcc ? meAcc.likes : [];
+    var on = function (b) { return b ? 'on' : ''; };
+    var pr = function (b) { return b ? 'true' : 'false'; };
+    var V = {
+      loading: !st.ready && !st.err, hasErr: !!st.err, loadErr: st.err, retry: function () { self.load(); },
+      stop: function (e) { if (e && e.stopPropagation) e.stopPropagation(); }
+    };
+    var needInterests = !!(meAcc && !meAcc.onboarded);
+    V.showAuth = st.ready && (!meAcc || needInterests || a.view === 'interests');
+    V.showMain = st.ready && !!meAcc && !V.showAuth;
+
+    // ----- auth -----
+    var view = needInterests ? 'interests' : (meAcc && a.view !== 'interests' ? 'login' : a.view);
+    V.authLogin = view === 'login'; V.authSignup = view === 'signup'; V.authInterests = view === 'interests';
+    V.authIcons = ['run', 'soccer', 'racket', 'swim', 'bike', 'basket', 'climb', 'golf'].map(function (k) { return K.IC[k]; });
+    V.af = {
+      loginId: a.loginId, pw: a.pw, pw2: a.pw2, nick: a.nick, err: a.err, hasErr: !!a.err,
+      onId: function (e) { self.setAuth({ loginId: e.target.value, err: '' }); },
+      onPw: function (e) { self.setAuth({ pw: e.target.value, err: '' }); },
+      onPw2: function (e) { self.setAuth({ pw2: e.target.value, err: '' }); },
+      onNick: function (e) { self.setAuth({ nick: e.target.value, err: '' }); },
+      rememberAria: pr(a.remember), chkBg: a.remember ? '#0F6E7E' : '#FFFFFF', chkBd: a.remember ? '#0F6E7E' : '#C9CFD5',
+      toggleRemember: function () { self.setAuth({ remember: !self.state.auth.remember }); },
+      canBack: a.fromSignup, stepLabel: a.fromSignup ? '2 / 2' : '처음 오셨네요',
+      startLabel: '시작하기' + (a.likes.length ? ' · ' + a.likes.length + '개 선택' : '')
+    };
+    var onEnter = function (fn) { return function (e) { if (e && e.key === 'Enter' && !e.isComposing) { if (e.preventDefault) e.preventDefault(); fn(); } }; };
+    V.enterLogin = onEnter(function () { self.login(); });
+    V.enterSignup = onEnter(function () { self.signupNext(); });
+    V.enterHomeSearch = onEnter(function () { V.homeSearch(); });
+    V.enterCode = onEnter(function () { self.findByCode(); });
+    V.doLogin = function (e) { if (e && e.preventDefault) e.preventDefault(); self.login(); };
+    V.signupNext = function (e) { if (e && e.preventDefault) e.preventDefault(); self.signupNext(); };
+    V.finishInterests = function () { self.finishInterests(); };
+    V.goSignup = function () { self.setAuth({ view: 'signup', err: '', pw: '', pw2: '' }); };
+    V.goLogin = function () { self.setAuth({ view: 'login', err: '', pw: '', pw2: '' }); };
+    V.goSignupBack = function () { self.setAuth({ view: 'signup', err: '' }); };
+    var editingLikes = V.showMain ? likes : a.likes;
+    V.interestGroups = K.GROUPS.map(function (g) {
+      return { title: g[0], items: g[1].map(function (code) {
+        var sel = editingLikes.indexOf(code) >= 0;
+        return { name: D.name[code] || code, icon: K.IC[K.META[code][0]], cls: on(sel), pressed: pr(sel), pick: function () {
+          if (V.showMain) return self.toggleLike(code);
+          var L = self.state.auth.likes.slice(), i = L.indexOf(code); if (i >= 0) L.splice(i, 1); else L.push(code); self.setAuth({ likes: L, err: '' });
+        } };
+      }) };
+    });
+    // 로그인 전에도 템플릿 값이 모두 정의되도록 빈 사용자로 계산 (화면은 showMain=false 라 보이지 않음)
+    if (!meAcc) { meAcc = { id: '', loginId: '', nickname: ' ', color: '#0B4F5B', likes: [], demo: true, onboarded: true }; likes = []; }
+
+    // ----- user / header -----
+    V.meName = meAcc.nickname; V.meInitial = meAcc.nickname.charAt(0); V.meColor = meAcc.color; V.meLogin = meAcc.loginId;
+    V.meAccountType = 'Oracle DB에 저장된 회원정보';
+    V.logout = function () { self.logout(); };
+
+    // ----- tabs -----
+    var tab = st.tab, sub = st.sub;
+    if (['home', 'places', 'map', 'groups', 'my'].indexOf(tab) < 0) tab = 'home';
+    var hasSub = !!sub;
+    V.isHome = tab === 'home' && !hasSub; V.isPlaces = tab === 'places'; V.isMap = tab === 'map'; V.isGroups = tab === 'groups'; V.isMyRoot = tab === 'my' && !hasSub;
+    V.hasSub = hasSub && (tab === 'home' || tab === 'my');
+    var goTab = function (t) { return function () { self.setState({ tab: t, sub: '', detail: '', route: '', group: '', sheet: '' }); }; };
+    V.tabHome = goTab('home'); V.tabPlaces = goTab('places'); V.tabMap = goTab('map'); V.tabGroups = goTab('groups'); V.tabMy = goTab('my');
+    var navDefs = [['home', '홈', 'iHome'], ['places', '운동시설', 'iPlaces'], ['map', '지도', 'iMap'], ['groups', '운동 모임', 'iGroups'], ['my', '마이페이지', 'iMy']];
+    V.navItems = navDefs.map(function (n) {
+      var cur = tab === n[0], o = { l: n[1], c: cur ? '#0F6E7E' : '#7C8691', cur: cur ? 'page' : 'false', go: goTab(n[0]), iHome: false, iPlaces: false, iMap: false, iGroups: false, iMy: false };
+      o[n[2]] = true; return o;
+    });
+    V.showNav = !st.detail && !st.route && !st.group;
+    V.goPlacesAll = function () { self.goPlaces(''); };
+    V.goGroupsAll = function () { self.goGroups(''); };
+    V.closeSub = function () { self.setState({ sub: '' }); };
+    V.openAlerts = function () { self.setState({ sheet: 'alerts' }); };
+    V.closeSheet = function () { self.setState({ sheet: '' }); };
+    V.sheetAlerts = st.sheet === 'alerts';
+
+    // ----- labels -----
+    var wL = this.label(K.W, c.weather), aL = this.label(K.AIR, c.air), slotL = this.label(K.SLOT, c.slot), minsL = this.label(K.MINS, c.mins);
+    var hr = now.getHours();
+    V.regionVal = p.region;
+    V.regionSelCls = on(p.region !== '전북 전체');
+    V.regionOpts = ['전북 전체'].concat(D.munis).map(function (m) { return { v: m, l: m === '전북 전체' ? '전북 전체' : m + ' (' + D.centers[m][2] + ')' }; });
+    V.onRegion = function (e) { self.save({ prefs: Object.assign({}, self.state.prefs, { region: e.target.value }), ex: Object.assign({}, self.state.ex, { sel: '', limit: 20 }) }); };
+
+    // ----- groups shared -----
+    var gAll = groups.map(function (g) { return { g: g, vm: self.groupVM(g, now) }; });
+    var gVis = gAll.filter(function (x) { return self.visible(x.g, st.me); });
+    var activeAt = {};
+    gVis.forEach(function (x) { if (x.vm.stKey === 'RECRUITING' && x.vm.siteId) activeAt[x.vm.siteId] = (activeAt[x.vm.siteId] || 0) + 1; });
+    var byStart = function (x, y) { return (x.g.date + x.g.start).localeCompare(y.g.date + y.g.start); };
+    var isActive = function (x) { return ['RECRUITING', 'FULL', 'IN_PROGRESS'].indexOf(x.vm.stKey) >= 0; };
+
+    // ----- home -----
+    var rs = this.regionSites();
+    var counts = {};
+    rs.forEach(function (s) { s.codes.forEach(function (cd) { counts[cd] = (counts[cd] || 0) + 1; }); });
+    var sportOrder = Object.keys(counts).sort(function (x, y) { return counts[y] - counts[x]; });
+    var openG = gVis.filter(function (x) { return x.vm.stKey === 'RECRUITING' && !self.isIn(x.g, st.me); }).sort(byStart);
+    var openR = openG.filter(function (x) { return p.region === '전북 전체' || x.vm.muni === p.region; });
+    V.welcome = meAcc.nickname + '님, 오늘은 어떤 운동을 해볼까요?';
+    V.welcomeSub = p.region + '에 운동시설 ' + rs.filter(function (s) { return s.codes.length; }).length + '곳, 모집 중인 모임 ' + openR.length + '개가 있어요.';
+    V.homeQ = st.homeQ; V.onHomeQ = function (e) { self.setState({ homeQ: e.target.value }); };
+    V.homeSearch = function (e) { if (e && e.preventDefault) e.preventDefault(); var lq = self.dom('home-q'); var q = (lq !== null ? lq : self.state.homeQ).trim(); self.setState({ homeQ: '' }); self.goPlaces('', q); };
+    V.recTeaser = '관심 종목 · ' + slotL + ' · ' + wL + '(직접 선택) 기준';
+    V.openRec = function () { self.setState({ tab: 'home', sub: 'rec', recStage: 'cond' }); };
+    var mineUp = gAll.filter(function (x) { return self.isIn(x.g, st.me) && isActive(x); }).sort(byStart);
+    V.hasNextMine = mineUp.length > 0; V.nextMine = mineUp.length ? mineUp[0].vm : { open: function () {} };
+    var homeSportCodes = likes.filter(function (cd) { return counts[cd]; }).concat(sportOrder.filter(function (cd) { return likes.indexOf(cd) < 0; })).slice(0, 8);
+    V.homeSports = homeSportCodes.map(function (cd) { var m = K.META[cd]; return { name: D.name[cd], icon: K.IC[m[0]], go: function () { self.goPlaces(cd); } }; });
+    var scored = rs.filter(function (s) { return s.codes.length; }).map(function (s) {
+      var hit = s.codes.filter(function (cd) { return likes.indexOf(cd) >= 0; }).length;
+      return [hit * 10 + Math.min(s.facs.length, 6) + (s.running === 'Y' ? 3 : 0) + (activeAt[s.id] ? 2 : 0), s];
+    }).sort(function (x, y) { return y[0] - x[0] || x[1].name.localeCompare(y[1].name, 'ko'); });
+    V.homePlaces = scored.slice(0, 4).map(function (x) { return self.siteCard(x[1], cen, activeAt); });
+    V.homePlacesSub = likes.length ? '관심 종목(' + likes.slice(0, 2).map(function (cd) { return D.name[cd]; }).join('·') + (likes.length > 2 ? ' 외' : '') + ')을 할 수 있는 ' + p.region + ' 시설' : p.region + '에서 시설이 많은 곳';
+    var homeG = (openR.length ? openR : openG).slice(0, 3);
+    V.homeGroups = homeG.map(function (x) { return x.vm; }); V.homeGroupsEmpty = homeG.length === 0;
+    V.homeGroupsSub = openR.length || p.region === '전북 전체' ? p.region + '에서 함께할 사람을 찾고 있어요' : p.region + '에는 아직 없어 전북 전체에서 보여드려요';
+
+    // ----- places -----
+    var q = ex.q.trim().toLowerCase();
+    var base = rs.filter(function (s) {
+      if (ex.sport && !s.ci[ex.sport]) return false;
+      if (ex.io === 'in' && !s.indoor) return false;
+      if (ex.io === 'out' && !s.outdoor) return false;
+      if (q && s.search.indexOf(q) < 0) return false;
+      return true;
+    });
+    var list = base.filter(function (s) { return ex.all || s.codes.length; });
+    var unknownN = base.length - base.filter(function (s) { return s.codes.length; }).length;
+    if (cen) list = list.map(function (s) { return [self.km(cen[0], cen[1], s.lat, s.lng), s]; }).sort(function (x, y) { return x[0] - y[0]; }).map(function (x) { return x[1]; });
+    else list = list.slice().sort(function (x, y) { return x.name.localeCompare(y.name, 'ko'); });
+    V.exQ = ex.q; V.onExQ = function (e) { self.setEx({ q: e.target.value, sel: '' }); };
+    V.plCountLabel = p.region + (ex.sport ? ' · ' + D.name[ex.sport] : '') + ' · ' + list.length + '곳';
+    V.ioOpts = [['all', '전체'], ['in', '실내'], ['out', '실외']].map(function (o) { return { l: o[1], cls: on(ex.io === o[0]), pressed: pr(ex.io === o[0]), pick: function () { self.setEx({ io: o[0], sel: '' }); } }; });
+    V.sportChips = [''].concat(sportOrder).map(function (cd) {
+      var sel = ex.sport === cd; return { label: cd ? D.name[cd] : '전체 종목', cls: on(sel), pressed: pr(sel), pick: function () { self.setEx({ sport: cd, sel: '' }); } };
+    });
+    V.plItems = list.slice(0, ex.limit).map(function (s) { return self.siteCard(s, cen, activeAt); });
+    V.plHasMore = list.length > ex.limit; V.plMoreLabel = '더 보기 (' + (list.length - ex.limit) + '곳)';
+    V.plMore = function () { self.setState({ ex: Object.assign({}, self.state.ex, { limit: self.state.ex.limit + 20 }) }); };
+    V.plEmpty = list.length === 0;
+    V.plReset = function () { self.setState({ ex: Object.assign({}, self.state.ex, { q: '', sport: '', io: 'all', sel: '', limit: 20 }) }); };
+    V.plShowUnknown = unknownN > 0 && !ex.sport;
+    V.plUnknownLabel = ex.all ? '종목 정보가 없는 시설 숨기기' : '종목 정보가 없는 시설 ' + unknownN + '곳도 보기';
+    V.plToggleUnknown = function () { self.setEx({ all: !self.state.ex.all }); };
+    V.routeCards = D.routes.map(function (r) { return { name: r.name, km: r.km, n: r.points.length, icon: K.IC.bike, go: function () { self.setState({ route: r.id }); } }; });
+    V.plShowRoutes = (ex.sport === 'CYCLING' || (!ex.sport && !q && p.region === '군산시')) && D.routes.length > 0;
+
+    // ----- map -----
+    V.map = V.isMap ? this.mapVM(list, ex.sel) : { markers: [], labels: [], ar: '1 / 1', arNum: 1, empty: true, shown: '' };
+    var selSite = ex.sel ? D.byId[ex.sel] : null;
+    V.hasMapSel = !!(selSite && V.isMap && list.indexOf(selSite) >= 0); V.noMapSel = !V.hasMapSel;
+    V.mapSel = V.hasMapSel ? this.siteCard(selSite, cen, activeAt) : { go: function () {} };
+    V.mapSelGroups = V.hasMapSel ? gVis.filter(function (x) { return x.vm.siteId === selSite.id && x.vm.stKey === 'RECRUITING'; }).sort(byStart).slice(0, 2).map(function (x) { return x.vm; }) : [];
+    V.clearMapSel = function () { self.setEx({ sel: '' }); };
+    V.mapList = V.isMap ? list.slice(0, 8).map(function (s) { var cd = self.siteCard(s, cen, activeAt); cd.pick = function () { self.setEx({ sel: s.id }); }; return cd; }) : [];
+
+    // ----- groups tab -----
+    var gq = gfl.q.trim().toLowerCase();
+    var wkEnd = new Date(now.getTime()); wkEnd.setDate(wkEnd.getDate() + 6);
+    var tmr = new Date(now.getTime()); tmr.setDate(tmr.getDate() + 1);
+    var inDate = function (g) {
+      if (gfl.date === 'all') return true;
+      if (gfl.date === 'today') return g.date === today;
+      if (gfl.date === 'tomorrow') return g.date === self.ymd(tmr);
+      if (gfl.date === 'week') return g.date >= today && g.date <= self.ymd(wkEnd);
+      var dd = self.pd(g.date).getDay(), diff = Math.round((self.pd(g.date) - self.pd(today)) / 86400000);
+      return (dd === 0 || dd === 6) && diff >= 0 && diff <= 7;
+    };
+    var segBase = gVis.filter(isActive).filter(function (x) {
+      if (st.gSeg === 'mine') return x.g.hostId === st.me;
+      if (st.gSeg === 'joined') return self.isIn(x.g, st.me) && x.g.hostId !== st.me;
+      return true;
+    });
+    var gSportSet = {}, gRegSet = {};
+    segBase.forEach(function (x) { gSportSet[x.g.sport] = 1; if (x.vm.muni) gRegSet[x.vm.muni] = 1; });
+    var gFiltered = segBase.filter(function (x) {
+      if (gfl.sport && x.g.sport !== gfl.sport) return false;
+      if (gfl.region && x.vm.muni !== gfl.region) return false;
+      if (gfl.openOnly && x.vm.stKey !== 'RECRUITING') return false;
+      if (!inDate(x.g)) return false;
+      if (gq && (x.g.title + ' ' + x.vm.place + ' ' + x.vm.muni + ' ' + x.vm.sport).toLowerCase().indexOf(gq) < 0) return false;
+      return true;
+    }).sort(byStart);
+    var setG = function (patch) { self.setState({ gfl: Object.assign({}, self.state.gfl, patch) }); };
+    V.gSegs = [['all', '전체 모임'], ['mine', '내가 만든'], ['joined', '참여 중']].map(function (o) { return { l: o[1], cls: on(st.gSeg === o[0]), pressed: pr(st.gSeg === o[0]), pick: function () { self.setState({ gSeg: o[0] }); } }; });
+    V.gfQ = gfl.q; V.onGfQ = function (e) { setG({ q: e.target.value }); };
+    if (gfl.sport) gSportSet[gfl.sport] = 1;
+    if (gfl.region) gRegSet[gfl.region] = 1;
+    V.gfSportVal = gfl.sport; V.gfSportCls = on(!!gfl.sport);
+    V.gfSportOpts = [{ v: '', l: '전체 종목' }].concat(Object.keys(gSportSet).map(function (cd) { return { v: cd, l: D.name[cd] || cd }; }));
+    V.onGfSport = function (e) { setG({ sport: e.target.value }); };
+    V.gfRegionVal = gfl.region; V.gfRegionCls = on(!!gfl.region);
+    V.gfRegionOpts = [{ v: '', l: '전체 지역' }].concat(Object.keys(gRegSet).map(function (m) { return { v: m, l: m }; }));
+    V.onGfRegion = function (e) { setG({ region: e.target.value }); };
+    V.gfDateVal = gfl.date; V.gfDateCls = on(gfl.date !== 'all');
+    V.gfDateOpts = [['all', '전체 날짜'], ['today', '오늘'], ['tomorrow', '내일'], ['week', '7일 안'], ['weekend', '이번 주말']].map(function (o) { return { v: o[0], l: o[1] }; });
+    V.onGfDate = function (e) { setG({ date: e.target.value }); };
+    V.gfOpenCls = on(gfl.openOnly); V.gfOpenPressed = pr(gfl.openOnly);
+    V.gfToggleOpen = function () { setG({ openOnly: !gfl.openOnly }); };
+    V.gfReset = function () { setG({ q: '', sport: '', region: '', date: 'all', openOnly: false }); };
+    V.gList = gFiltered.map(function (x) { return x.vm; }); V.gEmpty = gFiltered.length === 0;
+    V.gEmptyTitle = st.gSeg === 'mine' ? '예정된 내가 만든 모임이 없어요' : (st.gSeg === 'joined' ? '참여 중인 모임이 없어요' : '조건에 맞는 모임이 없어요');
+    V.gfCountLabel = '모임 ' + gFiltered.length + '개';
+    V.newGroup = function () { self.openGroupForm({ sport: self.state.gfl.sport }); };
+    V.openCode = function () { self.setState({ codeSheet: true, codeErr: '', codeInput: '' }); };
+    V.closeCode = function () { self.setState({ codeSheet: false, codeErr: '' }); };
+    V.hasCodeSheet = st.codeSheet; V.codeInput = st.codeInput; V.codeErr = st.codeErr; V.hasCodeErr = !!st.codeErr;
+    V.onCodeInput = function (e) { self.setState({ codeInput: self.normCode(e.target.value).slice(0, 6), codeErr: '' }); };
+    V.submitCode = function (e) { if (e && e.preventDefault) e.preventDefault(); self.findByCode(); };
+
+    // ----- my -----
+    var mine = gAll.filter(function (x) { return self.isIn(x.g, st.me); });
+    var created = mine.filter(function (x) { return x.g.hostId === st.me; }), joinedL = mine.filter(function (x) { return x.g.hostId !== st.me; });
+    var favSites = st.favs.map(function (id) { return D.byId[id]; }).filter(function (s) { return s && !s.isRoute; });
+    var openSub = function (s) { return function () { self.setState({ tab: 'my', sub: s, myTiming: 'upcoming', confirmReset: false }); }; };
+    V.myStats = [{ n: created.length, l: '만든 모임', go: openSub('created') }, { n: joinedL.length, l: '참여한 모임', go: openSub('joined') }, { n: favSites.length, l: '즐겨찾기', go: openSub('favs') }];
+    var sty = { solo: '혼자', group: '함께', any: '상관없음' };
+    V.myMenu = [
+      { l: '관심 운동 종목', v: likes.length ? likes.map(function (cd) { return D.name[cd]; }).join(', ') : '선택 안 함', go: openSub('interests') },
+      { l: '즐겨찾기한 운동시설', v: favSites.length + '곳', go: openSub('favs') },
+      { l: '내가 만든 모임', v: created.length + '개', go: openSub('created') },
+      { l: '내가 참여한 모임', v: joinedL.length + '개', go: openSub('joined') },
+      { l: '내 운동 일정', v: '', go: openSub('sched') },
+      { l: '추천 설정', v: p.region + ' · ' + sty[p.withWho], go: openSub('prefs') },
+      { l: '서비스·데이터 안내', v: '', go: openSub('info') }
+    ];
+    var subTitles = { rec: '오늘의 운동 추천', interests: '관심 운동 종목', favs: '즐겨찾기한 운동시설', created: '내가 만든 모임', joined: '내가 참여한 모임', sched: '내 운동 일정', prefs: '추천 설정', info: '서비스·데이터 안내' };
+    V.subTitle = subTitles[sub] || '';
+    V.subRec = sub === 'rec'; V.subInterests = sub === 'interests'; V.subFavs = sub === 'favs'; V.subMyGroups = sub === 'created' || sub === 'joined';
+    V.subSched = sub === 'sched'; V.subPrefs = sub === 'prefs'; V.subInfo = sub === 'info';
+    V.favItems = favSites.map(function (s) { return { name: s.name, kind: s.kindLabel, muni: s.muni, icon: s.icon, tint: s.tint, go: function () { self.openDetail(s.id); } }; });
+    V.favEmpty = favSites.length === 0;
+    var isPast = function (x) { return x.vm.stKey === 'COMPLETED' || x.vm.stKey === 'CANCELLED'; };
+    var showPast = st.myTiming === 'past';
+    var srcList = sub === 'created' ? created : joinedL;
+    var mg = srcList.filter(function (x) { return showPast ? isPast(x) : !isPast(x); }).sort(function (x, y) { return showPast ? -byStart(x, y) : byStart(x, y); });
+    V.timingSegs = [['upcoming', '예정 ' + srcList.filter(function (x) { return !isPast(x); }).length], ['past', '지난 ' + srcList.filter(isPast).length]].map(function (o) { return { l: o[1], cls: on(st.myTiming === o[0]), pressed: pr(st.myTiming === o[0]), pick: function () { self.setState({ myTiming: o[0] }); } }; });
+    V.myGroupList = mg.map(function (x) { return x.vm; }); V.myGroupEmpty = mg.length === 0;
+    V.myGroupEmptyTxt = showPast ? '지난 모임이 없어요.' : (sub === 'created' ? '예정된 모임이 없어요. 운동시설 상세에서 모임을 만들어 보세요.' : '참여 예정인 모임이 없어요.');
+    var setPref = function (patch) { self.save({ prefs: Object.assign({}, self.state.prefs, patch) }); };
+    var styleGroup = function (title, key, opts) {
+      return { title: title, cols: opts.length, items: opts.map(function (o) { var sel = p[key] === o[0]; var pt = {}; pt[key] = o[0]; return { name: o[1], sub: o[2], cls: on(sel), pressed: pr(sel), pick: function () { setPref(pt); } }; }) };
+    };
+    V.styleGroups = [
+      styleGroup('누구와 운동하나요?', 'withWho', [['solo', '혼자', '바로 시작'], ['group', '함께', '친구·동호회'], ['any', '상관없음', '둘 다 좋아요']]),
+      styleGroup('운동 강도는요?', 'intensity', [['low', '가볍게', '산책·여가'], ['mid', '적당히', '기분 좋게'], ['high', '힘차게', '땀 흠뻑'], ['any', '상관없음', '그날 기분대로']]),
+      styleGroup('실내와 실외 중에는요?', 'setting', [['indoor', '실내', '날씨 걱정 없이'], ['outdoor', '실외', '바람 쐬며'], ['any', '상관없음', '둘 다 좋아요']])
+    ];
+    V.dataNotes = [
+      '회원정보와 관심 종목은 Oracle DB에 저장돼요. 다른 기기에서도 같은 계정으로 로그인할 수 있어요',
+      '장소 데이터: v1021 정제본 — 체육시설·공원·자전거길 ' + (D.counts.placeRows || 0) + '행, 공영주차장 ' + (D.counts.parking || 0) + '곳, 공중화장실 ' + (D.counts.toilets || 0) + '곳',
+      '같은 주소의 공공체육시설은 한 장소로 묶어 보여줘요 (' + (D.counts.placeRows || 0) + '행 → ' + (D.counts.sites || 0) + '곳). 모임은 그 안의 실제 시설(PLACE_ID) 하나에 연결돼요',
+      '운영시간·요금·실내 여부·연락처는 데이터에 있는 경우만 보여주고, 없으면 ‘정보 없음’으로 표시해요. 사진·평점·리뷰 데이터는 없어서 보여주지 않아요',
+      '날씨·대기질 API와 카카오맵은 아직 연결 전이에요. 조건은 직접 고르고, 지도는 좌표로 그린 간이 지도예요',
+      '모임·참여 내역·개인 일정은 Oracle DB에 저장돼요. 다른 기기의 변경은 최대 15초 간격 또는 화면으로 돌아올 때 반영돼요. 즐겨찾기는 이 브라우저에 저장돼요',
+      '목록에는 회원이 실제로 만든 모임만 표시해요. 초대 전용 모임은 참여 코드로 찾아볼 수 있어요'
+    ];
+    V.confirmReset = st.confirmReset; V.noConfirmReset = !st.confirmReset;
+    V.resetAsk = function () { self.setState({ confirmReset: true }); };
+    V.resetCancel = function () { self.setState({ confirmReset: false }); };
+    V.resetAll = function () {
+      self.save({favs:[],confirmReset:false,prefs:{region:'전주시',withWho:'any',intensity:'any',setting:'any'},cond:{weather:'clear',air:'normal',slot:'now',mins:60}});
+    };
+
+    // ----- recommendation (sub) -----
+    var recs = sub === 'rec' ? this.recommend() : [];
+    V.recs = recs; V.noRecs = recs.length === 0;
+    V.recCondStage = st.recStage !== 'result'; V.recResultStage = st.recStage === 'result';
+    V.recCondLine = p.region + ' · ' + wL + ' · 대기질 ' + aL + ' · ' + slotL + ' · ' + minsL + ' (날씨·대기질은 직접 선택)';
+    V.runRec = function () { self.setState({ recStage: 'result' }); };
+    V.recEdit = function () { self.setState({ recStage: 'cond' }); };
+    var setCond = function (patch) { self.save({ cond: Object.assign({}, self.state.cond, patch) }); };
+    var condGroup = function (title, key, list2, cols) {
+      return { title: title, cols: cols, items: list2.map(function (o) { var sel = c[key] === o[0]; var pt = {}; pt[key] = o[0]; return { name: o[1], sub: o[2] || '', cls: on(sel), pressed: pr(sel), pick: function () { setCond(pt); } }; }) };
+    };
+    V.condGroups = [
+      condGroup('날씨 (직접 선택)', 'weather', K.W, 3),
+      condGroup('대기질 (직접 선택)', 'air', K.AIR.map(function (x) { return [x[0], x[1], '']; }), 4),
+      condGroup('언제 운동할까요?', 'slot', K.SLOT, 4),
+      condGroup('운동할 시간', 'mins', K.MINS, 3)
+    ];
+
+    // ----- schedules (mine only) -----
+    var sched = st.schedules.filter(function (x) { return !x.owner || x.owner === st.me; });
+    var schedVM = function (x) {
+      var m = K.META[x.sport] || ['target'];
+      return { id: x.id, time: x.time, dur: x.dur >= 60 ? (x.dur / 60) + '시간' : x.dur + '분',
+        sport: D.name[x.sport] || '운동', place: x.siteName, icon: K.IC[m[0]], tint: K.TINT[m[0]],
+        note: x.memo || '', hasNote: !!x.memo, dateLabel: self.dlabel(x.date),
+        op: x.done ? 0.6 : 1, deco: x.done ? 'line-through' : 'none',
+        chkBg: x.done ? '#0F6E7E' : '#FFFFFF', chkBd: x.done ? '#0F6E7E' : '#C9CFD5', chkFg: x.done ? '#FFFFFF' : '#C9CFD5', doneLabel: x.done ? '완료 취소' : '완료로 표시',
+        go: function () { self.openDetail(x.siteId); },
+        toggle: function () { self.changeSchedule(x.id, !x.done); },
+        edit: function () { self.openForm(x); },
+        del: function () { self.deleteSchedule(x.id); }
+      };
+    };
+    V.newSchedule = function () { self.openForm({}); };
+    V.newScheduleOnDay = function () { self.openForm({ date: self.state.schedSel }); };
+    var sel = this.pd(st.schedSel), mon = new Date(sel.getTime()); mon.setDate(sel.getDate() - ((sel.getDay() + 6) % 7));
+    V.week = [0, 1, 2, 3, 4, 5, 6].map(function (i) {
+      var d = new Date(mon.getTime()); d.setDate(mon.getDate() + i);
+      var k = self.ymd(d), isSel = k === st.schedSel, has = sched.some(function (x) { return x.date === k; }), isToday = k === today;
+      return { dow: self.dow(d), n: d.getDate(), bg: isSel ? '#0F6E7E' : (isToday ? '#E3F1F3' : 'transparent'), fg: isSel ? '#FFFFFF' : '#15191E',
+        dot: has ? (isSel ? '#FFFFFF' : '#F26B4A') : 'transparent', pick: function () { self.setState({ schedSel: k }); } };
+    });
+    var shiftWeek = function (n) { return function () { var d = self.pd(self.state.schedSel); d.setDate(d.getDate() + n); self.setState({ schedSel: self.ymd(d) }); }; };
+    V.weekPrev = shiftWeek(-7); V.weekNext = shiftWeek(7);
+    V.weekTitle = sel.getFullYear() + '년 ' + (sel.getMonth() + 1) + '월';
+    V.selDayLabel = this.dlabel(st.schedSel) + (st.schedSel === today ? ' · 오늘' : '');
+    V.dayItems = sched.filter(function (x) { return x.date === st.schedSel; }).map(schedVM);
+    V.dayEmpty = V.dayItems.length === 0;
+
+    // ----- alerts -----
+    var lim = new Date(now.getTime()); lim.setDate(lim.getDate() + 7);
+    var limKey = this.ymd(lim);
+    var al = [];
+    mineUp.forEach(function (x) { if (x.g.date <= limKey) al.push({ key: x.g.date + x.g.start, badge: x.vm.dday || '진행 중', title: x.g.title, sub: x.vm.when + ' · ' + x.vm.place, go: x.vm.open }); });
+    sched.forEach(function (x) { if (!x.done && x.date >= today && x.date <= limKey) { var diff = Math.round((self.pd(x.date) - self.pd(today)) / 86400000); al.push({ key: x.date + x.time, badge: diff === 0 ? '오늘' : (diff === 1 ? '내일' : 'D-' + diff), title: '개인 일정 · ' + (D.name[x.sport] || '운동'), sub: self.dlabel(x.date) + ' ' + x.time + ' · ' + x.siteName, go: function () { self.setState({ sheet: '', tab: 'my', sub: 'sched', schedSel: x.date }); } }); } });
+    al.sort(function (x, y) { return x.key.localeCompare(y.key); });
+    V.alerts = al; V.alertsEmpty = al.length === 0;
+    V.hasAlert = al.some(function (x) { return x.badge === '오늘' || x.badge === '내일' || x.badge === '진행 중'; });
+
+    // ----- place detail -----
+    var ds = st.detail ? D.byId[st.detail] : null;
+    V.hasDetail = !!(ds && !ds.isRoute);
+    V.closeDetail = function () { self.setState({ detail: '' }); };
+    V.dt = { quick: [], sports: [], facs: [], parkRows: [], parking: [], toilets: [], groups: [] };
+    if (V.hasDetail) {
+      var o = this.siteOpen(ds, null, now), ot = this.openTxt(o), isFav = st.favs.indexOf(ds.id) >= 0;
+      var hrs = function (x, y) { if (!x || !y) return '정보 없음'; if (x === '00:00' && y === '24:00') return '24시간'; return x + ' – ' + y; };
+      var feeF = function (f) { if (f.fee === 'FREE') return '무료'; if (f.fee === 'PAID') return f.feeText ? '유료 · ' + self.fmtNum(f.feeText) + '원' : '유료 (금액 정보 없음)'; return '정보 없음'; };
+      var miss = function (v) { return v ? '#15191E' : '#7C8691'; };
+      var gHere = gVis.filter(function (x) { return x.vm.siteId === ds.id && isActive(x); }).sort(byStart);
+      var canGroup = ds.codes.length > 0;
+      var dist = cen ? this.km(cen[0], cen[1], ds.lat, ds.lng) : null;
+      V.dt = {
+        name: ds.name, kind: ds.kindLabel, muni: ds.muni,
+        addr: ds.road || ds.parcel, parcel: ds.parcel, hasParcel: !!(ds.road && ds.parcel),
+        icon: ds.icon, tint: ds.tint, favFill: isFav ? '#F26B4A' : 'none', favLabel: isFav ? '즐겨찾기에서 빼기' : '즐겨찾기에 담기', favPressed: pr(isFav),
+        groups: gHere.map(function (x) { return x.vm; }), noGroups: gHere.length === 0,
+        noGroupsTxt: canGroup ? '아직 이 장소에서 열린 모임이 없어요. 첫 모임을 만들어 보세요.' : '종목 정보가 없어 모임을 만들 수 없어요.',
+        canGroup: canGroup, noSports: !canGroup,
+        cBg: canGroup ? '#0F6E7E' : '#E6E9ED', cFg: canGroup ? '#FFFFFF' : '#5B6470', cLabel: canGroup ? '이 장소에서 모임 만들기' : '종목 정보가 없어 모임 불가',
+        showMap: function () { self.showOnMap(ds.id); },
+        quick: [
+          { k: '실내/실외', v: this.ioTxt(ds), c: '#15191E' },
+          { k: '요금', v: this.feeTxt(ds), c: ds.feeKey === 'UNKNOWN' ? '#7C8691' : '#15191E' },
+          { k: '지금', v: o === true ? '운영 중' : (o === false ? '운영 안 함' : '운영시간 정보 없음'), c: ot[1] },
+          { k: '거리', v: dist != null ? p.region + ' 중심에서 ' + this.fmtDist(dist) + ' (직선)' : '지역을 고르면 표시돼요', c: '#15191E' }
+        ],
+        sports: ds.codes.map(function (cd) { var m = K.META[cd]; return { name: D.name[cd], icon: K.IC[m[0]] }; }),
+        isPark: ds.kind === 'park',
+        parkRows: ds.kind === 'park' ? [
+          { k: '공원 구분', v: ds.parkCat || '정보 없음' },
+          { k: '면적', v: ds.area ? this.fmtNum(Math.round(Number(ds.area))) + '㎡' : '정보 없음' },
+          { k: '운동시설', v: ds.parkFac || '정보 없음 (확인 필요)' },
+          { k: '종목 근거', v: ds.codes.map(function (cd) { var evs = []; ds.ci[cd].forEach(function (x) { var t = K.EV[x.ev] || x.ev; if (evs.indexOf(t) < 0) evs.push(t); }); return D.name[cd] + ': ' + evs.join(', '); }).join(' / ') || '없음' }
+        ] : [],
+        facTitle: ds.facs.length > 1 ? '이 장소의 시설 ' + ds.facs.length + '곳' : '이용 정보',
+        facs: ds.facs.map(function (f) {
+          var rows = [
+            { k: '실내/실외', v: f.indoor === 'Y' ? '실내' : '실외', c: '#15191E' },
+            { k: '평일', v: hrs(f.wo, f.wc), c: miss(f.wo) },
+            { k: '주말', v: hrs(f.eo, f.ec), c: miss(f.eo) },
+            { k: '휴무일', v: f.closed || '정보 없음', c: miss(f.closed) },
+            { k: '요금', v: feeF(f), c: f.fee === 'UNKNOWN' ? '#7C8691' : '#15191E' },
+            { k: '연락처', v: f.phone || '정보 없음', c: miss(f.phone) }
+          ];
+          if (ds.kind !== 'park') rows.push({ k: '신청 방법', v: f.apply || '정보 없음', c: miss(f.apply) });
+          var web = f.web && /^https?:\/\//.test(f.web) ? f.web : '';
+          return { name: f.name, type: f.type || (ds.kind === 'park' ? '도시공원' : '시설 구분 정보 없음'),
+            sports: f.sports.length ? f.sports.map(function (x) { return D.name[x[0]] || x[0]; }).join(', ') : '종목 정보 없음',
+            rows: rows, web: web, hasWeb: !!web };
+        }),
+        parkingN: ds.parkingN, toiletN: ds.toiletN,
+        parking: ds.parking.map(function (r) { return { name: r[0], meta: r[1] + 'm' + (r[2] ? ' · ' + r[2] + '면' : '') + ' · ' + ({ FREE: '무료', PAID: '유료', MIXED: '혼합' }[r[3]] || '요금 정보 없음') }; }),
+        toilets: ds.toilets.map(function (r) { return { name: r[0], meta: r[1] + 'm · ' + (r[2] || '개방시간 정보 없음') }; }),
+        mapUrl: 'https://map.kakao.com/link/map/' + encodeURIComponent(ds.name) + ',' + ds.lat + ',' + ds.lng
+      };
+    }
+    V.toggleFav = function () { self.toggleFav(st.detail); };
+    V.planHere = function () { self.openForm({ siteId: st.detail }); };
+    V.groupHere = function () { var s = D.byId[st.detail]; if (s && s.codes.length) self.openGroupForm({ siteId: st.detail }); };
+
+    // ----- route -----
+    var rr = st.route ? D.byId[st.route] : null;
+    V.hasRoute = !!(rr && rr.isRoute);
+    V.closeRoute = function () { self.setState({ route: '' }); };
+    V.planRoute = function () { self.openForm({ siteId: st.route, sport: 'CYCLING' }); };
+    V.rt = { dots: [], points: [] };
+    if (V.hasRoute) {
+      var seen = {}, uniq = [];
+      rr.points.forEach(function (pt, i) { var k = pt[1] + ',' + pt[2]; if (!seen[k]) { seen[k] = true; uniq.push({ pt: pt, i: i }); } });
+      var fake = uniq.map(function (u) { return { lat: u.pt[1], lng: u.pt[2], kind: 'bike', id: 'p' + u.i, name: u.pt[0], muni: rr.muni }; });
+      var mv = this.mapVM(fake, '');
+      var colorFor = function (i, n) { return i === 0 ? '#0F6E7E' : (i === n - 1 ? '#F26B4A' : '#5F8F99'); };
+      V.rt = { name: rr.name, km: rr.km, muni: rr.muni, ar: mv.ar, count: rr.points.length,
+        dots: uniq.map(function (u, j) { return { x: mv.markers[j].x, y: mv.markers[j].y, n: u.i + 1, c: colorFor(u.i, rr.points.length) }; }),
+        points: rr.points.map(function (pt, i) { return { n: i + 1, name: pt[0], c: colorFor(i, rr.points.length) }; }),
+        mapUrl: 'https://map.kakao.com/link/map/' + encodeURIComponent(rr.points[0][0]) + ',' + rr.points[0][1] + ',' + rr.points[0][2] };
+    }
+
+    // ----- group detail -----
+    var gg = st.group ? groups.filter(function (x) { return x.id === st.group; })[0] : null;
+    V.hasGroup = !!gg;
+    V.closeGroup = function () { self.setState({ group: '', gConfirm: '' }); };
+    V.gd = { members: [] };
+    if (gg) {
+      var vm = this.groupVM(gg, now), fac = D.facById[gg.placeId], gsite = D.byId[D.facSite[gg.placeId]];
+      var stk = vm.stKey, past = stk === 'COMPLETED' || stk === 'IN_PROGRESS' || stk === 'CANCELLED';
+      var invite = '[오늘, 뭐 하고 운동하지?] ' + gg.title + '\n' + vm.when + ' · ' + (fac ? fac.name : '') + '\n참여 코드: ' + (gg.code || '') + '\n운동 모임 > 코드에서 입력해 주세요.';
+      var gd = Object.assign({}, vm, {
+        facName: fac ? fac.name : '장소 정보 없음',
+        addr: gsite ? (gsite.road || gsite.parcel) : '주소 정보 없음',
+        placeMeta: fac ? [(fac.indoor === 'Y' ? '실내' : '실외'), (fac.fee === 'FREE' ? '무료' : (fac.fee === 'PAID' ? '유료' : '요금 정보 없음')), (gsite ? gsite.muni : '')].filter(Boolean).join(' · ') : '',
+        placeIcon: gsite ? gsite.icon : K.IC.target, placeTint: gsite ? gsite.tint : '#EFEDE5',
+        apply: fac && fac.apply ? fac.apply : '정보 없음',
+        joinedN: this.joined(gg).length,
+        members: this.joined(gg).sort(function (x, y) { return x.role === 'HOST' ? -1 : (y.role === 'HOST' ? 1 : 0); }).map(function (m) { var u = self.user(m.userId); return { name: u[1] + (m.userId === st.me ? ' (나)' : ''), initial: u[1].charAt(0), bg: u[2], role: m.role === 'HOST' ? '모임장' : '' }; }),
+        openPlace: function () { if (gsite) self.setState({ detail: gsite.id, group: '', gConfirm: '' }); },
+        showMap: function () { if (gsite) self.showOnMap(gsite.id); },
+        isGuest: !vm.isHost,
+        hostLocked: past, hostBtnFg: past ? '#7C8691' : '#A93F1C', editBg: past ? '#B8C0C7' : '#0F6E7E',
+        confirming: !!st.gConfirm, notConfirming: !st.gConfirm,
+        confirmTxt: { cancel: '모임을 취소할까요? 참여자에게는 취소됨으로 보여요.', leave: '이 모임 참여를 취소할까요?', regen: '참여 코드를 새로 만들까요? 지금 코드로는 더 이상 참여할 수 없어요.' }[st.gConfirm] || '',
+        confirmYesLabel: { cancel: '모임 취소', leave: '참여 취소', regen: '새 코드 만들기' }[st.gConfirm] || '확인',
+        confirmNo: function () { self.setState({ gConfirm: '' }); },
+        confirmYes: function () { if (st.gConfirm === 'cancel') self.cancelGroup(gg.id); else if (st.gConfirm === 'regen') self.regenCode(gg.id); else self.leaveGroup(gg.id); },
+        showCode: gg.visibility === 'PRIVATE' && vm.isHost && stk !== 'CANCELLED',
+        code: gg.code || '', inviteText: invite,
+        copyCode: function () { self.copyText(gg.code, '참여 코드를 복사했어요'); },
+        copyInvite: function () { self.copyText(invite, '초대 문구를 복사했어요 · 단톡방에 붙여 넣으세요'); },
+        askRegen: function () { self.setState({ gConfirm: 'regen' }); },
+        memberPrivNote: gg.visibility === 'PRIVATE' && vm.isIn && !vm.isHost,
+        guestCodeOk: gg.visibility === 'PRIVATE' && !vm.isIn && !!st.codeOk[gg.id],
+        askCancel: function () { self.setState({ gConfirm: 'cancel' }); },
+        edit: function () { self.openGroupForm({ id: gg.id }); }
+      });
+      var action = function () {}, label = '', dis = false, bg = '#0F6E7E', fg = '#FFFFFF', bd = '0';
+      if (stk === 'CANCELLED') { label = '취소된 모임이에요'; dis = true; }
+      else if (stk === 'COMPLETED') { label = '종료된 모임이에요'; dis = true; }
+      else if (stk === 'IN_PROGRESS') { label = '진행 중인 모임이에요'; dis = true; }
+      else if (vm.isIn) { label = '참여 취소'; action = function () { self.setState({ gConfirm: 'leave' }); }; bg = '#FFFFFF'; fg = '#A93F1C'; bd = '1px solid #E6E9ED'; }
+      else if (stk === 'FULL') { label = '모집 완료 (정원 ' + gg.max + '명)'; dis = true; }
+      else if (gg.visibility === 'PRIVATE' && !st.codeOk[gg.id]) { label = '참여 코드 입력하기'; action = function () { self.setState({ codeSheet: true, codeErr: '', codeInput: '' }); }; }
+      else { label = '참여하기 · ' + vm.count; action = function () { self.joinGroup(gg.id, st.codeOk[gg.id]); }; }
+      if (dis) { bg = '#E6E9ED'; fg = '#5B6470'; }
+      gd.action = action; gd.actionLabel = label; gd.actionDisabled = dis; gd.actionBg = bg; gd.actionFg = fg; gd.actionBd = bd;
+      V.gd = gd;
+    }
+
+    // ----- personal schedule form -----
+    var f = st.form;
+    V.hasForm = !!f;
+    V.closeForm = function () { self.setState({ form: null }); };
+    V.fm = { sportOpts: [], durOpts: [], pickList: [] };
+    if (f) {
+      var fsite = f.siteId ? D.byId[f.siteId] : null;
+      var codes = fsite ? (fsite.isRoute ? ['CYCLING'] : fsite.codes) : sportOrder;
+      if (fsite && !fsite.isRoute && !codes.length) codes = sportOrder;
+      var pq = f.pq.trim().toLowerCase();
+      var pool = rs.filter(function (s) { return (!f.sport || s.ci[f.sport]) && (!pq || s.search.indexOf(pq) >= 0); });
+      if (cen) pool = pool.map(function (s) { return [self.km(cen[0], cen[1], s.lat, s.lng), s]; }).sort(function (x, y) { return x[0] - y[0]; }).map(function (x) { return x[1]; });
+      var plist = pool.slice(0, 30).map(function (s) {
+        return { name: s.name, sub: s.kindLabel + ' · ' + (s.codes.length ? s.codes.slice(0, 3).map(function (cd) { return D.name[cd]; }).join(', ') : '종목 정보 없음'), icon: s.icon, tint: s.tint,
+          pick: function () { var keep = self.state.form.sport && s.ci[self.state.form.sport]; self.setForm({ siteId: s.id, siteName: s.name, picking: false, pq: '', warn: '', sport: keep ? self.state.form.sport : (s.codes.length === 1 ? s.codes[0] : '') }); } };
+      });
+      if (f.sport === 'CYCLING' || !f.sport) {
+        D.routes.filter(function (r) { return !pq || r.name.toLowerCase().indexOf(pq) >= 0; }).forEach(function (r) {
+          plist.push({ name: r.name, sub: '자전거 코스 · ' + r.km + 'km', icon: K.IC.bike, tint: K.TINT.bike, pick: function () { self.setForm({ siteId: r.id, siteName: r.name, sport: 'CYCLING', picking: false, pq: '', warn: '' }); } });
+        });
+      }
+      V.fm = {
+        title: f.id ? '개인 운동 일정 수정' : '개인 운동 일정 추가', saveLabel: f.id ? '수정 완료' : '일정 저장',
+        notPicking: !f.picking, picking: f.picking,
+        placeLabel: f.siteName || '운동할 장소를 골라 주세요', placeAction: f.siteId ? '변경' : '선택',
+        placeW: f.siteId ? 700 : 400, placeC: f.siteId ? '#15191E' : '#5B6470', placeBd: f.siteId ? '#0F6E7E' : '#E6E9ED',
+        openPicker: function () { self.setForm({ picking: true }); }, closePicker: function () { self.setForm({ picking: false }); },
+        sportOpts: codes.map(function (cd) { var m = K.META[cd]; return { name: D.name[cd], icon: K.IC[m[0]], cls: on(f.sport === cd), pick: function () { self.setForm({ sport: cd, warn: '' }); } }; }),
+        date: f.date, time: f.time, memo: f.memo,
+        onDate: function (e) { self.setForm({ date: e.target.value }); }, onTime: function (e) { self.setForm({ time: e.target.value }); },
+        onMemo: function (e) { self.setForm({ memo: e.target.value }); },
+        durOpts: [30, 60, 90, 120].map(function (d) { return { label: d >= 60 ? (d / 60) + '시간' : d + '분', cls: on(f.dur === d), pick: function () { self.setForm({ dur: d }); } }; }),
+        warn: f.warn, hasWarn: !!f.warn, save: function () { self.saveForm(); },
+        pq: f.pq, onPq: function (e) { self.setForm({ pq: e.target.value }); },
+        pickHint: (f.sport ? D.name[f.sport] + ' 가능한 ' : '') + p.region + ' 장소 검색',
+        pickList: plist, pickEmpty: plist.length === 0
+      };
+    }
+
+    // ----- group form -----
+    var G = st.gform;
+    V.hasGForm = !!G;
+    V.closeGForm = function () { self.setState({ gform: null }); };
+    V.gf = { sportOpts: [], facOpts: [], pickList: [], visOpts: [] };
+    if (G) {
+      var gsite2 = G.siteId ? D.byId[G.siteId] : null;
+      var gcodes = gsite2 ? gsite2.codes : sportOrder;
+      if (G.sport && gcodes.indexOf(G.sport) < 0 && !gsite2) gcodes = [G.sport].concat(gcodes);
+      var facOpts = gsite2 && G.sport && gsite2.ci[G.sport] ? gsite2.ci[G.sport].map(function (x) { return x.fac; }) : [];
+      var gpq = G.pq.trim().toLowerCase();
+      var gpool = rs.filter(function (s) { return s.codes.length && (!G.sport || s.ci[G.sport]) && (!gpq || s.search.indexOf(gpq) >= 0); });
+      if (cen) gpool = gpool.map(function (s) { return [self.km(cen[0], cen[1], s.lat, s.lng), s]; }).sort(function (x, y) { return x[0] - y[0]; }).map(function (x) { return x[1]; });
+      var gjoinedN = G.id ? this.joined(groups.filter(function (x) { return x.id === G.id; })[0]).length : 1;
+      V.gf = {
+        heading: G.id ? '운동 모임 수정' : '운동 모임 만들기', saveLabel: G.id ? '수정 완료' : (G.visibility === 'PRIVATE' ? '초대 전용 모임 만들기' : '모임 만들기'),
+        visOpts: [['PUBLIC', '공개 모임', '누구나 보고 참여'], ['PRIVATE', '초대 전용', '참여 코드를 아는 사람만']].map(function (o) {
+          var s2 = G.visibility === o[0]; return { name: o[1], sub: o[2], cls: on(s2), pressed: pr(s2), pick: function () { self.setGForm({ visibility: o[0] }); } };
+        }),
+        isPrivate: G.visibility === 'PRIVATE',
+        visNote: G.id && G.visibility === 'PRIVATE' && (groups.filter(function (x) { return x.id === G.id; })[0] || {}).code
+          ? '지금 참여 코드는 그대로 유지돼요. 목록과 시설 상세에는 보이지 않아요.'
+          : '저장하면 숫자 6자리 참여 코드가 만들어져요. 카톡 단톡방 등에 코드를 공유하면 코드를 아는 사람만 참여할 수 있어요. 목록과 시설 상세에는 보이지 않아요.',
+        notPicking: !G.picking, picking: G.picking,
+        placeLabel: gsite2 ? gsite2.name : '모임 장소를 골라 주세요', placeAction: gsite2 ? '변경' : '선택',
+        placeW: gsite2 ? 700 : 400, placeC: gsite2 ? '#15191E' : '#5B6470', placeBd: gsite2 ? '#0F6E7E' : '#E6E9ED',
+        openPicker: function () { self.setGForm({ picking: true }); }, closePicker: function () { self.setGForm({ picking: false }); },
+        sportHint: gsite2 ? '이 시설 데이터에 있는 종목만 고를 수 있어요' : '장소를 먼저 골라도 돼요',
+        sportOpts: gcodes.map(function (cd) { var m = K.META[cd]; return { name: D.name[cd], icon: K.IC[m[0]], cls: on(G.sport === cd), pick: function () { self.setGForm({ sport: cd, placeId: self.autoFac(self.state.gform.siteId, cd), warn: '' }); } }; }),
+        hasFacChoice: facOpts.length > 1,
+        facOpts: facOpts.map(function (fc) { return { name: fc.name, sub: (fc.indoor === 'Y' ? '실내' : '실외') + ' · ' + fc.id, cls: on(G.placeId === fc.id), pick: function () { self.setGForm({ placeId: fc.id, warn: '' }); } }; }),
+        title: G.title, date: G.date, start: G.start, end: G.end, max: G.max, desc: G.desc, minDate: today,
+        onTitle: function (e) { self.setGForm({ title: e.target.value }); },
+        onDate: function (e) { self.setGForm({ date: e.target.value }); },
+        onStart: function (e) { var v = e.target.value, cur = self.state.gform; var patch = { start: v }; if (v && cur.end && self.toMin(cur.end) <= self.toMin(v)) patch.end = self.addMin(v, 120); self.setGForm(patch); },
+        onEnd: function (e) { self.setGForm({ end: e.target.value }); },
+        onDesc: function (e) { self.setGForm({ desc: e.target.value }); },
+        dec: function () { var cur = self.state.gform.max; if (cur <= Math.max(2, gjoinedN)) return self.setGForm({ warn: G.id ? '현재 참여 인원(' + gjoinedN + '명)보다 적게 줄일 수 없어요.' : '최소 2명이에요.' }); self.setGForm({ max: cur - 1, warn: '' }); },
+        inc: function () { var cur = self.state.gform.max; if (cur >= 30) return self.setGForm({ warn: '최대 30명까지 모집할 수 있어요.' }); self.setGForm({ max: cur + 1, warn: '' }); },
+        warn: G.warn, hasWarn: !!G.warn, save: function () { self.saveGroupForm(); },
+        pq: G.pq, onPq: function (e) { self.setGForm({ pq: e.target.value }); },
+        pickHint: (G.sport ? D.name[G.sport] + ' 가능한 ' : '') + p.region + ' 시설 검색',
+        pickList: gpool.slice(0, 40).map(function (s) {
+          return { name: s.name, sub: s.kindLabel + ' · ' + s.codes.slice(0, 4).map(function (cd) { return D.name[cd]; }).join(', '), icon: s.icon, tint: s.tint,
+            pick: function () {
+              var cur = self.state.gform, sp = cur.sport && s.ci[cur.sport] ? cur.sport : (s.codes.length === 1 ? s.codes[0] : '');
+              self.setGForm({ siteId: s.id, sport: sp, placeId: self.autoFac(s.id, sp), picking: false, pq: '', warn: '' });
+            } };
+        }),
+        pickEmpty: gpool.length === 0
+      };
+    }
+
+    // ----- option picker (select 대신 시트) -----
+    var mkOpts = function (opts, cur, set) {
+      return opts.map(function (o) { var sel2 = o.v === cur; return { l: o.l, n: o.n || '', on: sel2, pressed: pr(sel2), w: sel2 ? 700 : 400, c: sel2 ? '#0B4F5B' : '#15191E', pick: function () { set(o.v); self.setState({ picker: '' }); } }; });
+    };
+    var labelOf = function (opts, cur) { var hit = opts.filter(function (o) { return o.v === cur; })[0]; return hit ? hit.l : opts[0].l; };
+    var regionPick = ['전북 전체'].concat(D.munis).map(function (m) { return { v: m, l: m, n: m === '전북 전체' ? D.sites.length + '곳' : D.centers[m][2] + '곳' }; });
+    V.regionLabel = p.region;
+    V.gfSportLabel = labelOf(V.gfSportOpts, gfl.sport); V.gfRegionLabel = labelOf(V.gfRegionOpts, gfl.region); V.gfDateLabel = labelOf(V.gfDateOpts, gfl.date);
+    var PK = {
+      region: ['시/군 선택', regionPick, p.region, function (v) { self.save({ prefs: Object.assign({}, self.state.prefs, { region: v }), ex: Object.assign({}, self.state.ex, { sel: '', limit: 20 }) }); }],
+      gfSport: ['운동 종목', V.gfSportOpts, gfl.sport, function (v) { setG({ sport: v }); }],
+      gfRegion: ['지역', V.gfRegionOpts, gfl.region, function (v) { setG({ region: v }); }],
+      gfDate: ['날짜', V.gfDateOpts, gfl.date, function (v) { setG({ date: v }); }]
+    };
+    var openPk = function (k) { return function () { self.setState({ picker: k }); }; };
+    V.pickRegion = openPk('region'); V.pickGfSport = openPk('gfSport'); V.pickGfRegion = openPk('gfRegion'); V.pickGfDate = openPk('gfDate');
+    V.closePicker = function () { self.setState({ picker: '' }); };
+    var pk = PK[st.picker];
+    V.hasPicker = !!pk;
+    V.pk = pk ? { title: pk[0], opts: mkOpts(pk[1], pk[2], pk[3]) } : { title: '', opts: [] };
+
+    V.hasToast = !!st.toast; V.toast = st.toast;
+    return V;
+  }
+
+}
+</script>
+
+
+</body></html>

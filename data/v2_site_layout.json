@@ -1,0 +1,2665 @@
+[
+  {
+    "site_id": "S00001",
+    "name": "고창공설운동장 일대",
+    "place_ids": [
+      "SPORT_00001",
+      "SPORT_00002",
+      "SPORT_00003",
+      "SPORT_00005"
+    ]
+  },
+  {
+    "site_id": "S00004",
+    "name": "고창실내체육관",
+    "place_ids": [
+      "SPORT_00004"
+    ]
+  },
+  {
+    "site_id": "S00006",
+    "name": "고창군 생활야구경기장",
+    "place_ids": [
+      "SPORT_00006"
+    ]
+  },
+  {
+    "site_id": "S00007",
+    "name": "고창군 생활축구경기장",
+    "place_ids": [
+      "SPORT_00007"
+    ]
+  },
+  {
+    "site_id": "S00008",
+    "name": "군산월명종합경기장",
+    "place_ids": [
+      "SPORT_00008",
+      "SPORT_00009",
+      "SPORT_00010",
+      "SPORT_00011",
+      "SPORT_00014",
+      "SPORT_00021",
+      "SPORT_00022"
+    ]
+  },
+  {
+    "site_id": "S00012",
+    "name": "개정면 행정복지센터 본관2층(헬스장)",
+    "place_ids": [
+      "SPORT_00012"
+    ]
+  },
+  {
+    "site_id": "S00013",
+    "name": "군산시농업인회관3층 체육관",
+    "place_ids": [
+      "SPORT_00013"
+    ]
+  },
+  {
+    "site_id": "S00015",
+    "name": "군산청소년수련관 수련동1층(체육관)",
+    "place_ids": [
+      "SPORT_00015"
+    ]
+  },
+  {
+    "site_id": "S00016",
+    "name": "나운2동 행정복지센터 본관2층(헬스장)",
+    "place_ids": [
+      "SPORT_00016"
+    ]
+  },
+  {
+    "site_id": "S00017",
+    "name": "서수면 행정복지센터 본관옆 체육관",
+    "place_ids": [
+      "SPORT_00017"
+    ]
+  },
+  {
+    "site_id": "S00018",
+    "name": "소룡동 행정복지센터 본관3층 체육관",
+    "place_ids": [
+      "SPORT_00018"
+    ]
+  },
+  {
+    "site_id": "S00019",
+    "name": "옥구읍 행정복지센터본관 2층(헬스장)",
+    "place_ids": [
+      "SPORT_00019"
+    ]
+  },
+  {
+    "site_id": "S00020",
+    "name": "흥남동 행정복지센터 본관3층 체육관",
+    "place_ids": [
+      "SPORT_00020"
+    ]
+  },
+  {
+    "site_id": "S00023",
+    "name": "적상면 생활체육공원",
+    "place_ids": [
+      "SPORT_00023",
+      "SPORT_00033",
+      "SPORT_00038"
+    ]
+  },
+  {
+    "site_id": "S00024",
+    "name": "예체문화관",
+    "place_ids": [
+      "SPORT_00024",
+      "SPORT_00026",
+      "SPORT_00029",
+      "SPORT_00037"
+    ]
+  },
+  {
+    "site_id": "S00025",
+    "name": "예체문화관 무주국민체육센터 다목적경기장",
+    "place_ids": [
+      "SPORT_00025"
+    ]
+  },
+  {
+    "site_id": "S00027",
+    "name": "구천동 체육관 게이트볼장",
+    "place_ids": [
+      "SPORT_00027"
+    ]
+  },
+  {
+    "site_id": "S00028",
+    "name": "예체문화관 건승체련관",
+    "place_ids": [
+      "SPORT_00028"
+    ]
+  },
+  {
+    "site_id": "S00030",
+    "name": "무풍면 생활체육공원",
+    "place_ids": [
+      "SPORT_00030",
+      "SPORT_00034"
+    ]
+  },
+  {
+    "site_id": "S00031",
+    "name": "설천면 체육공원",
+    "place_ids": [
+      "SPORT_00031",
+      "SPORT_00035"
+    ]
+  },
+  {
+    "site_id": "S00032",
+    "name": "안성면 생활체육공원",
+    "place_ids": [
+      "SPORT_00032",
+      "SPORT_00036"
+    ]
+  },
+  {
+    "site_id": "S00039",
+    "name": "부안 줄포만 노을빛 정원",
+    "place_ids": [
+      "SPORT_00039",
+      "SPORT_00042",
+      "SPORT_00045"
+    ]
+  },
+  {
+    "site_id": "S00040",
+    "name": "스포츠파크",
+    "place_ids": [
+      "SPORT_00040",
+      "SPORT_00043"
+    ]
+  },
+  {
+    "site_id": "S00041",
+    "name": "스포츠파크",
+    "place_ids": [
+      "SPORT_00041",
+      "SPORT_00044",
+      "SPORT_00046",
+      "SPORT_00047",
+      "SPORT_00048",
+      "SPORT_00049"
+    ]
+  },
+  {
+    "site_id": "S00050",
+    "name": "공설운동장 다목적경기장",
+    "place_ids": [
+      "SPORT_00050"
+    ]
+  },
+  {
+    "site_id": "S00051",
+    "name": "생활체육운동장 다목적경기장",
+    "place_ids": [
+      "SPORT_00051"
+    ]
+  },
+  {
+    "site_id": "S00052",
+    "name": "국민체육센터 체육관",
+    "place_ids": [
+      "SPORT_00052"
+    ]
+  },
+  {
+    "site_id": "S00053",
+    "name": "실내체육관 체육관",
+    "place_ids": [
+      "SPORT_00053"
+    ]
+  },
+  {
+    "site_id": "S00054",
+    "name": "완주군 국민체육센터 체육관",
+    "place_ids": [
+      "SPORT_00054"
+    ]
+  },
+  {
+    "site_id": "S00055",
+    "name": "완주군 문화체육센터 체육관 일대",
+    "place_ids": [
+      "SPORT_00055",
+      "SPORT_00057"
+    ]
+  },
+  {
+    "site_id": "S00056",
+    "name": "완주군 이서문화체육센터 체육관",
+    "place_ids": [
+      "SPORT_00056"
+    ]
+  },
+  {
+    "site_id": "S00058",
+    "name": "배산실내체육관",
+    "place_ids": [
+      "SPORT_00058",
+      "SPORT_00062"
+    ]
+  },
+  {
+    "site_id": "S00059",
+    "name": "배산체육공원",
+    "place_ids": [
+      "SPORT_00059",
+      "SPORT_00066",
+      "SPORT_00068",
+      "SPORT_00072",
+      "SPORT_00075",
+      "SPORT_00076"
+    ]
+  },
+  {
+    "site_id": "S00060",
+    "name": "수도산체육공원",
+    "place_ids": [
+      "SPORT_00060",
+      "SPORT_00063",
+      "SPORT_00069",
+      "SPORT_00073",
+      "SPORT_00077"
+    ]
+  },
+  {
+    "site_id": "S00061",
+    "name": "중앙체육공원",
+    "place_ids": [
+      "SPORT_00061",
+      "SPORT_00065",
+      "SPORT_00079"
+    ]
+  },
+  {
+    "site_id": "S00064",
+    "name": "종합운동장",
+    "place_ids": [
+      "SPORT_00064",
+      "SPORT_00070"
+    ]
+  },
+  {
+    "site_id": "S00067",
+    "name": "영등시민공원",
+    "place_ids": [
+      "SPORT_00067",
+      "SPORT_00074",
+      "SPORT_00078"
+    ]
+  },
+  {
+    "site_id": "S00071",
+    "name": "금마축구공원 축구장",
+    "place_ids": [
+      "SPORT_00071"
+    ]
+  },
+  {
+    "site_id": "S00080",
+    "name": "장계국민체육센터 장계체육공원",
+    "place_ids": [
+      "SPORT_00080",
+      "SPORT_00085"
+    ]
+  },
+  {
+    "site_id": "S00081",
+    "name": "장수종합실내체육관 일대",
+    "place_ids": [
+      "SPORT_00081",
+      "SPORT_00082",
+      "SPORT_00083",
+      "SPORT_00084",
+      "SPORT_00086",
+      "SPORT_00087",
+      "SPORT_00088",
+      "SPORT_00089",
+      "SPORT_00090"
+    ]
+  },
+  {
+    "site_id": "S00091",
+    "name": "게이트볼 전용구장 일대",
+    "place_ids": [
+      "SPORT_00091",
+      "SPORT_00107"
+    ]
+  },
+  {
+    "site_id": "S00092",
+    "name": "완산생활체육공원",
+    "place_ids": [
+      "SPORT_00092",
+      "SPORT_00106",
+      "SPORT_00108",
+      "SPORT_00111",
+      "SPORT_00117",
+      "SPORT_00123",
+      "SPORT_00125"
+    ]
+  },
+  {
+    "site_id": "S00093",
+    "name": "월드컵골프장",
+    "place_ids": [
+      "SPORT_00093"
+    ]
+  },
+  {
+    "site_id": "S00094",
+    "name": "화산체육관",
+    "place_ids": [
+      "SPORT_00094",
+      "SPORT_00099",
+      "SPORT_00120"
+    ]
+  },
+  {
+    "site_id": "S00095",
+    "name": "덕진체련공원",
+    "place_ids": [
+      "SPORT_00095",
+      "SPORT_00098",
+      "SPORT_00109",
+      "SPORT_00121",
+      "SPORT_00124",
+      "SPORT_00127"
+    ]
+  },
+  {
+    "site_id": "S00096",
+    "name": "전북특별자치도청",
+    "place_ids": [
+      "SPORT_00096",
+      "SPORT_00126"
+    ]
+  },
+  {
+    "site_id": "S00097",
+    "name": "어울림국민체육센터",
+    "place_ids": [
+      "SPORT_00097",
+      "SPORT_00112",
+      "SPORT_00115"
+    ]
+  },
+  {
+    "site_id": "S00100",
+    "name": "덕진수영장",
+    "place_ids": [
+      "SPORT_00100"
+    ]
+  },
+  {
+    "site_id": "S00101",
+    "name": "도내기샘국민체육센터",
+    "place_ids": [
+      "SPORT_00101",
+      "SPORT_00113"
+    ]
+  },
+  {
+    "site_id": "S00102",
+    "name": "에코체육센터",
+    "place_ids": [
+      "SPORT_00102",
+      "SPORT_00116"
+    ]
+  },
+  {
+    "site_id": "S00103",
+    "name": "완산수영장",
+    "place_ids": [
+      "SPORT_00103"
+    ]
+  },
+  {
+    "site_id": "S00104",
+    "name": "혁신 라온체육센터",
+    "place_ids": [
+      "SPORT_00104",
+      "SPORT_00119",
+      "SPORT_00130"
+    ]
+  },
+  {
+    "site_id": "S00105",
+    "name": "전주 승마장",
+    "place_ids": [
+      "SPORT_00105"
+    ]
+  },
+  {
+    "site_id": "S00110",
+    "name": "아중체련공원",
+    "place_ids": [
+      "SPORT_00110",
+      "SPORT_00122",
+      "SPORT_00128"
+    ]
+  },
+  {
+    "site_id": "S00114",
+    "name": "실내체육관",
+    "place_ids": [
+      "SPORT_00114"
+    ]
+  },
+  {
+    "site_id": "S00118",
+    "name": "한바탕국민체육센터 체육관",
+    "place_ids": [
+      "SPORT_00118"
+    ]
+  },
+  {
+    "site_id": "S00129",
+    "name": "월드컵경기장 풋살구장",
+    "place_ids": [
+      "SPORT_00129"
+    ]
+  },
+  {
+    "site_id": "PARK_002108",
+    "name": "공원",
+    "place_ids": [
+      "PARK_002108"
+    ]
+  },
+  {
+    "site_id": "PARK_002110",
+    "name": "고산문화공원",
+    "place_ids": [
+      "PARK_002110"
+    ]
+  },
+  {
+    "site_id": "PARK_002116",
+    "name": "노을공원",
+    "place_ids": [
+      "PARK_002116"
+    ]
+  },
+  {
+    "site_id": "PARK_002117",
+    "name": "윤슬공원",
+    "place_ids": [
+      "PARK_002117"
+    ]
+  },
+  {
+    "site_id": "PARK_002118",
+    "name": "설화공원",
+    "place_ids": [
+      "PARK_002118"
+    ]
+  },
+  {
+    "site_id": "PARK_002119",
+    "name": "초록공원",
+    "place_ids": [
+      "PARK_002119"
+    ]
+  },
+  {
+    "site_id": "PARK_002120",
+    "name": "새라공원",
+    "place_ids": [
+      "PARK_002120"
+    ]
+  },
+  {
+    "site_id": "PARK_002121",
+    "name": "소리공원",
+    "place_ids": [
+      "PARK_002121"
+    ]
+  },
+  {
+    "site_id": "PARK_002128",
+    "name": "대아전통문화공원",
+    "place_ids": [
+      "PARK_002128"
+    ]
+  },
+  {
+    "site_id": "PARK_002129",
+    "name": "지사울공원",
+    "place_ids": [
+      "PARK_002129"
+    ]
+  },
+  {
+    "site_id": "PARK_002139",
+    "name": "만경강수변생태공원",
+    "place_ids": [
+      "PARK_002139"
+    ]
+  },
+  {
+    "site_id": "PARK_002141",
+    "name": "찬누리공원",
+    "place_ids": [
+      "PARK_002141"
+    ]
+  },
+  {
+    "site_id": "PARK_002142",
+    "name": "우주공원",
+    "place_ids": [
+      "PARK_002142"
+    ]
+  },
+  {
+    "site_id": "PARK_002143",
+    "name": "수도산근린공원",
+    "place_ids": [
+      "PARK_002143"
+    ]
+  },
+  {
+    "site_id": "PARK_002145",
+    "name": "새누공원",
+    "place_ids": [
+      "PARK_002145"
+    ]
+  },
+  {
+    "site_id": "PARK_002146",
+    "name": "삼례수도산근린공원",
+    "place_ids": [
+      "PARK_002146"
+    ]
+  },
+  {
+    "site_id": "PARK_002152",
+    "name": "근린공원 5호",
+    "place_ids": [
+      "PARK_002152"
+    ]
+  },
+  {
+    "site_id": "PARK_002153",
+    "name": "근린공원 4호",
+    "place_ids": [
+      "PARK_002153"
+    ]
+  },
+  {
+    "site_id": "PARK_002155",
+    "name": "생강골공원",
+    "place_ids": [
+      "PARK_002155"
+    ]
+  },
+  {
+    "site_id": "PARK_002156",
+    "name": "우동공원",
+    "place_ids": [
+      "PARK_002156"
+    ]
+  },
+  {
+    "site_id": "PARK_002157",
+    "name": "둔산공원",
+    "place_ids": [
+      "PARK_002157"
+    ]
+  },
+  {
+    "site_id": "PARK_002158",
+    "name": "신월햇살공원",
+    "place_ids": [
+      "PARK_002158"
+    ]
+  },
+  {
+    "site_id": "PARK_002161",
+    "name": "신월희망공원",
+    "place_ids": [
+      "PARK_002161"
+    ]
+  },
+  {
+    "site_id": "PARK_002162",
+    "name": "고운산근린공원",
+    "place_ids": [
+      "PARK_002162"
+    ]
+  },
+  {
+    "site_id": "PARK_002163",
+    "name": "삼례신금근린공원",
+    "place_ids": [
+      "PARK_002163"
+    ]
+  },
+  {
+    "site_id": "PARK_002164",
+    "name": "완주공설공원묘지",
+    "place_ids": [
+      "PARK_002164"
+    ]
+  },
+  {
+    "site_id": "PARK_002165",
+    "name": "다복공원",
+    "place_ids": [
+      "PARK_002165"
+    ]
+  },
+  {
+    "site_id": "PARK_002166",
+    "name": "학골공원",
+    "place_ids": [
+      "PARK_002166"
+    ]
+  },
+  {
+    "site_id": "PARK_002167",
+    "name": "명동자연공원",
+    "place_ids": [
+      "PARK_002167"
+    ]
+  },
+  {
+    "site_id": "PARK_002168",
+    "name": "매동공원",
+    "place_ids": [
+      "PARK_002168"
+    ]
+  },
+  {
+    "site_id": "PARK_002169",
+    "name": "중앙공원",
+    "place_ids": [
+      "PARK_002169"
+    ]
+  },
+  {
+    "site_id": "PARK_002170",
+    "name": "배매산 자연공원",
+    "place_ids": [
+      "PARK_002170"
+    ]
+  },
+  {
+    "site_id": "PARK_002171",
+    "name": "근린공원 10호",
+    "place_ids": [
+      "PARK_002171"
+    ]
+  },
+  {
+    "site_id": "PARK_003238",
+    "name": "일품공원",
+    "place_ids": [
+      "PARK_003238"
+    ]
+  },
+  {
+    "site_id": "PARK_005132",
+    "name": "장계어린이공원",
+    "place_ids": [
+      "PARK_005132"
+    ]
+  },
+  {
+    "site_id": "PARK_005133",
+    "name": "의암공원",
+    "place_ids": [
+      "PARK_005133"
+    ]
+  },
+  {
+    "site_id": "PARK_005134",
+    "name": "장계공원",
+    "place_ids": [
+      "PARK_005134"
+    ]
+  },
+  {
+    "site_id": "PARK_005146",
+    "name": "김주열열사 추모공원",
+    "place_ids": [
+      "PARK_005146"
+    ]
+  },
+  {
+    "site_id": "PARK_005147",
+    "name": "도통근린공원",
+    "place_ids": [
+      "PARK_005147"
+    ]
+  },
+  {
+    "site_id": "PARK_005148",
+    "name": "송치문화마을어린이공원",
+    "place_ids": [
+      "PARK_005148"
+    ]
+  },
+  {
+    "site_id": "PARK_005149",
+    "name": "장명1호공원(말고개)",
+    "place_ids": [
+      "PARK_005149"
+    ]
+  },
+  {
+    "site_id": "PARK_005155",
+    "name": "마곡공원",
+    "place_ids": [
+      "PARK_005155"
+    ]
+  },
+  {
+    "site_id": "PARK_005158",
+    "name": "무지개공원",
+    "place_ids": [
+      "PARK_005158"
+    ]
+  },
+  {
+    "site_id": "PARK_005160",
+    "name": "공단공원",
+    "place_ids": [
+      "PARK_005160"
+    ]
+  },
+  {
+    "site_id": "PARK_005161",
+    "name": "수성공원",
+    "place_ids": [
+      "PARK_005161"
+    ]
+  },
+  {
+    "site_id": "PARK_005162",
+    "name": "정읍사공원",
+    "place_ids": [
+      "PARK_005162"
+    ]
+  },
+  {
+    "site_id": "PARK_005179",
+    "name": "미룡주공3차 공원",
+    "place_ids": [
+      "PARK_005179"
+    ]
+  },
+  {
+    "site_id": "PARK_005180",
+    "name": "황룡2길 공원",
+    "place_ids": [
+      "PARK_005180"
+    ]
+  },
+  {
+    "site_id": "PARK_005181",
+    "name": "미룡주공1차 공원",
+    "place_ids": [
+      "PARK_005181"
+    ]
+  },
+  {
+    "site_id": "PARK_005194",
+    "name": "상지곡안2길 공원",
+    "place_ids": [
+      "PARK_005194"
+    ]
+  },
+  {
+    "site_id": "PARK_005213",
+    "name": "신촌2길 공원",
+    "place_ids": [
+      "PARK_005213"
+    ]
+  },
+  {
+    "site_id": "PARK_005221",
+    "name": "40호 근린공원",
+    "place_ids": [
+      "PARK_005221"
+    ]
+  },
+  {
+    "site_id": "PARK_005222",
+    "name": "미장1공원",
+    "place_ids": [
+      "PARK_005222"
+    ]
+  },
+  {
+    "site_id": "PARK_005223",
+    "name": "미장2공원",
+    "place_ids": [
+      "PARK_005223"
+    ]
+  },
+  {
+    "site_id": "PARK_005224",
+    "name": "미장3공원",
+    "place_ids": [
+      "PARK_005224"
+    ]
+  },
+  {
+    "site_id": "PARK_005225",
+    "name": "미장4공원",
+    "place_ids": [
+      "PARK_005225"
+    ]
+  },
+  {
+    "site_id": "PARK_005226",
+    "name": "34공원",
+    "place_ids": [
+      "PARK_005226"
+    ]
+  },
+  {
+    "site_id": "PARK_005227",
+    "name": "새만금비응공원",
+    "place_ids": [
+      "PARK_005227"
+    ]
+  },
+  {
+    "site_id": "PARK_005228",
+    "name": "생말공원",
+    "place_ids": [
+      "PARK_005228"
+    ]
+  },
+  {
+    "site_id": "PARK_005229",
+    "name": "오식묘지",
+    "place_ids": [
+      "PARK_005229"
+    ]
+  },
+  {
+    "site_id": "PARK_005230",
+    "name": "36호 역사공원",
+    "place_ids": [
+      "PARK_005230"
+    ]
+  },
+  {
+    "site_id": "PARK_005241",
+    "name": "소룡2길 공원",
+    "place_ids": [
+      "PARK_005241"
+    ]
+  },
+  {
+    "site_id": "PARK_005249",
+    "name": "군봉공원",
+    "place_ids": [
+      "PARK_005249"
+    ]
+  },
+  {
+    "site_id": "PARK_005250",
+    "name": "통매공원",
+    "place_ids": [
+      "PARK_005250"
+    ]
+  },
+  {
+    "site_id": "PARK_005251",
+    "name": "흥남공원",
+    "place_ids": [
+      "PARK_005251"
+    ]
+  },
+  {
+    "site_id": "PARK_005252",
+    "name": "새들공원",
+    "place_ids": [
+      "PARK_005252"
+    ]
+  },
+  {
+    "site_id": "PARK_005253",
+    "name": "나운공원",
+    "place_ids": [
+      "PARK_005253"
+    ]
+  },
+  {
+    "site_id": "PARK_005254",
+    "name": "입이도공원",
+    "place_ids": [
+      "PARK_005254"
+    ]
+  },
+  {
+    "site_id": "PARK_005255",
+    "name": "분말공원",
+    "place_ids": [
+      "PARK_005255"
+    ]
+  },
+  {
+    "site_id": "PARK_005256",
+    "name": "중앙1호공원",
+    "place_ids": [
+      "PARK_005256"
+    ]
+  },
+  {
+    "site_id": "PARK_005257",
+    "name": "중앙2호공원",
+    "place_ids": [
+      "PARK_005257"
+    ]
+  },
+  {
+    "site_id": "PARK_005258",
+    "name": "오식공원",
+    "place_ids": [
+      "PARK_005258"
+    ]
+  },
+  {
+    "site_id": "PARK_005259",
+    "name": "내초공원",
+    "place_ids": [
+      "PARK_005259"
+    ]
+  },
+  {
+    "site_id": "PARK_005260",
+    "name": "은파공원",
+    "place_ids": [
+      "PARK_005260"
+    ]
+  },
+  {
+    "site_id": "PARK_005261",
+    "name": "지곡공원",
+    "place_ids": [
+      "PARK_005261"
+    ]
+  },
+  {
+    "site_id": "PARK_005262",
+    "name": "공단2공원",
+    "place_ids": [
+      "PARK_005262"
+    ]
+  },
+  {
+    "site_id": "PARK_005263",
+    "name": "공단3공원",
+    "place_ids": [
+      "PARK_005263"
+    ]
+  },
+  {
+    "site_id": "PARK_005264",
+    "name": "요죽공원",
+    "place_ids": [
+      "PARK_005264"
+    ]
+  },
+  {
+    "site_id": "PARK_005265",
+    "name": "금강공원",
+    "place_ids": [
+      "PARK_005265"
+    ]
+  },
+  {
+    "site_id": "PARK_005266",
+    "name": "구암공원",
+    "place_ids": [
+      "PARK_005266"
+    ]
+  },
+  {
+    "site_id": "PARK_005267",
+    "name": "27공원",
+    "place_ids": [
+      "PARK_005267"
+    ]
+  },
+  {
+    "site_id": "PARK_005268",
+    "name": "28공원",
+    "place_ids": [
+      "PARK_005268"
+    ]
+  },
+  {
+    "site_id": "PARK_005269",
+    "name": "29공원",
+    "place_ids": [
+      "PARK_005269"
+    ]
+  },
+  {
+    "site_id": "PARK_005270",
+    "name": "37호 근린공원",
+    "place_ids": [
+      "PARK_005270"
+    ]
+  },
+  {
+    "site_id": "PARK_005271",
+    "name": "38호 근린공원",
+    "place_ids": [
+      "PARK_005271"
+    ]
+  },
+  {
+    "site_id": "PARK_005272",
+    "name": "39호 근린공원",
+    "place_ids": [
+      "PARK_005272"
+    ]
+  },
+  {
+    "site_id": "PARK_005294",
+    "name": "신흥공원",
+    "place_ids": [
+      "PARK_005294"
+    ]
+  },
+  {
+    "site_id": "PARK_005295",
+    "name": "월명2공원",
+    "place_ids": [
+      "PARK_005295"
+    ]
+  },
+  {
+    "site_id": "PARK_005296",
+    "name": "해망공원",
+    "place_ids": [
+      "PARK_005296"
+    ]
+  },
+  {
+    "site_id": "PARK_005304",
+    "name": "공단1공원",
+    "place_ids": [
+      "PARK_005304"
+    ]
+  },
+  {
+    "site_id": "PARK_005305",
+    "name": "월명공원",
+    "place_ids": [
+      "PARK_005305"
+    ]
+  },
+  {
+    "site_id": "PARK_005306",
+    "name": "비응도",
+    "place_ids": [
+      "PARK_005306"
+    ]
+  },
+  {
+    "site_id": "PARK_005307",
+    "name": "가도공원",
+    "place_ids": [
+      "PARK_005307"
+    ]
+  },
+  {
+    "site_id": "PARK_006382",
+    "name": "사계절장미원",
+    "place_ids": [
+      "PARK_006382"
+    ]
+  },
+  {
+    "site_id": "PARK_006383",
+    "name": "치즈공원",
+    "place_ids": [
+      "PARK_006383"
+    ]
+  },
+  {
+    "site_id": "PARK_006388",
+    "name": "생활권공원",
+    "place_ids": [
+      "PARK_006388"
+    ]
+  },
+  {
+    "site_id": "PARK_006391",
+    "name": "오수의견공원",
+    "place_ids": [
+      "PARK_006391"
+    ]
+  },
+  {
+    "site_id": "PARK_006392",
+    "name": "사선대공원",
+    "place_ids": [
+      "PARK_006392"
+    ]
+  },
+  {
+    "site_id": "PARK_006393",
+    "name": "1호공원(봉황공원)",
+    "place_ids": [
+      "PARK_006393"
+    ]
+  },
+  {
+    "site_id": "PARK_008020",
+    "name": "백련공원",
+    "place_ids": [
+      "PARK_008020"
+    ]
+  },
+  {
+    "site_id": "PARK_008021",
+    "name": "범산공원",
+    "place_ids": [
+      "PARK_008021"
+    ]
+  },
+  {
+    "site_id": "PARK_008022",
+    "name": "돈지공원",
+    "place_ids": [
+      "PARK_008022"
+    ]
+  },
+  {
+    "site_id": "PARK_008023",
+    "name": "동돈공원",
+    "place_ids": [
+      "PARK_008023"
+    ]
+  },
+  {
+    "site_id": "PARK_008024",
+    "name": "계화공원",
+    "place_ids": [
+      "PARK_008024"
+    ]
+  },
+  {
+    "site_id": "PARK_008025",
+    "name": "봉황공원",
+    "place_ids": [
+      "PARK_008025"
+    ]
+  },
+  {
+    "site_id": "PARK_008026",
+    "name": "중앙공원",
+    "place_ids": [
+      "PARK_008026"
+    ]
+  },
+  {
+    "site_id": "PARK_008027",
+    "name": "백산공원",
+    "place_ids": [
+      "PARK_008027"
+    ]
+  },
+  {
+    "site_id": "PARK_008028",
+    "name": "제3농공단지",
+    "place_ids": [
+      "PARK_008028"
+    ]
+  },
+  {
+    "site_id": "PARK_008029",
+    "name": "부안공원",
+    "place_ids": [
+      "PARK_008029"
+    ]
+  },
+  {
+    "site_id": "PARK_008030",
+    "name": "매창공원",
+    "place_ids": [
+      "PARK_008030"
+    ]
+  },
+  {
+    "site_id": "PARK_008031",
+    "name": "서림공원",
+    "place_ids": [
+      "PARK_008031"
+    ]
+  },
+  {
+    "site_id": "PARK_008032",
+    "name": "마이봉미로공원",
+    "place_ids": [
+      "PARK_008032"
+    ]
+  },
+  {
+    "site_id": "PARK_008033",
+    "name": "마이돈농촌테마공원",
+    "place_ids": [
+      "PARK_008033"
+    ]
+  },
+  {
+    "site_id": "PARK_008034",
+    "name": "용담가족테마공원",
+    "place_ids": [
+      "PARK_008034"
+    ]
+  },
+  {
+    "site_id": "PARK_008035",
+    "name": "용담체육공원",
+    "place_ids": [
+      "PARK_008035"
+    ]
+  },
+  {
+    "site_id": "PARK_008037",
+    "name": "월랑공원",
+    "place_ids": [
+      "PARK_008037"
+    ]
+  },
+  {
+    "site_id": "PARK_011291",
+    "name": "태평공원",
+    "place_ids": [
+      "PARK_011291"
+    ]
+  },
+  {
+    "site_id": "PARK_011293",
+    "name": "태평문화공원",
+    "place_ids": [
+      "PARK_011293"
+    ]
+  },
+  {
+    "site_id": "PARK_011294",
+    "name": "화산공원",
+    "place_ids": [
+      "PARK_011294"
+    ]
+  },
+  {
+    "site_id": "PARK_011299",
+    "name": "33호공원",
+    "place_ids": [
+      "PARK_011299"
+    ]
+  },
+  {
+    "site_id": "PARK_011300",
+    "name": "매너머공원",
+    "place_ids": [
+      "PARK_011300"
+    ]
+  },
+  {
+    "site_id": "PARK_011301",
+    "name": "중산공원",
+    "place_ids": [
+      "PARK_011301"
+    ]
+  },
+  {
+    "site_id": "PARK_011710",
+    "name": "약수공원",
+    "place_ids": [
+      "PARK_011710"
+    ]
+  },
+  {
+    "site_id": "PARK_011713",
+    "name": "완산공원",
+    "place_ids": [
+      "PARK_011713"
+    ]
+  },
+  {
+    "site_id": "PARK_011715",
+    "name": "산성공원",
+    "place_ids": [
+      "PARK_011715"
+    ]
+  },
+  {
+    "site_id": "PARK_011725",
+    "name": "삼천공원",
+    "place_ids": [
+      "PARK_011725"
+    ]
+  },
+  {
+    "site_id": "PARK_011729",
+    "name": "신안행로공원",
+    "place_ids": [
+      "PARK_011729"
+    ]
+  },
+  {
+    "site_id": "PARK_011730",
+    "name": "안행구획제1공원",
+    "place_ids": [
+      "PARK_011730"
+    ]
+  },
+  {
+    "site_id": "PARK_011731",
+    "name": "곰솔나무길공원",
+    "place_ids": [
+      "PARK_011731"
+    ]
+  },
+  {
+    "site_id": "PARK_011732",
+    "name": "강변공원",
+    "place_ids": [
+      "PARK_011732"
+    ]
+  },
+  {
+    "site_id": "PARK_011733",
+    "name": "거마공원",
+    "place_ids": [
+      "PARK_011733"
+    ]
+  },
+  {
+    "site_id": "PARK_011735",
+    "name": "그린공원",
+    "place_ids": [
+      "PARK_011735"
+    ]
+  },
+  {
+    "site_id": "PARK_011745",
+    "name": "선너머공원",
+    "place_ids": [
+      "PARK_011745"
+    ]
+  },
+  {
+    "site_id": "PARK_011746",
+    "name": "다가공원",
+    "place_ids": [
+      "PARK_011746"
+    ]
+  },
+  {
+    "site_id": "PARK_011747",
+    "name": "모악산도립공원",
+    "place_ids": [
+      "PARK_011747"
+    ]
+  },
+  {
+    "site_id": "PARK_011753",
+    "name": "선수촌공원",
+    "place_ids": [
+      "PARK_011753"
+    ]
+  },
+  {
+    "site_id": "PARK_011754",
+    "name": "서부공원",
+    "place_ids": [
+      "PARK_011754"
+    ]
+  },
+  {
+    "site_id": "PARK_011755",
+    "name": "서일공원",
+    "place_ids": [
+      "PARK_011755"
+    ]
+  },
+  {
+    "site_id": "PARK_011756",
+    "name": "고사평서 공원",
+    "place_ids": [
+      "PARK_011756"
+    ]
+  },
+  {
+    "site_id": "PARK_011757",
+    "name": "서여울길공원",
+    "place_ids": [
+      "PARK_011757"
+    ]
+  },
+  {
+    "site_id": "PARK_011762",
+    "name": "서신길공원",
+    "place_ids": [
+      "PARK_011762"
+    ]
+  },
+  {
+    "site_id": "PARK_011763",
+    "name": "도내기샘공원",
+    "place_ids": [
+      "PARK_011763"
+    ]
+  },
+  {
+    "site_id": "PARK_011765",
+    "name": "고사평 동 공원",
+    "place_ids": [
+      "PARK_011765"
+    ]
+  },
+  {
+    "site_id": "PARK_011768",
+    "name": "근영공원",
+    "place_ids": [
+      "PARK_011768"
+    ]
+  },
+  {
+    "site_id": "PARK_011769",
+    "name": "화산네거리공원",
+    "place_ids": [
+      "PARK_011769"
+    ]
+  },
+  {
+    "site_id": "PARK_011770",
+    "name": "중산3길공원",
+    "place_ids": [
+      "PARK_011770"
+    ]
+  },
+  {
+    "site_id": "PARK_011771",
+    "name": "중산5길공원",
+    "place_ids": [
+      "PARK_011771"
+    ]
+  },
+  {
+    "site_id": "PARK_011773",
+    "name": "인정길공원",
+    "place_ids": [
+      "PARK_011773"
+    ]
+  },
+  {
+    "site_id": "PARK_011911",
+    "name": "북가재미공원",
+    "place_ids": [
+      "PARK_011911"
+    ]
+  },
+  {
+    "site_id": "PARK_011912",
+    "name": "진버들공원",
+    "place_ids": [
+      "PARK_011912"
+    ]
+  },
+  {
+    "site_id": "PARK_011913",
+    "name": "오동제공원",
+    "place_ids": [
+      "PARK_011913"
+    ]
+  },
+  {
+    "site_id": "PARK_011915",
+    "name": "석소공원",
+    "place_ids": [
+      "PARK_011915"
+    ]
+  },
+  {
+    "site_id": "PARK_011918",
+    "name": "하인교공원",
+    "place_ids": [
+      "PARK_011918"
+    ]
+  },
+  {
+    "site_id": "PARK_011920",
+    "name": "는들공원",
+    "place_ids": [
+      "PARK_011920"
+    ]
+  },
+  {
+    "site_id": "PARK_011921",
+    "name": "숲정이공원",
+    "place_ids": [
+      "PARK_011921"
+    ]
+  },
+  {
+    "site_id": "PARK_011922",
+    "name": "금평공원",
+    "place_ids": [
+      "PARK_011922"
+    ]
+  },
+  {
+    "site_id": "PARK_011923",
+    "name": "구숙사공원",
+    "place_ids": [
+      "PARK_011923"
+    ]
+  },
+  {
+    "site_id": "PARK_011926",
+    "name": "솔내공원",
+    "place_ids": [
+      "PARK_011926"
+    ]
+  },
+  {
+    "site_id": "PARK_011928",
+    "name": "팔복공원",
+    "place_ids": [
+      "PARK_011928"
+    ]
+  },
+  {
+    "site_id": "PARK_011929",
+    "name": "아람길공원",
+    "place_ids": [
+      "PARK_011929"
+    ]
+  },
+  {
+    "site_id": "PARK_011930",
+    "name": "중상보공원",
+    "place_ids": [
+      "PARK_011930"
+    ]
+  },
+  {
+    "site_id": "PARK_011932",
+    "name": "팔복지구 188호 (3호)공원",
+    "place_ids": [
+      "PARK_011932"
+    ]
+  },
+  {
+    "site_id": "PARK_011933",
+    "name": "팔과공원",
+    "place_ids": [
+      "PARK_011933"
+    ]
+  },
+  {
+    "site_id": "PARK_011934",
+    "name": "언덕공원",
+    "place_ids": [
+      "PARK_011934"
+    ]
+  },
+  {
+    "site_id": "PARK_011935",
+    "name": "안골노인복지공원",
+    "place_ids": [
+      "PARK_011935"
+    ]
+  },
+  {
+    "site_id": "PARK_011938",
+    "name": "문화로공원",
+    "place_ids": [
+      "PARK_011938"
+    ]
+  },
+  {
+    "site_id": "PARK_011939",
+    "name": "한범로공원",
+    "place_ids": [
+      "PARK_011939"
+    ]
+  },
+  {
+    "site_id": "PARK_011940",
+    "name": "하평공원",
+    "place_ids": [
+      "PARK_011940"
+    ]
+  },
+  {
+    "site_id": "PARK_011941",
+    "name": "가재미공원",
+    "place_ids": [
+      "PARK_011941"
+    ]
+  },
+  {
+    "site_id": "PARK_011945",
+    "name": "만성지구 1",
+    "place_ids": [
+      "PARK_011945"
+    ]
+  },
+  {
+    "site_id": "PARK_011947",
+    "name": "만성수변",
+    "place_ids": [
+      "PARK_011947"
+    ]
+  },
+  {
+    "site_id": "PARK_011949",
+    "name": "중동공원",
+    "place_ids": [
+      "PARK_011949"
+    ]
+  },
+  {
+    "site_id": "PARK_011956",
+    "name": "기지재",
+    "place_ids": [
+      "PARK_011956"
+    ]
+  },
+  {
+    "site_id": "PARK_011957",
+    "name": "마당재공원",
+    "place_ids": [
+      "PARK_011957"
+    ]
+  },
+  {
+    "site_id": "PARK_011958",
+    "name": "기린공원",
+    "place_ids": [
+      "PARK_011958"
+    ]
+  },
+  {
+    "site_id": "PARK_011965",
+    "name": "하늘공원",
+    "place_ids": [
+      "PARK_011965"
+    ]
+  },
+  {
+    "site_id": "PARK_011967",
+    "name": "나들목공원",
+    "place_ids": [
+      "PARK_011967"
+    ]
+  },
+  {
+    "site_id": "PARK_011969",
+    "name": "엽순공원",
+    "place_ids": [
+      "PARK_011969"
+    ]
+  },
+  {
+    "site_id": "PARK_011970",
+    "name": "만성지구 2",
+    "place_ids": [
+      "PARK_011970"
+    ]
+  },
+  {
+    "site_id": "PARK_011971",
+    "name": "원장동공원",
+    "place_ids": [
+      "PARK_011971"
+    ]
+  },
+  {
+    "site_id": "PARK_011980",
+    "name": "만성문화",
+    "place_ids": [
+      "PARK_011980"
+    ]
+  },
+  {
+    "site_id": "PARK_012093",
+    "name": "제187호 근린공원",
+    "place_ids": [
+      "PARK_012093"
+    ]
+  },
+  {
+    "site_id": "PARK_012094",
+    "name": "에코시티5호",
+    "place_ids": [
+      "PARK_012094"
+    ]
+  },
+  {
+    "site_id": "PARK_012096",
+    "name": "철도178호",
+    "place_ids": [
+      "PARK_012096"
+    ]
+  },
+  {
+    "site_id": "PARK_012097",
+    "name": "팔복문화공원",
+    "place_ids": [
+      "PARK_012097"
+    ]
+  },
+  {
+    "site_id": "PARK_012098",
+    "name": "화정공원",
+    "place_ids": [
+      "PARK_012098"
+    ]
+  },
+  {
+    "site_id": "PARK_012099",
+    "name": "붓내공원",
+    "place_ids": [
+      "PARK_012099"
+    ]
+  },
+  {
+    "site_id": "PARK_012100",
+    "name": "세병공원",
+    "place_ids": [
+      "PARK_012100"
+    ]
+  },
+  {
+    "site_id": "PARK_012101",
+    "name": "백석공원",
+    "place_ids": [
+      "PARK_012101"
+    ]
+  },
+  {
+    "site_id": "PARK_012138",
+    "name": "안행공원",
+    "place_ids": [
+      "PARK_012138"
+    ]
+  },
+  {
+    "site_id": "PARK_012139",
+    "name": "은빛공원",
+    "place_ids": [
+      "PARK_012139"
+    ]
+  },
+  {
+    "site_id": "PARK_012143",
+    "name": "효문공원",
+    "place_ids": [
+      "PARK_012143"
+    ]
+  },
+  {
+    "site_id": "PARK_012144",
+    "name": "효자공원",
+    "place_ids": [
+      "PARK_012144"
+    ]
+  },
+  {
+    "site_id": "PARK_012146",
+    "name": "모롱지공원",
+    "place_ids": [
+      "PARK_012146"
+    ]
+  },
+  {
+    "site_id": "PARK_012147",
+    "name": "백로공원",
+    "place_ids": [
+      "PARK_012147"
+    ]
+  },
+  {
+    "site_id": "PARK_012148",
+    "name": "천잠공원",
+    "place_ids": [
+      "PARK_012148"
+    ]
+  },
+  {
+    "site_id": "PARK_012151",
+    "name": "모꼬지공원",
+    "place_ids": [
+      "PARK_012151"
+    ]
+  },
+  {
+    "site_id": "PARK_012152",
+    "name": "용호근린공원",
+    "place_ids": [
+      "PARK_012152"
+    ]
+  },
+  {
+    "site_id": "PARK_012155",
+    "name": "토방공원",
+    "place_ids": [
+      "PARK_012155"
+    ]
+  },
+  {
+    "site_id": "PARK_012156",
+    "name": "이바디공원",
+    "place_ids": [
+      "PARK_012156"
+    ]
+  },
+  {
+    "site_id": "PARK_012157",
+    "name": "물빛채공원",
+    "place_ids": [
+      "PARK_012157"
+    ]
+  },
+  {
+    "site_id": "PARK_012159",
+    "name": "사이언스공원",
+    "place_ids": [
+      "PARK_012159"
+    ]
+  },
+  {
+    "site_id": "PARK_012164",
+    "name": "솔바람공원",
+    "place_ids": [
+      "PARK_012164"
+    ]
+  },
+  {
+    "site_id": "PARK_012165",
+    "name": "효열공원",
+    "place_ids": [
+      "PARK_012165"
+    ]
+  },
+  {
+    "site_id": "PARK_012167",
+    "name": "선율공원",
+    "place_ids": [
+      "PARK_012167"
+    ]
+  },
+  {
+    "site_id": "PARK_012306",
+    "name": "공원",
+    "place_ids": [
+      "PARK_012306"
+    ]
+  },
+  {
+    "site_id": "PARK_012309",
+    "name": "덕산공원",
+    "place_ids": [
+      "PARK_012309"
+    ]
+  },
+  {
+    "site_id": "PARK_012310",
+    "name": "흥덕공원",
+    "place_ids": [
+      "PARK_012310"
+    ]
+  },
+  {
+    "site_id": "PARK_012311",
+    "name": "근린공원",
+    "place_ids": [
+      "PARK_012311"
+    ]
+  },
+  {
+    "site_id": "PARK_012312",
+    "name": "고창읍성",
+    "place_ids": [
+      "PARK_012312"
+    ]
+  },
+  {
+    "site_id": "PARK_012313",
+    "name": "월곡1공원",
+    "place_ids": [
+      "PARK_012313"
+    ]
+  },
+  {
+    "site_id": "PARK_012314",
+    "name": "월곡공원",
+    "place_ids": [
+      "PARK_012314"
+    ]
+  },
+  {
+    "site_id": "PARK_012315",
+    "name": "새마을공원",
+    "place_ids": [
+      "PARK_012315"
+    ]
+  },
+  {
+    "site_id": "PARK_012341",
+    "name": "공원",
+    "place_ids": [
+      "PARK_012341"
+    ]
+  },
+  {
+    "site_id": "PARK_012342",
+    "name": "외정공원",
+    "place_ids": [
+      "PARK_012342"
+    ]
+  },
+  {
+    "site_id": "PARK_012394",
+    "name": "성지산공원",
+    "place_ids": [
+      "PARK_012394"
+    ]
+  },
+  {
+    "site_id": "PARK_012398",
+    "name": "중앙공원",
+    "place_ids": [
+      "PARK_012398"
+    ]
+  },
+  {
+    "site_id": "PARK_012399",
+    "name": "평화3-3호공원",
+    "place_ids": [
+      "PARK_012399"
+    ]
+  },
+  {
+    "site_id": "PARK_012401",
+    "name": "평화3-1호공원",
+    "place_ids": [
+      "PARK_012401"
+    ]
+  },
+  {
+    "site_id": "PARK_015115",
+    "name": "새터공원",
+    "place_ids": [
+      "PARK_015115"
+    ]
+  },
+  {
+    "site_id": "PARK_015116",
+    "name": "신성공원",
+    "place_ids": [
+      "PARK_015116"
+    ]
+  },
+  {
+    "site_id": "PARK_017097",
+    "name": "생태모험공원",
+    "place_ids": [
+      "PARK_017097"
+    ]
+  },
+  {
+    "site_id": "PARK_017103",
+    "name": "무주공원",
+    "place_ids": [
+      "PARK_017103"
+    ]
+  },
+  {
+    "site_id": "PARK_017104",
+    "name": "단지공원",
+    "place_ids": [
+      "PARK_017104"
+    ]
+  },
+  {
+    "site_id": "PARK_017105",
+    "name": "제일공원",
+    "place_ids": [
+      "PARK_017105"
+    ]
+  },
+  {
+    "site_id": "PARK_017107",
+    "name": "한풍루공원",
+    "place_ids": [
+      "PARK_017107"
+    ]
+  },
+  {
+    "site_id": "PARK_018084",
+    "name": "동산2호 공원",
+    "place_ids": [
+      "PARK_018084"
+    ]
+  },
+  {
+    "site_id": "PARK_018085",
+    "name": "동산1호 공원",
+    "place_ids": [
+      "PARK_018085"
+    ]
+  },
+  {
+    "site_id": "PARK_018086",
+    "name": "송학공원",
+    "place_ids": [
+      "PARK_018086"
+    ]
+  },
+  {
+    "site_id": "PARK_018087",
+    "name": "모인공원",
+    "place_ids": [
+      "PARK_018087"
+    ]
+  },
+  {
+    "site_id": "PARK_018088",
+    "name": "여산공원",
+    "place_ids": [
+      "PARK_018088"
+    ]
+  },
+  {
+    "site_id": "PARK_018089",
+    "name": "무학공원",
+    "place_ids": [
+      "PARK_018089"
+    ]
+  },
+  {
+    "site_id": "PARK_018090",
+    "name": "춘포공원",
+    "place_ids": [
+      "PARK_018090"
+    ]
+  },
+  {
+    "site_id": "PARK_018091",
+    "name": "황등공원",
+    "place_ids": [
+      "PARK_018091"
+    ]
+  },
+  {
+    "site_id": "PARK_018092",
+    "name": "금마공원",
+    "place_ids": [
+      "PARK_018092"
+    ]
+  },
+  {
+    "site_id": "PARK_018093",
+    "name": "보덕공원",
+    "place_ids": [
+      "PARK_018093"
+    ]
+  },
+  {
+    "site_id": "PARK_018094",
+    "name": "함열공원",
+    "place_ids": [
+      "PARK_018094"
+    ]
+  },
+  {
+    "site_id": "PARK_018095",
+    "name": "북일공원",
+    "place_ids": [
+      "PARK_018095"
+    ]
+  },
+  {
+    "site_id": "PARK_018096",
+    "name": "배산 공원",
+    "place_ids": [
+      "PARK_018096"
+    ]
+  },
+  {
+    "site_id": "PARK_018097",
+    "name": "제2공단",
+    "place_ids": [
+      "PARK_018097"
+    ]
+  },
+  {
+    "site_id": "PARK_018098",
+    "name": "익산묘지공원",
+    "place_ids": [
+      "PARK_018098"
+    ]
+  },
+  {
+    "site_id": "PARK_018099",
+    "name": "팔봉공원",
+    "place_ids": [
+      "PARK_018099"
+    ]
+  },
+  {
+    "site_id": "PARK_018104",
+    "name": "중앙공원",
+    "place_ids": [
+      "PARK_018104"
+    ]
+  },
+  {
+    "site_id": "PARK_018113",
+    "name": "남당공원",
+    "place_ids": [
+      "PARK_018113"
+    ]
+  },
+  {
+    "site_id": "PARK_018122",
+    "name": "배산택지3호공원",
+    "place_ids": [
+      "PARK_018122"
+    ]
+  },
+  {
+    "site_id": "PARK_018123",
+    "name": "부송3호 공원",
+    "place_ids": [
+      "PARK_018123"
+    ]
+  },
+  {
+    "site_id": "PARK_018126",
+    "name": "팔봉제1공원(17호)",
+    "place_ids": [
+      "PARK_018126"
+    ]
+  },
+  {
+    "site_id": "PARK_018127",
+    "name": "팔봉 제3공원(19호)",
+    "place_ids": [
+      "PARK_018127"
+    ]
+  },
+  {
+    "site_id": "PARK_018128",
+    "name": "팔봉 제2공원(18호)",
+    "place_ids": [
+      "PARK_018128"
+    ]
+  },
+  {
+    "site_id": "PARK_018130",
+    "name": "영등3차1호공원",
+    "place_ids": [
+      "PARK_018130"
+    ]
+  },
+  {
+    "site_id": "PARK_018136",
+    "name": "어양공원",
+    "place_ids": [
+      "PARK_018136"
+    ]
+  },
+  {
+    "site_id": "PARK_018137",
+    "name": "영등시민공원",
+    "place_ids": [
+      "PARK_018137"
+    ]
+  },
+  {
+    "site_id": "PARK_018138",
+    "name": "신흥공원",
+    "place_ids": [
+      "PARK_018138"
+    ]
+  },
+  {
+    "site_id": "PARK_018139",
+    "name": "소라공원",
+    "place_ids": [
+      "PARK_018139"
+    ]
+  },
+  {
+    "site_id": "PARK_018141",
+    "name": "부송1호",
+    "place_ids": [
+      "PARK_018141"
+    ]
+  },
+  {
+    "site_id": "PARK_018142",
+    "name": "부송2호",
+    "place_ids": [
+      "PARK_018142"
+    ]
+  },
+  {
+    "site_id": "PARK_018143",
+    "name": "마동공원",
+    "place_ids": [
+      "PARK_018143"
+    ]
+  },
+  {
+    "site_id": "PARK_018144",
+    "name": "수도산공원",
+    "place_ids": [
+      "PARK_018144"
+    ]
+  },
+  {
+    "site_id": "PARK_018145",
+    "name": "용제 공원",
+    "place_ids": [
+      "PARK_018145"
+    ]
+  },
+  {
+    "site_id": "PARK_018149",
+    "name": "삼기공원",
+    "place_ids": [
+      "PARK_018149"
+    ]
+  },
+  {
+    "site_id": "PARK_018150",
+    "name": "물결공원",
+    "place_ids": [
+      "PARK_018150"
+    ]
+  },
+  {
+    "site_id": "PARK_018151",
+    "name": "누리공원",
+    "place_ids": [
+      "PARK_018151"
+    ]
+  },
+  {
+    "site_id": "PARK_018153",
+    "name": "다송1공원(제4산단)",
+    "place_ids": [
+      "PARK_018153"
+    ]
+  },
+  {
+    "site_id": "PARK_018154",
+    "name": "쌍릉공원",
+    "place_ids": [
+      "PARK_018154"
+    ]
+  },
+  {
+    "site_id": "PARK_018160",
+    "name": "2호공원 (왕궁온천)",
+    "place_ids": [
+      "PARK_018160"
+    ]
+  },
+  {
+    "site_id": "PARK_018161",
+    "name": "1호공원 (왕궁온천)",
+    "place_ids": [
+      "PARK_018161"
+    ]
+  },
+  {
+    "site_id": "PARK_018165",
+    "name": "배산택지5호공원",
+    "place_ids": [
+      "PARK_018165"
+    ]
+  },
+  {
+    "site_id": "PARK_018166",
+    "name": "배산택지6호공원",
+    "place_ids": [
+      "PARK_018166"
+    ]
+  },
+  {
+    "site_id": "PARK_018167",
+    "name": "배산택지1호공원",
+    "place_ids": [
+      "PARK_018167"
+    ]
+  },
+  {
+    "site_id": "PARK_018168",
+    "name": "배산택지2호공원",
+    "place_ids": [
+      "PARK_018168"
+    ]
+  },
+  {
+    "site_id": "PARK_018169",
+    "name": "배산택지4호공원",
+    "place_ids": [
+      "PARK_018169"
+    ]
+  },
+  {
+    "site_id": "PARK_018170",
+    "name": "한울공원",
+    "place_ids": [
+      "PARK_018170"
+    ]
+  },
+  {
+    "site_id": "PARK_018174",
+    "name": "103호 공원(함열농공단지)",
+    "place_ids": [
+      "PARK_018174"
+    ]
+  },
+  {
+    "site_id": "PARK_018175",
+    "name": "근린공원3(국가식품클러스터)",
+    "place_ids": [
+      "PARK_018175"
+    ]
+  },
+  {
+    "site_id": "PARK_018176",
+    "name": "공원(왕궁농공단지)",
+    "place_ids": [
+      "PARK_018176"
+    ]
+  },
+  {
+    "site_id": "PARK_018179",
+    "name": "근린공원2(국가식품클러스터)",
+    "place_ids": [
+      "PARK_018179"
+    ]
+  },
+  {
+    "site_id": "PARK_018180",
+    "name": "근린공원1(국가식품클러스터)",
+    "place_ids": [
+      "PARK_018180"
+    ]
+  },
+  {
+    "site_id": "PARK_018181",
+    "name": "제2호 수변공원",
+    "place_ids": [
+      "PARK_018181"
+    ]
+  },
+  {
+    "site_id": "PARK_018182",
+    "name": "제1호 수변공원",
+    "place_ids": [
+      "PARK_018182"
+    ]
+  },
+  {
+    "site_id": "PARK_018183",
+    "name": "돌숲공원",
+    "place_ids": [
+      "PARK_018183"
+    ]
+  },
+  {
+    "site_id": "PARK_018185",
+    "name": "여산 숲정이 성지공원",
+    "place_ids": [
+      "PARK_018185"
+    ]
+  },
+  {
+    "site_id": "PARK_018216",
+    "name": "효자제5호공원",
+    "place_ids": [
+      "PARK_018216"
+    ]
+  },
+  {
+    "site_id": "PARK_018219",
+    "name": "효자제2호공원",
+    "place_ids": [
+      "PARK_018219"
+    ]
+  },
+  {
+    "site_id": "PARK_018221",
+    "name": "문학대1공원",
+    "place_ids": [
+      "PARK_018221"
+    ]
+  },
+  {
+    "site_id": "PARK_018222",
+    "name": "서부제4공원",
+    "place_ids": [
+      "PARK_018222"
+    ]
+  },
+  {
+    "site_id": "PARK_018223",
+    "name": "서부제5공원",
+    "place_ids": [
+      "PARK_018223"
+    ]
+  },
+  {
+    "site_id": "PARK_018224",
+    "name": "마전숲",
+    "place_ids": [
+      "PARK_018224"
+    ]
+  },
+  {
+    "site_id": "PARK_018225",
+    "name": "문학대2공원",
+    "place_ids": [
+      "PARK_018225"
+    ]
+  },
+  {
+    "site_id": "PARK_018227",
+    "name": "서곡공원",
+    "place_ids": [
+      "PARK_018227"
+    ]
+  },
+  {
+    "site_id": "PARK_018230",
+    "name": "서중공원",
+    "place_ids": [
+      "PARK_018230"
+    ]
+  },
+  {
+    "site_id": "PARK_018237",
+    "name": "금암체련공원",
+    "place_ids": [
+      "PARK_018237"
+    ]
+  },
+  {
+    "site_id": "PARK_018238",
+    "name": "꾀꼬리공원",
+    "place_ids": [
+      "PARK_018238"
+    ]
+  },
+  {
+    "site_id": "PARK_018239",
+    "name": "황방산공원",
+    "place_ids": [
+      "PARK_018239"
+    ]
+  },
+  {
+    "site_id": "PARK_018240",
+    "name": "인후공원",
+    "place_ids": [
+      "PARK_018240"
+    ]
+  },
+  {
+    "site_id": "PARK_018241",
+    "name": "금암공원",
+    "place_ids": [
+      "PARK_018241"
+    ]
+  },
+  {
+    "site_id": "PARK_018242",
+    "name": "정문공원(혁신4-2)",
+    "place_ids": [
+      "PARK_018242"
+    ]
+  },
+  {
+    "site_id": "PARK_018243",
+    "name": "오공공원(혁신8-1)",
+    "place_ids": [
+      "PARK_018243"
+    ]
+  },
+  {
+    "site_id": "PARK_018244",
+    "name": "가련산공원",
+    "place_ids": [
+      "PARK_018244"
+    ]
+  },
+  {
+    "site_id": "PARK_018246",
+    "name": "팔복첨단산업3-1",
+    "place_ids": [
+      "PARK_018246"
+    ]
+  },
+  {
+    "site_id": "PARK_018247",
+    "name": "덕진공원",
+    "place_ids": [
+      "PARK_018247"
+    ]
+  },
+  {
+    "site_id": "PARK_018250",
+    "name": "효자공원",
+    "place_ids": [
+      "PARK_018250"
+    ]
+  },
+  {
+    "site_id": "PARK_018251",
+    "name": "효자묘지공원",
+    "place_ids": [
+      "PARK_018251"
+    ]
+  },
+  {
+    "site_id": "PARK_018252",
+    "name": "바위백이공원",
+    "place_ids": [
+      "PARK_018252"
+    ]
+  },
+  {
+    "site_id": "BIKE_SPOT_00001",
+    "name": "금강 자전거도로 나포 진입점",
+    "place_ids": [
+      "BIKE_SPOT_00001"
+    ]
+  },
+  {
+    "site_id": "BIKE_SPOT_00002",
+    "name": "새만금 자전거도로 비응도 진입점",
+    "place_ids": [
+      "BIKE_SPOT_00002"
+    ]
+  },
+  {
+    "site_id": "BIKE_SPOT_00003",
+    "name": "은파 자전거도로 진입점",
+    "place_ids": [
+      "BIKE_SPOT_00003"
+    ]
+  },
+  {
+    "site_id": "BIKE_SPOT_00004",
+    "name": "선유도 자전거도로 장자도 진입점",
+    "place_ids": [
+      "BIKE_SPOT_00004"
+    ]
+  },
+  {
+    "site_id": "BIKE_SPOT_00005",
+    "name": "섬진강 자전거길 천담 진입점",
+    "place_ids": [
+      "BIKE_SPOT_00005"
+    ]
+  },
+  {
+    "site_id": "BIKE_SPOT_00006",
+    "name": "변산해변 자전거도로 격포 진입점",
+    "place_ids": [
+      "BIKE_SPOT_00006"
+    ]
+  },
+  {
+    "site_id": "BIKE_SPOT_00007",
+    "name": "요천 자전거도로 주송교 진입점",
+    "place_ids": [
+      "BIKE_SPOT_00007"
+    ]
+  },
+  {
+    "site_id": "BIKE_SPOT_00008",
+    "name": "람사르습지길 자전거 진입점",
+    "place_ids": [
+      "BIKE_SPOT_00008"
+    ]
+  },
+  {
+    "site_id": "BIKE_SPOT_00009",
+    "name": "무주 남대천 자전거도로 진입점",
+    "place_ids": [
+      "BIKE_SPOT_00009"
+    ]
+  },
+  {
+    "site_id": "BIKE_SPOT_00010",
+    "name": "진안 제방도로 자전거 진입점",
+    "place_ids": [
+      "BIKE_SPOT_00010"
+    ]
+  }
+]

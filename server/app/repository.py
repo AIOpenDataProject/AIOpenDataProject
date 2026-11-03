@@ -11,6 +11,12 @@ from . import config
 from .geo import distance_km
 
 TABLES = ["SPORT", "PLACE", "PLACE_SPORT", "PARKING", "TOILET", "BIKE_ROUTE", "BIKE_ROUTE_POINT"]
+TABLE_KEYS = {
+    "SPORT": ("sport_code",), "PLACE": ("place_id",),
+    "PLACE_SPORT": ("place_id", "sport_code"), "PARKING": ("parking_id",),
+    "TOILET": ("toilet_id",), "BIKE_ROUTE": ("route_id",),
+    "BIKE_ROUTE_POINT": ("route_id", "point_order"),
+}
 
 # CSV는 전부 글자라서 숫자 컬럼은 직접 바꿔 준다 (Oracle은 알아서 숫자로 줌)
 FLOAT_COLUMNS = {"latitude", "longitude", "park_area_m2", "distance_km"}
@@ -42,13 +48,19 @@ def _read_csv(table):
 def _read_oracle(table):
     from .db import fetch_all
 
-    return fetch_all(f"SELECT * FROM {table}")
+    if table not in TABLES:
+        raise ValueError("Unsupported dataset table")
+    if config.ORACLE_SCHEMA_MODE not in {"legacy", "normalized"}:
+        raise ValueError("ORACLE_SCHEMA_MODE must be legacy or normalized")
+    name = "V_N_" + table if config.ORACLE_SCHEMA_MODE == "normalized" else table
+    return fetch_all(f"SELECT * FROM {name}")
 
 
 def read_table(table):
-    if config.DATA_SOURCE == "csv":
-        return _read_csv(table)
-    return _read_oracle(table)
+    rows = _read_csv(table) if config.DATA_SOURCE == "csv" else _read_oracle(table)
+    # Oracle tables/views have no implicit row order. Keep API list order and
+    # recommendation tie-breaking stable across both storage models and CSV.
+    return sorted(rows, key=lambda row: tuple(row[key] for key in TABLE_KEYS[table]))
 
 
 class Dataset:

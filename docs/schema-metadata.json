@@ -1,0 +1,1773 @@
+{
+  "tables": {
+    "APP_USER": [
+      {
+        "name": "USER_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK"
+        ]
+      },
+      {
+        "name": "LOGIN_ID",
+        "type": "VARCHAR2(254 CHAR)",
+        "required": true,
+        "keys": [
+          "UK"
+        ]
+      },
+      {
+        "name": "PASSWORD_HASH",
+        "type": "VARCHAR2(500 CHAR)",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "CREATED_AT",
+        "type": "TIMESTAMP(6) WITH TIME ZONE",
+        "required": true,
+        "keys": []
+      }
+    ],
+    "AUTH_SESSION": [
+      {
+        "name": "TOKEN_HASH",
+        "type": "VARCHAR2(64 CHAR)",
+        "required": true,
+        "keys": [
+          "PK"
+        ]
+      },
+      {
+        "name": "USER_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "FK"
+        ]
+      },
+      {
+        "name": "CREATED_AT",
+        "type": "TIMESTAMP(6) WITH TIME ZONE",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "EXPIRES_AT",
+        "type": "TIMESTAMP(6) WITH TIME ZONE",
+        "required": true,
+        "keys": []
+      }
+    ],
+    "EXERCISE_GROUP": [
+      {
+        "name": "GROUP_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK"
+        ]
+      },
+      {
+        "name": "HOST_USER_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "FK"
+        ]
+      },
+      {
+        "name": "PLACE_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "FK"
+        ]
+      },
+      {
+        "name": "SPORT_CODE",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "FK"
+        ]
+      },
+      {
+        "name": "TITLE",
+        "type": "VARCHAR2(100 CHAR)",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "DESCRIPTION",
+        "type": "VARCHAR2(2000 CHAR)",
+        "required": false,
+        "keys": []
+      },
+      {
+        "name": "STARTS_AT",
+        "type": "TIMESTAMP(6) WITH TIME ZONE",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "ENDS_AT",
+        "type": "TIMESTAMP(6) WITH TIME ZONE",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "CAPACITY",
+        "type": "NUMBER(2)",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "CREATED_AT",
+        "type": "TIMESTAMP(6) WITH TIME ZONE",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "UPDATED_AT",
+        "type": "TIMESTAMP(6) WITH TIME ZONE",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "CANCELLED_AT",
+        "type": "TIMESTAMP(6) WITH TIME ZONE",
+        "required": false,
+        "keys": []
+      }
+    ],
+    "GROUP_INVITE": [
+      {
+        "name": "GROUP_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK",
+          "FK"
+        ]
+      },
+      {
+        "name": "INVITE_CODE",
+        "type": "VARCHAR2(6 CHAR)",
+        "required": true,
+        "keys": [
+          "UK"
+        ]
+      }
+    ],
+    "GROUP_MEMBER": [
+      {
+        "name": "GROUP_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK",
+          "FK"
+        ]
+      },
+      {
+        "name": "USER_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK",
+          "FK"
+        ]
+      },
+      {
+        "name": "JOINED_AT",
+        "type": "TIMESTAMP(6) WITH TIME ZONE",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "LEFT_AT",
+        "type": "TIMESTAMP(6) WITH TIME ZONE",
+        "required": false,
+        "keys": []
+      }
+    ],
+    "N_BIKE_ROUTE": [
+      {
+        "name": "ROUTE_ID",
+        "type": "NUMBER(5)",
+        "required": true,
+        "keys": [
+          "PK"
+        ]
+      },
+      {
+        "name": "ROUTE_NAME",
+        "type": "VARCHAR2(200 CHAR)",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "DISTANCE_KM",
+        "type": "NUMBER(6,1)",
+        "required": false,
+        "keys": []
+      },
+      {
+        "name": "MUNICIPALITY",
+        "type": "VARCHAR2(30 CHAR)",
+        "required": true,
+        "keys": []
+      }
+    ],
+    "N_PARK": [
+      {
+        "name": "PLACE_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK",
+          "FK"
+        ]
+      },
+      {
+        "name": "PARK_AREA_M2",
+        "type": "NUMBER(15,2)",
+        "required": false,
+        "keys": []
+      },
+      {
+        "name": "PARK_CATEGORY",
+        "type": "VARCHAR2(20 CHAR)",
+        "required": false,
+        "keys": []
+      }
+    ],
+    "N_PARKING": [
+      {
+        "name": "PARKING_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK"
+        ]
+      },
+      {
+        "name": "NAME",
+        "type": "VARCHAR2(300 CHAR)",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "MUNICIPALITY",
+        "type": "VARCHAR2(30 CHAR)",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "ROAD_ADDRESS",
+        "type": "VARCHAR2(500 CHAR)",
+        "required": false,
+        "keys": []
+      },
+      {
+        "name": "PARCEL_ADDRESS",
+        "type": "VARCHAR2(500 CHAR)",
+        "required": false,
+        "keys": []
+      },
+      {
+        "name": "LATITUDE",
+        "type": "NUMBER(18,13)",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "LONGITUDE",
+        "type": "NUMBER(18,13)",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "CAPACITY",
+        "type": "NUMBER(10)",
+        "required": false,
+        "keys": []
+      },
+      {
+        "name": "FEE_TYPE",
+        "type": "VARCHAR2(10 CHAR)",
+        "required": true,
+        "keys": []
+      }
+    ],
+    "N_PARKING_HOURS": [
+      {
+        "name": "PARKING_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK",
+          "FK"
+        ]
+      },
+      {
+        "name": "DAY_GROUP",
+        "type": "VARCHAR2(8 CHAR)",
+        "required": true,
+        "keys": [
+          "PK"
+        ]
+      },
+      {
+        "name": "OPEN_TIME",
+        "type": "VARCHAR2(5 CHAR)",
+        "required": false,
+        "keys": []
+      },
+      {
+        "name": "CLOSE_TIME",
+        "type": "VARCHAR2(5 CHAR)",
+        "required": false,
+        "keys": []
+      }
+    ],
+    "N_PARK_FACILITY": [
+      {
+        "name": "PLACE_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK",
+          "UK",
+          "FK"
+        ]
+      },
+      {
+        "name": "FACILITY_TEXT",
+        "type": "VARCHAR2(500 CHAR)",
+        "required": true,
+        "keys": [
+          "PK"
+        ]
+      },
+      {
+        "name": "DISPLAY_ORDER",
+        "type": "NUMBER(5)",
+        "required": true,
+        "keys": [
+          "UK"
+        ]
+      }
+    ],
+    "N_PLACE": [
+      {
+        "name": "PLACE_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK"
+        ]
+      },
+      {
+        "name": "PLACE_TYPE",
+        "type": "VARCHAR2(24 CHAR)",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "NAME",
+        "type": "VARCHAR2(300 CHAR)",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "MUNICIPALITY",
+        "type": "VARCHAR2(30 CHAR)",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "ROAD_ADDRESS",
+        "type": "VARCHAR2(500 CHAR)",
+        "required": false,
+        "keys": []
+      },
+      {
+        "name": "PARCEL_ADDRESS",
+        "type": "VARCHAR2(500 CHAR)",
+        "required": false,
+        "keys": []
+      },
+      {
+        "name": "LATITUDE",
+        "type": "NUMBER(18,13)",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "LONGITUDE",
+        "type": "NUMBER(18,13)",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "FACILITY_TYPE",
+        "type": "VARCHAR2(100 CHAR)",
+        "required": false,
+        "keys": []
+      },
+      {
+        "name": "FEE_TYPE",
+        "type": "VARCHAR2(10 CHAR)",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "FEE_TEXT",
+        "type": "VARCHAR2(500 CHAR)",
+        "required": false,
+        "keys": []
+      },
+      {
+        "name": "PHONE",
+        "type": "VARCHAR2(50 CHAR)",
+        "required": false,
+        "keys": []
+      },
+      {
+        "name": "WEBSITE",
+        "type": "VARCHAR2(500 CHAR)",
+        "required": false,
+        "keys": []
+      },
+      {
+        "name": "RUNNING_SPOT",
+        "type": "CHAR(1 BYTE)",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "IS_INDOOR",
+        "type": "CHAR(1 BYTE)",
+        "required": true,
+        "keys": []
+      }
+    ],
+    "N_PLACE_APPLICATION": [
+      {
+        "name": "PLACE_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK",
+          "UK",
+          "FK"
+        ]
+      },
+      {
+        "name": "METHOD_TEXT",
+        "type": "VARCHAR2(500 CHAR)",
+        "required": true,
+        "keys": [
+          "PK"
+        ]
+      },
+      {
+        "name": "DISPLAY_ORDER",
+        "type": "NUMBER(5)",
+        "required": true,
+        "keys": [
+          "UK"
+        ]
+      }
+    ],
+    "N_PLACE_CLOSED_RULE": [
+      {
+        "name": "PLACE_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK",
+          "UK",
+          "FK"
+        ]
+      },
+      {
+        "name": "RULE_TEXT",
+        "type": "VARCHAR2(500 CHAR)",
+        "required": true,
+        "keys": [
+          "PK"
+        ]
+      },
+      {
+        "name": "DISPLAY_ORDER",
+        "type": "NUMBER(5)",
+        "required": true,
+        "keys": [
+          "UK"
+        ]
+      }
+    ],
+    "N_PLACE_HOURS": [
+      {
+        "name": "PLACE_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK",
+          "FK"
+        ]
+      },
+      {
+        "name": "DAY_GROUP",
+        "type": "VARCHAR2(8 CHAR)",
+        "required": true,
+        "keys": [
+          "PK"
+        ]
+      },
+      {
+        "name": "OPEN_TIME",
+        "type": "VARCHAR2(5 CHAR)",
+        "required": false,
+        "keys": []
+      },
+      {
+        "name": "CLOSE_TIME",
+        "type": "VARCHAR2(5 CHAR)",
+        "required": false,
+        "keys": []
+      }
+    ],
+    "N_PLACE_SPORT": [
+      {
+        "name": "PLACE_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK",
+          "FK"
+        ]
+      },
+      {
+        "name": "SPORT_CODE",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK",
+          "FK"
+        ]
+      },
+      {
+        "name": "EVIDENCE_LEVEL",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": []
+      }
+    ],
+    "N_ROUTE_POINT": [
+      {
+        "name": "ROUTE_ID",
+        "type": "NUMBER(5)",
+        "required": true,
+        "keys": [
+          "PK",
+          "FK"
+        ]
+      },
+      {
+        "name": "POINT_ORDER",
+        "type": "NUMBER(3)",
+        "required": true,
+        "keys": [
+          "PK"
+        ]
+      },
+      {
+        "name": "WAYPOINT_ID",
+        "type": "NUMBER(5)",
+        "required": true,
+        "keys": [
+          "FK"
+        ]
+      }
+    ],
+    "N_SITE": [
+      {
+        "name": "SITE_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK"
+        ]
+      },
+      {
+        "name": "SITE_NAME",
+        "type": "VARCHAR2(300 CHAR)",
+        "required": true,
+        "keys": []
+      }
+    ],
+    "N_SITE_PLACE": [
+      {
+        "name": "PLACE_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK",
+          "FK"
+        ]
+      },
+      {
+        "name": "SITE_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "FK"
+        ]
+      }
+    ],
+    "N_SPORT": [
+      {
+        "name": "SPORT_CODE",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK"
+        ]
+      },
+      {
+        "name": "SPORT_NAME",
+        "type": "VARCHAR2(50 CHAR)",
+        "required": true,
+        "keys": [
+          "UK"
+        ]
+      }
+    ],
+    "N_TOILET": [
+      {
+        "name": "TOILET_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK"
+        ]
+      },
+      {
+        "name": "NAME",
+        "type": "VARCHAR2(300 CHAR)",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "MUNICIPALITY",
+        "type": "VARCHAR2(30 CHAR)",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "ROAD_ADDRESS",
+        "type": "VARCHAR2(500 CHAR)",
+        "required": false,
+        "keys": []
+      },
+      {
+        "name": "PARCEL_ADDRESS",
+        "type": "VARCHAR2(500 CHAR)",
+        "required": false,
+        "keys": []
+      },
+      {
+        "name": "LATITUDE",
+        "type": "NUMBER(18,13)",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "LONGITUDE",
+        "type": "NUMBER(18,13)",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "OPEN_HOURS",
+        "type": "VARCHAR2(500 CHAR)",
+        "required": false,
+        "keys": []
+      }
+    ],
+    "N_WAYPOINT": [
+      {
+        "name": "WAYPOINT_ID",
+        "type": "NUMBER(5)",
+        "required": true,
+        "keys": [
+          "PK"
+        ]
+      },
+      {
+        "name": "PLACE_NAME",
+        "type": "VARCHAR2(200 CHAR)",
+        "required": true,
+        "keys": [
+          "UK"
+        ]
+      },
+      {
+        "name": "LATITUDE",
+        "type": "NUMBER(18,13)",
+        "required": true,
+        "keys": [
+          "UK"
+        ]
+      },
+      {
+        "name": "LONGITUDE",
+        "type": "NUMBER(18,13)",
+        "required": true,
+        "keys": [
+          "UK"
+        ]
+      },
+      {
+        "name": "PARCEL_ADDRESS",
+        "type": "VARCHAR2(500 CHAR)",
+        "required": false,
+        "keys": [
+          "UK"
+        ]
+      }
+    ],
+    "PERSONAL_SCHEDULE": [
+      {
+        "name": "SCHEDULE_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK"
+        ]
+      },
+      {
+        "name": "USER_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "FK"
+        ]
+      },
+      {
+        "name": "STARTS_AT",
+        "type": "TIMESTAMP(6) WITH TIME ZONE",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "DURATION_MIN",
+        "type": "NUMBER(4)",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "MEMO",
+        "type": "VARCHAR2(1000 CHAR)",
+        "required": false,
+        "keys": []
+      },
+      {
+        "name": "IS_DONE",
+        "type": "CHAR(1 BYTE)",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "CREATED_AT",
+        "type": "TIMESTAMP(6) WITH TIME ZONE",
+        "required": true,
+        "keys": []
+      },
+      {
+        "name": "UPDATED_AT",
+        "type": "TIMESTAMP(6) WITH TIME ZONE",
+        "required": true,
+        "keys": []
+      }
+    ],
+    "SCHEDULE_ROUTE": [
+      {
+        "name": "SCHEDULE_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK",
+          "FK"
+        ]
+      },
+      {
+        "name": "ROUTE_ID",
+        "type": "NUMBER(5)",
+        "required": true,
+        "keys": [
+          "FK"
+        ]
+      }
+    ],
+    "SCHEDULE_SITE": [
+      {
+        "name": "SCHEDULE_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK",
+          "FK"
+        ]
+      },
+      {
+        "name": "SITE_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "FK"
+        ]
+      },
+      {
+        "name": "SPORT_CODE",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "FK"
+        ]
+      }
+    ],
+    "USER_PROFILE": [
+      {
+        "name": "USER_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK",
+          "FK"
+        ]
+      },
+      {
+        "name": "NICKNAME",
+        "type": "VARCHAR2(40 CHAR)",
+        "required": true,
+        "keys": [
+          "UK"
+        ]
+      }
+    ],
+    "USER_SPORT_PREF": [
+      {
+        "name": "USER_ID",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK",
+          "FK"
+        ]
+      },
+      {
+        "name": "SPORT_CODE",
+        "type": "VARCHAR2(32 CHAR)",
+        "required": true,
+        "keys": [
+          "PK",
+          "FK"
+        ]
+      }
+    ]
+  },
+  "foreign_keys": [
+    {
+      "child": "AUTH_SESSION",
+      "column": "USER_ID",
+      "parent": "APP_USER",
+      "parent_column": "USER_ID"
+    },
+    {
+      "child": "EXERCISE_GROUP",
+      "column": "HOST_USER_ID",
+      "parent": "APP_USER",
+      "parent_column": "USER_ID"
+    },
+    {
+      "child": "EXERCISE_GROUP",
+      "column": "PLACE_ID",
+      "parent": "N_PLACE_SPORT",
+      "parent_column": "PLACE_ID"
+    },
+    {
+      "child": "EXERCISE_GROUP",
+      "column": "SPORT_CODE",
+      "parent": "N_PLACE_SPORT",
+      "parent_column": "SPORT_CODE"
+    },
+    {
+      "child": "GROUP_INVITE",
+      "column": "GROUP_ID",
+      "parent": "EXERCISE_GROUP",
+      "parent_column": "GROUP_ID"
+    },
+    {
+      "child": "GROUP_MEMBER",
+      "column": "USER_ID",
+      "parent": "APP_USER",
+      "parent_column": "USER_ID"
+    },
+    {
+      "child": "GROUP_MEMBER",
+      "column": "GROUP_ID",
+      "parent": "EXERCISE_GROUP",
+      "parent_column": "GROUP_ID"
+    },
+    {
+      "child": "N_PARK",
+      "column": "PLACE_ID",
+      "parent": "N_PLACE",
+      "parent_column": "PLACE_ID"
+    },
+    {
+      "child": "N_PARKING_HOURS",
+      "column": "PARKING_ID",
+      "parent": "N_PARKING",
+      "parent_column": "PARKING_ID"
+    },
+    {
+      "child": "N_PARK_FACILITY",
+      "column": "PLACE_ID",
+      "parent": "N_PARK",
+      "parent_column": "PLACE_ID"
+    },
+    {
+      "child": "N_PLACE_APPLICATION",
+      "column": "PLACE_ID",
+      "parent": "N_PLACE",
+      "parent_column": "PLACE_ID"
+    },
+    {
+      "child": "N_PLACE_CLOSED_RULE",
+      "column": "PLACE_ID",
+      "parent": "N_PLACE",
+      "parent_column": "PLACE_ID"
+    },
+    {
+      "child": "N_PLACE_HOURS",
+      "column": "PLACE_ID",
+      "parent": "N_PLACE",
+      "parent_column": "PLACE_ID"
+    },
+    {
+      "child": "N_PLACE_SPORT",
+      "column": "PLACE_ID",
+      "parent": "N_PLACE",
+      "parent_column": "PLACE_ID"
+    },
+    {
+      "child": "N_PLACE_SPORT",
+      "column": "SPORT_CODE",
+      "parent": "N_SPORT",
+      "parent_column": "SPORT_CODE"
+    },
+    {
+      "child": "N_ROUTE_POINT",
+      "column": "ROUTE_ID",
+      "parent": "N_BIKE_ROUTE",
+      "parent_column": "ROUTE_ID"
+    },
+    {
+      "child": "N_ROUTE_POINT",
+      "column": "WAYPOINT_ID",
+      "parent": "N_WAYPOINT",
+      "parent_column": "WAYPOINT_ID"
+    },
+    {
+      "child": "N_SITE_PLACE",
+      "column": "PLACE_ID",
+      "parent": "N_PLACE",
+      "parent_column": "PLACE_ID"
+    },
+    {
+      "child": "N_SITE_PLACE",
+      "column": "SITE_ID",
+      "parent": "N_SITE",
+      "parent_column": "SITE_ID"
+    },
+    {
+      "child": "PERSONAL_SCHEDULE",
+      "column": "USER_ID",
+      "parent": "APP_USER",
+      "parent_column": "USER_ID"
+    },
+    {
+      "child": "SCHEDULE_ROUTE",
+      "column": "SCHEDULE_ID",
+      "parent": "PERSONAL_SCHEDULE",
+      "parent_column": "SCHEDULE_ID"
+    },
+    {
+      "child": "SCHEDULE_ROUTE",
+      "column": "ROUTE_ID",
+      "parent": "N_BIKE_ROUTE",
+      "parent_column": "ROUTE_ID"
+    },
+    {
+      "child": "SCHEDULE_SITE",
+      "column": "SITE_ID",
+      "parent": "N_SITE",
+      "parent_column": "SITE_ID"
+    },
+    {
+      "child": "SCHEDULE_SITE",
+      "column": "SPORT_CODE",
+      "parent": "N_SPORT",
+      "parent_column": "SPORT_CODE"
+    },
+    {
+      "child": "SCHEDULE_SITE",
+      "column": "SCHEDULE_ID",
+      "parent": "PERSONAL_SCHEDULE",
+      "parent_column": "SCHEDULE_ID"
+    },
+    {
+      "child": "USER_PROFILE",
+      "column": "USER_ID",
+      "parent": "APP_USER",
+      "parent_column": "USER_ID"
+    },
+    {
+      "child": "USER_SPORT_PREF",
+      "column": "SPORT_CODE",
+      "parent": "N_SPORT",
+      "parent_column": "SPORT_CODE"
+    },
+    {
+      "child": "USER_SPORT_PREF",
+      "column": "USER_ID",
+      "parent": "APP_USER",
+      "parent_column": "USER_ID"
+    }
+  ],
+  "key_groups": [
+    {
+      "table": "APP_USER",
+      "name": "SYS_C008449",
+      "kind": "P",
+      "columns": [
+        "USER_ID"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "APP_USER",
+      "name": "SYS_C008450",
+      "kind": "U",
+      "columns": [
+        "LOGIN_ID"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "AUTH_SESSION",
+      "name": "SYS_C008461",
+      "kind": "P",
+      "columns": [
+        "TOKEN_HASH"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "AUTH_SESSION",
+      "name": "SYS_C008462",
+      "kind": "R",
+      "columns": [
+        "USER_ID"
+      ],
+      "parent": "APP_USER",
+      "parent_columns": [
+        "USER_ID"
+      ]
+    },
+    {
+      "table": "EXERCISE_GROUP",
+      "name": "FK_GROUP_PLACE_SPORT",
+      "kind": "R",
+      "columns": [
+        "PLACE_ID",
+        "SPORT_CODE"
+      ],
+      "parent": "N_PLACE_SPORT",
+      "parent_columns": [
+        "PLACE_ID",
+        "SPORT_CODE"
+      ]
+    },
+    {
+      "table": "EXERCISE_GROUP",
+      "name": "SYS_C008480",
+      "kind": "P",
+      "columns": [
+        "GROUP_ID"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "EXERCISE_GROUP",
+      "name": "SYS_C008481",
+      "kind": "R",
+      "columns": [
+        "HOST_USER_ID"
+      ],
+      "parent": "APP_USER",
+      "parent_columns": [
+        "USER_ID"
+      ]
+    },
+    {
+      "table": "GROUP_INVITE",
+      "name": "SYS_C008490",
+      "kind": "P",
+      "columns": [
+        "GROUP_ID"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "GROUP_INVITE",
+      "name": "SYS_C008491",
+      "kind": "U",
+      "columns": [
+        "INVITE_CODE"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "GROUP_INVITE",
+      "name": "SYS_C008492",
+      "kind": "R",
+      "columns": [
+        "GROUP_ID"
+      ],
+      "parent": "EXERCISE_GROUP",
+      "parent_columns": [
+        "GROUP_ID"
+      ]
+    },
+    {
+      "table": "GROUP_MEMBER",
+      "name": "SYS_C008485",
+      "kind": "P",
+      "columns": [
+        "GROUP_ID",
+        "USER_ID"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "GROUP_MEMBER",
+      "name": "SYS_C008486",
+      "kind": "R",
+      "columns": [
+        "GROUP_ID"
+      ],
+      "parent": "EXERCISE_GROUP",
+      "parent_columns": [
+        "GROUP_ID"
+      ]
+    },
+    {
+      "table": "GROUP_MEMBER",
+      "name": "SYS_C008487",
+      "kind": "R",
+      "columns": [
+        "USER_ID"
+      ],
+      "parent": "APP_USER",
+      "parent_columns": [
+        "USER_ID"
+      ]
+    },
+    {
+      "table": "N_BIKE_ROUTE",
+      "name": "SYS_C008433",
+      "kind": "P",
+      "columns": [
+        "ROUTE_ID"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "N_PARK",
+      "name": "SYS_C008377",
+      "kind": "P",
+      "columns": [
+        "PLACE_ID"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "N_PARK",
+      "name": "SYS_C008378",
+      "kind": "R",
+      "columns": [
+        "PLACE_ID"
+      ],
+      "parent": "N_PLACE",
+      "parent_columns": [
+        "PLACE_ID"
+      ]
+    },
+    {
+      "table": "N_PARKING",
+      "name": "SYS_C008415",
+      "kind": "P",
+      "columns": [
+        "PARKING_ID"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "N_PARKING_HOURS",
+      "name": "SYS_C008420",
+      "kind": "P",
+      "columns": [
+        "PARKING_ID",
+        "DAY_GROUP"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "N_PARKING_HOURS",
+      "name": "SYS_C008421",
+      "kind": "R",
+      "columns": [
+        "PARKING_ID"
+      ],
+      "parent": "N_PARKING",
+      "parent_columns": [
+        "PARKING_ID"
+      ]
+    },
+    {
+      "table": "N_PARK_FACILITY",
+      "name": "SYS_C008402",
+      "kind": "P",
+      "columns": [
+        "PLACE_ID",
+        "FACILITY_TEXT"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "N_PARK_FACILITY",
+      "name": "SYS_C008403",
+      "kind": "U",
+      "columns": [
+        "PLACE_ID",
+        "DISPLAY_ORDER"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "N_PARK_FACILITY",
+      "name": "SYS_C008404",
+      "kind": "R",
+      "columns": [
+        "PLACE_ID"
+      ],
+      "parent": "N_PARK",
+      "parent_columns": [
+        "PLACE_ID"
+      ]
+    },
+    {
+      "table": "N_PLACE",
+      "name": "SYS_C008375",
+      "kind": "P",
+      "columns": [
+        "PLACE_ID"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "N_PLACE_APPLICATION",
+      "name": "SYS_C008397",
+      "kind": "P",
+      "columns": [
+        "PLACE_ID",
+        "METHOD_TEXT"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "N_PLACE_APPLICATION",
+      "name": "SYS_C008398",
+      "kind": "U",
+      "columns": [
+        "PLACE_ID",
+        "DISPLAY_ORDER"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "N_PLACE_APPLICATION",
+      "name": "SYS_C008399",
+      "kind": "R",
+      "columns": [
+        "PLACE_ID"
+      ],
+      "parent": "N_PLACE",
+      "parent_columns": [
+        "PLACE_ID"
+      ]
+    },
+    {
+      "table": "N_PLACE_CLOSED_RULE",
+      "name": "SYS_C008392",
+      "kind": "P",
+      "columns": [
+        "PLACE_ID",
+        "RULE_TEXT"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "N_PLACE_CLOSED_RULE",
+      "name": "SYS_C008393",
+      "kind": "U",
+      "columns": [
+        "PLACE_ID",
+        "DISPLAY_ORDER"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "N_PLACE_CLOSED_RULE",
+      "name": "SYS_C008394",
+      "kind": "R",
+      "columns": [
+        "PLACE_ID"
+      ],
+      "parent": "N_PLACE",
+      "parent_columns": [
+        "PLACE_ID"
+      ]
+    },
+    {
+      "table": "N_PLACE_HOURS",
+      "name": "SYS_C008388",
+      "kind": "P",
+      "columns": [
+        "PLACE_ID",
+        "DAY_GROUP"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "N_PLACE_HOURS",
+      "name": "SYS_C008389",
+      "kind": "R",
+      "columns": [
+        "PLACE_ID"
+      ],
+      "parent": "N_PLACE",
+      "parent_columns": [
+        "PLACE_ID"
+      ]
+    },
+    {
+      "table": "N_PLACE_SPORT",
+      "name": "SYS_C008381",
+      "kind": "P",
+      "columns": [
+        "PLACE_ID",
+        "SPORT_CODE"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "N_PLACE_SPORT",
+      "name": "SYS_C008382",
+      "kind": "R",
+      "columns": [
+        "PLACE_ID"
+      ],
+      "parent": "N_PLACE",
+      "parent_columns": [
+        "PLACE_ID"
+      ]
+    },
+    {
+      "table": "N_PLACE_SPORT",
+      "name": "SYS_C008383",
+      "kind": "R",
+      "columns": [
+        "SPORT_CODE"
+      ],
+      "parent": "N_SPORT",
+      "parent_columns": [
+        "SPORT_CODE"
+      ]
+    },
+    {
+      "table": "N_ROUTE_POINT",
+      "name": "SYS_C008443",
+      "kind": "P",
+      "columns": [
+        "ROUTE_ID",
+        "POINT_ORDER"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "N_ROUTE_POINT",
+      "name": "SYS_C008444",
+      "kind": "R",
+      "columns": [
+        "ROUTE_ID"
+      ],
+      "parent": "N_BIKE_ROUTE",
+      "parent_columns": [
+        "ROUTE_ID"
+      ]
+    },
+    {
+      "table": "N_ROUTE_POINT",
+      "name": "SYS_C008445",
+      "kind": "R",
+      "columns": [
+        "WAYPOINT_ID"
+      ],
+      "parent": "N_WAYPOINT",
+      "parent_columns": [
+        "WAYPOINT_ID"
+      ]
+    },
+    {
+      "table": "N_SITE",
+      "name": "SYS_C008464",
+      "kind": "P",
+      "columns": [
+        "SITE_ID"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "N_SITE_PLACE",
+      "name": "SYS_C008466",
+      "kind": "P",
+      "columns": [
+        "PLACE_ID"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "N_SITE_PLACE",
+      "name": "SYS_C008467",
+      "kind": "R",
+      "columns": [
+        "PLACE_ID"
+      ],
+      "parent": "N_PLACE",
+      "parent_columns": [
+        "PLACE_ID"
+      ]
+    },
+    {
+      "table": "N_SITE_PLACE",
+      "name": "SYS_C008468",
+      "kind": "R",
+      "columns": [
+        "SITE_ID"
+      ],
+      "parent": "N_SITE",
+      "parent_columns": [
+        "SITE_ID"
+      ]
+    },
+    {
+      "table": "N_SPORT",
+      "name": "SYS_C008358",
+      "kind": "P",
+      "columns": [
+        "SPORT_CODE"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "N_SPORT",
+      "name": "SYS_C008359",
+      "kind": "U",
+      "columns": [
+        "SPORT_NAME"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "N_TOILET",
+      "name": "SYS_C008429",
+      "kind": "P",
+      "columns": [
+        "TOILET_ID"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "N_WAYPOINT",
+      "name": "SYS_C008439",
+      "kind": "P",
+      "columns": [
+        "WAYPOINT_ID"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "N_WAYPOINT",
+      "name": "SYS_C008440",
+      "kind": "U",
+      "columns": [
+        "PLACE_NAME",
+        "LATITUDE",
+        "LONGITUDE",
+        "PARCEL_ADDRESS"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "PERSONAL_SCHEDULE",
+      "name": "SYS_C008501",
+      "kind": "P",
+      "columns": [
+        "SCHEDULE_ID"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "PERSONAL_SCHEDULE",
+      "name": "SYS_C008502",
+      "kind": "R",
+      "columns": [
+        "USER_ID"
+      ],
+      "parent": "APP_USER",
+      "parent_columns": [
+        "USER_ID"
+      ]
+    },
+    {
+      "table": "SCHEDULE_ROUTE",
+      "name": "SYS_C008510",
+      "kind": "P",
+      "columns": [
+        "SCHEDULE_ID"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "SCHEDULE_ROUTE",
+      "name": "SYS_C008511",
+      "kind": "R",
+      "columns": [
+        "SCHEDULE_ID"
+      ],
+      "parent": "PERSONAL_SCHEDULE",
+      "parent_columns": [
+        "SCHEDULE_ID"
+      ]
+    },
+    {
+      "table": "SCHEDULE_ROUTE",
+      "name": "SYS_C008512",
+      "kind": "R",
+      "columns": [
+        "ROUTE_ID"
+      ],
+      "parent": "N_BIKE_ROUTE",
+      "parent_columns": [
+        "ROUTE_ID"
+      ]
+    },
+    {
+      "table": "SCHEDULE_SITE",
+      "name": "SYS_C008505",
+      "kind": "P",
+      "columns": [
+        "SCHEDULE_ID"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "SCHEDULE_SITE",
+      "name": "SYS_C008506",
+      "kind": "R",
+      "columns": [
+        "SCHEDULE_ID"
+      ],
+      "parent": "PERSONAL_SCHEDULE",
+      "parent_columns": [
+        "SCHEDULE_ID"
+      ]
+    },
+    {
+      "table": "SCHEDULE_SITE",
+      "name": "SYS_C008507",
+      "kind": "R",
+      "columns": [
+        "SITE_ID"
+      ],
+      "parent": "N_SITE",
+      "parent_columns": [
+        "SITE_ID"
+      ]
+    },
+    {
+      "table": "SCHEDULE_SITE",
+      "name": "SYS_C008508",
+      "kind": "R",
+      "columns": [
+        "SPORT_CODE"
+      ],
+      "parent": "N_SPORT",
+      "parent_columns": [
+        "SPORT_CODE"
+      ]
+    },
+    {
+      "table": "USER_PROFILE",
+      "name": "SYS_C008452",
+      "kind": "P",
+      "columns": [
+        "USER_ID"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "USER_PROFILE",
+      "name": "SYS_C008453",
+      "kind": "U",
+      "columns": [
+        "NICKNAME"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "USER_PROFILE",
+      "name": "SYS_C008454",
+      "kind": "R",
+      "columns": [
+        "USER_ID"
+      ],
+      "parent": "APP_USER",
+      "parent_columns": [
+        "USER_ID"
+      ]
+    },
+    {
+      "table": "USER_SPORT_PREF",
+      "name": "SYS_C008455",
+      "kind": "P",
+      "columns": [
+        "USER_ID",
+        "SPORT_CODE"
+      ],
+      "parent": null,
+      "parent_columns": []
+    },
+    {
+      "table": "USER_SPORT_PREF",
+      "name": "SYS_C008456",
+      "kind": "R",
+      "columns": [
+        "USER_ID"
+      ],
+      "parent": "APP_USER",
+      "parent_columns": [
+        "USER_ID"
+      ]
+    },
+    {
+      "table": "USER_SPORT_PREF",
+      "name": "SYS_C008457",
+      "kind": "R",
+      "columns": [
+        "SPORT_CODE"
+      ],
+      "parent": "N_SPORT",
+      "parent_columns": [
+        "SPORT_CODE"
+      ]
+    }
+  ],
+  "counts": {
+    "APP_USER": 1,
+    "AUTH_SESSION": 1,
+    "EXERCISE_GROUP": 0,
+    "GROUP_INVITE": 0,
+    "GROUP_MEMBER": 0,
+    "N_BIKE_ROUTE": 9,
+    "N_PARK": 303,
+    "N_PARKING": 739,
+    "N_PARKING_HOURS": 2217,
+    "N_PARK_FACILITY": 383,
+    "N_PLACE": 443,
+    "N_PLACE_APPLICATION": 91,
+    "N_PLACE_CLOSED_RULE": 505,
+    "N_PLACE_HOURS": 860,
+    "N_PLACE_SPORT": 500,
+    "N_ROUTE_POINT": 72,
+    "N_SITE": 370,
+    "N_SITE_PLACE": 443,
+    "N_SPORT": 25,
+    "N_TOILET": 2686,
+    "N_WAYPOINT": 62,
+    "PERSONAL_SCHEDULE": 0,
+    "SCHEDULE_ROUTE": 0,
+    "SCHEDULE_SITE": 0,
+    "USER_PROFILE": 1,
+    "USER_SPORT_PREF": 2
+  },
+  "constraints": [
+    {
+      "status": "ENABLED",
+      "validated": "VALIDATED",
+      "count": 156
+    }
+  ]
+}

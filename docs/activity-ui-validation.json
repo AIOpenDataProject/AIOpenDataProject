@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "checks": [
+    "Create public group using UI",
+    "Join from another browser account using UI",
+    "Host screen polls shared participation changes",
+    "Create personal schedule using UI",
+    "Mark personal schedule complete using UI",
+    "Personal schedule survives browser reload",
+    "Another account cannot see personal schedule"
+  ],
+  "errors": [],
+  "base": "https://ending-chemical-cosmetic-scenic.trycloudflare.com",
+  "temporary_records_removed": true
+}

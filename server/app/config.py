@@ -21,3 +21,5 @@ KAKAO_JS_KEY = os.getenv("KAKAO_JS_KEY", "").strip()
 
 # DB에서 읽은 데이터를 몇 초 동안 메모리에 들고 있을지 (데이터 수정 후 반영까지 걸리는 시간)
 CACHE_SECONDS = int(os.getenv("CACHE_SECONDS", "60"))
+
+ORACLE_SCHEMA_MODE = os.getenv("ORACLE_SCHEMA_MODE", "normalized").strip().lower()

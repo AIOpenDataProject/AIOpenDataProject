@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "public_url": "https://ending-chemical-cosmetic-scenic.trycloudflare.com",
+  "health": {
+    "status": "ok",
+    "data_source": "oracle",
+    "schema_mode": "normalized",
+    "place_count": 443
+  },
+  "existing_member_count_after_test_cleanup": 1,
+  "activity_tests": 61,
+  "ui_checks": 7,
+  "temporary_test_records_removed": true,
+  "all_constraints_enabled_validated": true
+}

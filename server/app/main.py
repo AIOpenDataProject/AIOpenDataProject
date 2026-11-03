@@ -6,7 +6,7 @@ from typing import Literal, Optional
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import config, scoring
@@ -19,6 +19,12 @@ KST = timezone(timedelta(hours=9))
 Mode = Literal["WALK", "BIKE", "CAR"]
 
 app = FastAPI(title="플레이리스트 API", version="0.1.0")
+from ..auth import router as auth_router
+from ..v2_data import router as v2_router
+from ..activity import router as activity_router
+app.include_router(auth_router)
+app.include_router(v2_router)
+app.include_router(activity_router)
 
 
 # ---------- 오류 응답 모양 통일: {"error": {"code", "message"}} ----------
@@ -101,7 +107,7 @@ def place_summary(ds, p):
 @app.get("/api/health")
 def health():
     ds = get_dataset()
-    return {"status": "ok", "data_source": config.DATA_SOURCE, "place_count": len(ds.places)}
+    return {"status": "ok", "data_source": config.DATA_SOURCE, "schema_mode": config.ORACLE_SCHEMA_MODE, "place_count": len(ds.places)}
 
 
 @app.get("/api/config")
@@ -384,6 +390,18 @@ def bike_routes(municipality: Optional[str] = None):
 
 # 화면(React 빌드 결과, frontend/dist)은 맨 마지막에 붙인다. /api 로 시작하지 않는 주소는 전부 여기로 간다.
 # 개발 중에는 npm run dev(5173 포트)로 화면을 띄우므로 dist 가 없어도 API는 동작한다.
+_v2_dir = config.ROOT_DIR / "frontend_v2"
+if (_v2_dir / "index.html").is_file():
+    app.mount("/v2-assets", StaticFiles(directory=_v2_dir / "assets"), name="v2-assets")
+
+    @app.get("/", include_in_schema=False)
+    def final_v2():
+        return FileResponse(_v2_dir / "index.html", headers={"Cache-Control": "no-cache"})
+
+_design_dir = config.ROOT_DIR / "design"
+if _design_dir.is_dir():
+    app.mount("/design-preview", StaticFiles(directory=_design_dir, html=True), name="design-preview")
+
 if config.WEB_DIR.is_dir():
     app.mount("/", StaticFiles(directory=config.WEB_DIR, html=True), name="web")
 else:

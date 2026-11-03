@@ -1,127 +1,53 @@
-# 플레이리스트 (AIOpenDataProject)
+# 오늘, 뭐 하고 운동하지? — 최종 v2 / Oracle 연결본
 
-전북특별자치도 공공체육시설·공원·러닝·자전거 장소를 지도에서 찾고, 종목·날씨·거리·편의시설 점수로 추천하는 웹 서비스.
+2026-11-03 기준 실행 대상은 이 `jimin-design-v2` 프로젝트다.
 
-```
-화면(frontend/, React)  ──/api/...──▶  서버(server/, Python FastAPI)  ──▶  Oracle DB
-                                                     └──▶  기상청 단기예보 API
-```
+## 실행
 
-브라우저는 Oracle에 직접 접속할 수 없어서, 가운데 Python 서버가 DB를 읽어 JSON으로 돌려준다.
+- 로컬: `run_app.bat` 더블클릭 → http://localhost:8001
+- 인터넷 공유: `외부접속.bat` 더블클릭 → 표시되는 HTTPS 주소를 다른 집·학교의 기기에 전달
+- 인터넷 공유 중지: `외부접속_중지.bat` (로컬 앱과 Oracle은 유지)
 
-## 폴더 구조
+PC와 서버·터널이 켜져 있어야 한다. Cloudflare Quick Tunnel은 임시 주소이며 터널을 다시 시작하면 주소가 바뀐다. 고정 주소와 상시 서비스는 별도 배포가 필요하다. Oracle 포트를 인터넷에 공개하지 않고, 웹 서버 API를 통해 DB를 읽고 쓴다. 주소는 `.runtime/public-url.txt`에서도 확인한다.
 
-```
-├─ README.md
-├─ run_dev.bat         Windows: 더블클릭하면 서버 두 개 실행 + 브라우저 열기
-├─ .env.example        접속 정보 양식 (복사해서 .env 로. .env 는 커밋 금지)
-├─ design/
-│  └─ prototype_v1.html  Claude 디자인으로 만든 시안 (참고용, 수정 안 함)
-├─ data/
-│  ├─ clean/           DB에 넣을 CSV 7개 (v1021_enriched + 군산 자전거 코스)
-│  └─ sql/             00 계정 만들기, 01 테이블 5개, 02 자전거 코스 2개, 99 전부 삭제
-├─ server/
-│  ├─ load_data.py     테이블 만들기 + CSV 적재를 한 번에
-│  ├─ requirements.txt
-│  └─ app/
-│     ├─ main.py       API 주소들 (/api/...)
-│     ├─ config.py     .env 읽기
-│     ├─ db.py         Oracle 연결
-│     ├─ repository.py 테이블 읽기 (Oracle 또는 CSV)
-│     ├─ scoring.py    적합도 점수 (배점은 임시값)
-│     ├─ hours.py      운영 중/종료 판단
-│     ├─ geo.py        거리·이동시간
-│     └─ weather.py    기상청 단기예보
-├─ frontend/           화면 (React + Vite)
-│  ├─ package.json     npm 명령과 사용하는 라이브러리
-│  ├─ vite.config.js   개발 서버(5173) 설정, /api 는 FastAPI(8000)로 넘김
-│  └─ src/
-│     ├─ App.jsx       앱 전체 상태와 화면 배치
-│     ├─ style.css     디자인 (폭 900px 기준으로 스마트폰/넓은 화면 배치가 바뀜)
-│     ├─ components/   화면 조각 (지도, 목록, 상세, 검색, 필터·날씨 창, 로그인 …)
-│     └─ lib/          api.js(서버 호출) · kakao.js(카카오맵) · logic.js(필터·문구) · sports.js(종목 색·아이콘)
-└─ tests/              pytest
-```
+## 연결된 기능
 
-## 처음 실행하기
+CSV 7개 4,474행을 전부 정규화 적재했다. Oracle PLAYLIST / localhost:1521/XEPDB1, 테이블 26개, 호환 뷰 7개다. 장소 443개, 종목 25개, 장소–종목 500개, 주차장 739개, 화장실 2,686개, 자전거 코스 9개와 경유 기록 72개가 포함된다.
 
-Python 3.10 이상, Node.js 20 이상(https://nodejs.org 의 LTS). 서버 명령은 레포 맨 위 폴더에서 실행한다.
+v2 화면은 `/api/v2/data`에서 최신 DB 데이터를 읽는다. 회원가입·로그인·프로필·관심 종목·세션은 Oracle에 저장한다. 예전 `jimin` 등 시연 계정의 임의 비밀번호 로그인은 지원하지 않으며 직접 회원가입한다. 비밀번호는 scrypt 해시로 저장하고 세션은 HttpOnly 쿠키를 사용한다. HTTPS 접속에서는 Secure 속성도 설정한다.
 
-```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
-pip install -r server/requirements.txt
-copy .env.example .env      # macOS/Linux: cp .env.example .env
-cd frontend
-npm install                 # 처음 한 번 (node_modules 폴더가 생김, 커밋 안 함)
-cd ..
+모임 생성·수정·취소, 참여·탈퇴, 초대 코드와 개인 일정 생성·수정·완료·삭제도 Oracle DB에 저장한다. 공개 모임은 회원 사이에 공유하고 개인 일정은 본인 계정에만 보여준다. 다른 기기의 변경은 최대 15초 간격 또는 화면으로 돌아올 때 갱신한다. 즐겨찾기는 브라우저에 저장한다. 날씨는 직접 선택, 지도는 간이 좌표 지도다.
+
+## 코드 위치
+
+- `design/prototype_v2.html`: 받은 원본 시안, 보존
+- `server/build_v2.py`: 시안의 로컬 리소스 추출 및 데이터·인증 연결본 생성
+- `frontend_v2/`: 실제 서비스하는 최종 화면. 재생성은 `python -m server.build_v2`
+- `frontend/`: 기존 React/Vite 코드, 별도 보존. 이 코드를 수정해도 최종 v2에는 자동 반영되지 않음
+- `server/v2_data.py`: DB → v2 화면 데이터 변환
+- `server/auth.py`: 회원가입·로그인·관심 종목·세션 API
+- `server/activity.py`: 모임·참여·초대 코드·개인 일정 API
+- `frontend_v2_src/activity.js`: 모임·일정 화면의 API 연결 소스
+- `server/migrate_activity.py`: 기존 데이터 보존 + 활동 테이블 6개 추가
+- `server/app/repository.py`: 정규화 뷰 → 공통 데이터셋
+- `data/clean/`: 원본 CSV 7개
+- `data/sql/03_normalized_schema.sql`, `04_members.sql`, `05_activity.sql`: 적용 스키마
+- `data/v2_site_layout.json`: 실제 시설 443개를 화면의 370개 묶음에 연결하는 매핑
+- `docs/정규화_설계_및_검증.md`: 1NF·2NF·3NF·BCNF·4NF·5NF 검토
+- `.env`: DB 비밀번호 등 로컬 설정, 공유/커밋 금지
+- `.runtime/`: 실행 로그, 프로세스 번호, 임시 외부 주소
+
+## 검증
+
+```bat
+.venv\Scripts\python.exe -m pytest -q
+.venv\Scripts\python.exe -m server.normalize_data --validate
+.venv\Scripts\python.exe -m server.verify_integration
+.venv\Scripts\python.exe -m server.verify_activity
 ```
 
-### A. Oracle 없이 바로 보기 (CSV 모드)
+실제 Oracle 통합 검증은 임시 회원을 생성하고 정리한다. CSV 변경은 DB에 자동 반영되지 않으며 회원 데이터를 보존하는 이관 절차가 필요하다. `bootstrap_db --reset`은 현재 DB를 백업한 뒤 전체 초기화할 때만 사용한다.
 
-> Windows에서는 레포 맨 위의 `run_dev.bat` 를 더블클릭하면 아래 과정을 한 번에 한다. 막히면 [docs/실행_가이드.md](docs/실행_가이드.md).
+새 PC에서는 Python 환경 설치와 Oracle 준비, `.env` 설정, 빈 앱 스키마 생성·적재가 먼저 필요하다. 현재 PC에는 필요한 환경과 DB가 설정되어 있다.
 
-`.env` 에서 `DATA_SOURCE=csv` 로 바꾸고, 터미널 두 개를 연다.
-
-```bash
-# 터미널 1: API 서버 (레포 맨 위 폴더)
-uvicorn server.app.main:app --reload
-
-# 터미널 2: 화면 개발 서버
-cd frontend
-npm run dev
-```
-
-- 화면: http://localhost:5173 (코드를 저장하면 바로 반영됨)
-- 창 폭 900px 이상은 왼쪽 목록 + 오른쪽 지도, 그보다 좁으면 스마트폰 앱 화면. 한 벌의 코드라 PC에서 창 폭만 줄여 보면 모바일 화면도 확인된다
-- API 명세(자동 생성): http://localhost:8000/docs
-
-배포처럼 서버 하나로 보려면 `cd frontend && npm run build` 후 http://localhost:8000 (FastAPI가 `frontend/dist` 를 보여 줌).
-
-### 스마트폰에서 보기 (같은 Wi-Fi)
-
-```bash
-uvicorn server.app.main:app --reload     # 터미널 1
-cd frontend && npm run dev -- --host     # 터미널 2, Network 주소가 출력됨
-```
-
-1. 터미널 2에 나온 `Network: http://192.168.x.x:5173` 주소를 휴대폰 브라우저에서 연다
-2. 카카오 개발자 콘솔 > 플랫폼 > Web 에 그 주소도 등록해야 지도가 뜸
-3. 위치 권한은 https 또는 localhost 에서만 동작해서, IP 주소로 열면 '전북특별자치도청 기준'으로 보임
-   (Windows 방화벽이 막으면 허용 필요)
-
-### B. Oracle 연결하기
-
-자세한 설명은 [docs/DB_연결_가이드.md](docs/DB_연결_가이드.md). 요약:
-
-1. SYSTEM 계정으로 `data/sql/00_create_user.sql` 실행 → 앱 전용 계정 `playlist` 생성
-2. `.env` 에 `ORACLE_USER`, `ORACLE_PASSWORD`, `ORACLE_DSN`, `DATA_SOURCE=oracle` 입력
-3. `python -m server.load_data` → 테이블 7개 생성 + CSV 적재
-4. `uvicorn server.app.main:app --reload`, http://localhost:8000/api/health 에서 `"data_source":"oracle"` 확인
-
-## API (중간발표 범위, 모두 GET)
-
-| 주소 | 하는 일 |
-|---|---|
-| `/api/sports` | 종목 25개와 종목별 장소 수 |
-| `/api/places` | 장소 목록 (점수 없음, `sports`·`municipality`·`fee`·`indoor` 필터) |
-| `/api/places/{place_id}` | 장소 상세 + 근처(500m) 주차장·화장실 |
-| `/api/recommendations` | 장소×종목 추천 목록, 점수 높은 순 (`lat`,`lng` 필수, `at`, `mode`, `max_km`, `limit`) |
-| `/api/weather` | 기상청 단기예보 (키 없으면 `available:false`) |
-| `/api/bike-routes` | 군산 자전거 코스 9개와 경유지 (점선으로 그림, 실제 도로 아님) |
-| `/api/bike-routes/{route_id}` | 코스 상세: 시작점 + 경유지 + 시작점 근처 주차장·화장실 |
-
-규칙: 이름은 snake_case, 종목 코드는 DB 기준(`RUNNING` 등), 모르는 값은 `null`(화면에서 "미확인"),
-시각은 `2026-11-02T18:00:00+09:00`, 오류는 `{"error": {"code", "message"}}`.
-
-## 아직 정하지 않은 것 (코드에 임시값)
-
-- 점수 배점: `server/app/scoring.py` 의 `WEIGHTS` (종목 30, 날씨 25, 거리 25, 편의 20)와 날씨 감점 규칙. 노션의 날씨 20점 함수를 쓰기로 하면 `weather_ratio()` 를 교체
-- "근처" 기준 500m: `server/app/repository.py` 의 `NEARBY_M`
-- 담당 나누기
-
-## 지켜야 할 것
-
-- **비밀번호·API 키는 `.env` 에만.** 코드나 노션, 커밋에 적지 않기 (`.env` 는 `.gitignore` 에 있음)
-- 카카오맵 JavaScript 키는 브라우저에 보이는 키라 괜찮지만, 카카오 개발자 콘솔 > 플랫폼 > Web 에 `http://localhost:5173`, `http://localhost:8000` 을 등록해야 지도가 뜸
-- 테스트: `pytest` (Oracle 없이 CSV로 돌아감)
+기존 버전의 DB에서는 `python -m server.migrate_activity` 후 서버를 다시 시작한다. 기존 브라우저 데이터는 원문을 로컬 백업 키에 보존하며, 서버 목록에 예시 모임을 자동 등록하지 않는다. 새 모임과 일정은 DB에서 관리한다.

@@ -68,7 +68,10 @@ def test_bike_routes():
 
 
 def test_web_index():
-    assert "플레이리스트" in client.get("/").text
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "오늘, 뭐 하고 운동하지?" in response.text
+    assert "URL: '/api/v2/data'" in response.text
 
 
 def test_open_status():
