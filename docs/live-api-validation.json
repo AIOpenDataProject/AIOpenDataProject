@@ -1,0 +1,97 @@
+{
+  "checked_at": "2026-11-03T18:31:21+09:00",
+  "map_registration": {
+    "results": [
+      {
+        "origin": "https://ending-chemical-cosmetic-scenic.trycloudflare.com",
+        "sdk_status": 200,
+        "sdk_available": true,
+        "app_external_apis_enabled": false,
+        "error": ""
+      },
+      {
+        "origin": "http://localhost:8001",
+        "sdk_status": 200,
+        "sdk_available": true,
+        "app_external_apis_enabled": false,
+        "error": ""
+      }
+    ]
+  },
+  "map_service": {
+    "origin": "https://ending-chemical-cosmetic-scenic.trycloudflare.com",
+    "sdk_statuses": [
+      200
+    ],
+    "loaded_map_images": 6,
+    "page_errors": [],
+    "production_external_apis_enabled": true,
+    "status": "ok"
+  },
+  "weather_service": {
+    "checked_at": "2026-11-03T18:31:21.791280+09:00",
+    "checks": [
+      {
+        "slot": "now",
+        "status": 200,
+        "weather": {
+          "available": true,
+          "nx": 63,
+          "ny": 89,
+          "reason": null,
+          "issued_at": "2026-11-03T17:00:00+09:00",
+          "forecast_at": "2026-11-03T18:00:00+09:00",
+          "temp_c": 13.0,
+          "pop": 20.0,
+          "wind_ms": 0.6,
+          "humidity": 70.0,
+          "sky": "구름많음",
+          "precip_type": "없음"
+        }
+      },
+      {
+        "slot": "evening",
+        "status": 200,
+        "weather": {
+          "available": true,
+          "nx": 63,
+          "ny": 89,
+          "reason": null,
+          "issued_at": "2026-11-03T17:00:00+09:00",
+          "forecast_at": "2026-11-03T19:00:00+09:00",
+          "temp_c": 12.0,
+          "pop": 20.0,
+          "wind_ms": 0.8,
+          "humidity": 75.0,
+          "sky": "구름많음",
+          "precip_type": "없음"
+        }
+      },
+      {
+        "slot": "tomorrow_morning",
+        "status": 200,
+        "weather": {
+          "available": true,
+          "nx": 63,
+          "ny": 89,
+          "reason": null,
+          "issued_at": "2026-11-03T17:00:00+09:00",
+          "forecast_at": "2026-11-04T07:00:00+09:00",
+          "temp_c": 9.0,
+          "pop": 20.0,
+          "wind_ms": 1.6,
+          "humidity": 75.0,
+          "sky": "구름많음",
+          "precip_type": "없음"
+        }
+      },
+      {
+        "recommendations_status": 200,
+        "weather_used": true,
+        "has_recommendations": true
+      }
+    ]
+  },
+  "temporary_records_removed": true,
+  "note": "Map registration was checked before enabling the production setting; map_service and weather_service were checked after activation. Credentials excluded."
+}
