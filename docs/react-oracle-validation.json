@@ -1,0 +1,400 @@
+{
+  "completed_at": "2026-11-04T11:26:10+09:00",
+  "source": "C:\\Users\\say11\\OneDrive\\Desktop\\app data main\\AIOpenDataProject-junsang-v2\\AIOpenDataProject-junsang-v2",
+  "app_variant": "junsang-v2",
+  "public_url": "https://finder-farms-sku-almost.trycloudflare.com",
+  "python_tests_passed": 58,
+  "node_group_rule_tests_passed": 21,
+  "production_build": "passed",
+  "csv_round_trip": {
+    "status": "ok",
+    "numeric_absolute_tolerance": "1e-12",
+    "comparisons": {
+      "SPORT": {
+        "csv": 25,
+        "view": 25,
+        "every_column_equal": true
+      },
+      "PLACE": {
+        "csv": 443,
+        "view": 443,
+        "every_column_equal": true
+      },
+      "PLACE_SPORT": {
+        "csv": 500,
+        "view": 500,
+        "every_column_equal": true
+      },
+      "PARKING": {
+        "csv": 739,
+        "view": 739,
+        "every_column_equal": true
+      },
+      "TOILET": {
+        "csv": 2686,
+        "view": 2686,
+        "every_column_equal": true
+      },
+      "BIKE_ROUTE": {
+        "csv": 9,
+        "view": 9,
+        "every_column_equal": true
+      },
+      "BIKE_ROUTE_POINT": {
+        "csv": 72,
+        "view": 72,
+        "every_column_equal": true
+      }
+    },
+    "normalized_counts": {
+      "N_SPORT": 25,
+      "N_PLACE": 443,
+      "N_PARK": 303,
+      "N_PLACE_SPORT": 500,
+      "N_PLACE_HOURS": 860,
+      "N_PLACE_CLOSED_RULE": 505,
+      "N_PLACE_APPLICATION": 91,
+      "N_PARK_FACILITY": 383,
+      "N_PARKING": 739,
+      "N_PARKING_HOURS": 2217,
+      "N_TOILET": 2686,
+      "N_BIKE_ROUTE": 9,
+      "N_WAYPOINT": 62,
+      "N_ROUTE_POINT": 72
+    },
+    "constraints": {
+      "ENABLED/VALIDATED": 95
+    },
+    "rejected_invalid_rows": [
+      "duplicate_primary_key",
+      "orphan_place",
+      "invalid_evidence",
+      "orphan_waypoint"
+    ]
+  },
+  "api_parity": {
+    "status": "ok",
+    "oracle_api_cases_equal": 9,
+    "cases": [
+      {
+        "path": "/api/health",
+        "params": {}
+      },
+      {
+        "path": "/api/sports",
+        "params": {}
+      },
+      {
+        "path": "/api/places",
+        "params": {}
+      },
+      {
+        "path": "/api/places",
+        "params": {
+          "sports": "SWIMMING",
+          "fee": "PAID"
+        }
+      },
+      {
+        "path": "/api/places/SPORT_00001",
+        "params": {
+          "lat": 35.9676,
+          "lng": 126.7369
+        }
+      },
+      {
+        "path": "/api/bike-routes",
+        "params": {}
+      },
+      {
+        "path": "/api/bike-routes/1",
+        "params": {
+          "lat": 35.9676,
+          "lng": 126.7369
+        }
+      },
+      {
+        "path": "/api/recommendations",
+        "params": {
+          "lat": 35.9676,
+          "lng": 126.7369,
+          "at": "2026-11-02T18:00:00+09:00",
+          "limit": 5000
+        }
+      },
+      {
+        "path": "/api/recommendations",
+        "params": {
+          "lat": 35.8194,
+          "lng": 127.1064,
+          "sports": "RUNNING,TENNIS",
+          "mode": "BIKE",
+          "at": "2026-11-01T12:00:00+09:00",
+          "limit": 5000
+        }
+      }
+    ]
+  },
+  "member_integration": {
+    "status": "ok",
+    "checks": [
+      "Oracle data source",
+      "V2 data API",
+      "Latest complete dataset",
+      "V2 covers all places",
+      "Anonymous session rejected",
+      "Signup persists",
+      "HttpOnly session cookie",
+      "Session profile and interests",
+      "Password hash only",
+      "Session token hash only",
+      "Duplicate login rejected",
+      "Duplicate nickname rejected",
+      "Failed signup rolled back",
+      "Invalid sport rejected",
+      "Invalid change preserves interests",
+      "Interests update in Oracle",
+      "Logout",
+      "Logged-out session denied",
+      "Wrong password rejected",
+      "Login from separate client",
+      "Remember cookie lifetime",
+      "Interests shared across clients",
+      "Cross-origin write denied",
+      "Revoked token cannot be reused",
+      "HTTPS Secure cookie and origin"
+    ],
+    "test_account_removed": true
+  },
+  "activity_integration": {
+    "status": "ok",
+    "checks": [
+      "Oracle integration mode",
+      "Anonymous activity read rejected",
+      "Anonymous activity write rejected",
+      "Unsupported place/sport rejected",
+      "Past group start rejected",
+      "Reversed group time rejected",
+      "KST group date/time round trip",
+      "Host joins atomically; role derived",
+      "Public group shared across accounts",
+      "Participant display names available",
+      "Other account login identifiers not disclosed",
+      "Only host may edit",
+      "Only host may cancel",
+      "Host cannot leave its own group",
+      "Concurrent last-seat joins serialize without overbooking",
+      "Participant count and FULL state derived",
+      "Duplicate participation rejected",
+      "Leaving reopens capacity",
+      "Rejoin updates existing membership",
+      "Host edits shared across clients",
+      "Capacity cannot shrink below joined count",
+      "Private invite code generated",
+      "Private group hidden from uninvited users",
+      "Private preview requires code",
+      "Private participation requires code",
+      "Code lookup grants preview without disclosing host code",
+      "Only host may rotate invite code",
+      "Code rotation cannot reuse previous code",
+      "Invite rotation changes code",
+      "Old invite code revoked",
+      "Old code cannot join",
+      "Joined member may see private group",
+      "Joined member cannot retrieve invite code",
+      "Changing visibility to PUBLIC shares group",
+      "Cancellation visible to participants",
+      "Cancellation retains participation records",
+      "Cancelled group rejects new join",
+      "Group participation does not duplicate personal schedule data",
+      "Site schedule round trip",
+      "Schedule place name resolved from normalized reference",
+      "Overlapping personal schedules are saved with a warning",
+      "Personal schedules hidden from other users",
+      "Other user cannot edit schedule",
+      "Other user cannot mark schedule done",
+      "Other user cannot delete schedule",
+      "Completion persists",
+      "Route subtype switch preserves completion",
+      "Old schedule subtype removed",
+      "Exactly one schedule target",
+      "Route requires cycling; sport not redundantly stored",
+      "Invalid edit rolls back schedule target",
+      "Schedule update persists with site target",
+      "Unsupported site/sport schedule rejected",
+      "Invalid duration rejected",
+      "Cross-origin activity write rejected",
+      "Schedule available in a separate authenticated client",
+      "Schedule deletion persists",
+      "Schedule subtype cascades on delete",
+      "Session duration based on Oracle clock, independent of client timezone",
+      "Composite place/sport FK enforced",
+      "Group capacity CHECK enforced"
+    ],
+    "temporary_records_removed": true,
+    "existing_members_retained": true
+  },
+  "react_browser_integration": {
+    "status": "ok",
+    "base": "http://localhost:8001",
+    "checks": [
+      "Signup uses the real API despite old prototype auth flags; interests saved",
+      "Demo groups and demo account switching are not used",
+      "Create public group through React and resolve real profile names",
+      "Another real account sees and joins the shared Oracle group",
+      "Host refresh reflects shared participation without browser localStorage",
+      "Server edits are shared between independent browsers",
+      "Leave action updates server membership",
+      "Private lookup, preview and join use the server; host code is hidden from members",
+      "Old invite code is rejected after host rotation; new code opens preview",
+      "Login session and DB membership survive browser reload",
+      "Existing account logs in independently and reads the same DB interests",
+      "Cancellation is shared with participants and blocks further joins",
+      "Logout removes access and an incorrect password is rejected",
+      "Real Kakao map loads in the React screen on the registered localhost origin",
+      "Connected account and group screens fit the original mobile and desktop layouts",
+      "No JavaScript page errors during the real API scenarios"
+    ],
+    "page_errors": []
+  },
+  "public_https_authentication": {
+    "status": "ok",
+    "public_url": "https://finder-farms-sku-almost.trycloudflare.com",
+    "oracle_member_tables": [
+      "APP_USER",
+      "AUTH_SESSION",
+      "USER_PROFILE",
+      "USER_SPORT_PREF"
+    ],
+    "existing_user_count_before": 5,
+    "existing_user_count_after": 5,
+    "checks": [
+      "All four member storage tables exist in Oracle",
+      "Local backend uses Oracle",
+      "External HTTPS address reaches Oracle backend",
+      "Separate client starts unauthenticated",
+      "Local signup succeeds",
+      "Signup persists a password hash in Oracle",
+      "Profile persists in Oracle",
+      "Sports preferences persist in Oracle",
+      "Account created locally logs in through external HTTPS from a separate client",
+      "External login issues a Secure HttpOnly session cookie",
+      "External session returns the same Oracle member",
+      "External profile preference update succeeds",
+      "Separate local client reads the same updated DB preferences",
+      "External logout succeeds",
+      "Logged-out external session is rejected",
+      "Only the disposable verification account was removed"
+    ],
+    "test_account_removed": true,
+    "verification_scope": "Two independent HTTP clients on this PC, via local API and public HTTPS URL; no claim of a physical off-site device test."
+  },
+  "development_proxy": {
+    "status": "ok",
+    "checks": [
+      {
+        "origin": "http://localhost:5174",
+        "status": 400,
+        "message": "비밀번호는 영문과 숫자를 포함한 8자 이상이어야 합니다."
+      },
+      {
+        "origin": "https://foreign.invalid",
+        "status": 403,
+        "message": "요청 출처가 일치하지 않습니다."
+      }
+    ]
+  },
+  "database_preservation": {
+    "status": "ok",
+    "business_data_unchanged": true,
+    "changed_tables": [],
+    "table_count": 26,
+    "view_count": 7,
+    "enabled_validated_constraints": 156,
+    "temporary_ui_accounts_removed": true,
+    "temporary_ui_groups_removed": true
+  },
+  "shared_design_styles_unchanged": true,
+  "secret_scan": "passed",
+  "external_map_domain_registration": {
+    "status": 200,
+    "origin": "https://finder-farms-sku-almost.trycloudflare.com",
+    "actual_browser_map_verified": true
+  },
+  "limitations": [
+    "Current public origin is registered and the real browser map was verified. A new Quick Tunnel origin must be registered again after a URL change.",
+    "Favorites are browser storage scoped to each account, not Oracle-synchronized.",
+    "Personal schedule APIs are retained; the supplied React design has no separate personal schedule management screen.",
+    "Public HTTPS login was verified using independent clients on this PC, not a physical off-site device."
+  ],
+  "changed_source_files": [
+    ".env.example",
+    ".gitignore",
+    "CHANGELOG_MOBILE_V2.md",
+    "README.md",
+    "build_frontend.bat",
+    "data/sql/03_normalized_schema.sql",
+    "data/sql/04_members.sql",
+    "data/sql/05_activity.sql",
+    "docs/DB_연결_가이드.md",
+    "docs/activity-validation.json",
+    "docs/api-parity-validation.json",
+    "docs/db-validation.json",
+    "docs/integration-validation.json",
+    "docs/모임_React_통합_가이드.md",
+    "docs/실행_가이드.md",
+    "frontend/src/App.jsx",
+    "frontend/src/components/AccountDialog.jsx",
+    "frontend/src/components/Login.jsx",
+    "frontend/src/features/groups/CodeSheet.jsx",
+    "frontend/src/features/groups/GroupDetail.jsx",
+    "frontend/src/features/groups/GroupDialogs.jsx",
+    "frontend/src/features/groups/GroupForm.jsx",
+    "frontend/src/features/groups/GroupsTab.jsx",
+    "frontend/src/features/groups/README.md",
+    "frontend/src/features/groups/useGroupManager.js",
+    "frontend/src/features/groups/useGroups.js",
+    "frontend/src/lib/api.js",
+    "frontend/src/lib/useAuth.js",
+    "frontend/src/main.jsx",
+    "frontend/src/member.css",
+    "frontend/vite.config.js",
+    "run_app.bat",
+    "server/activity.py",
+    "server/app/config.py",
+    "server/app/main.py",
+    "server/app/repository.py",
+    "server/app/weather.py",
+    "server/auth.py",
+    "server/normalize_data.py",
+    "server/run_local.py",
+    "server/v2_data.py",
+    "server/verify_activity.py",
+    "server/verify_integration.py",
+    "server/verify_normalized.py",
+    "start-public.ps1",
+    "tests/test_coordinates.py",
+    "tests/test_normalization.py",
+    "tests/test_server_controls.py",
+    "tools/cloudflared-source.json",
+    "외부접속.bat",
+    "외부접속_중지.bat"
+  ],
+  "removed_source_files": [],
+  "public_map_browser": {
+    "status": "ok",
+    "origin": "https://finder-farms-sku-almost.trycloudflare.com",
+    "sdk_statuses": [
+      200
+    ],
+    "actual_map_images_loaded": true,
+    "recommendation_items": 509,
+    "page_errors": [],
+    "temporary_account_removed": true
+  },
+  "latest_final_validation": {
+    "completed_at": "2026-11-04T12:13:05+09:00",
+    "report": "최종본_검증_20261104.json",
+    "public_url": "https://litigation-burlington-view-limit.trycloudflare.com"
+  }
+}

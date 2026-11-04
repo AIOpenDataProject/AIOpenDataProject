@@ -1,51 +1,74 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Icon, { ICON } from './Icon.jsx';
+import BrandMark from './BrandMark.jsx';
+import { api } from '../lib/api.js';
 
-// 시안과 같은 로그인 화면. 회원 기능은 아직 없어서 형식만 확인하고 들어간다.
-export default function Login({ onDone, toast }) {
-  const [email, setEmail] = useState('');
+export default function Login({ onLogin, onSignup, loading, error, onRetry }) {
+  const [signup, setSignup] = useState(false);
+  const [login, setLogin] = useState('');
   const [pw, setPw] = useState('');
+  const [repeat, setRepeat] = useState('');
+  const [nick, setNick] = useState('');
+  const [likes, setLikes] = useState(['RUNNING']);
+  const [sports, setSports] = useState([]);
+  const [remember, setRemember] = useState(false);
   const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-
-  const submit = (e) => {
-    e.preventDefault();
-    const m = email.trim();
-    if (!m) return setErr('이메일을 입력해 주세요');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) return setErr('이메일 형식을 확인해 주세요');
-    if (pw.length < 4) return setErr('비밀번호는 4자 이상 입력해 주세요');
-    onDone();
+  useEffect(() => { let alive = true; api.sports().then((data) => { if (alive) setSports(data.items); }).catch(() => {}); return () => { alive = false; }; }, []);
+  const submit = async (event) => {
+    event.preventDefault();
+    if (busy || loading) return;
+    if (!login.trim() || !pw) return setErr('아이디와 비밀번호를 입력해 주세요.');
+    if (signup && pw !== repeat) return setErr('비밀번호 확인이 일치하지 않아요.');
+    if (signup && !likes.length) return setErr('관심 운동을 한 개 이상 선택해 주세요.');
+    setBusy(true); setErr('');
+    try {
+      const data = { login_id: login.trim(), password: pw, remember };
+      if (signup) await onSignup({ ...data, nickname: nick.trim(), sports: likes });
+      else await onLogin(data);
+      setPw(''); setRepeat('');
+    } catch (e) { setErr(e.message); }
+    finally { setBusy(false); }
   };
-  const field = (value, isErr) => `login-field${isErr ? ' error' : value ? ' filled' : ''}`;
-
-  return (
-    <section className="login">
-      <div className="login-top">
-        <span className="login-logo"><Icon path={ICON.logo} size={26} stroke="#fff" width={1.8} /></span>
-        <h1>오늘, 뭐 하지?<br />근처에서 바로 찾기</h1>
-        <p>날씨와 거리, 편의시설까지 계산해 지금 하기 좋은 운동과 장소를 추천합니다.</p>
+  const field = (value) => `login-field${value ? ' filled' : ''}`;
+  return <section className={`login member-login${signup ? ' signing-up' : ''}`} aria-label={signup ? '회원가입' : '로그인'}>
+    <div className="login-top">
+      <span className="login-logo"><BrandMark size={26} /></span>
+      <h1>오늘, 뭐 하고 운동하지?<br />전북의 운동 장소를 찾고</h1>
+      <p>내 주변 운동시설을 찾고, 날씨와 거리까지 고려해 운동 장소를 추천받아 보세요.</p>
+    </div>
+    <form className="login-form member-form" onSubmit={submit}>
+      <h2>{signup ? '회원가입' : '로그인'}</h2>
+      <div className={field(login)}>
+        <Icon path={ICON.mail} stroke="#8aa89c" />
+        <input type="text" aria-label="아이디" placeholder="아이디 또는 이메일" autoComplete="username" maxLength={254} value={login} disabled={busy || loading} onChange={(e) => { setLogin(e.target.value); setErr(''); }} />
       </div>
-      <form className="login-form" onSubmit={submit}>
-        <div className={field(email, err && !email)}>
-          <Icon path={ICON.mail} stroke="#8aa89c" />
-          <input type="email" placeholder="이메일" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setErr(''); }} />
-        </div>
-        <div className={`${field(pw, err && email)} pw`}>
-          <Icon path={ICON.lock} stroke="#8aa89c" />
-          <input type={show ? 'text' : 'password'} placeholder="비밀번호" autoComplete="current-password" value={pw} onChange={(e) => { setPw(e.target.value); setErr(''); }} />
-          <button type="button" className="icon-btn" aria-label="비밀번호 보기" onClick={() => setShow(!show)}>
-            <Icon path={show ? ICON.eye : ICON.eyeOff} size={19} stroke="#8aa89c" />
-          </button>
-        </div>
-        {err && <div className="auth-err">{err}</div>}
-        <button type="submit" className="btn-primary btn-login">로그인</button>
-        <div className="login-links">
-          <button type="button" className="link-strong" onClick={onDone}>가입 없이 둘러보기</button>
-          <span className="divider" />
-          <button type="button" className="link-soft" onClick={() => toast('가입한 이메일로 재설정 링크를 보냅니다')}>비밀번호 찾기</button>
-        </div>
-      </form>
-      <div className="login-foot">로그인하면 이용약관과 개인정보 처리방침에<br />동의하는 것으로 봅니다</div>
-    </section>
-  );
+      {signup && <>
+        <p className="member-hint">아이디는 영문 소문자·숫자 및 . _ @ + - 조합으로 4자 이상 입력해 주세요.</p>
+        <div className={field(nick)}><input aria-label="닉네임" placeholder="닉네임 (2~10자)" autoComplete="nickname" minLength={2} maxLength={10} value={nick} disabled={busy} onChange={(e) => setNick(e.target.value)} required /></div>
+      </>}
+      <div className={`${field(pw)} pw`}>
+        <Icon path={ICON.lock} stroke="#8aa89c" />
+        <input type={show ? 'text' : 'password'} aria-label="비밀번호" placeholder={signup ? '비밀번호 (영문·숫자 포함 8자 이상)' : '비밀번호'} autoComplete={signup ? 'new-password' : 'current-password'} maxLength={128} value={pw} disabled={busy || loading} onChange={(e) => { setPw(e.target.value); setErr(''); }} />
+        <button type="button" className="icon-btn" aria-label="비밀번호 보기" onClick={() => setShow(!show)}><Icon path={show ? ICON.eye : ICON.eyeOff} size={19} stroke="#8aa89c" /></button>
+      </div>
+      {signup && <>
+        <div className={field(repeat)}><input type={show ? 'text' : 'password'} aria-label="비밀번호 확인" placeholder="비밀번호 확인" autoComplete="new-password" maxLength={128} value={repeat} disabled={busy} onChange={(e) => setRepeat(e.target.value)} required /></div>
+        <fieldset className="member-sports"><legend>관심 운동 (한 개 이상)</legend><div className="member-chips">
+          {sports.map((s) => <button key={s.sport_code} type="button" className={`chip${likes.includes(s.sport_code) ? ' on' : ''}`} aria-pressed={likes.includes(s.sport_code)} disabled={busy} onClick={() => setLikes((current) => current.includes(s.sport_code) ? current.filter((c) => c !== s.sport_code) : [...current, s.sport_code])}>{s.sport_name}</button>)}
+          {!sports.length && <span className="member-hint">운동 목록을 불러오지 못해 기본 관심 운동은 러닝으로 설정돼요.</span>}
+        </div></fieldset>
+      </>}
+      <label className="member-remember"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} disabled={busy || loading} />로그인 유지</label>
+      {(err || error) && <div className="auth-err" role="alert">{err || error}</div>}
+      {loading && <p className="member-hint" role="status">로그인 상태를 확인하고 있어요.</p>}
+      <button type="submit" className="btn-primary btn-login" disabled={busy || loading}>{busy ? '처리 중…' : signup ? '가입하기' : '로그인'}</button>
+      <div className="login-links">
+        <button type="button" className="link-strong" disabled={busy} onClick={() => { setSignup(!signup); setErr(''); setPw(''); setRepeat(''); }}>{signup ? '로그인으로 돌아가기' : '회원가입'}</button>
+        {error && <button type="button" disabled={busy || loading} onClick={onRetry}>다시 연결</button>}
+      </div>
+      <p className="member-hint">가입한 계정으로 다른 기기에서도 로그인하고 모임에 참여할 수 있어요.</p>
+    </form>
+  </section>;
 }

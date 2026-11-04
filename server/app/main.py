@@ -6,7 +6,7 @@ from typing import Literal, Optional
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import config, scoring
@@ -19,6 +19,12 @@ KST = timezone(timedelta(hours=9))
 Mode = Literal["WALK", "BIKE", "CAR"]
 
 app = FastAPI(title="플레이리스트 API", version="0.1.0")
+from ..auth import router as auth_router
+from ..v2_data import router as v2_router
+from ..activity import router as activity_router
+app.include_router(auth_router)
+app.include_router(v2_router)
+app.include_router(activity_router)
 
 
 # ---------- 오류 응답 모양 통일: {"error": {"code", "message"}} ----------
@@ -101,14 +107,17 @@ def place_summary(ds, p):
 @app.get("/api/health")
 def health():
     ds = get_dataset()
-    return {"status": "ok", "data_source": config.DATA_SOURCE, "place_count": len(ds.places)}
+    return {"status": "ok", "data_source": config.DATA_SOURCE, "schema_mode": config.ORACLE_SCHEMA_MODE, "place_count": len(ds.places), "app_variant": "junsang-v2"}
 
 
 @app.get("/api/config")
 def client_config():
     """화면이 쓰는 공개 설정. 카카오 JS 키는 원래 브라우저에 노출되는 키라 내려줘도 된다
     (대신 카카오 개발자 콘솔에서 허용 도메인을 등록해 둘 것)."""
-    return {"kakao_js_key": config.KAKAO_JS_KEY or None}
+    return {"kakao_js_key": (config.KAKAO_JS_KEY or None) if config.EXTERNAL_APIS_ENABLED else None,
+            "external_apis_enabled": config.EXTERNAL_APIS_ENABLED,
+            "maps_configured": bool(config.KAKAO_JS_KEY),
+            "weather_configured": bool(config.KMA_SERVICE_KEY)}
 
 
 @app.get("/api/sports")
@@ -150,8 +159,8 @@ def places(
 @app.get("/api/places/{place_id}")
 def place_detail(
     place_id: str,
-    lat: Optional[float] = None,
-    lng: Optional[float] = None,
+    lat: Optional[float] = Query(None, ge=-90, le=90, allow_inf_nan=False),
+    lng: Optional[float] = Query(None, ge=-180, le=180, allow_inf_nan=False),
     at: Optional[str] = None,
     mode: Mode = "WALK",
 ):
@@ -199,14 +208,18 @@ def place_detail(
 
 
 @app.get("/api/weather")
-def weather(lat: float, lng: float, at: Optional[str] = None):
+def weather(
+    lat: float = Query(..., ge=-90, le=90, allow_inf_nan=False),
+    lng: float = Query(..., ge=-180, le=180, allow_inf_nan=False),
+    at: Optional[str] = None,
+):
     return get_weather(lat, lng, parse_at(at))
 
 
 @app.get("/api/recommendations")
 def recommendations(
-    lat: float,
-    lng: float,
+    lat: float = Query(..., ge=-90, le=90, allow_inf_nan=False),
+    lng: float = Query(..., ge=-180, le=180, allow_inf_nan=False),
     sports: Optional[str] = Query(None, description="쉼표로 여러 개, OR 조건"),
     municipality: Optional[str] = None,
     fee: Optional[Literal["FREE", "PAID"]] = None,
@@ -329,7 +342,12 @@ def route_item(ds, r, lat=None, lng=None, mode="WALK"):
 
 
 @app.get("/api/bike-routes/{route_id}")
-def bike_route_detail(route_id: int, lat: Optional[float] = None, lng: Optional[float] = None, mode: Mode = "WALK"):
+def bike_route_detail(
+    route_id: int,
+    lat: Optional[float] = Query(None, ge=-90, le=90, allow_inf_nan=False),
+    lng: Optional[float] = Query(None, ge=-180, le=180, allow_inf_nan=False),
+    mode: Mode = "WALK",
+):
     """자전거 코스 상세: 시작점 정보 + 경유지 + 시작점 근처 주차장·화장실."""
     ds = get_dataset()
     r = ds.bike_route_by_id.get(route_id)

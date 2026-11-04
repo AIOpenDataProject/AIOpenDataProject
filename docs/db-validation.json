@@ -1,0 +1,66 @@
+{
+  "status": "ok",
+  "numeric_absolute_tolerance": "1e-12",
+  "comparisons": {
+    "SPORT": {
+      "csv": 25,
+      "view": 25,
+      "every_column_equal": true
+    },
+    "PLACE": {
+      "csv": 443,
+      "view": 443,
+      "every_column_equal": true
+    },
+    "PLACE_SPORT": {
+      "csv": 500,
+      "view": 500,
+      "every_column_equal": true
+    },
+    "PARKING": {
+      "csv": 739,
+      "view": 739,
+      "every_column_equal": true
+    },
+    "TOILET": {
+      "csv": 2686,
+      "view": 2686,
+      "every_column_equal": true
+    },
+    "BIKE_ROUTE": {
+      "csv": 9,
+      "view": 9,
+      "every_column_equal": true
+    },
+    "BIKE_ROUTE_POINT": {
+      "csv": 72,
+      "view": 72,
+      "every_column_equal": true
+    }
+  },
+  "normalized_counts": {
+    "N_SPORT": 25,
+    "N_PLACE": 443,
+    "N_PARK": 303,
+    "N_PLACE_SPORT": 500,
+    "N_PLACE_HOURS": 860,
+    "N_PLACE_CLOSED_RULE": 505,
+    "N_PLACE_APPLICATION": 91,
+    "N_PARK_FACILITY": 383,
+    "N_PARKING": 739,
+    "N_PARKING_HOURS": 2217,
+    "N_TOILET": 2686,
+    "N_BIKE_ROUTE": 9,
+    "N_WAYPOINT": 62,
+    "N_ROUTE_POINT": 72
+  },
+  "constraints": {
+    "ENABLED/VALIDATED": 95
+  },
+  "rejected_invalid_rows": [
+    "duplicate_primary_key",
+    "orphan_place",
+    "invalid_evidence",
+    "orphan_waypoint"
+  ]
+}

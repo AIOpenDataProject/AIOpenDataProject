@@ -79,15 +79,8 @@ def _fetch(nx, ny, base):
         }
     )
     url = f"{URL}?serviceKey={_service_key()}&{params}"
-    try:
-        with urllib.request.urlopen(url, timeout=10) as res:
-            raw = res.read()
-    except urllib.error.URLError as e:
-        # 일부 PC에서 https 인증서 검증이 실패하는 경우가 있어 http 로 한 번 더 시도
-        if "CERTIFICATE" not in str(e).upper() and "SSL" not in str(e).upper():
-            raise
-        with urllib.request.urlopen(url.replace("https://", "http://", 1), timeout=10) as res:
-            raw = res.read()
+    with urllib.request.urlopen(url, timeout=10) as res:
+        raw = res.read()
     try:
         body = json.loads(raw.decode("utf-8"))
     except ValueError:
@@ -121,6 +114,9 @@ def get_weather(lat, lng, at, now=None):
     if not config.KMA_SERVICE_KEY:
         result["reason"] = "NO_API_KEY"
         return result
+    if not config.EXTERNAL_APIS_ENABLED:
+        result["reason"] = "DISABLED"
+        return result
     slot = at.replace(minute=0, second=0, microsecond=0)
     base = latest_base(now)
     values = None
@@ -134,7 +130,7 @@ def get_weather(lat, lng, at, now=None):
                 base = b
                 break
     except Exception as e:  # 네트워크·키 오류 등. 날씨가 없어도 추천은 동작해야 함
-        result["reason"] = f"FETCH_FAILED: {e}"
+        result["reason"] = "FETCH_FAILED"
         return result
 
     if values is None:

@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "checks": [
+    "Oracle data source",
+    "V2 data API",
+    "Latest complete dataset",
+    "V2 covers all places",
+    "Anonymous session rejected",
+    "Signup persists",
+    "HttpOnly session cookie",
+    "Session profile and interests",
+    "Password hash only",
+    "Session token hash only",
+    "Duplicate login rejected",
+    "Duplicate nickname rejected",
+    "Failed signup rolled back",
+    "Invalid sport rejected",
+    "Invalid change preserves interests",
+    "Interests update in Oracle",
+    "Logout",
+    "Logged-out session denied",
+    "Wrong password rejected",
+    "Login from separate client",
+    "Remember cookie lifetime",
+    "Interests shared across clients",
+    "Cross-origin write denied",
+    "Revoked token cannot be reused",
+    "HTTPS Secure cookie and origin"
+  ],
+  "test_account_removed": true
+}

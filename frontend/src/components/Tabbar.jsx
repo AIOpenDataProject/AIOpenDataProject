@@ -1,28 +1,45 @@
-import Icon, { ICON } from './Icon.jsx';
+import BrandMark from './BrandMark.jsx';
 
 const TABS = [
-  ['map', '탐색', ICON.pin],
-  ['rec', '추천', ICON.chart],
-  ['saved', '저장', ICON.save],
+  ['home', '홈', 'home'],
+  ['places', '운동시설', 'grid'],
+  ['map', '지도', 'pin'],
+  ['groups', '모임', 'users'],
+  ['rec', '추천', 'star'],
+  ['saved', '저장', 'heart'],
 ];
 
-// 스마트폰: 아래 탭바 / 넓은 화면: 왼쪽 패널 위 메뉴 (로고는 넓은 화면에서만 보임)
-export default function Tabbar({ tab, savedCount, onTab }) {
+function NavIcon({ name, on }) {
+  const common = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: on ? 2.3 : 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true };
+  if (name === 'home') return <svg {...common}><path d="m3.5 10.5 8.5-7 8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z" /></svg>;
+  if (name === 'grid') return <svg {...common}><rect x="3.5" y="4" width="7" height="7" rx="2"/><rect x="13.5" y="4" width="7" height="7" rx="2"/><rect x="3.5" y="14" width="7" height="7" rx="2"/><rect x="13.5" y="14" width="7" height="7" rx="2"/></svg>;
+  if (name === 'pin') return <svg {...common}><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>;
+  if (name === 'users') return <svg {...common}><circle cx="9" cy="8" r="3.4"/><path d="M2.8 20a6.2 6.2 0 0112.4 0M15.5 4.9a3.4 3.4 0 010 6.2M17.6 14.4a6.2 6.2 0 013.6 5.6"/></svg>;
+  if (name === 'star') return <svg {...common}><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 16 .7 1.8L21.5 18l-1.8.7L19 20.5l-.7-1.8L16.5 18l1.8-.2z"/></svg>;
+  return <svg {...common} fill={on ? 'currentColor' : 'none'}><path d="M12 20s-7-4.4-9.2-8.6C1.3 8.3 3.1 5 6.4 5c2 0 3.6 1.2 4.6 2.6l1 1.3 1-1.3C14 6.2 15.6 5 17.6 5c3.3 0 5.1 3.3 3.6 6.4C19 15.6 12 20 12 20z"/></svg>;
+}
+
+// v2 시안처럼 PC에서는 상단 내비게이션, 모바일에서는 하단 내비게이션.
+// 탭 수는 CSS 변수로 전달해 모바일 열 수와 메뉴 개수가 일치하게 한다.
+export default function Tabbar({ tab, savedCount, onTab, wide }) {
+  const tabs = wide ? TABS : TABS.filter(([id]) => id !== 'rec');
+  const activeTab = !wide && tab === 'rec' ? 'home' : tab;
   return (
-    <nav className="tabbar">
-      <div className="tab-brand"><span><Icon path={ICON.logo} size={17} stroke="#fff" width={1.9} /></span>플레이리스트</div>
-      {TABS.map(([id, label, path]) => {
-        const on = tab === id;
-        return (
-          <button key={id} className={on ? 'on' : ''} onClick={() => onTab(id)}>
-            <span className="tab-icon">
-              <Icon path={path} size={24} stroke={on ? '#0f2a22' : '#9bb5aa'} width={on ? 2 : 1.6} />
-              {id === 'saved' && savedCount > 0 && <span className="tab-badge">{savedCount}</span>}
-            </span>
+    <>
+      <header className="v2-mobile-header">
+        <div className="v2-brand-mark"><BrandMark size={18} /></div>
+        <strong>오늘, 뭐 하고 운동하지?</strong>
+      </header>
+      <nav className="tabbar" aria-label="주요 메뉴" style={{ '--tab-count': tabs.length }}>
+        <div className="tab-brand"><span><BrandMark size={18} /></span>오늘, 뭐 하고 운동하지?</div>
+        {tabs.map(([id, label, glyph]) => {
+          const on = activeTab === id;
+          return <button type="button" key={id} className={on ? 'on' : ''} aria-current={on ? 'page' : undefined} onClick={() => onTab(id)}>
+            <span className="tab-icon"><NavIcon name={glyph} on={on} />{id === 'saved' && savedCount > 0 && <span className="tab-badge">{savedCount}</span>}</span>
             {label}
-          </button>
-        );
-      })}
-    </nav>
+          </button>;
+        })}
+      </nav>
+    </>
   );
 }
