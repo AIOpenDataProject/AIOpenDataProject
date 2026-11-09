@@ -9,7 +9,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 
+import oracledb
+
 from . import config, scoring
+from . import repository
+from .db import DatabaseUnavailable
 from .geo import distance_km, travel_min_est
 from .hours import hours_dict, open_status
 from .repository import get_dataset
@@ -37,6 +41,16 @@ class ApiError(HTTPException):
 async def http_error(request: Request, exc: HTTPException):
     detail = exc.detail if isinstance(exc.detail, dict) else {"code": "ERROR", "message": str(exc.detail)}
     return JSONResponse(status_code=exc.status_code, content={"error": detail})
+
+
+DB_UNAVAILABLE_MESSAGE = "데이터베이스에 연결되지 않아 로그인·모임 기능은 쓸 수 없어요. '로그인 없이 둘러보기'로 장소 정보를 볼 수 있어요."
+
+
+@app.exception_handler(DatabaseUnavailable)
+@app.exception_handler(oracledb.OperationalError)
+async def db_unavailable(request: Request, exc: Exception):
+    """Oracle 이 없을 때 로그인·모임 API 는 500 대신 503 + 알아보기 쉬운 안내로 답한다."""
+    return JSONResponse(status_code=503, content={"error": {"code": "DB_UNAVAILABLE", "message": DB_UNAVAILABLE_MESSAGE}})
 
 
 @app.exception_handler(RequestValidationError)
@@ -107,7 +121,16 @@ def place_summary(ds, p):
 @app.get("/api/health")
 def health():
     ds = get_dataset()
-    return {"status": "ok", "data_source": config.DATA_SOURCE, "schema_mode": config.ORACLE_SCHEMA_MODE, "place_count": len(ds.places), "app_variant": "junsang-v2"}
+    return {
+        "status": "ok",
+        "data_source": repository.status["source"],  # 실제로 읽은 곳: oracle | csv
+        "configured_source": config.DATA_SOURCE,  # .env 에 적은 값
+        "csv_fallback": repository.status["fallback"],  # Oracle 실패로 CSV 를 대신 쓰는 중이면 true
+        "fallback_reason": repository.status["reason"] if repository.status["fallback"] else None,
+        "schema_mode": config.ORACLE_SCHEMA_MODE,
+        "place_count": len(ds.places),
+        "app_variant": "junsang-v2",
+    }
 
 
 @app.get("/api/config")
