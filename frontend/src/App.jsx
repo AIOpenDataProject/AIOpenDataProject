@@ -66,6 +66,8 @@ export default function App() {
 
   /* ───── 로그인 · 기준 위치 ───── */
   const auth = useAuth();
+  // 로그인한 회원 또는 '로그인 없이 둘러보기' 손님. 저장 목록·기준 위치를 이 이름으로 나눠 저장한다.
+  const viewer = auth.user ? auth.user.id : auth.guest ? 'guest' : null;
   const [base, setBase] = useState(null);
   const here = base || DOCHEONG;
 
@@ -91,10 +93,9 @@ export default function App() {
   /* ───── 화면 ───── */
   const [saved, setSaved] = useState([]);
   useEffect(() => {
-    const uid = auth.user?.id;
-    setBase(uid ? readStorage(sessionStorage, 'playlist.base.' + uid, null) : null);
-    setSaved(uid ? readStorage(localStorage, SAVE_KEY + '.' + uid, []) : []);
-  }, [auth.user?.id]);
+    setBase(viewer ? readStorage(sessionStorage, 'playlist.base.' + viewer, null) : null);
+    setSaved(viewer ? readStorage(localStorage, SAVE_KEY + '.' + viewer, []) : []);
+  }, [viewer]);
   const [sheet, setSheet] = useState(1);
   const [dragPx, setDragPx] = useState(null);
   const [detailKey, detailOut, openDetail, closeDetail] = useClosable();
@@ -113,10 +114,12 @@ export default function App() {
   }, []);
 
   const groupsState = useGroupManager({ items: data.items, toast, currentUser: auth.user, logout: auth.logout, updateInterests: auth.updateInterests });
+  const needLogin = () => toast('모임 기능은 로그인 후 이용할 수 있어요');
   const groupModel = {
     ...groupsState,
-    openGroup: (id) => { setGroupPlaceView(false); groupsState.openGroup(id); },
-    createGroup: (...args) => { setGroupPlaceView(false); groupsState.createGroup(...args); },
+    openGroup: (id) => { if (!auth.user) return needLogin(); setGroupPlaceView(false); groupsState.openGroup(id); },
+    createGroup: (...args) => { if (!auth.user) return needLogin(); setGroupPlaceView(false); groupsState.createGroup(...args); },
+    openCode: () => { if (!auth.user) return needLogin(); groupsState.openCode(); },
   };
   useEffect(() => { if (!detailKey) setGroupPlaceView(false); }, [detailKey]);
 
@@ -191,7 +194,7 @@ export default function App() {
     const next = saved.includes(key) ? saved.filter((k) => k !== key) : [...saved, key];
     toast(saved.includes(key) ? '저장을 해제했습니다' : '저장했습니다');
     setSaved(next);
-    if (auth.user) writeStorage(localStorage, SAVE_KEY + '.' + auth.user.id, next);
+    if (viewer) writeStorage(localStorage, SAVE_KEY + '.' + viewer, next);
   };
 
   const changeSlot = (id) => {
@@ -215,7 +218,7 @@ export default function App() {
 
   const applyBase = (b, msg) => {
     setBase(b);
-    if (auth.user) writeStorage(sessionStorage, 'playlist.base.' + auth.user.id, b);
+    if (viewer) writeStorage(sessionStorage, 'playlist.base.' + viewer, b);
     setBounds(null);
     setShowResearch(false);
     setSelected(null);
@@ -361,7 +364,17 @@ export default function App() {
         <SavedTab saved={saved} byKey={byKey} ctx={ctx} onOpen={openDetail} onToggle={toggleSave} onGoMap={() => setTab('map')} />
       )}
 
-      {tab === 'groups' && <GroupsTab model={groupModel} wide={wide} />}
+      {tab === 'groups' && (auth.user ? <GroupsTab model={groupModel} wide={wide} /> : (
+        <section className="tab-screen gm">
+          <div className="tab-head gm-head"><h1>운동 모임</h1></div>
+          <div className="guest-gate">
+            <h2>로그인하면 모임을 볼 수 있어요</h2>
+            <p>지금은 로그인 없이 둘러보는 중이에요.<br />모임 만들기·참여는 회원 계정이 필요해요.</p>
+            {auth.dbDown && <p className="member-hint">현재 서버가 데이터베이스 없이 실행 중이라 로그인할 수 없어요.</p>}
+            <button type="button" className="btn-primary" onClick={auth.leaveGuest}>로그인 · 회원가입 하러 가기</button>
+          </div>
+        </section>
+      ))}
 
       <Tabbar wide={wide} tab={tab} savedCount={saved.length} onTab={(next) => { groupModel.close(); setTab(next); }} />
 
@@ -407,8 +420,8 @@ export default function App() {
 
       {toastMsg && <div className="toast" key={toastMsg.id}>{toastMsg.msg}</div>}
 
-      {!auth.user && <Login onLogin={auth.login} onSignup={auth.signup} loading={auth.loading} error={auth.error} onRetry={auth.refresh} />}
-      {auth.user && !base && (
+      {!viewer && <Login onLogin={auth.login} onSignup={auth.signup} onGuest={auth.enterGuest} dbDown={auth.dbDown} loading={auth.loading} error={auth.error} onRetry={auth.refresh} />}
+      {viewer && !base && (
         <PermDialog onAllow={askLocation} onDeny={() => applyBase({ ...DOCHEONG }, '전북특별자치도청 기준으로 조회했습니다')} />
       )}
     </div>

@@ -5,7 +5,8 @@ cd /d "%~dp0"
 
 where python >nul 2>nul || (echo [ERROR] Python not found. Install Python 3.10+ and check "Add to PATH". & pause & exit /b 1)
 where npm >nul 2>nul || (echo [ERROR] Node.js not found. Install the LTS version from https://nodejs.org and run this file again. & pause & exit /b 1)
-if not exist ".env" (echo [ERROR] .env file is missing. Copy .env.example to .env and fill it in. & pause & exit /b 1)
+rem No .env yet: copy the example. Without Oracle settings the server uses data\clean CSV (browse mode).
+if not exist ".env" (copy ".env.example" ".env" >nul & echo [INFO] .env was created from .env.example. Without Oracle the app runs on CSV data - use "browse without login".)
 
 if not exist ".venv\Scripts\python.exe" (
   echo [1/3] Creating Python virtual environment...

@@ -4,10 +4,10 @@
 
 ## 이 PC에서 실행
 
-- `run_app.bat`: 빌드된 React 화면과 API를 함께 실행 → http://localhost:8001
+- `run_app.bat`: **이것 하나만 실행하면 됨.** 화면 소스가 바뀌었으면 자동으로 다시 빌드하고 API와 함께 실행 → http://localhost:8001
 - `외부접속.bat`: 같은 앱을 외부 HTTPS 주소로 공유. 현재 주소는 `.runtime/public-url.txt` 참고
 - `외부접속_중지.bat`: 외부 터널만 중지. 로컬 서버와 Oracle은 유지
-- `build_frontend.bat`: React 소스 변경 후 다시 빌드
+- `build_frontend.bat`: 화면만 강제로 다시 빌드 (`run_app.bat`이 필요할 때 자동으로 부름)
 - `run_dev.bat`: 개발 화면 5174 + API 8001. 개발 화면은 API 요청을 같은 사이트의 프록시로 전달
 
 이 PC에는 Python 가상환경·Node 의존성·React 빌드와 개인 `.env`를 준비했다. Oracle DB와 PC·앱·터널이 켜져 있어야 외부에서 접속할 수 있다. 기존 jimin HTML 프로젝트를 같은 8001 포트에서 동시에 실행하지 않는다. 현재 서버의 `/api/health`에는 `app_variant: junsang-v2`가 표시된다.
@@ -41,7 +41,17 @@ npm.cmd run build
 cd ..
 ```
 
-자신의 `.env`에 접속 가능한 **정규화 Oracle DB** 계정과 키를 설정한 뒤 `run_app.bat`를 실행한다. 다운로드만으로 기존 PC의 회원 데이터가 복제되지는 않는다. 같은 서버의 공유 주소로 접속하는 기기는 그 서버의 같은 DB를 사용한다. `DATA_SOURCE=csv`는 조회/API 단위 검증용이며 실제 회원·모임 기능에는 Oracle이 필요하다.
+자신의 `.env`에 접속 가능한 **정규화 Oracle DB** 계정과 키를 설정한 뒤 `run_app.bat`를 실행한다. 다운로드만으로 기존 PC의 회원 데이터가 복제되지는 않는다. 같은 서버의 공유 주소로 접속하는 기기는 그 서버의 같은 DB를 사용한다.
+
+### DB 없이 둘러보기
+
+Oracle이 없어도 실행할 수 있다. `.env`가 없으면 `run_app.bat`·`run_dev.bat`가 `.env.example`을 복사해 만든다.
+
+- `DATA_SOURCE=oracle`인데 비밀번호가 비었거나 DB가 꺼져 있으면 서버가 `data/clean/db_*.csv`로 **자동 전환**한다. 장소·종목·추천·자전거 코스 API 응답 모양은 Oracle일 때와 같다. Oracle 접속 실패 후 5분 동안은 다시 시도하지 않고 CSV를 쓴다.
+- 처음부터 CSV만 쓰려면 `DATA_SOURCE=csv`로 둔다.
+- 로그인 화면의 **로그인 없이 둘러보기** 버튼으로 들어가면 홈·운동시설·지도·추천·저장 탭을 쓸 수 있다. 모임 탭과 모임 만들기는 로그인이 필요하다.
+- DB가 없을 때 로그인·회원가입·모임 API는 `503 DB_UNAVAILABLE`로 답하고, 로그인 화면에 안내가 표시된다.
+- 지금 어디서 읽는지는 `/api/health`의 `data_source`(oracle/csv)와 `csv_fallback`으로 확인한다.
 
 현재 운영 DB의 연결 설정은 `DATA_SOURCE=oracle`, `ORACLE_SCHEMA_MODE=normalized`다. 기존 7개 레거시 테이블을 직접 읽는 대신 `V_N_*` 호환 뷰를 사용한다. DB를 지우거나 `load_data --reset`으로 재구축하지 않는다. 세부 사항은 [DB 연결 가이드](docs/DB_연결_가이드.md)를 참고한다.
 
@@ -58,7 +68,7 @@ cd ..
 - `frontend/src/components/Login.jsx`, `AccountDialog.jsx`: 실제 가입·로그인·관심 운동·로그아웃
 - `frontend/src/features/groups/useGroups.js`, `useGroupManager.js`: Oracle 모임 상태·변경·초대 코드와 화면 연결
 - `server/auth.py`, `server/activity.py`: 회원·모임·참여·개인 일정 API
-- `server/app/repository.py`: 정규화 뷰 기반 데이터 조회
+- `server/app/repository.py`: 정규화 뷰 기반 데이터 조회, Oracle 실패 시 CSV 자동 전환
 - `server/v2_data.py`: 기존 클라이언트를 위한 데이터 형식 호환 API. React 화면을 HTML 번들로 되돌리는 코드가 아님
 - `data/sql/03_normalized_schema.sql`, `04_members.sql`, `05_activity.sql`: 현재 DB 구조 참고용 SQL
 - `server/normalize_data.py`: CSV 무손실 복원 검증. 현재 DB에서는 `--validate`만 사용

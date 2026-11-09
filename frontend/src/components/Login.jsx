@@ -3,7 +3,7 @@ import Icon, { ICON } from './Icon.jsx';
 import BrandMark from './BrandMark.jsx';
 import { api } from '../lib/api.js';
 
-export default function Login({ onLogin, onSignup, loading, error, onRetry }) {
+export default function Login({ onLogin, onSignup, onGuest, dbDown, loading, error, onRetry }) {
   const [signup, setSignup] = useState(false);
   const [login, setLogin] = useState('');
   const [pw, setPw] = useState('');
@@ -40,6 +40,10 @@ export default function Login({ onLogin, onSignup, loading, error, onRetry }) {
     </div>
     <form className="login-form member-form" onSubmit={submit}>
       <h2>{signup ? '회원가입' : '로그인'}</h2>
+      {dbDown && <div className="auth-notice" role="status">
+        지금은 데이터베이스에 연결되지 않아 로그인·회원가입·모임 기능을 쓸 수 없어요.
+        아래 <b>로그인 없이 둘러보기</b>로 장소 검색·추천은 그대로 볼 수 있어요.
+      </div>}
       <div className={field(login)}>
         <Icon path={ICON.mail} stroke="#8aa89c" />
         <input type="text" aria-label="아이디" placeholder="아이디 또는 이메일" autoComplete="username" maxLength={254} value={login} disabled={busy || loading} onChange={(e) => { setLogin(e.target.value); setErr(''); }} />
@@ -68,7 +72,8 @@ export default function Login({ onLogin, onSignup, loading, error, onRetry }) {
         <button type="button" className="link-strong" disabled={busy} onClick={() => { setSignup(!signup); setErr(''); setPw(''); setRepeat(''); }}>{signup ? '로그인으로 돌아가기' : '회원가입'}</button>
         {error && <button type="button" disabled={busy || loading} onClick={onRetry}>다시 연결</button>}
       </div>
-      <p className="member-hint">가입한 계정으로 다른 기기에서도 로그인하고 모임에 참여할 수 있어요.</p>
+      <button type="button" className="btn-ghost btn-guest" disabled={busy} onClick={onGuest}>로그인 없이 둘러보기</button>
+      <p className="member-hint">둘러보기에서는 장소 검색·추천·저장을 쓸 수 있고, 모임 참여는 로그인 후 이용할 수 있어요.</p>
     </form>
   </section>;
 }

@@ -4,6 +4,7 @@
 필터·점수 계산은 Python에서 한다. 데이터가 많아지면 WHERE 조건을 SQL로 옮기면 된다.
 """
 import csv
+import logging
 import time
 from collections import defaultdict
 
@@ -56,11 +57,50 @@ def _read_oracle(table):
     return fetch_all(f"SELECT * FROM {name}")
 
 
-def read_table(table):
-    rows = _read_csv(table) if config.DATA_SOURCE == "csv" else _read_oracle(table)
+def _sorted(table, rows):
     # Oracle tables/views have no implicit row order. Keep API list order and
     # recommendation tie-breaking stable across both storage models and CSV.
     return sorted(rows, key=lambda row: tuple(row[key] for key in TABLE_KEYS[table]))
+
+
+def read_table(table):
+    rows = _read_csv(table) if config.DATA_SOURCE == "csv" else _read_oracle(table)
+    return _sorted(table, rows)
+
+
+log = logging.getLogger("playlist.data")
+
+# 지금 실제로 어디서 읽었는지. /api/health 에서 보여 준다.
+#   source: "oracle" | "csv",  fallback: Oracle 을 원했지만 실패해서 CSV 를 쓰는 중인지
+status = {"source": None, "fallback": False, "reason": None}
+
+# Oracle 이 실패하면 이 시간(초) 동안은 다시 시도하지 않고 CSV 를 쓴다
+ORACLE_RETRY_SECONDS = 300
+_oracle_failed_at = None
+
+
+def read_all_tables():
+    """모든 테이블을 한 곳에서 읽는다.
+    DATA_SOURCE=oracle 인데 Oracle 에 접속할 수 없으면 data/clean CSV 로 대신 읽는다 (같은 모양의 응답)."""
+    global _oracle_failed_at
+    if config.DATA_SOURCE == "csv":
+        status.update(source="csv", fallback=False, reason=None)
+        return {t: _sorted(t, _read_csv(t)) for t in TABLES}
+
+    recently_failed = _oracle_failed_at is not None and time.time() - _oracle_failed_at < ORACLE_RETRY_SECONDS
+    if not recently_failed:
+        try:
+            # 한 테이블이라도 실패하면 섞이지 않도록 전부 CSV 로 바꾼다
+            tables = {t: _sorted(t, _read_oracle(t)) for t in TABLES}
+            _oracle_failed_at = None
+            status.update(source="oracle", fallback=False, reason=None)
+            return tables
+        except Exception as exc:  # 접속 정보 없음, DB 꺼짐, 테이블 없음 등
+            _oracle_failed_at = time.time()
+            status["reason"] = f"{type(exc).__name__}: {exc}".splitlines()[0][:200]
+            log.warning("Oracle 에서 읽지 못해 CSV 로 대신 읽어요: %s", status["reason"])
+    status.update(source="csv", fallback=True)
+    return {t: _sorted(t, _read_csv(t)) for t in TABLES}
 
 
 class Dataset:
@@ -142,6 +182,6 @@ _cache = {"dataset": None, "loaded_at": 0.0}
 def get_dataset():
     now = time.time()
     if _cache["dataset"] is None or now - _cache["loaded_at"] > config.CACHE_SECONDS:
-        _cache["dataset"] = Dataset({t: read_table(t) for t in TABLES})
+        _cache["dataset"] = Dataset(read_all_tables())
         _cache["loaded_at"] = now
     return _cache["dataset"]
