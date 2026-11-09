@@ -1,0 +1,573 @@
+{
+  "completed_at": "2026-11-04T12:13:05+09:00",
+  "source": "C:\\Users\\say11\\OneDrive\\Desktop\\app data main\\AIOpenDataProject-junsang-v2\\AIOpenDataProject-junsang-v2",
+  "app_variant": "junsang-v2",
+  "public_url": "https://litigation-burlington-view-limit.trycloudflare.com",
+  "python_tests_passed": 58,
+  "node_group_rule_tests_passed": 21,
+  "production_build": "passed",
+  "csv_round_trip": {
+    "status": "ok",
+    "numeric_absolute_tolerance": "1e-12",
+    "comparisons": {
+      "SPORT": {
+        "csv": 25,
+        "view": 25,
+        "every_column_equal": true
+      },
+      "PLACE": {
+        "csv": 443,
+        "view": 443,
+        "every_column_equal": true
+      },
+      "PLACE_SPORT": {
+        "csv": 500,
+        "view": 500,
+        "every_column_equal": true
+      },
+      "PARKING": {
+        "csv": 739,
+        "view": 739,
+        "every_column_equal": true
+      },
+      "TOILET": {
+        "csv": 2686,
+        "view": 2686,
+        "every_column_equal": true
+      },
+      "BIKE_ROUTE": {
+        "csv": 9,
+        "view": 9,
+        "every_column_equal": true
+      },
+      "BIKE_ROUTE_POINT": {
+        "csv": 72,
+        "view": 72,
+        "every_column_equal": true
+      }
+    },
+    "normalized_counts": {
+      "N_SPORT": 25,
+      "N_PLACE": 443,
+      "N_PARK": 303,
+      "N_PLACE_SPORT": 500,
+      "N_PLACE_HOURS": 860,
+      "N_PLACE_CLOSED_RULE": 505,
+      "N_PLACE_APPLICATION": 91,
+      "N_PARK_FACILITY": 383,
+      "N_PARKING": 739,
+      "N_PARKING_HOURS": 2217,
+      "N_TOILET": 2686,
+      "N_BIKE_ROUTE": 9,
+      "N_WAYPOINT": 62,
+      "N_ROUTE_POINT": 72
+    },
+    "constraints": {
+      "ENABLED/VALIDATED": 95
+    },
+    "rejected_invalid_rows": [
+      "duplicate_primary_key",
+      "orphan_place",
+      "invalid_evidence",
+      "orphan_waypoint"
+    ]
+  },
+  "api_parity": {
+    "status": "ok",
+    "oracle_api_cases_equal": 9,
+    "cases": [
+      {
+        "path": "/api/health",
+        "params": {}
+      },
+      {
+        "path": "/api/sports",
+        "params": {}
+      },
+      {
+        "path": "/api/places",
+        "params": {}
+      },
+      {
+        "path": "/api/places",
+        "params": {
+          "sports": "SWIMMING",
+          "fee": "PAID"
+        }
+      },
+      {
+        "path": "/api/places/SPORT_00001",
+        "params": {
+          "lat": 35.9676,
+          "lng": 126.7369
+        }
+      },
+      {
+        "path": "/api/bike-routes",
+        "params": {}
+      },
+      {
+        "path": "/api/bike-routes/1",
+        "params": {
+          "lat": 35.9676,
+          "lng": 126.7369
+        }
+      },
+      {
+        "path": "/api/recommendations",
+        "params": {
+          "lat": 35.9676,
+          "lng": 126.7369,
+          "at": "2026-11-02T18:00:00+09:00",
+          "limit": 5000
+        }
+      },
+      {
+        "path": "/api/recommendations",
+        "params": {
+          "lat": 35.8194,
+          "lng": 127.1064,
+          "sports": "RUNNING,TENNIS",
+          "mode": "BIKE",
+          "at": "2026-11-01T12:00:00+09:00",
+          "limit": 5000
+        }
+      }
+    ]
+  },
+  "member_integration": {
+    "status": "ok",
+    "checks": [
+      "Oracle data source",
+      "V2 data API",
+      "Latest complete dataset",
+      "V2 covers all places",
+      "Anonymous session rejected",
+      "Signup persists",
+      "HttpOnly session cookie",
+      "Session profile and interests",
+      "Password hash only",
+      "Session token hash only",
+      "Duplicate login rejected",
+      "Duplicate nickname rejected",
+      "Failed signup rolled back",
+      "Invalid sport rejected",
+      "Invalid change preserves interests",
+      "Interests update in Oracle",
+      "Logout",
+      "Logged-out session denied",
+      "Wrong password rejected",
+      "Login from separate client",
+      "Remember cookie lifetime",
+      "Interests shared across clients",
+      "Cross-origin write denied",
+      "Revoked token cannot be reused",
+      "HTTPS Secure cookie and origin"
+    ],
+    "test_account_removed": true
+  },
+  "activity_integration": {
+    "status": "ok",
+    "checks": [
+      "Oracle integration mode",
+      "Anonymous activity read rejected",
+      "Anonymous activity write rejected",
+      "Unsupported place/sport rejected",
+      "Past group start rejected",
+      "Reversed group time rejected",
+      "KST group date/time round trip",
+      "Host joins atomically; role derived",
+      "Public group shared across accounts",
+      "Participant display names available",
+      "Other account login identifiers not disclosed",
+      "Only host may edit",
+      "Only host may cancel",
+      "Host cannot leave its own group",
+      "Concurrent last-seat joins serialize without overbooking",
+      "Participant count and FULL state derived",
+      "Duplicate participation rejected",
+      "Leaving reopens capacity",
+      "Rejoin updates existing membership",
+      "Host edits shared across clients",
+      "Capacity cannot shrink below joined count",
+      "Private invite code generated",
+      "Private group hidden from uninvited users",
+      "Private preview requires code",
+      "Private participation requires code",
+      "Code lookup grants preview without disclosing host code",
+      "Only host may rotate invite code",
+      "Code rotation cannot reuse previous code",
+      "Invite rotation changes code",
+      "Old invite code revoked",
+      "Old code cannot join",
+      "Joined member may see private group",
+      "Joined member cannot retrieve invite code",
+      "Changing visibility to PUBLIC shares group",
+      "Cancellation visible to participants",
+      "Cancellation retains participation records",
+      "Cancelled group rejects new join",
+      "Group participation does not duplicate personal schedule data",
+      "Site schedule round trip",
+      "Schedule place name resolved from normalized reference",
+      "Overlapping personal schedules are saved with a warning",
+      "Personal schedules hidden from other users",
+      "Other user cannot edit schedule",
+      "Other user cannot mark schedule done",
+      "Other user cannot delete schedule",
+      "Completion persists",
+      "Route subtype switch preserves completion",
+      "Old schedule subtype removed",
+      "Exactly one schedule target",
+      "Route requires cycling; sport not redundantly stored",
+      "Invalid edit rolls back schedule target",
+      "Schedule update persists with site target",
+      "Unsupported site/sport schedule rejected",
+      "Invalid duration rejected",
+      "Cross-origin activity write rejected",
+      "Schedule available in a separate authenticated client",
+      "Schedule deletion persists",
+      "Schedule subtype cascades on delete",
+      "Session duration based on Oracle clock, independent of client timezone",
+      "Composite place/sport FK enforced",
+      "Group capacity CHECK enforced"
+    ],
+    "temporary_records_removed": true,
+    "existing_members_retained": true
+  },
+  "react_browser_integration": {
+    "status": "ok",
+    "base": "http://localhost:8001",
+    "checks": [
+      "Signup uses the real API despite old prototype auth flags; interests saved",
+      "Demo groups and demo account switching are not used",
+      "Create public group through React and resolve real profile names",
+      "Another real account sees and joins the shared Oracle group",
+      "Host refresh reflects shared participation without browser localStorage",
+      "Server edits are shared between independent browsers",
+      "Leave action updates server membership",
+      "Private lookup, preview and join use the server; host code is hidden from members",
+      "Old invite code is rejected after host rotation; new code opens preview",
+      "Login session and DB membership survive browser reload",
+      "Existing account logs in independently and reads the same DB interests",
+      "Cancellation is shared with participants and blocks further joins",
+      "Logout removes access and an incorrect password is rejected",
+      "Switching accounts in one browser clears private groups and the previous profile",
+      "Real Kakao map loads in the React screen on the registered localhost origin",
+      "Connected account and group screens fit the original mobile and desktop layouts",
+      "No JavaScript page errors during the real API scenarios"
+    ],
+    "page_errors": []
+  },
+  "public_https_authentication": {
+    "status": "ok",
+    "public_url": "https://litigation-burlington-view-limit.trycloudflare.com",
+    "oracle_member_tables": [
+      "APP_USER",
+      "AUTH_SESSION",
+      "USER_PROFILE",
+      "USER_SPORT_PREF"
+    ],
+    "existing_user_count_before": 5,
+    "existing_user_count_after": 5,
+    "checks": [
+      "All four member storage tables exist in Oracle",
+      "Local backend uses Oracle",
+      "External HTTPS address reaches Oracle backend",
+      "Separate client starts unauthenticated",
+      "Local signup succeeds",
+      "Signup persists a password hash in Oracle",
+      "Profile persists in Oracle",
+      "Sports preferences persist in Oracle",
+      "Account created locally logs in through external HTTPS from a separate client",
+      "External login issues a Secure HttpOnly session cookie",
+      "External session returns the same Oracle member",
+      "External profile preference update succeeds",
+      "Separate local client reads the same updated DB preferences",
+      "External logout succeeds",
+      "Logged-out external session is rejected",
+      "Only the disposable verification account was removed"
+    ],
+    "test_account_removed": true,
+    "verification_scope": "Two independent HTTP clients on this PC, via local API and public HTTPS URL; no claim of a physical off-site device test."
+  },
+  "public_map_browser": {
+    "status": "ok",
+    "origin": "https://litigation-burlington-view-limit.trycloudflare.com",
+    "sdk_statuses": [
+      200
+    ],
+    "actual_map_images_loaded": true,
+    "recommendation_items": 509,
+    "page_errors": [],
+    "temporary_account_removed": true
+  },
+  "public_api_smoke": {
+    "url": "https://litigation-burlington-view-limit.trycloudflare.com",
+    "checks": [
+      {
+        "path": "/api/health",
+        "params": {},
+        "status": 200,
+        "app_variant": "junsang-v2"
+      },
+      {
+        "path": "/api/weather",
+        "params": {
+          "lat": 35.8203,
+          "lng": 127.1088
+        },
+        "status": 200,
+        "available": true,
+        "issued_at": "2026-11-04T11:00:00+09:00",
+        "forecast_at": "2026-11-04T12:00:00+09:00"
+      },
+      {
+        "path": "/api/recommendations",
+        "params": {
+          "lat": 35.8203,
+          "lng": 127.1088,
+          "sports": "RUNNING",
+          "mode": "CAR",
+          "limit": 3
+        },
+        "status": 200,
+        "items": 3,
+        "weather_used": true
+      },
+      {
+        "path": "/api/recommendations",
+        "params": {
+          "lat": "nan",
+          "lng": 127.1
+        },
+        "status": 400,
+        "error_code": "BAD_REQUEST"
+      },
+      {
+        "path": "/api/weather",
+        "params": {
+          "lat": 91,
+          "lng": 127.1
+        },
+        "status": 400,
+        "error_code": "BAD_REQUEST"
+      }
+    ]
+  },
+  "database_integrity": {
+    "status": "ok",
+    "table_count": 26,
+    "view_count": 7,
+    "constraints": [
+      {
+        "type": "C",
+        "status": "ENABLED",
+        "validated": "VALIDATED",
+        "count": 95
+      },
+      {
+        "type": "P",
+        "status": "ENABLED",
+        "validated": "VALIDATED",
+        "count": 26
+      },
+      {
+        "type": "R",
+        "status": "ENABLED",
+        "validated": "VALIDATED",
+        "count": 27
+      },
+      {
+        "type": "U",
+        "status": "ENABLED",
+        "validated": "VALIDATED",
+        "count": 8
+      }
+    ],
+    "invalid_objects": {},
+    "tables_without_pk": 0,
+    "foreign_keys": {
+      "FK_GROUP_PLACE_SPORT": {
+        "child": "EXERCISE_GROUP",
+        "parent": "N_PLACE_SPORT",
+        "orphan_rows": 0
+      },
+      "SYS_C008378": {
+        "child": "N_PARK",
+        "parent": "N_PLACE",
+        "orphan_rows": 0
+      },
+      "SYS_C008382": {
+        "child": "N_PLACE_SPORT",
+        "parent": "N_PLACE",
+        "orphan_rows": 0
+      },
+      "SYS_C008383": {
+        "child": "N_PLACE_SPORT",
+        "parent": "N_SPORT",
+        "orphan_rows": 0
+      },
+      "SYS_C008389": {
+        "child": "N_PLACE_HOURS",
+        "parent": "N_PLACE",
+        "orphan_rows": 0
+      },
+      "SYS_C008394": {
+        "child": "N_PLACE_CLOSED_RULE",
+        "parent": "N_PLACE",
+        "orphan_rows": 0
+      },
+      "SYS_C008399": {
+        "child": "N_PLACE_APPLICATION",
+        "parent": "N_PLACE",
+        "orphan_rows": 0
+      },
+      "SYS_C008404": {
+        "child": "N_PARK_FACILITY",
+        "parent": "N_PARK",
+        "orphan_rows": 0
+      },
+      "SYS_C008421": {
+        "child": "N_PARKING_HOURS",
+        "parent": "N_PARKING",
+        "orphan_rows": 0
+      },
+      "SYS_C008444": {
+        "child": "N_ROUTE_POINT",
+        "parent": "N_BIKE_ROUTE",
+        "orphan_rows": 0
+      },
+      "SYS_C008445": {
+        "child": "N_ROUTE_POINT",
+        "parent": "N_WAYPOINT",
+        "orphan_rows": 0
+      },
+      "SYS_C008454": {
+        "child": "USER_PROFILE",
+        "parent": "APP_USER",
+        "orphan_rows": 0
+      },
+      "SYS_C008456": {
+        "child": "USER_SPORT_PREF",
+        "parent": "APP_USER",
+        "orphan_rows": 0
+      },
+      "SYS_C008457": {
+        "child": "USER_SPORT_PREF",
+        "parent": "N_SPORT",
+        "orphan_rows": 0
+      },
+      "SYS_C008462": {
+        "child": "AUTH_SESSION",
+        "parent": "APP_USER",
+        "orphan_rows": 0
+      },
+      "SYS_C008467": {
+        "child": "N_SITE_PLACE",
+        "parent": "N_PLACE",
+        "orphan_rows": 0
+      },
+      "SYS_C008468": {
+        "child": "N_SITE_PLACE",
+        "parent": "N_SITE",
+        "orphan_rows": 0
+      },
+      "SYS_C008481": {
+        "child": "EXERCISE_GROUP",
+        "parent": "APP_USER",
+        "orphan_rows": 0
+      },
+      "SYS_C008486": {
+        "child": "GROUP_MEMBER",
+        "parent": "EXERCISE_GROUP",
+        "orphan_rows": 0
+      },
+      "SYS_C008487": {
+        "child": "GROUP_MEMBER",
+        "parent": "APP_USER",
+        "orphan_rows": 0
+      },
+      "SYS_C008492": {
+        "child": "GROUP_INVITE",
+        "parent": "EXERCISE_GROUP",
+        "orphan_rows": 0
+      },
+      "SYS_C008502": {
+        "child": "PERSONAL_SCHEDULE",
+        "parent": "APP_USER",
+        "orphan_rows": 0
+      },
+      "SYS_C008506": {
+        "child": "SCHEDULE_SITE",
+        "parent": "PERSONAL_SCHEDULE",
+        "orphan_rows": 0
+      },
+      "SYS_C008507": {
+        "child": "SCHEDULE_SITE",
+        "parent": "N_SITE",
+        "orphan_rows": 0
+      },
+      "SYS_C008508": {
+        "child": "SCHEDULE_SITE",
+        "parent": "N_SPORT",
+        "orphan_rows": 0
+      },
+      "SYS_C008511": {
+        "child": "SCHEDULE_ROUTE",
+        "parent": "PERSONAL_SCHEDULE",
+        "orphan_rows": 0
+      },
+      "SYS_C008512": {
+        "child": "SCHEDULE_ROUTE",
+        "parent": "N_BIKE_ROUTE",
+        "orphan_rows": 0
+      }
+    },
+    "business_integrity_violations": {
+      "place_without_site_mapping": 0,
+      "empty_site_group": 0,
+      "park_subtype_mismatch": 0,
+      "member_without_profile": 0,
+      "member_without_sport_preference": 0,
+      "invalid_password_hash_format": 0,
+      "group_host_not_active_member": 0,
+      "group_over_capacity": 0,
+      "schedule_target_missing_or_multiple": 0,
+      "schedule_unsupported_site_sport": 0,
+      "route_without_points": 0,
+      "route_order_gap": 0,
+      "invalid_session_lifetime": 0
+    },
+    "existing_business_data_unchanged": true,
+    "changed_tables": []
+  },
+  "shared_design_styles_unchanged": true,
+  "temporary_test_records_removed": true,
+  "verification_code_changes": [
+    "start-public.ps1"
+  ],
+  "ui_or_database_schema_changes_during_verification": false,
+  "tunnel_repair": {
+    "previous_url": "https://finder-farms-sku-almost.trycloudflare.com",
+    "observed_failure": "HTTP 530 / Cloudflare 1033; QUIC UDP 7844 timeout in tunnel logs",
+    "resolution": "Restarted the app tunnel with --protocol http2; public health check, login, weather and browser map succeeded.",
+    "launcher_change": "Check saved public /api/health before reusing a live tunnel process; reconnect if unhealthy; use HTTP2.",
+    "new_sdk_origin_registered_by_user": true,
+    "healthy_tunnel_reuse_test": "passed"
+  },
+  "limitations": [
+    "Public HTTPS was verified with independent HTTP/browser clients on this PC; no physical off-site device test is claimed.",
+    "Favorites remain account-scoped browser storage and are not synchronized through Oracle.",
+    "Personal schedule APIs were verified; this React design has no dedicated personal schedule UI.",
+    "5NF depends on the documented functional, multivalued and join dependencies and business rules. Current data checks do not prove all future business rules.",
+    "Some business invariants are enforced in the API/migration and audited here, rather than by an Oracle constraint alone.",
+    "AUTH_SESSION is excluded from preservation fingerprints because normal login expires/revokes sessions.",
+    "One nonblocking Starlette/httpx deprecation warning remains; the tests and app run successfully.",
+    "This is functional and data-integrity verification, not a complete security audit."
+  ],
+  "secret_scan": {
+    "status": "passed",
+    "files_scanned": 112,
+    "hardcoded_local_credential_values": 0
+  }
+}

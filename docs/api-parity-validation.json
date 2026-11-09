@@ -1,0 +1,63 @@
+{
+  "status": "ok",
+  "oracle_api_cases_equal": 9,
+  "cases": [
+    {
+      "path": "/api/health",
+      "params": {}
+    },
+    {
+      "path": "/api/sports",
+      "params": {}
+    },
+    {
+      "path": "/api/places",
+      "params": {}
+    },
+    {
+      "path": "/api/places",
+      "params": {
+        "sports": "SWIMMING",
+        "fee": "PAID"
+      }
+    },
+    {
+      "path": "/api/places/SPORT_00001",
+      "params": {
+        "lat": 35.9676,
+        "lng": 126.7369
+      }
+    },
+    {
+      "path": "/api/bike-routes",
+      "params": {}
+    },
+    {
+      "path": "/api/bike-routes/1",
+      "params": {
+        "lat": 35.9676,
+        "lng": 126.7369
+      }
+    },
+    {
+      "path": "/api/recommendations",
+      "params": {
+        "lat": 35.9676,
+        "lng": 126.7369,
+        "at": "2026-11-02T18:00:00+09:00",
+        "limit": 5000
+      }
+    },
+    {
+      "path": "/api/recommendations",
+      "params": {
+        "lat": 35.8194,
+        "lng": 127.1064,
+        "sports": "RUNNING,TENNIS",
+        "mode": "BIKE",
+        "at": "2026-11-01T12:00:00+09:00",
+        "limit": 5000
+      }
+    }
+  ]
+}

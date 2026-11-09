@@ -1,0 +1,56 @@
+/* 모바일 레이아웃: 899px 이하에 적용하며 PC 기본 배치를 유지한다. */
+.gm-filter-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.gm-filter-caption { font-size: 13px; font-weight: 600; }
+.gm-filters .gm-filter-caption { display: none; }
+.gm-filter-fields { display: flex; flex-direction: column; gap: 18px; padding: 6px 0 22px; }
+.gm-filter-fields select { width: 100%; height: 48px; border: 1px solid var(--line-2); border-radius: 12px; background: #fff; padding: 0 12px; font: inherit; font-size: 16px; }
+.gm-filter-fields .chip { align-self: flex-start; }
+
+@media (max-width: 899px) {
+  .v2-container, .tab-head, .tab-body, .tab-seg { width: 100%; max-width: 480px; margin-left: auto; margin-right: auto; }
+  .v2-container { padding: 20px 16px 40px; }
+  .tab-head { padding: 20px 16px 8px; }
+  .tab-body { padding: 12px 16px 32px; }
+  .tab-seg { padding-left: 16px; padding-right: 16px; }
+  .v2-mobile-header { padding-left: max(16px, calc((100vw - 480px) / 2 + 16px)); padding-right: 16px; }
+  .tabbar { width: 100%; max-width: 480px; margin-left: auto; margin-right: auto; }
+  .tabbar button { font-size: 11.5px; }
+  .v2-home .v2-container { gap: 26px; }
+  .v2-section-title h2 { font-size: 18px; }
+  .v2-sports-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .v2-sport-tile > span { height: 60px; aspect-ratio: auto; border-radius: 14px; }
+  .v2-sport-tile strong { font-size: 12px; }
+  .v2-featured-grid, .v2-places-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .v2-place-card { border-radius: 16px; }
+  .v2-place-open { display: flex; align-items: center; gap: 12px; min-height: 110px; padding: 12px; }
+  .v2-place-visual { flex: 0 0 76px; width: 76px; height: 76px; border-radius: 13px; }
+  .v2-sport-icon { width: 48px; height: 48px; margin-bottom: 14px; border-radius: 12px; }
+  .v2-sport-icon svg { width: 32px; height: 32px; }
+  .v2-place-score { left: 4px; right: 4px; bottom: 3px; padding: 2px 0; font-size: 10px; text-align: center; white-space: nowrap; }
+  .v2-place-content { flex: 1; min-width: 0; padding: 0 38px 0 0; gap: 5px; }
+  .v2-place-content strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow: hidden; line-height: 1.45; font-size: 15px; }
+  .v2-place-content p, .v2-place-content > span { font-size: 12px; line-height: 1.5; }
+  .v2-place-content > span { overflow-wrap: anywhere; }
+  .v2-heart { top: 8px; right: 8px; width: 44px; height: 44px; box-shadow: none; }
+  .v2-searchbox input, .gm-input, .gm-search input, .gm select { font-size: 16px; }
+  .gm-thumb { flex: 0 0 56px; width: 56px; height: 56px; border-radius: 13px; }
+  .gm-card { gap: 10px; }
+  .gm-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; line-height: 1.45; }
+  .gm-demo { margin-bottom: 2px; }
+  .gm-demo-note { margin: 3px 0 10px; }
+  .gm-mobile-filterbar { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .gm-mobile-filterbar .btn-ghost, .gm-mobile-filterbar .chip { height: 44px; padding: 0 14px; font-size: 13px; }
+  .gm-filter-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 4px; border-radius: 10px; background: var(--green); color: #fff; font-size: 11px; }
+  .gm-filter-summary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gm-time-fields { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .modal { max-width: 480px; margin-left: auto; margin-right: auto; }
+  .modal-close { width: 44px; height: 44px; }
+  .gm-form-modal { top: 0; bottom: 0; height: 100%; max-height: none; max-width: none; border-radius: 0; }
+  .gm-form-modal .modal-head, .gm-form-modal .modal-body, .gm-form-modal .modal-foot { width: 100%; max-width: 480px; margin-left: auto; margin-right: auto; }
+  .gm-form-modal .modal-head { padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px; }
+  .gm-form-modal .modal-body { flex: 1; min-height: 0; padding-left: 16px; padding-right: 16px; }
+  .gm-form-modal .modal-foot { padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .sheet { width: 100%; max-width: 480px; margin-left: auto; margin-right: auto; }
+  .preview { left: 16px; right: 16px; max-width: 448px; margin-left: auto; margin-right: auto; }
+  .toast { max-width: calc(100% - 32px); white-space: normal; overflow-wrap: anywhere; text-align: center; }
+}

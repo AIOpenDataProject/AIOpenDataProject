@@ -1,127 +1,80 @@
-# 플레이리스트 (AIOpenDataProject)
+# 플레이리스트 · React 모바일 v2 / Oracle 연결본
 
-전북특별자치도 공공체육시설·공원·러닝·자전거 장소를 지도에서 찾고, 종목·날씨·거리·편의시설 점수로 추천하는 웹 서비스.
+실행 대상은 이 `AIOpenDataProject-junsang-v2` 프로젝트다. main 기반 React 화면과 모바일 v2·모임 컴포넌트에 기존 FastAPI·정규화 Oracle DB를 연결했다. 기존 화면의 탭·모바일/PC 배치·검색·추천·지도·모임 폼을 유지하면서 시연 인증을 실제 회원가입·로그인으로 교체했다.
 
-```
-화면(frontend/, React)  ──/api/...──▶  서버(server/, Python FastAPI)  ──▶  Oracle DB
-                                                     └──▶  기상청 단기예보 API
-```
+## 이 PC에서 실행
 
-브라우저는 Oracle에 직접 접속할 수 없어서, 가운데 Python 서버가 DB를 읽어 JSON으로 돌려준다.
+- `run_app.bat`: 빌드된 React 화면과 API를 함께 실행 → http://localhost:8001
+- `외부접속.bat`: 같은 앱을 외부 HTTPS 주소로 공유. 현재 주소는 `.runtime/public-url.txt` 참고
+- `외부접속_중지.bat`: 외부 터널만 중지. 로컬 서버와 Oracle은 유지
+- `build_frontend.bat`: React 소스 변경 후 다시 빌드
+- `run_dev.bat`: 개발 화면 5174 + API 8001. 개발 화면은 API 요청을 같은 사이트의 프록시로 전달
 
-## 폴더 구조
+이 PC에는 Python 가상환경·Node 의존성·React 빌드와 개인 `.env`를 준비했다. Oracle DB와 PC·앱·터널이 켜져 있어야 외부에서 접속할 수 있다. 기존 jimin HTML 프로젝트를 같은 8001 포트에서 동시에 실행하지 않는다. 현재 서버의 `/api/health`에는 `app_variant: junsang-v2`가 표시된다.
 
-```
-├─ README.md
-├─ run_dev.bat         Windows: 더블클릭하면 서버 두 개 실행 + 브라우저 열기
-├─ .env.example        접속 정보 양식 (복사해서 .env 로. .env 는 커밋 금지)
-├─ design/
-│  └─ prototype_v1.html  Claude 디자인으로 만든 시안 (참고용, 수정 안 함)
-├─ data/
-│  ├─ clean/           DB에 넣을 CSV 7개 (v1021_enriched + 군산 자전거 코스)
-│  └─ sql/             00 계정 만들기, 01 테이블 5개, 02 자전거 코스 2개, 99 전부 삭제
-├─ server/
-│  ├─ load_data.py     테이블 만들기 + CSV 적재를 한 번에
-│  ├─ requirements.txt
-│  └─ app/
-│     ├─ main.py       API 주소들 (/api/...)
-│     ├─ config.py     .env 읽기
-│     ├─ db.py         Oracle 연결
-│     ├─ repository.py 테이블 읽기 (Oracle 또는 CSV)
-│     ├─ scoring.py    적합도 점수 (배점은 임시값)
-│     ├─ hours.py      운영 중/종료 판단
-│     ├─ geo.py        거리·이동시간
-│     └─ weather.py    기상청 단기예보
-├─ frontend/           화면 (React + Vite)
-│  ├─ package.json     npm 명령과 사용하는 라이브러리
-│  ├─ vite.config.js   개발 서버(5173) 설정, /api 는 FastAPI(8000)로 넘김
-│  └─ src/
-│     ├─ App.jsx       앱 전체 상태와 화면 배치
-│     ├─ style.css     디자인 (폭 900px 기준으로 스마트폰/넓은 화면 배치가 바뀜)
-│     ├─ components/   화면 조각 (지도, 목록, 상세, 검색, 필터·날씨 창, 로그인 …)
-│     └─ lib/          api.js(서버 호출) · kakao.js(카카오맵) · logic.js(필터·문구) · sports.js(종목 색·아이콘)
-└─ tests/              pytest
-```
+외부 실행 스크립트는 저장된 공유 주소의 상태를 확인하고 끊긴 터널을 다시 연결하며 HTTP2를 사용한다. 재검증 결과는 [최종본 검증 보고서](docs/최종본_검증_20261104.md)를 참고한다.
 
-## 처음 실행하기
+## 실제 연결된 기능
 
-Python 3.10 이상, Node.js 20 이상(https://nodejs.org 의 LTS). 서버 명령은 레포 맨 위 폴더에서 실행한다.
+- 회원가입·로그인·로그아웃·로그인 유지·관심 운동 저장: Oracle과 HttpOnly 쿠키 세션 사용. 기존 계정도 그대로 로그인 가능
+- 모임 생성·수정·취소·참여·탈퇴·초대 코드 확인/교체: 서버에서 권한·정원·동시 참여·코드 유효성 검사
+- 홈·시설 상세·모임 탭: 같은 서버 모임 목록 사용. 다른 기기의 변경은 최대 15초 간격 또는 화면으로 돌아올 때 갱신
+- 참여자 닉네임: API가 제공하는 실제 회원 프로필 사용. 시연 사용자 선택 기능 제거
+- 장소·종목·코스·검색·추천·날씨: 기존 정규화 DB와 FastAPI 사용
+- 실제 카카오 지도: JavaScript 키·허용 도메인 설정이 맞는 주소에서 표시
 
-```bash
+CSV 7개 총 4,474행은 기존 적재본과 동일하다. 저장 테이블 26개·호환 뷰 7개를 그대로 사용하며 이 통합 과정에서는 테이블 생성·초기화·재적재를 하지 않았다. 회원·모임·일정 등 기존 업무 데이터를 유지했다.
+
+관심 운동은 모임 화면의 **내 계정**에서 수정하고 로그아웃할 수 있다. 즐겨찾기는 계정별 브라우저 저장 방식이며 기기 간 동기화는 하지 않는다. 기준 위치는 계정별 탭 세션에 저장한다. 예전 브라우저의 시연 모임은 실제 DB에 자동 등록하지 않는다. 기존 개인 일정 API도 유지하지만 이 React 시안에는 별도 개인 일정 화면이 없다.
+
+## 다른 PC에서 소스 실행
+
+Python 3.10 이상, Node.js 20 이상을 준비하고 프로젝트 루트에서 실행한다.
+
+```powershell
 python -m venv .venv
-# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
-pip install -r server/requirements.txt
-copy .env.example .env      # macOS/Linux: cp .env.example .env
+.\.venv\Scripts\python.exe -m pip install -r server/requirements.txt
+Copy-Item .env.example .env
 cd frontend
-npm install                 # 처음 한 번 (node_modules 폴더가 생김, 커밋 안 함)
+npm.cmd ci
+npm.cmd run build
 cd ..
 ```
 
-### A. Oracle 없이 바로 보기 (CSV 모드)
+자신의 `.env`에 접속 가능한 **정규화 Oracle DB** 계정과 키를 설정한 뒤 `run_app.bat`를 실행한다. 다운로드만으로 기존 PC의 회원 데이터가 복제되지는 않는다. 같은 서버의 공유 주소로 접속하는 기기는 그 서버의 같은 DB를 사용한다. `DATA_SOURCE=csv`는 조회/API 단위 검증용이며 실제 회원·모임 기능에는 Oracle이 필요하다.
 
-> Windows에서는 레포 맨 위의 `run_dev.bat` 를 더블클릭하면 아래 과정을 한 번에 한다. 막히면 [docs/실행_가이드.md](docs/실행_가이드.md).
+현재 운영 DB의 연결 설정은 `DATA_SOURCE=oracle`, `ORACLE_SCHEMA_MODE=normalized`다. 기존 7개 레거시 테이블을 직접 읽는 대신 `V_N_*` 호환 뷰를 사용한다. DB를 지우거나 `load_data --reset`으로 재구축하지 않는다. 세부 사항은 [DB 연결 가이드](docs/DB_연결_가이드.md)를 참고한다.
 
-`.env` 에서 `DATA_SOURCE=csv` 로 바꾸고, 터미널 두 개를 연다.
+## 지도·날씨 키
 
-```bash
-# 터미널 1: API 서버 (레포 맨 위 폴더)
-uvicorn server.app.main:app --reload
+개인 `.env`에 `KAKAO_JS_KEY`, `KMA_SERVICE_KEY`, `EXTERNAL_APIS_ENABLED=true`를 설정한다. 실제 값은 Git에 올리지 않는다. 카카오 지도에는 같은 앱의 JavaScript 키를 사용하며 **JavaScript SDK 도메인**에 접속 주소를 등록하고 카카오맵 사용 설정을 ON으로 한다.
 
-# 터미널 2: 화면 개발 서버
+현재 로컬 주소는 `http://localhost:8001`이며 개발 화면을 사용할 경우 `http://localhost:5174`도 등록해야 한다. 외부 공유 주소가 바뀌면 새 HTTPS 주소도 등록한다. 로그인 리다이렉트 URI 등록은 지도 도메인 등록을 대신하지 않는다. 키가 없거나 API를 끄면 안내를 표시하고 날씨 점수는 제외한다.
+
+## 코드 구조
+
+- `frontend/src/App.jsx`: 기존 React 화면 구성과 실제 회원 세션 연결
+- `frontend/src/lib/api.js`, `useAuth.js`: 같은 사이트 API와 쿠키 인증
+- `frontend/src/components/Login.jsx`, `AccountDialog.jsx`: 실제 가입·로그인·관심 운동·로그아웃
+- `frontend/src/features/groups/useGroups.js`, `useGroupManager.js`: Oracle 모임 상태·변경·초대 코드와 화면 연결
+- `server/auth.py`, `server/activity.py`: 회원·모임·참여·개인 일정 API
+- `server/app/repository.py`: 정규화 뷰 기반 데이터 조회
+- `server/v2_data.py`: 기존 클라이언트를 위한 데이터 형식 호환 API. React 화면을 HTML 번들로 되돌리는 코드가 아님
+- `data/sql/03_normalized_schema.sql`, `04_members.sql`, `05_activity.sql`: 현재 DB 구조 참고용 SQL
+- `server/normalize_data.py`: CSV 무손실 복원 검증. 현재 DB에서는 `--validate`만 사용
+- `.env`, `.runtime/`, `tools/cloudflared.exe`: 개인 설정·실행 정보·도구. Git 제외
+
+## 검증
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
 cd frontend
-npm run dev
+npm.cmd test
+npm.cmd run build
+cd ..
+.\.venv\Scripts\python.exe -m server.normalize_data --validate
+.\.venv\Scripts\python.exe -m server.verify_integration
+.\.venv\Scripts\python.exe -m server.verify_activity
 ```
 
-- 화면: http://localhost:5173 (코드를 저장하면 바로 반영됨)
-- 창 폭 900px 이상은 왼쪽 목록 + 오른쪽 지도, 그보다 좁으면 스마트폰 앱 화면. 한 벌의 코드라 PC에서 창 폭만 줄여 보면 모바일 화면도 확인된다
-- API 명세(자동 생성): http://localhost:8000/docs
-
-배포처럼 서버 하나로 보려면 `cd frontend && npm run build` 후 http://localhost:8000 (FastAPI가 `frontend/dist` 를 보여 줌).
-
-### 스마트폰에서 보기 (같은 Wi-Fi)
-
-```bash
-uvicorn server.app.main:app --reload     # 터미널 1
-cd frontend && npm run dev -- --host     # 터미널 2, Network 주소가 출력됨
-```
-
-1. 터미널 2에 나온 `Network: http://192.168.x.x:5173` 주소를 휴대폰 브라우저에서 연다
-2. 카카오 개발자 콘솔 > 플랫폼 > Web 에 그 주소도 등록해야 지도가 뜸
-3. 위치 권한은 https 또는 localhost 에서만 동작해서, IP 주소로 열면 '전북특별자치도청 기준'으로 보임
-   (Windows 방화벽이 막으면 허용 필요)
-
-### B. Oracle 연결하기
-
-자세한 설명은 [docs/DB_연결_가이드.md](docs/DB_연결_가이드.md). 요약:
-
-1. SYSTEM 계정으로 `data/sql/00_create_user.sql` 실행 → 앱 전용 계정 `playlist` 생성
-2. `.env` 에 `ORACLE_USER`, `ORACLE_PASSWORD`, `ORACLE_DSN`, `DATA_SOURCE=oracle` 입력
-3. `python -m server.load_data` → 테이블 7개 생성 + CSV 적재
-4. `uvicorn server.app.main:app --reload`, http://localhost:8000/api/health 에서 `"data_source":"oracle"` 확인
-
-## API (중간발표 범위, 모두 GET)
-
-| 주소 | 하는 일 |
-|---|---|
-| `/api/sports` | 종목 25개와 종목별 장소 수 |
-| `/api/places` | 장소 목록 (점수 없음, `sports`·`municipality`·`fee`·`indoor` 필터) |
-| `/api/places/{place_id}` | 장소 상세 + 근처(500m) 주차장·화장실 |
-| `/api/recommendations` | 장소×종목 추천 목록, 점수 높은 순 (`lat`,`lng` 필수, `at`, `mode`, `max_km`, `limit`) |
-| `/api/weather` | 기상청 단기예보 (키 없으면 `available:false`) |
-| `/api/bike-routes` | 군산 자전거 코스 9개와 경유지 (점선으로 그림, 실제 도로 아님) |
-| `/api/bike-routes/{route_id}` | 코스 상세: 시작점 + 경유지 + 시작점 근처 주차장·화장실 |
-
-규칙: 이름은 snake_case, 종목 코드는 DB 기준(`RUNNING` 등), 모르는 값은 `null`(화면에서 "미확인"),
-시각은 `2026-11-02T18:00:00+09:00`, 오류는 `{"error": {"code", "message"}}`.
-
-## 아직 정하지 않은 것 (코드에 임시값)
-
-- 점수 배점: `server/app/scoring.py` 의 `WEIGHTS` (종목 30, 날씨 25, 거리 25, 편의 20)와 날씨 감점 규칙. 노션의 날씨 20점 함수를 쓰기로 하면 `weather_ratio()` 를 교체
-- "근처" 기준 500m: `server/app/repository.py` 의 `NEARBY_M`
-- 담당 나누기
-
-## 지켜야 할 것
-
-- **비밀번호·API 키는 `.env` 에만.** 코드나 노션, 커밋에 적지 않기 (`.env` 는 `.gitignore` 에 있음)
-- 카카오맵 JavaScript 키는 브라우저에 보이는 키라 괜찮지만, 카카오 개발자 콘솔 > 플랫폼 > Web 에 `http://localhost:5173`, `http://localhost:8000` 을 등록해야 지도가 뜸
-- 테스트: `pytest` (Oracle 없이 CSV로 돌아감)
+통합 검증은 임시 회원·모임·일정만 만들고 자신의 테스트 데이터를 정리한다. 실제 브라우저의 두 계정으로 가입·모임 공유·참여·수정·초대 코드 교체·새로고침·로그아웃과 로컬 카카오 지도 표시를 확인했다. 상세 결과는 `docs/react-oracle-validation.json`에 기록한다. 원래 모바일 화면 변경 이력은 [CHANGELOG_MOBILE_V2.md](CHANGELOG_MOBILE_V2.md)를 참고한다.
