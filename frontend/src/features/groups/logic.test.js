@@ -50,9 +50,9 @@ test('초대 전용 모임은 코드가 맞아야 참여한다', () => {
 
 test('초대 전용 모임은 만든 사람과 참여자에게만 보인다', () => {
   const g = byId(seed(), 'g8');
-  assert.equal(visibleTo(g, 'u1'), false);
-  assert.equal(visibleTo(g, 'u2'), true);
-  assert.equal(visibleTo(g, 'u3'), true);
+  assert.equal(visibleTo(g, 'u1', NOW), false);
+  assert.equal(visibleTo(g, 'u2', NOW), true);
+  assert.equal(visibleTo(g, 'u3', NOW), true);
   assert.ok(!segmentGroups(seed(), 'all', 'u1', NOW).some((x) => x.id === 'g8'));
 });
 
@@ -186,4 +186,53 @@ test('시설에서 시작한 모임 폼은 시설 ID와 실제 가능한 종목�
 test('가상의 코스 ID는 시설 모임의 장소로 미리 선택되지 않는다', () => {
   const f = formAtPlace([{ kind: 'ROUTE', place_id: 'ROUTE_1', sport_code: 'CYCLING' }], 'ROUTE_1', 'CYCLING', NOW);
   assert.equal(f.place, null);
+});
+
+const historyGroup = (over = {}) => ({
+  ...byId(seed(), 'g1'), id: 'past', hostId: 'host', date: '2026-11-01', start: '10:00', end: '11:00',
+  members: [{ userId: 'host', status: 'JOINED' }, { userId: 'member', status: 'JOINED' }, { userId: 'left', status: 'LEFT' }],
+  visibility: 'PUBLIC', cancelledAt: null, ...over,
+});
+
+test('지난 모임은 모임장과 종료 시점 참여자에게만 보인다', () => {
+  for (const visibility of ['PUBLIC', 'PRIVATE']) {
+    const g = historyGroup({ visibility });
+    for (const uid of ['host', 'member']) {
+      assert.deepEqual(segmentGroups([g], 'past', uid, NOW).map((x) => x.id), ['past']);
+      assert.equal(visibleTo(g, uid, NOW), true);
+    }
+    for (const uid of ['left', 'outsider', '']) {
+      assert.deepEqual(segmentGroups([g], 'past', uid, NOW), []);
+      assert.equal(visibleTo(g, uid, NOW), false);
+    }
+  }
+});
+
+test('지난 모임은 기존 목록에서 빠지고 취소·예정·진행 중 모임을 포함하지 않는다', () => {
+  const past = historyGroup();
+  for (const seg of ['all', 'mine', 'joined']) assert.deepEqual(segmentGroups([past], seg, 'host', NOW), []);
+  for (const over of [
+    { cancelledAt: NOW.toISOString() },
+    { date: '2026-11-03' },
+    { date: '2026-11-02', start: '11:00', end: '13:00' },
+  ]) assert.deepEqual(segmentGroups([historyGroup(over)], 'past', 'member', NOW), []);
+});
+
+test('지난 모임은 최근 순 정렬과 검색·종목·지역 필터를 지원한다', () => {
+  const a = historyGroup({ id: 'old', date: '2026-10-30' });
+  const b = historyGroup({ id: 'new', date: '2026-11-01' });
+  const list = segmentGroups([a, b], 'past', 'member', NOW);
+  assert.deepEqual(filterGroups(list, EMPTY_FILTER, (x) => x, NOW, { newestFirst: true }).map((g) => g.id), ['new', 'old']);
+  for (const key of ['q', 'sport', 'region']) {
+    assert.deepEqual(filterGroups(list, { ...EMPTY_FILTER, [key]: '__missing__' }, (x) => x, NOW, { newestFirst: true }), []);
+  }
+});
+
+test('종료 시각 경계와 서버 완료 상태에도 참여자 권한을 적용한다', () => {
+  const g = historyGroup({ date: '2026-11-02', start: '11:00', end: '12:00' });
+  assert.equal(statusOf(g, NOW), 'COMPLETED');
+  assert.equal(segmentGroups([g], 'past', 'member', NOW).length, 1);
+  const serverEnded = historyGroup({ date: '2026-11-03', status: 'COMPLETED' });
+  assert.equal(statusOf(serverEnded, NOW), 'COMPLETED');
+  assert.equal(visibleTo(serverEnded, 'outsider', NOW), false);
 });

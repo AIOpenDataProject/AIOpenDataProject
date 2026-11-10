@@ -31,7 +31,7 @@ function meters(a, b) {
   return 2 * R * Math.asin(Math.sqrt(x));
 }
 
-// on: { moved(), dragStart() } — 최신 함수를 부를 수 있게 ref 객체를 넘겨받는다
+// on: { moved(), dragStart(), backgroundClick() } — 최신 함수를 부를 수 있게 ref 객체를 넘겨받는다
 export async function initMap(el, appKey, center, on) {
   if (!appKey) throw new Error('카카오맵 키가 없어서 지도를 숨겼어요. .env 의 KAKAO_JS_KEY 를 채우면 지도가 나와요.');
   try {
@@ -43,6 +43,7 @@ export async function initMap(el, appKey, center, on) {
   map = new kakao.maps.Map(el, { center: latLng(center.lat, center.lng), level: 6 });
   lastCenter = map.getCenter();
   kakao.maps.event.addListener(map, 'dragstart', () => on.current.dragStart?.());
+  kakao.maps.event.addListener(map, 'click', () => on.current.backgroundClick?.());
   kakao.maps.event.addListener(map, 'idle', () => {
     const c = map.getCenter();
     if (programmatic) {

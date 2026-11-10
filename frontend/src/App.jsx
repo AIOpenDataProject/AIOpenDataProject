@@ -185,6 +185,11 @@ export default function App() {
   }, [mapReady, selectedItem?.place_id, selectedItem?.kind, mapFocus]);
 
   /* ───── 동작 ───── */
+  const clearMapSelection = () => {
+    setMapFocus(null);
+    setSelected(null);
+  };
+
   const select = (key, fly) => {
     setMapFocus(fly ? { key } : null);
     setSelected(key);
@@ -291,9 +296,13 @@ export default function App() {
       <section className="map-screen" hidden={!mapVisible}>
         {mapActivated && <KakaoMap
           base={here} items={results} selected={selectedItem} visible={mapVisible} wide={wide}
-          onSelect={(it) => select(keyOf(it), false)}
+          onSelect={(it) => {
+            if (selectedItem?.place_id === it.place_id) clearMapSelection();
+            else select(keyOf(it), false);
+          }}
+          onBackgroundClick={clearMapSelection}
           onMoved={() => setShowResearch(true)}
-          onDragStart={() => setSelected(null)}
+          onDragStart={clearMapSelection}
           onError={setMapMsg} onReady={setMapReady}
         />}
         {mapMsg && <div className="map-msg">{mapMsg}</div>}
@@ -312,7 +321,7 @@ export default function App() {
         {selectedItem && (
           <Preview
             it={selectedItem} mode={mode} base={base} saved={saved.includes(selected)} bottom={sheetH + 12}
-            onSave={() => toggleSave(selected)} onOpen={() => openDetail(selected)}
+            onSave={() => toggleSave(selected)} onOpen={() => openDetail(selected)} onClose={clearMapSelection}
           />
         )}
         <Sheet

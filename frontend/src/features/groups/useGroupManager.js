@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sportInfo } from '../../lib/sports.js';
 import { api } from '../../lib/api.js';
-import { editForm, formAtPlace, newForm, placeOptions, validateForm, visibleTo } from './logic.js';
+import { editForm, formAtPlace, hasEnded, newForm, placeOptions, validateForm, visibleTo } from './logic.js';
 import useGroups from './useGroups.js';
 
 export default function useGroupManager({ items, toast, currentUser, logout, updateInterests }) {
@@ -44,12 +44,15 @@ export default function useGroupManager({ items, toast, currentUser, logout, upd
   }, []);
   const close = () => { viewVersion.current += 1; setOpenId(null); setForm(null); setCodeOpen(false); };
   const candidate = groups.find((g) => g.id === openId);
-  const open = candidate && (visibleTo(candidate, me) || (preview?.owner === me && preview.group.id === candidate.id && codeOk[candidate.id])) ? candidate : null;
+  const open = candidate && (visibleTo(candidate, me, now) || (!hasEnded(candidate, now) && preview?.owner === me && preview.group.id === candidate.id && codeOk[candidate.id])) ? candidate : null;
   const openGroup = (id) => {
     const g = groups.find((entry) => entry.id === id);
     if (!g) return;
     viewVersion.current += 1; setForm(null);
-    if (!visibleTo(g, me) && !codeOk[id]) { setCodeOpen(true); return; }
+    if (!visibleTo(g, me, now)) {
+      if (hasEnded(g, now)) { toast('종료된 모임은 참여했던 회원만 볼 수 있어요.'); return; }
+      if (!codeOk[id]) { setCodeOpen(true); return; }
+    }
     setOpenId(id); setCodeOpen(false);
   };
   const createGroup = (placeId = null, sport = '') => {

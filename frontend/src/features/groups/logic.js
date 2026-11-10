@@ -55,13 +55,17 @@ export function dayWord(s, now) {
 /* ───────── 모임 상태 ───────── */
 export const joined = (g) => g.members.filter((m) => m.status === 'JOINED');
 export const isIn = (g, uid) => g.members.some((m) => m.userId === uid && m.status === 'JOINED');
-// 초대 전용 모임은 만든 사람과 참여자에게만 목록에 보인다
-export const visibleTo = (g, uid) => g.visibility !== 'PRIVATE' || g.hostId === uid || isIn(g, uid);
+// 종료 시점까지 참여를 유지한 회원과 모임장만 지난 모임을 조회한다.
+export const isParticipant = (g, uid) => !!uid && (g.hostId === uid || isIn(g, uid));
+export const hasEnded = (g, now) => g.status === 'COMPLETED' || dateTime(g.date, g.end) <= now;
+export const visibleTo = (g, uid, now = new Date()) => (
+  hasEnded(g, now) ? isParticipant(g, uid) : g.visibility !== 'PRIVATE' || isParticipant(g, uid)
+);
 
 // 모집 완료·진행 중·종료는 저장하지 않고 인원과 시각으로 그때그때 계산한다
 export function statusOf(g, now) {
   if (g.cancelledAt) return 'CANCELLED';
-  if (dateTime(g.date, g.end) <= now) return 'COMPLETED';
+  if (hasEnded(g, now)) return 'COMPLETED';
   if (dateTime(g.date, g.start) <= now) return 'IN_PROGRESS';
   if (joined(g).length >= g.max) return 'FULL';
   return 'RECRUITING';
@@ -194,7 +198,7 @@ export function saveGroup(groups, f, uid, now, random) {
 /* ───────── 목록 ───────── */
 export const EMPTY_FILTER = { q: '', sport: '', region: '', date: 'all', openOnly: false };
 export const DATE_OPTIONS = [['all', '전체 날짜'], ['today', '오늘'], ['tomorrow', '내일'], ['week', '7일 안'], ['weekend', '이번 주말']];
-export const SEGMENTS = [['all', '전체 모임'], ['mine', '내가 만든'], ['joined', '참여 중']];
+export const SEGMENTS = [['all', '전체 모임'], ['mine', '내가 만든'], ['joined', '참여 중'], ['past', '지난 모임']];
 
 function inDateRange(date, range, now) {
   if (range === 'all') return true;
@@ -208,12 +212,13 @@ function inDateRange(date, range, now) {
 
 // 필터를 걸기 전 단계: 필터 선택지(종목·지역)도 이 목록에서 뽑는다
 export function segmentGroups(groups, seg, uid, now) {
-  return groups.filter((g) => visibleTo(g, uid) && !isOver(g, now) && (
+  if (seg === 'past') return groups.filter((g) => statusOf(g, now) === 'COMPLETED' && isParticipant(g, uid));
+  return groups.filter((g) => visibleTo(g, uid, now) && !isOver(g, now) && (
     seg === 'mine' ? g.hostId === uid : seg === 'joined' ? isIn(g, uid) && g.hostId !== uid : true
   ));
 }
 
-export function filterGroups(list, f, sportName, now) {
+export function filterGroups(list, f, sportName, now, { newestFirst = false } = {}) {
   const q = f.q.trim().toLowerCase();
   return list.filter((g) => {
     if (f.sport && g.sport !== f.sport) return false;
@@ -221,7 +226,7 @@ export function filterGroups(list, f, sportName, now) {
     if (f.openOnly && statusOf(g, now) !== 'RECRUITING') return false;
     if (!inDateRange(g.date, f.date, now)) return false;
     return !q || `${g.title} ${g.place.name} ${g.place.municipality} ${sportName(g.sport)}`.toLowerCase().includes(q);
-  }).sort((a, b) => dateTime(a.date, a.start) - dateTime(b.date, b.start));
+  }).sort((a, b) => (newestFirst ? -1 : 1) * (dateTime(a.date, a.start) - dateTime(b.date, b.start)));
 }
 
 // 모임 장소로 고를 수 있는 곳: 추천 목록의 장소×종목 한 줄을 장소 하나로 묶는다

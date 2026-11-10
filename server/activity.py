@@ -67,6 +67,7 @@ GROUP_SELECT="""SELECT g.GROUP_ID,g.HOST_USER_ID,g.PLACE_ID,g.SPORT_CODE,g.TITLE
  g.CAPACITY, TO_CHAR(g.CREATED_AT,'YYYY-MM-DD"T"HH24:MI:SS') AS created_at,
  CASE WHEN g.CANCELLED_AT IS NOT NULL THEN 1 ELSE 0 END AS cancelled,
  CASE WHEN g.STARTS_AT<=SYSTIMESTAMP THEN 1 ELSE 0 END AS started,
+ CASE WHEN g.ENDS_AT<=SYSTIMESTAMP THEN 1 ELSE 0 END AS ended,
  i.INVITE_CODE FROM EXERCISE_GROUP g LEFT JOIN GROUP_INVITE i ON i.GROUP_ID=g.GROUP_ID """
 
 
@@ -81,7 +82,7 @@ def serialize_group(cur, record, user_id):
     return dict(id=record['group_id'],hostId=record['host_user_id'],placeId=record['place_id'],
         sport=record['sport_code'],title=record['title'],desc=record['description'] or '',
         date=record['event_date'],start=record['start_time'],end=record['end_time'],max=record['capacity'],
-        status='CANCELLED' if record['cancelled'] else ('FULL' if count>=record['capacity'] else 'RECRUITING'),
+        status='CANCELLED' if record['cancelled'] else 'COMPLETED' if record['ended'] else ('FULL' if count>=record['capacity'] else 'RECRUITING'),
         members=members,visibility='PRIVATE' if record['invite_code'] else 'PUBLIC',
         code=record['invite_code'] if user_id==record['host_user_id'] else '',
         createdAt=record['created_at'],demo=False)
@@ -110,9 +111,19 @@ def member(cur, group_id, user_id):
 
 
 def allowed(cur, record, user_id, code=''):
+    """종료된 모임은 공개 여부나 초대 코드와 관계없이 참여자에게만 반환한다."""
+    if record['ended']:
+        return record['host_user_id']==user_id or member(cur,record['group_id'],user_id)
     return (not record['invite_code'] or record['host_user_id']==user_id or
             member(cur,record['group_id'],user_id) or
             bool(not record['cancelled'] and code and secrets.compare_digest(code,record['invite_code'])))
+
+
+def require_visible(cur, record, user_id, code=''):
+    """상세·초대 코드 조회에도 동일한 종료 모임 접근 권한을 적용한다."""
+    if not allowed(cur,record,user_id,code):
+        message='종료된 모임은 참여했던 회원만 볼 수 있어요.' if record['ended'] else '유효한 참여 코드가 필요합니다.'
+        raise HTTPException(403,message)
 
 
 def lock_group(cur, group_id):
@@ -187,7 +198,7 @@ def state(request:Request,response:Response):
         cur.execute(GROUP_SELECT+''' WHERE i.GROUP_ID IS NULL OR g.HOST_USER_ID=:u OR EXISTS
           (SELECT 1 FROM GROUP_MEMBER m WHERE m.GROUP_ID=g.GROUP_ID AND m.USER_ID=:u AND m.LEFT_AT IS NULL)
           ORDER BY g.STARTS_AT,g.GROUP_ID''',u=user_id)
-        groups=[serialize_group(cur,r,user_id) for r in rows(cur)]
+        groups=[serialize_group(cur,r,user_id) for r in rows(cur) if allowed(cur,r,user_id)]
         return dict(groups=groups,profiles=profiles(cur,groups),schedules=schedule_rows(cur,user_id))
 
 
@@ -229,6 +240,7 @@ def lookup(code:Code,request:Request,response:Response):
         cur.execute('SELECT i.GROUP_ID FROM GROUP_INVITE i JOIN EXERCISE_GROUP g ON g.GROUP_ID=i.GROUP_ID WHERE i.INVITE_CODE=:c AND g.CANCELLED_AT IS NULL',c=code.code)
         row=cur.fetchone()
         if not row:raise HTTPException(404,'이 코드로 열린 모임이 없습니다.')
+        require_visible(cur,get_group(cur,row[0]),user_id,code.code)
         return group_result(cur,row[0],user_id)
 
 
@@ -237,7 +249,7 @@ def preview(group_id:str,code:Code,request:Request,response:Response):
     limit(request);response.headers['Cache-Control']='no-store'
     with get_pool().acquire() as conn,conn.cursor() as cur:
         user_id=current_id(cur,request);record=get_group(cur,group_id)
-        if not allowed(cur,record,user_id,code.code):raise HTTPException(403,'유효한 참여 코드가 필요합니다.')
+        require_visible(cur,record,user_id,code.code)
         return group_result(cur,group_id,user_id)
 
 
