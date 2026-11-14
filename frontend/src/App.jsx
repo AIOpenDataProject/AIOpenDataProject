@@ -34,6 +34,7 @@ import GroupDialogs from './features/groups/GroupDialogs.jsx';
 import useGroupManager from './features/groups/useGroupManager.js';
 import { GUEST_USER } from './features/groups/localActivity.js';
 import MapPickBar from './features/groups/MapPickBar.jsx';
+import PlaceGroupsSheet from './features/groups/PlaceGroupsSheet.jsx';
 import { publicGroups } from './features/groups/logic.js';
 
 const SAVE_KEY = 'playlist.saved.v3';
@@ -180,6 +181,8 @@ export default function App() {
   const [pickPoint, setPickPoint] = useState(null); // 고르는 중에 지도에서 누른 지점 {lat, lng}
   // 지도 위 핀 {lat, lng, label, dropped}: 모임 상세의 '지도에서 보기' 위치, 또는 지도 빈 곳을 눌러 꽂은 지점(dropped)
   const [pin, setPin] = useState(null);
+  const [groupsSheet, setGroupsSheet] = useState(false); // 마커 카드에서 연 '이 장소의 운동 모임' 시트
+  useEffect(() => { setGroupsSheet(false); }, [selected]);
   const pickReturnTab = useRef('groups');
   useEffect(() => {
     setPickPoint(null);
@@ -377,9 +380,8 @@ export default function App() {
             key={selectedItem.place_id}
             it={selectedItem} mode={mode} base={base} saved={saved.includes(selected)} bottom={sheetH + 12}
             onSave={() => toggleSave(selected)} onOpen={() => openDetail(selected)} onClose={clearMapSelection}
-            groups={publicGroups(groupModel.groups, groupModel.now, { placeId: selectedItem.place_id })} now={groupModel.now}
-            onCreateGroup={() => groupModel.createGroup(selectedItem.place_id, selectedItem.sport_code)}
-            onOpenGroup={(id) => groupModel.openGroup(id)}
+            groupCount={publicGroups(groupModel.groups, groupModel.now, { placeId: selectedItem.place_id }).length}
+            onGroups={() => setGroupsSheet(true)}
           />
         )}
         {!picking && <Sheet
@@ -489,6 +491,16 @@ export default function App() {
           setPin({ lat: place.lat, lng: place.lng, label: place.name });
         }}
       />
+
+      {groupsSheet && selectedItem && (
+        <PlaceGroupsSheet
+          place={selectedItem} now={groupModel.now} sportName={groupModel.sportName}
+          groups={publicGroups(groupModel.groups, groupModel.now, { placeId: selectedItem.place_id })}
+          onOpenGroup={(id) => { setGroupsSheet(false); groupModel.openGroup(id); }}
+          onCreate={() => { setGroupsSheet(false); groupModel.createGroup(selectedItem.place_id, selectedItem.sport_code); }}
+          onClose={() => setGroupsSheet(false)}
+        />
+      )}
 
       {toastMsg && <div className="toast" key={toastMsg.id}>{toastMsg.msg}</div>}
 

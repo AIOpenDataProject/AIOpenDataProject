@@ -437,19 +437,15 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px;
 }
 /* 평소 지도에서 빈 곳을 눌러 꽂은 핀 카드: 바텀시트 위로 띄운다 */
 .pick-card.drop { z-index: 60; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
-/* 지도 마커 카드: 모임 아이콘 버튼과 모임 패널 */
+/* 지도 마커 카드: 모임 버튼(배지)과 '이 장소의 운동 모임' 시트 */
+.preview-actions .save-sq { text-decoration: none; color: inherit; }
 .group-sq { position: relative; }
-.group-sq.on { background: #0f6e7e; border-color: #0f6e7e; }
 .group-badge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #f26b4a; color: #fff; font-size: 10.5px; font-weight: 700; display: grid; place-items: center; border: 2px solid #fff; }
-.pv-groups { margin: -2px 0 12px; padding: 0 0 12px; border-bottom: 1px solid var(--line-3); animation: pop .2s ease-out; }
-.pv-groups-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.pv-groups-head b { font-size: 14px; }
-.pv-groups-close { width: 32px; height: 32px; border: 0; border-radius: 10px; background: transparent; display: grid; place-items: center; cursor: pointer; }
-.pv-group-list { list-style: none; margin: 0 0 10px; padding: 0; max-height: 172px; overflow-y: auto; display: grid; gap: 6px; }
-.pv-group-list button { width: 100%; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; row-gap: 2px; align-items: baseline; text-align: left; padding: 9px 11px; border: 1px solid var(--line-2); border-radius: 12px; background: #f7fafb; cursor: pointer; }
-.pv-g-when { grid-row: span 2; font-size: 12px; font-weight: 700; color: #0f6e7e; white-space: nowrap; }
-.pv-g-title { font-size: 13.5px; font-weight: 600; color: #15191e; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.pv-g-meta { font-size: 11.5px; color: var(--muted); }
-.pv-groups-empty { margin: 4px 0 12px; padding: 14px; border-radius: 12px; background: #f7fafb; text-align: center; font-size: 13px; color: var(--muted); }
-.pv-groups-create { width: 100%; height: 40px; border-radius: 12px; border: 1px solid #0f6e7e; background: #fff; color: #0f6e7e; font-size: 13px; font-weight: 700; cursor: pointer; }
-.pv-groups-create:active { background: #e3f1f3; }
+.pg-sheet .modal-body { padding-top: 0; }
+.pg-sheet-place { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 14px; font-weight: 600; color: #15191e; }
+.pg-sheet-list { margin-top: 10px; }
+.pg-sheet-list .gm-card { border: 1px solid var(--line-2); box-shadow: none; }
+.pg-sheet-empty { display: grid; justify-items: center; gap: 6px; padding: 28px 12px 20px; text-align: center; }
+.pg-sheet-empty span { width: 52px; height: 52px; border-radius: 16px; background: #e3f1f3; display: grid; place-items: center; margin-bottom: 4px; }
+.pg-sheet-empty b { font-size: 15px; }
+.pg-sheet-empty p { margin: 0; font-size: 13px; color: var(--muted); }
