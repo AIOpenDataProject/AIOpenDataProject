@@ -46,6 +46,8 @@ def history_api(monkeypatch):
                 ]
             elif sql.startswith('SELECT USER_ID,NICKNAME FROM USER_PROFILE'):
                 self.data = [(uid, uid) for uid in values.values()]
+            elif 'USER_TAB_COLUMNS' in sql:
+                self.data = [(0,)]  # 06_group_meet_point.sql 실행 전 DB처럼 지도 위치 칸 없음
             elif sql.startswith('SELECT i.GROUP_ID'):
                 gid = next((g for g, record in records.items() if record['invite_code'] == values['c'] and not record['cancelled']), None)
                 if gid:
@@ -76,6 +78,7 @@ def history_api(monkeypatch):
     monkeypatch.setattr(activity, 'get_pool', lambda: Pool())
     monkeypatch.setattr(activity, 'current_id', lambda cur, request: request.headers['x-test-user'])
     monkeypatch.setattr(activity, 'limit', lambda request: None)
+    monkeypatch.setattr(activity, '_meet_ready', False)
     monkeypatch.setattr(activity, 'rows', lambda cur: list(records.values()))
     monkeypatch.setattr(activity, 'get_group', lambda cur, gid: records[gid])
     monkeypatch.setattr(activity, 'schedule_rows', lambda cur, uid: [])

@@ -3,7 +3,8 @@ import Icon, { ICON } from './Icon.jsx';
 import { RowMeta } from './Row.jsx';
 
 // 지도에서 마커를 눌렀을 때 뜨는 카드
-export default function Preview({ it, mode, base, saved, bottom, onSave, onOpen, onClose }) {
+// groupCount: 이 장소의 예정된 공개 모임 수. onCreateGroup 이 있으면 아래에 '여기서 모임 만들기' 줄을 보여 준다.
+export default function Preview({ it, mode, base, saved, bottom, onSave, onOpen, onClose, groupCount = 0, onCreateGroup, onShowGroups }) {
   return (
     <div className="preview" style={{ bottom }}>
       <div className="preview-head">
@@ -26,6 +27,17 @@ export default function Preview({ it, mode, base, saved, bottom, onSave, onOpen,
         </a>
         <button className="btn-primary" onClick={onOpen}>상세 보기</button>
       </div>
+      {onCreateGroup && it.kind !== 'ROUTE' && (
+        <div className="preview-group">
+          <span className="pg-icon"><Icon path={ICON.group} size={17} stroke="#0f6e7e" /></span>
+          {groupCount > 0 ? (
+            <button type="button" className="pg-text pg-link" onClick={onShowGroups}>
+              이 장소 모임 <b>{groupCount}개</b> 보기
+            </button>
+          ) : <span className="pg-text">예정된 모임 없음</span>}
+          <button type="button" className="pg-create" onClick={onCreateGroup}>+ 여기서 모임 만들기</button>
+        </div>
+      )}
     </div>
   );
 }

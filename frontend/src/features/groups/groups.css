@@ -109,3 +109,12 @@ textarea.gm-input { padding: 12px 14px; line-height: 1.5; resize: vertical; }
   .gm-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gm-highlights-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* 모임 장소: 시설 목록 또는 지도에서 직접 고르기 */
+.gm-place-ways { margin-top: 8px; }
+.gm-place-ways .btn-ghost { font-size: 13px; padding: 9px 8px; }
+.gm-meet { display: grid; gap: 6px; padding: 10px; border: 1px solid #cfe3e6; border-radius: 12px; background: #f3f9fa; }
+.gm-meet-head { margin: 0; font-size: 12.5px; color: #4f6b66; }
+.gm-meet-head b { color: #0f6e7e; }
+.gm-guest-note { padding: 10px 12px; border-radius: 12px; background: #f4effa; color: #4b3a86; }
+.gm-guest-note button { margin-left: 8px; }

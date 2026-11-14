@@ -1,5 +1,6 @@
 """Transactional Oracle storage for groups, participation, and personal schedules."""
 from datetime import date, datetime, time, timedelta, timezone
+from typing import Optional
 import re
 import secrets
 import uuid
@@ -17,7 +18,11 @@ TIME_FORMAT='YYYY-MM-DD"T"HH24:MI:SSTZH:TZM'
 
 
 class GroupForm(BaseModel):
-    placeId: str=Field(min_length=1,max_length=32)
+    # 등록된 시설을 고르면 placeId, 지도에서 직접 고르면 placeId 없이 meetLat·meetLng·meetName
+    placeId: Optional[str]=Field(default=None,max_length=32)
+    meetLat: Optional[float]=None
+    meetLng: Optional[float]=None
+    meetName: Optional[str]=Field(default=None,max_length=50)
     sport: str=Field(min_length=1,max_length=32)
     title: str=Field(min_length=2,max_length=100)
     desc: str=Field(default='',max_length=2000)
@@ -60,7 +65,7 @@ def rows(cur):
     return [dict(zip(keys,r)) for r in cur.fetchall()]
 
 
-GROUP_SELECT="""SELECT g.GROUP_ID,g.HOST_USER_ID,g.PLACE_ID,g.SPORT_CODE,g.TITLE,g.DESCRIPTION,
+GROUP_SELECT_BASE="""SELECT g.GROUP_ID,g.HOST_USER_ID,g.PLACE_ID,{meet}g.SPORT_CODE,g.TITLE,g.DESCRIPTION,
  TO_CHAR(g.STARTS_AT AT TIME ZONE 'Asia/Seoul','YYYY-MM-DD') AS event_date,
  TO_CHAR(g.STARTS_AT AT TIME ZONE 'Asia/Seoul','HH24:MI') AS start_time,
  TO_CHAR(g.ENDS_AT AT TIME ZONE 'Asia/Seoul','HH24:MI') AS end_time,
@@ -69,6 +74,21 @@ GROUP_SELECT="""SELECT g.GROUP_ID,g.HOST_USER_ID,g.PLACE_ID,g.SPORT_CODE,g.TITLE
  CASE WHEN g.STARTS_AT<=SYSTIMESTAMP THEN 1 ELSE 0 END AS started,
  CASE WHEN g.ENDS_AT<=SYSTIMESTAMP THEN 1 ELSE 0 END AS ended,
  i.INVITE_CODE FROM EXERCISE_GROUP g LEFT JOIN GROUP_INVITE i ON i.GROUP_ID=g.GROUP_ID """
+GROUP_SELECT=GROUP_SELECT_BASE.format(meet='')  # 06 SQL 실행 전 DB용 (지도 위치 칸 없음)
+_meet_ready=False
+
+
+def has_meet_columns(cur):
+    """06_group_meet_point.sql 을 실행해서 지도 위치 칸(MEET_LAT 등)이 있는지. 실행 전 DB에서도 기존 기능은 그대로 동작한다."""
+    global _meet_ready
+    if not _meet_ready:
+        cur.execute("SELECT COUNT(*) FROM USER_TAB_COLUMNS WHERE TABLE_NAME='EXERCISE_GROUP' AND COLUMN_NAME='MEET_LAT'")
+        _meet_ready=bool(cur.fetchone()[0])
+    return _meet_ready
+
+
+def group_select(cur):
+    return GROUP_SELECT_BASE.format(meet='g.MEET_LAT,g.MEET_LNG,g.MEET_NAME,' if has_meet_columns(cur) else '')
 
 
 def serialize_group(cur, record, user_id):
@@ -79,7 +99,10 @@ def serialize_group(cur, record, user_id):
     members=[dict(userId=u,role='HOST' if u==record['host_user_id'] else 'MEMBER',
                   status='LEFT' if left else 'JOINED',joinedAt=joined,leftAt=left) for u,joined,left in cur]
     count=sum(m['status']=='JOINED' for m in members)
-    return dict(id=record['group_id'],hostId=record['host_user_id'],placeId=record['place_id'],
+    meet=None
+    if not record['place_id'] and record.get('meet_lat') is not None:
+        meet=dict(lat=float(record['meet_lat']),lng=float(record['meet_lng']),name=record.get('meet_name') or '')
+    return dict(id=record['group_id'],hostId=record['host_user_id'],placeId=record['place_id'] or '',meet=meet,
         sport=record['sport_code'],title=record['title'],desc=record['description'] or '',
         date=record['event_date'],start=record['start_time'],end=record['end_time'],max=record['capacity'],
         status='CANCELLED' if record['cancelled'] else 'COMPLETED' if record['ended'] else ('FULL' if count>=record['capacity'] else 'RECRUITING'),
@@ -98,7 +121,7 @@ def profiles(cur, groups):
 
 
 def get_group(cur, group_id):
-    cur.execute(GROUP_SELECT+' WHERE g.GROUP_ID=:g',g=group_id)
+    cur.execute(group_select(cur)+' WHERE g.GROUP_ID=:g',g=group_id)
     data=rows(cur)
     if not data:raise HTTPException(404,'존재하지 않는 모임입니다.')
     return data[0]
@@ -148,9 +171,29 @@ def validate_group(cur, form):
     start,end=timestamp(form.date,form.start),timestamp(form.date,form.end)
     if start<=datetime.now(KST):raise HTTPException(400,'시작 시간은 현재 이후여야 합니다.')
     if end<=start:raise HTTPException(400,'종료 시간은 시작 시간보다 늦어야 합니다.')
-    cur.execute('SELECT COUNT(*) FROM N_PLACE_SPORT WHERE PLACE_ID=:p AND SPORT_CODE=:s',p=form.placeId,s=form.sport)
-    if not cur.fetchone()[0]:raise HTTPException(400,'이 시설에서 지원하는 운동 종목을 골라 주세요.')
-    return dict(p=form.placeId,s=form.sport,t=title,d=form.desc.strip() or None,a=iso(start),b=iso(end),n=form.max)
+    meet=dict(lat=None,lng=None,name=None)
+    if form.placeId:
+        cur.execute('SELECT COUNT(*) FROM N_PLACE_SPORT WHERE PLACE_ID=:p AND SPORT_CODE=:s',p=form.placeId,s=form.sport)
+        if not cur.fetchone()[0]:raise HTTPException(400,'이 시설에서 지원하는 운동 종목을 골라 주세요.')
+    else:
+        if not has_meet_columns(cur):
+            raise HTTPException(503,'DB에 지도 위치 칸이 아직 없어요. data/sql/06_group_meet_point.sql 을 먼저 실행해 주세요.')
+        # 지도에서 고른 위치: 한국 범위 좌표와 이름이 있어야 하고, 종목은 전체 종목 중에서 고른다
+        name=(form.meetName or '').strip()
+        if form.meetLat is None or form.meetLng is None or not (33<=form.meetLat<=39 and 124<=form.meetLng<=132):
+            raise HTTPException(400,'지도에서 모임 위치를 다시 골라 주세요.')
+        if not name:raise HTTPException(400,'지도에서 고른 위치의 이름을 적어 주세요.')
+        cur.execute('SELECT COUNT(*) FROM N_SPORT WHERE SPORT_CODE=:s',s=form.sport)
+        if not cur.fetchone()[0]:raise HTTPException(400,'운동 종목을 확인해 주세요.')
+        meet=dict(lat=round(form.meetLat,6),lng=round(form.meetLng,6),name=name)
+    return dict(p=form.placeId or None,y=meet['lat'],x=meet['lng'],m=meet['name'],s=form.sport,t=title,d=form.desc.strip() or None,a=iso(start),b=iso(end),n=form.max)
+
+
+def meet_sql(cur, values):
+    """INSERT 에 넣을 지도 위치 칸. 06 SQL 실행 전 DB면 칸을 빼고 바인드 값도 지운다."""
+    if has_meet_columns(cur):return 'MEET_LAT,MEET_LNG,MEET_NAME,',':y,:x,:m,'
+    for key in ['y','x','m']:values.pop(key,None)
+    return '',''
 
 
 def invite_code(cur, group_id, replace=False):
@@ -195,7 +238,7 @@ def state(request:Request,response:Response):
     response.headers['Cache-Control']='no-store'
     with get_pool().acquire() as conn,conn.cursor() as cur:
         user_id=current_id(cur,request)
-        cur.execute(GROUP_SELECT+''' WHERE i.GROUP_ID IS NULL OR g.HOST_USER_ID=:u OR EXISTS
+        cur.execute(group_select(cur)+''' WHERE i.GROUP_ID IS NULL OR g.HOST_USER_ID=:u OR EXISTS
           (SELECT 1 FROM GROUP_MEMBER m WHERE m.GROUP_ID=g.GROUP_ID AND m.USER_ID=:u AND m.LEFT_AT IS NULL)
           ORDER BY g.STARTS_AT,g.GROUP_ID''',u=user_id)
         groups=[serialize_group(cur,r,user_id) for r in rows(cur) if allowed(cur,r,user_id)]
@@ -208,8 +251,9 @@ def create_group(form:GroupForm,request:Request):
     with get_pool().acquire() as conn,conn.cursor() as cur:
         user_id=current_id(cur,request);values=validate_group(cur,form);group_id=uuid.uuid4().hex
         values.update(g=group_id,u=user_id)
-        cur.execute('''INSERT INTO EXERCISE_GROUP(GROUP_ID,HOST_USER_ID,PLACE_ID,SPORT_CODE,TITLE,DESCRIPTION,STARTS_AT,ENDS_AT,CAPACITY)
-         VALUES(:g,:u,:p,:s,:t,:d,TO_TIMESTAMP_TZ(:a,\''''+TIME_FORMAT+'''\'),TO_TIMESTAMP_TZ(:b,\''''+TIME_FORMAT+'''\'),:n)''',values)
+        meet_cols,meet_vals=meet_sql(cur,values)
+        cur.execute('''INSERT INTO EXERCISE_GROUP(GROUP_ID,HOST_USER_ID,PLACE_ID,'''+meet_cols+'''SPORT_CODE,TITLE,DESCRIPTION,STARTS_AT,ENDS_AT,CAPACITY)
+         VALUES(:g,:u,:p,'''+meet_vals+''':s,:t,:d,TO_TIMESTAMP_TZ(:a,\''''+TIME_FORMAT+'''\'),TO_TIMESTAMP_TZ(:b,\''''+TIME_FORMAT+'''\'),:n)''',values)
         cur.execute('INSERT INTO GROUP_MEMBER(GROUP_ID,USER_ID) VALUES(:g,:u)',g=group_id,u=user_id)
         if form.visibility=='PRIVATE':invite_code(cur,group_id)
         result=group_result(cur,group_id,user_id);conn.commit();return result
@@ -225,7 +269,8 @@ def edit_group(group_id:str,form:GroupForm,request:Request):
         cur.execute('SELECT COUNT(*) FROM GROUP_MEMBER WHERE GROUP_ID=:g AND LEFT_AT IS NULL',g=group_id)
         if values['n']<cur.fetchone()[0]:raise HTTPException(409,'현재 참여 인원보다 정원을 줄일 수 없습니다.')
         values['g']=group_id
-        cur.execute('''UPDATE EXERCISE_GROUP SET PLACE_ID=:p,SPORT_CODE=:s,TITLE=:t,DESCRIPTION=:d,
+        meet_set='MEET_LAT=:y,MEET_LNG=:x,MEET_NAME=:m,' if meet_sql(cur,values)[0] else ''
+        cur.execute('''UPDATE EXERCISE_GROUP SET PLACE_ID=:p,'''+meet_set+'''SPORT_CODE=:s,TITLE=:t,DESCRIPTION=:d,
           STARTS_AT=TO_TIMESTAMP_TZ(:a,\''''+TIME_FORMAT+'''\'),ENDS_AT=TO_TIMESTAMP_TZ(:b,\''''+TIME_FORMAT+'''\'),CAPACITY=:n,UPDATED_AT=SYSTIMESTAMP WHERE GROUP_ID=:g''',values)
         if form.visibility=='PRIVATE' and not record['invite_code']:invite_code(cur,group_id)
         elif form.visibility=='PUBLIC':cur.execute('DELETE FROM GROUP_INVITE WHERE GROUP_ID=:g',g=group_id)

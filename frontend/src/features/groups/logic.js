@@ -153,6 +153,8 @@ export function editForm(g) {
 
 export function validateForm(f, groups, uid, now) {
   if (!f.place) return '운동 장소를 골라 주세요.';
+  if (f.place.custom && !Number.isFinite(f.place.lat)) return '지도에서 모임 위치를 눌러 주세요.';
+  if (f.place.custom && !f.place.name.trim()) return '지도에서 고른 위치의 이름을 적어 주세요. 예: 은파호수 물빛다리 앞';
   if (!f.sport) return '운동 종목을 골라 주세요.';
   if (f.title.trim().length < 2) return '모임 제목을 2자 이상 적어 주세요.';
   if (!f.date || !f.start || !f.end) return '날짜와 시작·종료 시간을 입력해 주세요.';
@@ -265,4 +267,40 @@ export function formAtPlace(items, placeId, sport, now) {
   const { place_id, name, municipality, address, sports } = p;
   return { ...form, place: { place_id, name, municipality, address },
     sport: sports.some((s) => s.code === sport) ? sport : sports.length === 1 ? sports[0].code : '' };
+}
+
+/* ───────── 지도에서 고른 모임 위치 ───────── */
+// 시설 대신 지도에서 직접 찍은 위치는 place_id 가 없고 lat·lng·이름만 있다.
+export const MEET_NAME_MAX = 50;
+
+// 두 좌표 사이 직선거리(m)
+export function distanceM(a, b) {
+  const R = 6371000, p = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * p, dLng = (b.lng - a.lng) * p;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * p) * Math.cos(b.lat * p) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+
+export const fmtM = (m) => (m >= 1000 ? `${(m / 1000).toFixed(1)}km` : `${Math.round(m)}m`);
+
+// 지도에서 찍은 지점과 가장 가까운 시설 { place, meters }. 이름 추천과 지역(시군) 표시에 쓴다.
+export function nearestPlace(items, point) {
+  let best = null;
+  for (const it of items) {
+    if (it.kind === 'ROUTE' || !Number.isFinite(it.lat) || !Number.isFinite(it.lng)) continue;
+    const meters = distanceM(point, it);
+    if (!best || meters < best.meters) best = { place: it, meters };
+  }
+  return best;
+}
+
+// 지도 클릭 지점을 모임 장소 형태로 바꾼다. 1km 안에 시설이 있으면 "○○ 근처"를 이름으로 추천한다.
+export function meetPlace(items, point, name = '') {
+  const near = nearestPlace(items, point);
+  const suggested = near && near.meters <= 1000 ? `${near.place.name} 근처`.slice(0, MEET_NAME_MAX) : '';
+  return {
+    place_id: '', custom: true, lat: point.lat, lng: point.lng,
+    name: name || suggested, municipality: near ? near.place.municipality : '', address: '',
+    near: near ? { name: near.place.name, meters: Math.round(near.meters) } : null,
+  };
 }

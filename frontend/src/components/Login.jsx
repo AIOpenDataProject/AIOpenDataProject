@@ -73,7 +73,7 @@ export default function Login({ onLogin, onSignup, onGuest, dbDown, loading, err
         {error && <button type="button" disabled={busy || loading} onClick={onRetry}>다시 연결</button>}
       </div>
       <button type="button" className="btn-ghost btn-guest" disabled={busy} onClick={onGuest}>로그인 없이 둘러보기</button>
-      <p className="member-hint">둘러보기에서는 장소 검색·추천·저장을 쓸 수 있고, 모임 참여는 로그인 후 이용할 수 있어요.</p>
+      <p className="member-hint">둘러보기에서는 장소 검색·추천·저장을 쓸 수 있고, 모임은 이 기기에서만 저장되는 체험으로 써 볼 수 있어요.</p>
     </form>
   </section>;
 }

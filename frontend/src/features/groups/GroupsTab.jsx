@@ -56,8 +56,16 @@ export default function GroupsTab({ model, wide }) {
         <button type="button" className="btn-primary gm-new" onClick={() => createGroup(null, filter.sport)}>+ 모임 만들기</button>
       </div>
       <div className="tab-body no-scrollbar">
-        <div className="member-actions"><span>{model.hostName}님</span><button type="button" className="btn-ghost" onClick={() => setAccountOpen(true)}>내 계정</button></div>
-        <p className="gm-note gm-demo-note">다른 기기에서도 같은 계정으로 모임을 확인하고 참여할 수 있어요.</p>
+        {model.local ? (
+          <p className="gm-note gm-guest-note">
+            <b>둘러보기 체험 모드</b> · 모임 만들기·참여를 눌러볼 수 있지만 이 브라우저 탭에만 저장돼요. 다른 사람과 함께 쓰려면 로그인해 주세요.
+            예시 초대 코드 <b className="mono">482915</b>로 코드 입장도 해 볼 수 있어요.
+            <button type="button" className="btn-ghost" onClick={model.logout}>로그인 · 회원가입</button>
+          </p>
+        ) : <>
+          <div className="member-actions"><span>{model.hostName}님</span><button type="button" className="btn-ghost" onClick={() => setAccountOpen(true)}>내 계정</button></div>
+          <p className="gm-note gm-demo-note">다른 기기에서도 같은 계정으로 모임을 확인하고 참여할 수 있어요.</p>
+        </>}
         {model.loading && <p className="gm-note" role="status">모임을 불러오고 있어요.</p>}
         {model.error && <p className="gm-request-error" role="alert">{model.error}<button type="button" className="btn-ghost" onClick={() => model.refresh().catch(() => {})}>다시 조회</button></p>}
         <div className="gm-seg">
@@ -90,7 +98,7 @@ export default function GroupsTab({ model, wide }) {
         <p className="gm-note">{past ? '지난 모임은 참여 기록 확인용이에요. 종료된 모임에는 새로 참여하거나 수정할 수 없어요.' : '초대 전용 모임은 모임장과 참여자에게만 보여요. 받은 참여 코드로 들어갈 수 있어요. 모임 참여는 시설 예약이 아니에요.'}</p>
       </div>
     </section>
-    {accountOpen && model.user && <AccountDialog user={model.user} onSave={model.updateInterests} onLogout={model.logout} onClose={() => setAccountOpen(false)} />}
+    {accountOpen && model.user && !model.local && <AccountDialog user={model.user} onSave={model.updateInterests} onLogout={model.logout} onClose={() => setAccountOpen(false)} />}
     {filtersOpen && <Modal title="모임 필터" className="gm-filter-modal" onClose={() => setFiltersOpen(false)} foot={<div className="modal-foot">
       <button type="button" className="btn-ghost" onClick={() => setDraft({ ...EMPTY_FILTER })}>초기화</button>
       <button type="button" className="btn-primary" onClick={() => { setFilter(draft); setFiltersOpen(false); }}>적용</button>

@@ -71,6 +71,7 @@ Oracle이 없어도 실행할 수 있다. `.env`가 없으면 `run_app.bat`·`ru
 - `server/app/repository.py`: 정규화 뷰 기반 데이터 조회, Oracle 실패 시 CSV 자동 전환
 - `server/v2_data.py`: 기존 클라이언트를 위한 데이터 형식 호환 API. React 화면을 HTML 번들로 되돌리는 코드가 아님
 - `data/sql/03_normalized_schema.sql`, `04_members.sql`, `05_activity.sql`: 현재 DB 구조 참고용 SQL
+- `data/sql/06_group_meet_point.sql`: 모임 장소를 지도에서 고를 수 있게 EXERCISE_GROUP에 위치 칸을 추가하는 변경 SQL (기존 DB에 한 번 실행)
 - `server/normalize_data.py`: CSV 무손실 복원 검증. 현재 DB에서는 `--validate`만 사용
 - `.env`, `.runtime/`, `tools/cloudflared.exe`: 개인 설정·실행 정보·도구. Git 제외
 
