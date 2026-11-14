@@ -364,7 +364,7 @@ export default function App() {
         />}
         {!picking && showResearch && <button className="research" onClick={research}>이 지역에서 다시 검색</button>}
         {!picking && (
-          <div className="fabs" style={{ bottom: sheetH + 12 + (selectedItem ? (selectedItem.kind === 'ROUTE' ? 136 : 190) : 0) }}>
+          <div className="fabs" style={{ bottom: sheetH + 12 + (selectedItem ? 136 : 0) }}>
             <button className="fab" aria-label="필터" onClick={() => openModal('filter')}>
               <Icon path={ICON.filter} size={19} />
               {filterCount > 0 && <span className="fab-badge mono">{filterCount}</span>}
@@ -374,11 +374,12 @@ export default function App() {
         )}
         {!picking && selectedItem && (
           <Preview
+            key={selectedItem.place_id}
             it={selectedItem} mode={mode} base={base} saved={saved.includes(selected)} bottom={sheetH + 12}
             onSave={() => toggleSave(selected)} onOpen={() => openDetail(selected)} onClose={clearMapSelection}
-            groupCount={publicGroups(groupModel.groups, groupModel.now, { placeId: selectedItem.place_id }).length}
+            groups={publicGroups(groupModel.groups, groupModel.now, { placeId: selectedItem.place_id })} now={groupModel.now}
             onCreateGroup={() => groupModel.createGroup(selectedItem.place_id, selectedItem.sport_code)}
-            onShowGroups={() => openDetail(selected)}
+            onOpenGroup={(id) => groupModel.openGroup(id)}
           />
         )}
         {!picking && <Sheet
