@@ -230,25 +230,20 @@ button.v2-searchbox { width: 100%; text-align: left; }
   .v2-place-content p { font-size: 11px; }
 }
 
-/* 넓은 화면: 지도 위에 뜨는 카드들은 떠 있는 왼쪽 목록 패널의 실제 오른쪽 끝을 기준으로 놓는다.
-   (패널이 화면 가운데 쪽으로 들어가는 넓은 모니터·화면 확대에서도 패널을 가리지 않게) */
+/* 넓은 화면: 목록 패널은 화면 왼쪽에 붙이고, 지도 위에 뜨는 카드들은 패널 오른쪽 끝 기준으로 놓는다.
+   (넓은 모니터·화면 확대에서도 카드가 패널을 가리지 않게) */
 @media (min-width: 900px) {
   :root {
-    --panel-left: max(20px, calc((100vw - 1320px) / 2));
+    --panel-left: 20px; /* 목록 패널은 화면 왼쪽에 붙인다 */
     --panel-right: calc(var(--panel-left) + var(--side));
     --float-left: calc(var(--panel-right) + 16px);
     --float-w: min(400px, calc(100vw - var(--panel-right) - 106px));
   }
-  /* 장소 카드·선택한 위치 카드는 왼쪽 목록 패널 아래쪽에 같은 폭으로 붙여서 지도를 가리지 않게 한다 */
-  .preview, .pick-card, .pick-card.drop {
-    left: var(--panel-left); width: var(--side); bottom: 22px !important; box-sizing: border-box;
-    border-radius: 0 0 20px 20px; box-shadow: 0 -10px 24px -14px rgba(21,25,30,.28); border: 0; border-top: 1px solid var(--line);
-    animation: none; z-index: 55;
-  }
-  .pick-card.drop { z-index: 60; }
-  /* 카드가 덮는 만큼 목록 아래 여백을 늘려 마지막 항목까지 스크롤로 볼 수 있게 */
-  body:has(.preview, .pick-card) .sheet-list { padding-bottom: 210px; }
+  .preview { left: var(--float-left); width: var(--float-w); }
+  .pick-card, .pick-card.drop { left: var(--float-left); width: var(--float-w); bottom: 24px; }
   .map-msg { left: var(--float-left); width: var(--float-w); }
   .pick-guide { left: var(--float-left); width: var(--float-w); top: 76px; }
   .research { left: calc((var(--panel-right) + 100vw) / 2); }
+  .sheet { left: var(--panel-left); }
+  .map-top { left: calc(var(--panel-right) + 12px); }
 }
