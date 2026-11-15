@@ -353,7 +353,6 @@ export default function App() {
             setPin({ ...point, label: '선택한 위치', dropped: true });
           }}
           onMoved={() => setShowResearch(true)}
-          onDragStart={clearMapSelection}
           onError={setMapMsg} onReady={setMapReady}
         />}
         {mapMsg && <div className="map-msg">{mapMsg}</div>}

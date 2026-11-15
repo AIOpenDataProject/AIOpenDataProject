@@ -239,9 +239,16 @@ button.v2-searchbox { width: 100%; text-align: left; }
     --float-left: calc(var(--panel-right) + 16px);
     --float-w: min(400px, calc(100vw - var(--panel-right) - 106px));
   }
-  .preview { left: var(--float-left); width: var(--float-w); }
+  /* 장소 카드·선택한 위치 카드는 왼쪽 목록 패널 아래쪽에 같은 폭으로 붙여서 지도를 가리지 않게 한다 */
+  .preview, .pick-card, .pick-card.drop {
+    left: var(--panel-left); width: var(--side); bottom: 22px !important; box-sizing: border-box;
+    border-radius: 0 0 20px 20px; box-shadow: 0 -10px 24px -14px rgba(21,25,30,.28); border: 0; border-top: 1px solid var(--line);
+    animation: none; z-index: 55;
+  }
+  .pick-card.drop { z-index: 60; }
+  /* 카드가 덮는 만큼 목록 아래 여백을 늘려 마지막 항목까지 스크롤로 볼 수 있게 */
+  body:has(.preview, .pick-card) .sheet-list { padding-bottom: 210px; }
   .map-msg { left: var(--float-left); width: var(--float-w); }
   .pick-guide { left: var(--float-left); width: var(--float-w); top: 76px; }
-  .pick-card, .pick-card.drop { left: var(--float-left); width: var(--float-w); bottom: 24px; }
   .research { left: calc((var(--panel-right) + 100vw) / 2); }
 }

@@ -45,10 +45,13 @@ export async function initMap(el, appKey, center, on) {
   map = new kakao.maps.Map(el, { center: latLng(center.lat, center.lng), level: 6 });
   lastCenter = map.getCenter();
   kakao.maps.event.addListener(map, 'dragstart', () => on.current.dragStart?.());
-  // 빈 곳을 누르면 그 지점의 위도·경도를 함께 넘긴다 (모임 위치를 지도에서 고를 때 사용)
-  kakao.maps.event.addListener(map, 'click', (e) => {
+  // 빈 곳을 누르면 그 지점의 위도·경도를 함께 넘긴다 (지도에 핀 꽂기, 모임 위치 고르기)
+  // 카카오맵 'click' 이벤트는 휴대폰 터치(손가락이 조금만 흔들려도 드래그로 봄)나 모바일 화면에서 들어오지 않을 때가 있어서,
+  // pointer 이벤트로 '짧게 누름'을 직접 판단하고 화면 좌표를 지도 좌표로 바꾼다.
+  watchBackgroundTap(el, (x, y) => {
     if (Date.now() - lastMarkerTap < 500) return;
-    on.current.backgroundClick?.({ lat: e.latLng.getLat(), lng: e.latLng.getLng() });
+    const p = map.getProjection().coordsFromContainerPoint(new kakao.maps.Point(x, y));
+    on.current.backgroundClick?.({ lat: p.getLat(), lng: p.getLng() });
   });
   kakao.maps.event.addListener(map, 'idle', () => {
     const c = map.getCenter();
@@ -116,6 +119,38 @@ function onTap(el, fn) {
     if (Math.hypot(e.clientX - s.x, e.clientY - s.y) < 10 && Date.now() - s.t < 500) fn();
   });
   el.addEventListener('pointercancel', () => { start = null; });
+}
+
+// 지도 빈 곳 짧게 누름. 두 손가락(확대·축소), 끌기, 두 번 누름(확대)은 무시한다.
+// 마커를 누르면 같은 pointer 이벤트가 지도까지 올라오므로, 조금 기다렸다가 lastMarkerTap 으로 걸러 낸다.
+function watchBackgroundTap(el, fn) {
+  const downs = new Map();
+  let multi = false;
+  let timer = null;
+  let lastUp = 0;
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button > 0) return;
+    downs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: Date.now() });
+    if (downs.size > 1) multi = true;
+    if (timer) { clearTimeout(timer); timer = null; } // 두 번째 누름 → 두 번 눌러 확대로 본다
+  });
+  const end = (e, cancel) => {
+    const s = downs.get(e.pointerId);
+    downs.delete(e.pointerId);
+    const wasMulti = multi;
+    if (downs.size === 0) multi = false;
+    if (cancel || !s || wasMulti) return;
+    if (Math.hypot(e.clientX - s.x, e.clientY - s.y) >= 10 || Date.now() - s.t >= 500) return;
+    const now = Date.now();
+    const dbl = now - lastUp < 300;
+    lastUp = now;
+    if (dbl) return;
+    const r = el.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    timer = setTimeout(() => { timer = null; fn(x, y); }, 280);
+  };
+  el.addEventListener('pointerup', (e) => end(e, false));
+  el.addEventListener('pointercancel', (e) => end(e, true));
 }
 
 // 장소 하나에 마커 하나: 같은 장소의 여러 종목 중 점수가 가장 높은 항목의 아이콘으로 표시
