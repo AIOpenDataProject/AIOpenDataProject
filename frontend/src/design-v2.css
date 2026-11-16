@@ -229,3 +229,21 @@ button.v2-searchbox { width: 100%; text-align: left; }
   .v2-place-content strong { font-size: 13px; }
   .v2-place-content p { font-size: 11px; }
 }
+
+/* 넓은 화면: 목록 패널은 화면 왼쪽에 붙이고, 지도 위에 뜨는 카드들은 패널 오른쪽 끝 기준으로 놓는다.
+   (넓은 모니터·화면 확대에서도 카드가 패널을 가리지 않게) */
+@media (min-width: 900px) {
+  :root {
+    --panel-left: 20px; /* 목록 패널은 화면 왼쪽에 붙인다 */
+    --panel-right: calc(var(--panel-left) + var(--side));
+    --float-left: calc(var(--panel-right) + 16px);
+    --float-w: min(400px, calc(100vw - var(--panel-right) - 106px));
+  }
+  .preview { left: var(--float-left); width: var(--float-w); }
+  .pick-card, .pick-card.drop { left: var(--float-left); width: var(--float-w); bottom: 24px; }
+  .map-msg { left: var(--float-left); width: var(--float-w); }
+  .pick-guide { left: var(--float-left); width: var(--float-w); top: 76px; }
+  .research { left: calc((var(--panel-right) + 100vw) / 2); }
+  .sheet { left: var(--panel-left); }
+  .map-top { left: calc(var(--panel-right) + 12px); }
+}

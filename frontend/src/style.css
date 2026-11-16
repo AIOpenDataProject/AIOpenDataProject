@@ -84,6 +84,10 @@ input, textarea { font-family: inherit; }
   box-shadow: 0 1px 2px rgba(15,42,34,.05), 0 22px 44px -26px rgba(15,42,34,.7); padding: 15px 16px 14px;
   animation: pop .26s cubic-bezier(.32,1.25,.4,1); transition: bottom .3s var(--ease);
 }
+.preview-head { display: flex; gap: 12px; align-items: flex-start; }
+.preview-close { flex: none; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 12px; background: transparent; cursor: pointer; }
+.preview-close:hover { background: var(--chip-bg); }
+.preview-close:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .preview-actions { display: flex; gap: 8px; margin-top: 13px; }
 .save-sq { flex: none; width: 46px; height: 44px; border-radius: 13px; border: 1px solid var(--line-2); background: #fff; display: grid; place-items: center; }
 .save-sq.on { background: var(--ink); border-color: var(--ink); }
@@ -415,3 +419,33 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px;
 @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
 @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes bump { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ═════════ 모임 위치: 지도에서 고르기 ═════════ */
+.meet-pin { display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.meet-pin span { background: #7b5ea7; color: #fff; font-size: 12px; font-weight: 700; padding: 5px 9px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.25); white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.meet-pin i { width: 14px; height: 14px; margin-top: 4px; border-radius: 50%; background: #7b5ea7; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(123,94,167,.2), 0 2px 6px rgba(0,0,0,.3); }
+.pick-guide { position: absolute; top: calc(var(--top, 0px) + 14px); left: 12px; right: 12px; z-index: 30; display: grid; gap: 2px; padding: 11px 14px; border-radius: 14px; background: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.16); font-size: 12.5px; color: #4f6b66; }
+.pick-guide b { font-size: 14.5px; color: #1b2b28; }
+.pick-card { position: absolute; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+.pick-info { margin: 0; display: grid; gap: 3px; font-size: 12.5px; color: #4f6b66; }
+.pick-info b { font-size: 15px; color: #1b2b28; }
+.pick-info .mono { font-size: 11.5px; color: #7b9389; }
+.pick-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+@media (min-width: 900px) {
+  .pick-guide { left: calc(var(--side, 420px) + 20px); right: auto; width: 420px; top: 20px; }
+  .pick-card { left: calc(var(--side, 420px) + 20px); right: auto; width: 420px; bottom: 24px; }
+}
+/* 평소 지도에서 빈 곳을 눌러 꽂은 핀 카드: 바텀시트 위로 띄운다 */
+.pick-card.drop { z-index: 60; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+/* 지도 마커 카드: 모임 버튼(배지)과 '이 장소의 운동 모임' 시트 */
+.preview-actions .save-sq { text-decoration: none; color: inherit; }
+.group-sq { position: relative; }
+.group-badge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #f26b4a; color: #fff; font-size: 10.5px; font-weight: 700; display: grid; place-items: center; border: 2px solid #fff; }
+.pg-sheet .modal-body { padding-top: 0; }
+.pg-sheet-place { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 14px; font-weight: 600; color: #15191e; }
+.pg-sheet-list { margin-top: 10px; }
+.pg-sheet-list .gm-card { border: 1px solid var(--line-2); box-shadow: none; }
+.pg-sheet-empty { display: grid; justify-items: center; gap: 6px; padding: 28px 12px 20px; text-align: center; }
+.pg-sheet-empty span { width: 52px; height: 52px; border-radius: 16px; background: #e3f1f3; display: grid; place-items: center; margin-bottom: 4px; }
+.pg-sheet-empty b { font-size: 15px; }
+.pg-sheet-empty p { margin: 0; font-size: 13px; color: var(--muted); }

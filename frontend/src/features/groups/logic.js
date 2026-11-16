@@ -55,13 +55,17 @@ export function dayWord(s, now) {
 /* ───────── 모임 상태 ───────── */
 export const joined = (g) => g.members.filter((m) => m.status === 'JOINED');
 export const isIn = (g, uid) => g.members.some((m) => m.userId === uid && m.status === 'JOINED');
-// 초대 전용 모임은 만든 사람과 참여자에게만 목록에 보인다
-export const visibleTo = (g, uid) => g.visibility !== 'PRIVATE' || g.hostId === uid || isIn(g, uid);
+// 종료 시점까지 참여를 유지한 회원과 모임장만 지난 모임을 조회한다.
+export const isParticipant = (g, uid) => !!uid && (g.hostId === uid || isIn(g, uid));
+export const hasEnded = (g, now) => g.status === 'COMPLETED' || dateTime(g.date, g.end) <= now;
+export const visibleTo = (g, uid, now = new Date()) => (
+  hasEnded(g, now) ? isParticipant(g, uid) : g.visibility !== 'PRIVATE' || isParticipant(g, uid)
+);
 
 // 모집 완료·진행 중·종료는 저장하지 않고 인원과 시각으로 그때그때 계산한다
 export function statusOf(g, now) {
   if (g.cancelledAt) return 'CANCELLED';
-  if (dateTime(g.date, g.end) <= now) return 'COMPLETED';
+  if (hasEnded(g, now)) return 'COMPLETED';
   if (dateTime(g.date, g.start) <= now) return 'IN_PROGRESS';
   if (joined(g).length >= g.max) return 'FULL';
   return 'RECRUITING';
@@ -149,6 +153,8 @@ export function editForm(g) {
 
 export function validateForm(f, groups, uid, now) {
   if (!f.place) return '운동 장소를 골라 주세요.';
+  if (f.place.custom && !Number.isFinite(f.place.lat)) return '지도에서 모임 위치를 눌러 주세요.';
+  if (f.place.custom && !f.place.name.trim()) return '지도에서 고른 위치의 이름을 적어 주세요. 예: 은파호수 물빛다리 앞';
   if (!f.sport) return '운동 종목을 골라 주세요.';
   if (f.title.trim().length < 2) return '모임 제목을 2자 이상 적어 주세요.';
   if (!f.date || !f.start || !f.end) return '날짜와 시작·종료 시간을 입력해 주세요.';
@@ -194,7 +200,7 @@ export function saveGroup(groups, f, uid, now, random) {
 /* ───────── 목록 ───────── */
 export const EMPTY_FILTER = { q: '', sport: '', region: '', date: 'all', openOnly: false };
 export const DATE_OPTIONS = [['all', '전체 날짜'], ['today', '오늘'], ['tomorrow', '내일'], ['week', '7일 안'], ['weekend', '이번 주말']];
-export const SEGMENTS = [['all', '전체 모임'], ['mine', '내가 만든'], ['joined', '참여 중']];
+export const SEGMENTS = [['all', '전체 모임'], ['mine', '내가 만든'], ['joined', '참여 중'], ['past', '지난 모임']];
 
 function inDateRange(date, range, now) {
   if (range === 'all') return true;
@@ -208,12 +214,13 @@ function inDateRange(date, range, now) {
 
 // 필터를 걸기 전 단계: 필터 선택지(종목·지역)도 이 목록에서 뽑는다
 export function segmentGroups(groups, seg, uid, now) {
-  return groups.filter((g) => visibleTo(g, uid) && !isOver(g, now) && (
+  if (seg === 'past') return groups.filter((g) => statusOf(g, now) === 'COMPLETED' && isParticipant(g, uid));
+  return groups.filter((g) => visibleTo(g, uid, now) && !isOver(g, now) && (
     seg === 'mine' ? g.hostId === uid : seg === 'joined' ? isIn(g, uid) && g.hostId !== uid : true
   ));
 }
 
-export function filterGroups(list, f, sportName, now) {
+export function filterGroups(list, f, sportName, now, { newestFirst = false } = {}) {
   const q = f.q.trim().toLowerCase();
   return list.filter((g) => {
     if (f.sport && g.sport !== f.sport) return false;
@@ -221,7 +228,7 @@ export function filterGroups(list, f, sportName, now) {
     if (f.openOnly && statusOf(g, now) !== 'RECRUITING') return false;
     if (!inDateRange(g.date, f.date, now)) return false;
     return !q || `${g.title} ${g.place.name} ${g.place.municipality} ${sportName(g.sport)}`.toLowerCase().includes(q);
-  }).sort((a, b) => dateTime(a.date, a.start) - dateTime(b.date, b.start));
+  }).sort((a, b) => (newestFirst ? -1 : 1) * (dateTime(a.date, a.start) - dateTime(b.date, b.start)));
 }
 
 // 모임 장소로 고를 수 있는 곳: 추천 목록의 장소×종목 한 줄을 장소 하나로 묶는다
@@ -260,4 +267,40 @@ export function formAtPlace(items, placeId, sport, now) {
   const { place_id, name, municipality, address, sports } = p;
   return { ...form, place: { place_id, name, municipality, address },
     sport: sports.some((s) => s.code === sport) ? sport : sports.length === 1 ? sports[0].code : '' };
+}
+
+/* ───────── 지도에서 고른 모임 위치 ───────── */
+// 시설 대신 지도에서 직접 찍은 위치는 place_id 가 없고 lat·lng·이름만 있다.
+export const MEET_NAME_MAX = 50;
+
+// 두 좌표 사이 직선거리(m)
+export function distanceM(a, b) {
+  const R = 6371000, p = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * p, dLng = (b.lng - a.lng) * p;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * p) * Math.cos(b.lat * p) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+
+export const fmtM = (m) => (m >= 1000 ? `${(m / 1000).toFixed(1)}km` : `${Math.round(m)}m`);
+
+// 지도에서 찍은 지점과 가장 가까운 시설 { place, meters }. 이름 추천과 지역(시군) 표시에 쓴다.
+export function nearestPlace(items, point) {
+  let best = null;
+  for (const it of items) {
+    if (it.kind === 'ROUTE' || !Number.isFinite(it.lat) || !Number.isFinite(it.lng)) continue;
+    const meters = distanceM(point, it);
+    if (!best || meters < best.meters) best = { place: it, meters };
+  }
+  return best;
+}
+
+// 지도 클릭 지점을 모임 장소 형태로 바꾼다. 1km 안에 시설이 있으면 "○○ 근처"를 이름으로 추천한다.
+export function meetPlace(items, point, name = '') {
+  const near = nearestPlace(items, point);
+  const suggested = near && near.meters <= 1000 ? `${near.place.name} 근처`.slice(0, MEET_NAME_MAX) : '';
+  return {
+    place_id: '', custom: true, lat: point.lat, lng: point.lng,
+    name: name || suggested, municipality: near ? near.place.municipality : '', address: '',
+    near: near ? { name: near.place.name, meters: Math.round(near.meters) } : null,
+  };
 }

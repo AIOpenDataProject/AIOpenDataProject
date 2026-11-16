@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import Modal from '../../components/Modal.jsx';
 import SportIcon from '../../components/SportIcon.jsx';
-import { addMin, CAPACITY, joined, placeOptions, toMin, ymd } from './logic.js';
+import { addMin, CAPACITY, fmtM, joined, MEET_NAME_MAX, placeOptions, toMin, ymd } from './logic.js';
 
 const VISIBILITY = [['PUBLIC', '공개 모임', '누구나 보고 참여'], ['PRIVATE', '초대 전용', '참여 코드를 아는 사람만']];
 const LIST_LIMIT = 40;
@@ -30,7 +30,8 @@ function PlacePicker({ items, sport, sportName, onPick, onBack }) {
 }
 
 // 모임 만들기·수정 창
-export default function GroupForm({ initial, items, sportName, groups, hostName, onSave, onClose }) {
+// onPickMap(작성 중인 내용): 지도에서 모임 위치를 고르러 간다
+export default function GroupForm({ initial, items, sportName, groups, hostName, local, onSave, onClose, onPickMap }) {
   const [f, setF] = useState(initial);
   const [warn, setWarn] = useState('');
   const [saving, setSaving] = useState(false);
@@ -47,8 +48,9 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
   const editing = f.id ? groups.find((g) => g.id === f.id) : null;
   const minMax = Math.max(CAPACITY.min, editing ? joined(editing).length : 1);
   const priv = f.visibility === 'PRIVATE';
-  const place = f.place && placeOptions(items, '', '').find((p) => p.place_id === f.place.place_id);
-  // 장소를 고르면 그곳의 종목만, 고르기 전에는 전체 종목을 보여 준다
+  const custom = !!f.place?.custom;
+  const place = f.place && !custom && placeOptions(items, '', '').find((p) => p.place_id === f.place.place_id);
+  // 시설을 고르면 그곳의 종목만, 고르기 전이나 지도에서 직접 고른 위치면 전체 종목을 보여 준다
   const sports = place ? place.sports : [...new Map(items.map((it) => [it.sport_code, { code: it.sport_code, name: it.sport_name }])).values()];
 
   const pickPlace = (p) => {
@@ -76,6 +78,7 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
     <Modal title={f.id ? '운동 모임 수정' : '운동 모임 만들기'} onClose={onClose} foot={foot} className="gm-form-modal">
       <div className="gm-form">
         <p className="gm-note">만드는 사람: {hostName} · 참여 인원 1명으로 포함돼요</p>
+        {local && <p className="gm-warn">둘러보기 체험 모드예요. 만든 모임은 이 브라우저 탭에만 저장되고 다른 사람에게는 보이지 않아요.</p>}
         <div className="gm-field">
           공개 범위
           <div className="gm-two">
@@ -93,10 +96,25 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
         </div>
         <div className="gm-field">
           운동 장소
-          <button className="gm-input gm-place-btn" onClick={() => setPicking(true)}>
-            <span>{f.place ? f.place.name : '모임 장소를 골라 주세요'}</span>
-            <em>{f.place ? '변경' : '선택'}</em>
-          </button>
+          {f.place && !custom && (
+            <button className="gm-input gm-place-btn" onClick={() => setPicking(true)}>
+              <span>{f.place.name}</span><em>변경</em>
+            </button>
+          )}
+          {custom && (
+            <div className="gm-meet">
+              <p className="gm-meet-head"><b>지도에서 고른 위치</b>{f.place.near && <span> · 가장 가까운 시설: {f.place.near.name} ({fmtM(f.place.near.meters)})</span>}</p>
+              <input
+                className="gm-input" value={f.place.name} maxLength={MEET_NAME_MAX} aria-label="모임 위치 이름"
+                placeholder="위치 이름 (예: 은파호수 물빛다리 앞)" onChange={(e) => set({ place: { ...f.place, name: e.target.value } })}
+              />
+            </div>
+          )}
+          <div className="gm-two gm-place-ways">
+            <button className="btn-ghost" onClick={() => setPicking(true)}>{f.place && !custom ? '다른 시설 고르기' : '시설 목록에서 고르기'}</button>
+            <button className="btn-ghost" onClick={() => onPickMap(f)}>{custom ? '지도에서 다시 고르기' : '지도에서 직접 고르기'}</button>
+          </div>
+          {!f.place && <p className="gm-note">등록된 운동 시설을 고르거나, 지도에서 원하는 지점을 눌러 모임 위치로 정할 수 있어요.</p>}
         </div>
         <div className="gm-field">
           운동 종목

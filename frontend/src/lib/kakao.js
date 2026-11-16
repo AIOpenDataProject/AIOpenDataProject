@@ -9,6 +9,8 @@ let routeLine = null;
 let routeLabel = null;
 let programmatic = false;
 let lastCenter = null;
+let pinOverlay = null; // 모임 위치 핀 (지도에서 고르기·모임 위치 보기)
+let lastMarkerTap = 0; // 마커를 누른 직후 지도 '빈 곳 클릭'이 같이 들어오는 것을 무시하기 위해
 
 function loadSdk(appKey) {
   if (window.kakao?.maps?.Map) return Promise.resolve();
@@ -31,7 +33,7 @@ function meters(a, b) {
   return 2 * R * Math.asin(Math.sqrt(x));
 }
 
-// on: { moved(), dragStart() } — 최신 함수를 부를 수 있게 ref 객체를 넘겨받는다
+// on: { moved(), dragStart(), backgroundClick({lat, lng}) } — 최신 함수를 부를 수 있게 ref 객체를 넘겨받는다
 export async function initMap(el, appKey, center, on) {
   if (!appKey) throw new Error('카카오맵 키가 없어서 지도를 숨겼어요. .env 의 KAKAO_JS_KEY 를 채우면 지도가 나와요.');
   try {
@@ -43,6 +45,14 @@ export async function initMap(el, appKey, center, on) {
   map = new kakao.maps.Map(el, { center: latLng(center.lat, center.lng), level: 6 });
   lastCenter = map.getCenter();
   kakao.maps.event.addListener(map, 'dragstart', () => on.current.dragStart?.());
+  // 빈 곳을 누르면 그 지점의 위도·경도를 함께 넘긴다 (지도에 핀 꽂기, 모임 위치 고르기)
+  // 카카오맵 'click' 이벤트는 휴대폰 터치(손가락이 조금만 흔들려도 드래그로 봄)나 모바일 화면에서 들어오지 않을 때가 있어서,
+  // pointer 이벤트로 '짧게 누름'을 직접 판단하고 화면 좌표를 지도 좌표로 바꾼다.
+  watchBackgroundTap(el, (x, y) => {
+    if (Date.now() - lastMarkerTap < 500) return;
+    const p = map.getProjection().coordsFromContainerPoint(new kakao.maps.Point(x, y));
+    on.current.backgroundClick?.({ lat: p.getLat(), lng: p.getLng() });
+  });
   kakao.maps.event.addListener(map, 'idle', () => {
     const c = map.getCenter();
     if (programmatic) {
@@ -97,6 +107,52 @@ function paint(entry, sel) {
   entry.overlay.setZIndex(sel ? 1000 : 10);
 }
 
+// 손가락·마우스로 '짧게 누름'(10px 미만 이동, 0.5초 이내)만 탭으로 본다. 끌면 지도 이동으로 둔다.
+// pointer 이벤트는 카카오맵이 터치 기본 동작을 막아도 전달되므로 휴대폰에서도 동작한다.
+function onTap(el, fn) {
+  let start = null;
+  el.addEventListener('pointerdown', (e) => { start = { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId }; });
+  el.addEventListener('pointerup', (e) => {
+    const s = start;
+    start = null;
+    if (!s || s.id !== e.pointerId) return;
+    if (Math.hypot(e.clientX - s.x, e.clientY - s.y) < 10 && Date.now() - s.t < 500) fn();
+  });
+  el.addEventListener('pointercancel', () => { start = null; });
+}
+
+// 지도 빈 곳 짧게 누름. 두 손가락(확대·축소), 끌기, 두 번 누름(확대)은 무시한다.
+// 마커를 누르면 같은 pointer 이벤트가 지도까지 올라오므로, 조금 기다렸다가 lastMarkerTap 으로 걸러 낸다.
+function watchBackgroundTap(el, fn) {
+  const downs = new Map();
+  let multi = false;
+  let timer = null;
+  let lastUp = 0;
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button > 0) return;
+    downs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: Date.now() });
+    if (downs.size > 1) multi = true;
+    if (timer) { clearTimeout(timer); timer = null; } // 두 번째 누름 → 두 번 눌러 확대로 본다
+  });
+  const end = (e, cancel) => {
+    const s = downs.get(e.pointerId);
+    downs.delete(e.pointerId);
+    const wasMulti = multi;
+    if (downs.size === 0) multi = false;
+    if (cancel || !s || wasMulti) return;
+    if (Math.hypot(e.clientX - s.x, e.clientY - s.y) >= 10 || Date.now() - s.t >= 500) return;
+    const now = Date.now();
+    const dbl = now - lastUp < 300;
+    lastUp = now;
+    if (dbl) return;
+    const r = el.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    timer = setTimeout(() => { timer = null; fn(x, y); }, 280);
+  };
+  el.addEventListener('pointerup', (e) => end(e, false));
+  el.addEventListener('pointercancel', (e) => end(e, true));
+}
+
 // 장소 하나에 마커 하나: 같은 장소의 여러 종목 중 점수가 가장 높은 항목의 아이콘으로 표시
 export function showMarkers(items, sportInfo, onClick) {
   if (!map) return;
@@ -106,11 +162,13 @@ export function showMarkers(items, sportInfo, onClick) {
     if (markers.has(item.place_id)) continue;
     const el = document.createElement('div');
     const entry = { el, item, info: sportInfo(item.sport_code) };
+    // clickable: false → 마커 위에서 손가락으로 끌어도 지도가 움직인다 (true면 마커가 지도 드래그를 막아서
+    // 마커가 빽빽한 휴대폰 화면에서는 지도가 멈춘 것처럼 보였음). 대신 '짧게 누름'을 직접 판단해 마커 선택으로 처리한다.
     entry.overlay = new window.kakao.maps.CustomOverlay({
-      position: latLng(item.lat, item.lng), content: el, yAnchor: 1, clickable: true,
+      position: latLng(item.lat, item.lng), content: el, yAnchor: 1, clickable: false,
     });
-    el.addEventListener('click', (e) => {
-      e.stopPropagation();
+    onTap(el, () => {
+      lastMarkerTap = Date.now();
       onClick(entry.item);
     });
     paint(entry, item.place_id === selectedId);
@@ -161,4 +219,24 @@ export function hideRoute() {
   if (routeLine) routeLine.setMap(null);
   if (routeLabel) routeLabel.setMap(null);
   routeLine = routeLabel = null;
+}
+
+// 모임 위치 핀: 지도에서 고른 지점이나 모임 장소를 표시한다. 한 번에 하나만 보인다.
+export function setPin(lat, lng, label) {
+  clearPin();
+  if (!map) return;
+  const el = document.createElement('div');
+  el.className = 'meet-pin';
+  const tag = document.createElement('span');
+  tag.textContent = label || '모임 위치';
+  el.appendChild(tag);
+  const dot = document.createElement('i');
+  el.appendChild(dot);
+  pinOverlay = new window.kakao.maps.CustomOverlay({ position: latLng(lat, lng), content: el, yAnchor: 1, zIndex: 20 });
+  pinOverlay.setMap(map);
+}
+
+export function clearPin() {
+  if (pinOverlay) pinOverlay.setMap(null);
+  pinOverlay = null;
 }

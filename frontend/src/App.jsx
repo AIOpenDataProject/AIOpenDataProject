@@ -32,6 +32,10 @@ import useWindowSize from './lib/useWindow.js';
 import GroupsTab from './features/groups/GroupsTab.jsx';
 import GroupDialogs from './features/groups/GroupDialogs.jsx';
 import useGroupManager from './features/groups/useGroupManager.js';
+import { GUEST_USER } from './features/groups/localActivity.js';
+import MapPickBar from './features/groups/MapPickBar.jsx';
+import PlaceGroupsSheet from './features/groups/PlaceGroupsSheet.jsx';
+import { publicGroups } from './features/groups/logic.js';
 
 const SAVE_KEY = 'playlist.saved.v3';
 
@@ -113,13 +117,19 @@ export default function App() {
     toastTimer.current = setTimeout(() => setToastMsg(null), 2000);
   }, []);
 
-  const groupsState = useGroupManager({ items: data.items, toast, currentUser: auth.user, logout: auth.logout, updateInterests: auth.updateInterests });
+  // 모임 기능 사용자: 회원이면 서버 계정, 둘러보기 중이면 체험용 손님(모임은 이 브라우저 탭에만 저장)
+  const groupUser = auth.user || (auth.guest ? GUEST_USER : null);
+  const groupsState = useGroupManager({
+    items: data.items, toast, currentUser: groupUser, local: !auth.user && auth.guest,
+    logout: auth.user ? auth.logout : auth.leaveGuest, updateInterests: auth.updateInterests,
+  });
   const needLogin = () => toast('모임 기능은 로그인 후 이용할 수 있어요');
   const groupModel = {
     ...groupsState,
-    openGroup: (id) => { if (!auth.user) return needLogin(); setGroupPlaceView(false); groupsState.openGroup(id); },
-    createGroup: (...args) => { if (!auth.user) return needLogin(); setGroupPlaceView(false); groupsState.createGroup(...args); },
-    openCode: () => { if (!auth.user) return needLogin(); groupsState.openCode(); },
+    openGroup: (id) => { if (!groupUser) return needLogin(); setGroupPlaceView(false); groupsState.openGroup(id); },
+    createGroup: (...args) => { if (!groupUser) return needLogin(); setGroupPlaceView(false); groupsState.createGroup(...args); },
+    createGroupAt: (point) => { if (!groupUser) return needLogin(); setGroupPlaceView(false); groupsState.createGroupAt(point); },
+    openCode: () => { if (!groupUser) return needLogin(); groupsState.openCode(); },
   };
   useEffect(() => { if (!detailKey) setGroupPlaceView(false); }, [detailKey]);
 
@@ -153,7 +163,8 @@ export default function App() {
   const ctx = { items, weather: curWeather, slot, mode, toast };
 
   /* ───── 바텀시트 높이 (스마트폰) ───── */
-  const snaps = [136, Math.round(height * 0.355), Math.round(height * 0.616), Math.round(height * 0.834)];
+  // 가장 낮은 높이(30px)는 손잡이만 남기고 아래 탭바 바로 위까지 접은 상태
+  const snaps = [30, Math.round(height * 0.355), Math.round(height * 0.616), Math.round(height * 0.834)];
   const sheetH = dragPx ?? snaps[sheet];
 
   // 초기 위치·마커 설정이 끝난 뒤 요청한 장소로 이동한다.
@@ -164,6 +175,34 @@ export default function App() {
     // 같은 시설의 추천 데이터가 갱신돼도 지도를 다시 이동하지 않는다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mapReady, mapFocus, selectedItem?.place_id, selectedItem?.sport_code]);
+
+  /* ───── 모임 위치: 지도에서 고르기 · 모임 위치 보기 ───── */
+  const picking = !!groupModel.mapPick;
+  const [pickPoint, setPickPoint] = useState(null); // 고르는 중에 지도에서 누른 지점 {lat, lng}
+  // 지도 위 핀 {lat, lng, label, dropped}: 모임 상세의 '지도에서 보기' 위치, 또는 지도 빈 곳을 눌러 꽂은 지점(dropped)
+  const [pin, setPin] = useState(null);
+  const [groupsSheet, setGroupsSheet] = useState(false); // 마커 카드에서 연 '이 장소의 운동 모임' 시트
+  useEffect(() => { setGroupsSheet(false); }, [selected]);
+  const pickReturnTab = useRef('groups');
+  useEffect(() => {
+    setPickPoint(null);
+    if (!picking) return;
+    // 고르기 시작: 지도 화면으로 가서 열려 있던 선택·핀을 정리한다
+    pickReturnTab.current = tab === 'map' ? 'groups' : tab;
+    setPin(null); setSelected(null); setMapFocus(null);
+    setTab('map');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [picking]);
+  const shownPin = picking ? (pickPoint && { ...pickPoint, label: '여기서 모여요' }) : pin;
+  useEffect(() => {
+    if (!mapReady) return;
+    if (!shownPin) { kakao.clearPin(); return; }
+    kakao.setPin(shownPin.lat, shownPin.lng, shownPin.label);
+    if (!picking && !shownPin.dropped) { kakao.relayout(); kakao.flyTo(shownPin.lat, shownPin.lng, 4); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapReady, shownPin?.lat, shownPin?.lng, shownPin?.label]);
+  const finishPick = (point) => { groupModel.finishMapPick(point); setTab(pickReturnTab.current); };
+  const cancelPick = () => { groupModel.cancelMapPick(); setTab(pickReturnTab.current); };
 
   /* ───── 자전거 코스 점선 ───── */
   useEffect(() => {
@@ -185,6 +224,11 @@ export default function App() {
   }, [mapReady, selectedItem?.place_id, selectedItem?.kind, mapFocus]);
 
   /* ───── 동작 ───── */
+  const clearMapSelection = () => {
+    setMapFocus(null);
+    setSelected(null);
+  };
+
   const select = (key, fly) => {
     setMapFocus(fly ? { key } : null);
     setSelected(key);
@@ -282,7 +326,7 @@ export default function App() {
   const sheetTitle = bounds ? '이 지역의 활동' : act === 'ALL' ? '내 주변 추천' : `${counts.find(([c]) => c === act)?.[1].name || ''} 추천`;
   const mapVisible = tab === 'map';
   // 새 홈 화면에서 시작할 때 0px짜리 숨겨진 지도에 SDK를 초기화하지 않는다.
-  useEffect(() => { if (mapVisible) setMapActivated(true); }, [mapVisible]);
+  useEffect(() => { if (mapVisible) setMapActivated(true); else setPin(null); }, [mapVisible]);
   const listState = <ListState loading={loading} error={error} count={results.length} onReload={() => setReload((n) => n + 1)} />;
   const detailItem = detailKey && byKey.get(detailKey);
 
@@ -291,31 +335,55 @@ export default function App() {
       <section className="map-screen" hidden={!mapVisible}>
         {mapActivated && <KakaoMap
           base={here} items={results} selected={selectedItem} visible={mapVisible} wide={wide}
-          onSelect={(it) => select(keyOf(it), false)}
+          onSelect={(it) => {
+            if (picking) {
+              // 고르는 중에 시설 아이콘을 누르면 그 시설을 모임 장소로 정한다
+              if (it.kind === 'ROUTE') toast('자전거 코스는 모임 장소로 고를 수 없어요. 출발 지점 근처 빈 곳을 눌러 주세요.');
+              else finishPick({ placeId: it.place_id });
+              return;
+            }
+            if (pin?.dropped) setPin(null);
+            if (selectedItem?.place_id === it.place_id) clearMapSelection();
+            else select(keyOf(it), false);
+          }}
+          onBackgroundClick={(point) => {
+            if (picking) { setPickPoint(point); return; }
+            // 시설 카드가 열려 있으면 먼저 닫기만 하고, 아니면 누른 곳에 핀을 꽂는다
+            if (selectedItem || pin) { clearMapSelection(); setPin(null); return; }
+            setPin({ ...point, label: '선택한 위치', dropped: true });
+          }}
           onMoved={() => setShowResearch(true)}
-          onDragStart={() => setSelected(null)}
           onError={setMapMsg} onReady={setMapReady}
         />}
         {mapMsg && <div className="map-msg">{mapMsg}</div>}
-        <MapTop
+        {!picking && pin?.dropped && <MapPickBar mode="drop" point={pin} places={groupModel.places}
+          onConfirm={() => { const point = pin; setPin(null); groupModel.createGroupAt(point); }}
+          onCancel={() => setPin(null)} />}
+        {picking && <MapPickBar point={pickPoint} places={groupModel.places} onConfirm={() => finishPick(pickPoint)} onCancel={cancelPick} />}
+        {!picking && <MapTop
           weather={curWeather} counts={counts} total={items.length} act={act} onAct={pickAct}
           onSearch={() => openSearch(true)} onWeather={() => openModal('weather')}
-        />
-        {showResearch && <button className="research" onClick={research}>이 지역에서 다시 검색</button>}
-        <div className="fabs" style={{ bottom: sheetH + 12 + (selectedItem ? 136 : 0) }}>
-          <button className="fab" aria-label="필터" onClick={() => openModal('filter')}>
-            <Icon path={ICON.filter} size={19} />
-            {filterCount > 0 && <span className="fab-badge mono">{filterCount}</span>}
-          </button>
-          <button className="fab" aria-label="내 위치" onClick={locate}><Icon path={ICON.locate} size={19} /></button>
-        </div>
-        {selectedItem && (
+        />}
+        {!picking && showResearch && <button className="research" onClick={research}>이 지역에서 다시 검색</button>}
+        {!picking && (
+          <div className="fabs" style={{ bottom: sheetH + 12 + (selectedItem ? 136 : 0) }}>
+            <button className="fab" aria-label="필터" onClick={() => openModal('filter')}>
+              <Icon path={ICON.filter} size={19} />
+              {filterCount > 0 && <span className="fab-badge mono">{filterCount}</span>}
+            </button>
+            <button className="fab" aria-label="내 위치" onClick={locate}><Icon path={ICON.locate} size={19} /></button>
+          </div>
+        )}
+        {!picking && selectedItem && (
           <Preview
+            key={selectedItem.place_id}
             it={selectedItem} mode={mode} base={base} saved={saved.includes(selected)} bottom={sheetH + 12}
-            onSave={() => toggleSave(selected)} onOpen={() => openDetail(selected)}
+            onSave={() => toggleSave(selected)} onOpen={() => openDetail(selected)} onClose={clearMapSelection}
+            groupCount={publicGroups(groupModel.groups, groupModel.now, { placeId: selectedItem.place_id }).length}
+            onGroups={() => setGroupsSheet(true)}
           />
         )}
-        <Sheet
+        {!picking && <Sheet
           height={sheetH} dragging={dragPx !== null} snaps={snaps} index={sheet}
           onDrag={setDragPx} onSnap={(i) => { setSheet(i); setDragPx(null); }}
           head={(
@@ -331,7 +399,7 @@ export default function App() {
           {loading || error || !results.length ? listState : results.map((it, i) => (
             <Row key={keyOf(it)} it={it} rank={i + 1} mode={mode} weather={curWeather} onOpen={() => openDetail(keyOf(it))} />
           ))}
-        </Sheet>
+        </Sheet>}
       </section>
 
       {tab === 'home' && (
@@ -364,7 +432,7 @@ export default function App() {
         <SavedTab saved={saved} byKey={byKey} ctx={ctx} onOpen={openDetail} onToggle={toggleSave} onGoMap={() => setTab('map')} />
       )}
 
-      {tab === 'groups' && (auth.user ? <GroupsTab model={groupModel} wide={wide} /> : (
+      {tab === 'groups' && (groupUser ? <GroupsTab model={groupModel} wide={wide} /> : (
         <section className="tab-screen gm">
           <div className="tab-head gm-head"><h1>운동 모임</h1></div>
           <div className="guest-gate">
@@ -416,7 +484,22 @@ export default function App() {
           groupModel.close(); closeDetail(); setGroupPlaceView(false);
           setAct('ALL'); setFilters({ ...EMPTY_FILTERS, needs: [] }); showPlaceOnMap(key);
         }}
+        onShowPoint={(place) => {
+          groupModel.close(); closeDetail(); setGroupPlaceView(false);
+          clearMapSelection(); setTab('map');
+          setPin({ lat: place.lat, lng: place.lng, label: place.name });
+        }}
       />
+
+      {groupsSheet && selectedItem && (
+        <PlaceGroupsSheet
+          place={selectedItem} now={groupModel.now} sportName={groupModel.sportName}
+          groups={publicGroups(groupModel.groups, groupModel.now, { placeId: selectedItem.place_id })}
+          onOpenGroup={(id) => { setGroupsSheet(false); groupModel.openGroup(id); }}
+          onCreate={() => { setGroupsSheet(false); groupModel.createGroup(selectedItem.place_id, selectedItem.sport_code); }}
+          onClose={() => setGroupsSheet(false)}
+        />
+      )}
 
       {toastMsg && <div className="toast" key={toastMsg.id}>{toastMsg.msg}</div>}
 

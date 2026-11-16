@@ -1,9 +1,12 @@
-// Oracle activity state. No demo groups or browser-stored membership are loaded.
-import { useCallback, useEffect, useRef, useState } from 'react';
+// 모임 목록 상태. 회원은 서버(Oracle)의 /api/activity, 둘러보기 손님은 브라우저 체험 저장소(localActivity.js)를 쓴다.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../../lib/api.js';
+import { createLocalActivity } from './localActivity.js';
 
-export default function useGroups(user) {
+export default function useGroups(user, local = false) {
   const uid = user?.id || '';
+  // 두 저장소는 함수 이름과 응답 모양이 같아서 아래 코드는 어느 쪽인지 신경 쓰지 않는다
+  const backend = useMemo(() => (local ? createLocalActivity(uid) : api.activity), [local, uid]);
   const owner = useRef(uid); owner.current = uid;
   const serial = useRef(0);
   const [state, setState] = useState({ owner: '', groups: [], profiles: [], loading: false, error: '' });
@@ -12,13 +15,13 @@ export default function useGroups(user) {
     if (!uid) return;
     const version = ++serial.current;
     try {
-      const data = await api.activity.state();
+      const data = await backend.state();
       if (owner.current === uid && version === serial.current) setState({ owner: uid, groups: data.groups, profiles: data.profiles, loading: false, error: '' });
     } catch (e) {
       if (owner.current === uid && version === serial.current) setState((s) => ({ ...s, owner: uid, loading: false, error: e.message }));
       throw e;
     }
-  }, [uid]);
+  }, [uid, backend]);
   useEffect(() => {
     let alive = true;
     serial.current += 1;
@@ -41,5 +44,5 @@ export default function useGroups(user) {
       return { ...current, groups, profiles, error: '', loading: false };
     });
   };
-  return { ...(state.owner === uid ? state : { groups: [], profiles: [], loading: !!uid, error: '' }), catalog, refresh, accept };
+  return { ...(state.owner === uid ? state : { groups: [], profiles: [], loading: !!uid, error: '' }), catalog, refresh, accept, backend };
 }

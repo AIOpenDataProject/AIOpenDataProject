@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sportInfo } from '../../lib/sports.js';
-import { api } from '../../lib/api.js';
-import { editForm, formAtPlace, newForm, placeOptions, validateForm, visibleTo } from './logic.js';
+import { editForm, formAtPlace, hasEnded, meetPlace, newForm, placeOptions, validateForm, visibleTo } from './logic.js';
 import useGroups from './useGroups.js';
 
-export default function useGroupManager({ items, toast, currentUser, logout, updateInterests }) {
+// local: 로그인 없이 둘러보기 중이면 true (모임을 이 브라우저에만 저장하는 체험 모드)
+export default function useGroupManager({ items, toast, currentUser, local = false, logout, updateInterests }) {
   const me = currentUser?.id || '';
   const owner = useRef(me); owner.current = me;
-  const source = useGroups(currentUser);
+  const source = useGroups(currentUser, local);
+  const backend = source.backend;
   const [now, setNow] = useState(() => new Date());
   const [openId, setOpenId] = useState(null);
   const [form, setForm] = useState(null);
@@ -15,6 +16,8 @@ export default function useGroupManager({ items, toast, currentUser, logout, upd
   const [codeOk, setCodeOk] = useState({});
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState(false);
+  // 지도에서 모임 위치 고르는 중이면 { form: 작성 중이던 모임 내용 } (그동안 모임 창은 잠시 닫힌다)
+  const [mapPick, setMapPick] = useState(null);
   const pending = useRef(false);
   const viewVersion = useRef(0);
   const places = useMemo(() => items.filter((it) => it.kind !== 'ROUTE'), [items]);
@@ -22,8 +25,11 @@ export default function useGroupManager({ items, toast, currentUser, logout, upd
   const names = useMemo(() => new Map(items.map((it) => [it.sport_code, it.sport_name])), [items]);
   const sportName = (code) => names.get(code) || sportInfo(code).words[0] || code;
   const adapt = (g) => {
+    const cancelledAt = g.status === 'CANCELLED' ? true : null;
+    // 지도에서 고른 위치로 만든 모임: 시설 ID 없이 좌표와 이름만 있다. 지역(시군)은 가장 가까운 시설로 정한다.
+    if (!g.placeId && g.meet) return { ...g, cancelledAt, place: meetPlace(places, g.meet, g.meet.name) };
     const p = catalog.get(g.placeId) || places.find((it) => it.place_id === g.placeId) || g.place;
-    return { ...g, cancelledAt: g.status === 'CANCELLED' ? true : null,
+    return { ...g, cancelledAt,
       place: { place_id: g.placeId, name: p?.name || '장소 확인 중', municipality: p?.municipality || '', address: p?.address || '' } };
   };
   const groups = source.groups.map(adapt);
@@ -34,7 +40,7 @@ export default function useGroupManager({ items, toast, currentUser, logout, upd
   const profile = (id) => profileMap.get(id) || { name: '회원', color: '#7b9389' };
   useEffect(() => {
     viewVersion.current += 1;
-    setOpenId(null); setForm(null); setCodeOpen(false); setCodeOk({}); setPreview(null);
+    setOpenId(null); setForm(null); setCodeOpen(false); setCodeOk({}); setPreview(null); setMapPick(null);
   }, [me]);
   useEffect(() => {
     const refresh = () => setNow(new Date());
@@ -42,15 +48,23 @@ export default function useGroupManager({ items, toast, currentUser, logout, upd
     document.addEventListener('visibilitychange', refresh);
     return () => { clearInterval(timer); document.removeEventListener('visibilitychange', refresh); };
   }, []);
-  const close = () => { viewVersion.current += 1; setOpenId(null); setForm(null); setCodeOpen(false); };
+  const close = () => { viewVersion.current += 1; setOpenId(null); setForm(null); setCodeOpen(false); setMapPick(null); };
   const candidate = groups.find((g) => g.id === openId);
-  const open = candidate && (visibleTo(candidate, me) || (preview?.owner === me && preview.group.id === candidate.id && codeOk[candidate.id])) ? candidate : null;
+  const open = candidate && (visibleTo(candidate, me, now) || (!hasEnded(candidate, now) && preview?.owner === me && preview.group.id === candidate.id && codeOk[candidate.id])) ? candidate : null;
   const openGroup = (id) => {
     const g = groups.find((entry) => entry.id === id);
     if (!g) return;
     viewVersion.current += 1; setForm(null);
-    if (!visibleTo(g, me) && !codeOk[id]) { setCodeOpen(true); return; }
+    if (!visibleTo(g, me, now)) {
+      if (hasEnded(g, now)) { toast('종료된 모임은 참여했던 회원만 볼 수 있어요.'); return; }
+      if (!codeOk[id]) { setCodeOpen(true); return; }
+    }
     setOpenId(id); setCodeOpen(false);
+  };
+  // 지도에서 누른 지점으로 바로 모임 만들기 창을 연다
+  const createGroupAt = (point) => {
+    viewVersion.current += 1; setOpenId(null); setCodeOpen(false);
+    setForm({ ...newForm(new Date()), place: meetPlace(places, point) });
   };
   const createGroup = (placeId = null, sport = '') => {
     viewVersion.current += 1; setOpenId(null); setCodeOpen(false);
@@ -77,28 +91,30 @@ export default function useGroupManager({ items, toast, currentUser, logout, upd
     catch (e) { if (owner.current === me) toast(e.message); }
   };
   const actions = {
-    join: () => action(() => api.activity.join(open.id, codeOk[open.id] || ''), '모임에 참여했어요'),
-    leave: () => action(() => api.activity.leave(open.id), '참여를 취소했어요', () => { setPreview(null); setCodeOk({}); close(); }),
-    cancel: () => action(() => api.activity.cancel(open.id), '모임을 취소했어요'),
-    regen: () => action(() => api.activity.regenerate(open.id), '새 참여 코드를 만들었어요. 이전 코드는 사용할 수 없어요.', () => setCodeOk({})),
+    join: () => action(() => backend.join(open.id, codeOk[open.id] || ''), '모임에 참여했어요'),
+    leave: () => action(() => backend.leave(open.id), '참여를 취소했어요', () => { setPreview(null); setCodeOk({}); close(); }),
+    cancel: () => action(() => backend.cancel(open.id), '모임을 취소했어요'),
+    regen: () => action(() => backend.regenerate(open.id), '새 참여 코드를 만들었어요. 이전 코드는 사용할 수 없어요.', () => setCodeOk({})),
     edit: () => { if (!open) return; viewVersion.current += 1; setForm(editForm(open)); },
     code: () => setCodeOpen(true),
   };
   const save = async (f) => {
-    if (!placeOptions(places, f.sport, '').some((p) => p.place_id === f.place?.place_id)) return '선택한 장소에서 가능한 운동 종목을 골라 주세요.';
+    const custom = !!f.place?.custom;
+    if (!custom && !placeOptions(places, f.sport, '').some((p) => p.place_id === f.place?.place_id)) return '선택한 장소에서 가능한 운동 종목을 골라 주세요.';
     const warning = validateForm(f, groups, me, new Date());
     if (warning) return warning;
     const version = viewVersion.current;
-    const body = { placeId: f.place.place_id, sport: f.sport, title: f.title, desc: f.desc, date: f.date, start: f.start, end: f.end, max: f.max, visibility: f.visibility };
+    const meet = custom ? { meetLat: f.place.lat, meetLng: f.place.lng, meetName: f.place.name.trim() } : {};
+    const body = { placeId: custom ? null : f.place.place_id, ...meet, sport: f.sport, title: f.title, desc: f.desc, date: f.date, start: f.start, end: f.end, max: f.max, visibility: f.visibility };
     try {
-      const result = await execute(() => f.id ? api.activity.edit(f.id, body) : api.activity.create(body), f.id ? '모임을 수정했어요' : '모임을 만들었어요');
+      const result = await execute(() => f.id ? backend.edit(f.id, body) : backend.create(body), f.id ? '모임을 수정했어요' : '모임을 만들었어요');
       if (result && version === viewVersion.current) { setForm(null); setOpenId(result.group.id); setPreview(null); }
       return '';
     } catch (e) { return e.message; }
   };
   const lookupCode = async (code) => {
     const uid = me;
-    const result = await api.activity.lookup(code);
+    const result = await backend.lookup(code);
     if (owner.current !== uid) throw new Error('다시 로그인해 주세요.');
     return result;
   };
@@ -106,8 +122,24 @@ export default function useGroupManager({ items, toast, currentUser, logout, upd
     setPreview({ owner: me, group: result.group, profiles: result.profiles });
     setCodeOk((ok) => ({ ...ok, [result.group.id]: code })); setForm(null); setCodeOpen(false); setOpenId(result.group.id);
   };
+  // 지도에서 고르기: 작성 중이던 내용을 들고 지도로 갔다가, 고른 위치를 넣어서 창을 다시 연다
+  const startMapPick = (draft) => { viewVersion.current += 1; setForm(null); setMapPick({ form: draft }); };
+  const finishMapPick = (point) => {
+    if (!mapPick) return;
+    const draft = mapPick.form;
+    setMapPick(null);
+    // 시설 아이콘을 눌렀으면 그 시설로, 빈 곳을 눌렀으면 그 좌표로 정한다
+    if (point.placeId) {
+      const at = formAtPlace(places, point.placeId, draft.sport, new Date());
+      setForm({ ...draft, place: at.place || draft.place, sport: at.place ? at.sport : draft.sport });
+    } else {
+      setForm({ ...draft, place: meetPlace(places, point) });
+    }
+  };
+  const cancelMapPick = () => { if (!mapPick) return; setForm(mapPick.form); setMapPick(null); };
   return {
-    groups, me, now, places, sportName, open, form, codeOpen, codeOk, actions, save, foundCode, lookupCode,
+    local, mapPick, startMapPick, finishMapPick, cancelMapPick,
+    createGroupAt, groups, me, now, places, sportName, open, form, codeOpen, codeOk, actions, save, foundCode, lookupCode,
     openGroup, createGroup, close, openCode: () => setCodeOpen(true),
     closeDetail: () => { viewVersion.current += 1; setOpenId(null); },
     closeForm: () => { viewVersion.current += 1; setForm(null); }, closeCode: () => setCodeOpen(false),

@@ -12,7 +12,7 @@ export default function Sheet({ height, dragging, snaps, onDrag, onSnap, index, 
   const move = (e) => {
     const d = drag.current;
     if (!d) return;
-    d.h = Math.min(snaps[snaps.length - 1], Math.max(120, d.base + (d.y - e.clientY)));
+    d.h = Math.min(snaps[snaps.length - 1], Math.max(snaps[0], d.base + (d.y - e.clientY)));
     if (Math.abs(d.h - d.base) > 3) d.moved = true;
     onDrag(d.h);
   };

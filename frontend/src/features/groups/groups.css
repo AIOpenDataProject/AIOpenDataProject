@@ -10,8 +10,8 @@
 .gm-demo { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted-2); margin-bottom: 10px; }
 .gm select { height: 36px; max-width: 100%; min-width: 0; border: 1px solid var(--line-2); border-radius: 999px; background: #fff; padding: 0 10px; font: inherit; font-size: 12.5px; color: var(--ink); }
 
-.gm-seg { display: flex; background: var(--chip-bg); border-radius: 12px; padding: 3px; }
-.gm-seg button { flex: 1; height: 36px; border: 0; border-radius: 10px; background: none; font-size: 12.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.gm-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--chip-bg); border-radius: 12px; padding: 3px; }
+.gm-seg button { min-width: 0; padding: 0 3px; height: 36px; border: 0; border-radius: 10px; background: none; font-size: 12.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
 .gm-seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(15,42,34,.08); }
 
 .gm-search { display: flex; gap: 8px; margin-top: 10px; }
@@ -109,3 +109,12 @@ textarea.gm-input { padding: 12px 14px; line-height: 1.5; resize: vertical; }
   .gm-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gm-highlights-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* 모임 장소: 시설 목록 또는 지도에서 직접 고르기 */
+.gm-place-ways { margin-top: 8px; }
+.gm-place-ways .btn-ghost { font-size: 13px; padding: 9px 8px; }
+.gm-meet { display: grid; gap: 6px; padding: 10px; border: 1px solid #cfe3e6; border-radius: 12px; background: #f3f9fa; }
+.gm-meet-head { margin: 0; font-size: 12.5px; color: #4f6b66; }
+.gm-meet-head b { color: #0f6e7e; }
+.gm-guest-note { padding: 10px 12px; border-radius: 12px; background: #f4effa; color: #4b3a86; }
+.gm-guest-note button { margin-left: 8px; }

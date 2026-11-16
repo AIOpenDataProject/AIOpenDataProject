@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Icon, { ICON } from '../../components/Icon.jsx';
 import SportIcon from '../../components/SportIcon.jsx';
 import { keyOf } from '../../lib/logic.js';
-import { dateLabel, isIn, joined, statusOf, STATUS } from './logic.js';
+import { dateLabel, fmtM, isIn, joined, statusOf, STATUS } from './logic.js';
 
 const CONFIRM = {
   cancel: ['모임을 취소할까요? 참여자에게는 취소됨으로 보여요.', '모임 취소'],
@@ -27,7 +27,7 @@ function guestAction(g, st, mine, codeOk, ask, actions) {
   return { label: `참여하기 · ${joined(g).length}/${g.max}명`, run: actions.join };
 }
 
-export default function GroupDetail({ g, me, now, items, sportName, codeOk, actions, toast, profile, busy, onClose, onOpenPlace, onShowMap }) {
+export default function GroupDetail({ g, me, now, items, sportName, codeOk, actions, toast, profile, busy, onClose, onOpenPlace, onShowMap, onShowPoint }) {
   const [confirm, setConfirm] = useState('');
   const st = statusOf(g, now);
   const [label, fg] = STATUS[st];
@@ -64,7 +64,7 @@ export default function GroupDetail({ g, me, now, items, sportName, codeOk, acti
           </div>
         </div>
 
-        {priv && isHost && st !== 'CANCELLED' && (
+        {priv && isHost && st !== 'CANCELLED' && st !== 'COMPLETED' && (
           <div className="gm-box gm-code">
             <p className="gm-code-label">참여 코드 · 모임장에게만 보여요</p>
             <div className="gm-code-row">
@@ -78,7 +78,7 @@ export default function GroupDetail({ g, me, now, items, sportName, codeOk, acti
             </div>
           </div>
         )}
-        {priv && mine && !isHost && <p className="gm-box gm-text">초대 전용 모임이에요. 다른 사람을 부르려면 모임장에게 참여 코드를 받아 주세요.</p>}
+        {priv && mine && !isHost && st !== 'COMPLETED' && <p className="gm-box gm-text">초대 전용 모임이에요. 다른 사람을 부르려면 모임장에게 참여 코드를 받아 주세요.</p>}
         {priv && !mine && codeOk && <p className="gm-ok">참여 코드가 확인됐어요. 아래에서 참여할 수 있어요.</p>}
 
         <div className="gm-box">
@@ -94,8 +94,15 @@ export default function GroupDetail({ g, me, now, items, sportName, codeOk, acti
         <div className="gm-box">
           <h2>운동 장소</h2>
           <p className="gm-place">{g.place.name}</p>
-          <p className="gm-note">{g.place.address || '주소 정보 없음'} · {g.place.municipality}</p>
-          {item && (
+          {g.place.custom ? (
+            <>
+              <p className="gm-note">지도에서 고른 위치{g.place.municipality && ` · ${g.place.municipality}`}{g.place.near && ` · ${g.place.near.name}에서 ${fmtM(g.place.near.meters)}`}</p>
+              <div className="gm-row">
+                <button className="btn-ghost" onClick={() => { onClose(); onShowPoint(g.place); }}>지도에서 보기</button>
+              </div>
+            </>
+          ) : <p className="gm-note">{g.place.address || '주소 정보 없음'} · {g.place.municipality}</p>}
+          {!g.place.custom && item && (
             <div className="gm-row">
               <button className="btn-ghost" onClick={() => onOpenPlace(keyOf(item))}>시설 상세</button>
               <button className="btn-ghost" onClick={() => { onClose(); onShowMap(keyOf(item)); }}>지도에서 보기</button>
@@ -135,6 +142,8 @@ export default function GroupDetail({ g, me, now, items, sportName, codeOk, acti
               <button className="btn-primary gm-danger" disabled={busy} onClick={confirmYes}>{CONFIRM[confirm][1]}</button>
             </div>
           </>
+        ) : st === 'COMPLETED' ? (
+          <button className="btn-primary" disabled>종료된 모임이에요</button>
         ) : isHost ? (
           <div className="gm-row">
             <button className="btn-ghost" disabled={locked || busy} onClick={() => setConfirm('cancel')}>모임 취소</button>
