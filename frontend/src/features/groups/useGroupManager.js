@@ -30,7 +30,8 @@ export default function useGroupManager({ items, toast, currentUser, local = fal
     if (!g.placeId && g.meet) return { ...g, cancelledAt, place: meetPlace(places, g.meet, g.meet.name) };
     const p = catalog.get(g.placeId) || places.find((it) => it.place_id === g.placeId) || g.place;
     return { ...g, cancelledAt,
-      place: { place_id: g.placeId, name: p?.name || '장소 확인 중', municipality: p?.municipality || '', address: p?.address || '' } };
+      place: { place_id: g.placeId, name: p?.name || '장소 확인 중', municipality: p?.municipality || '', address: p?.address || '',
+        lat: Number.isFinite(p?.lat) ? p.lat : null, lng: Number.isFinite(p?.lng) ? p.lng : null } };
   };
   const groups = source.groups.map(adapt);
   if (preview?.owner === me && !groups.some((g) => g.id === preview.group.id)) groups.push(adapt(preview.group));
@@ -94,6 +95,7 @@ export default function useGroupManager({ items, toast, currentUser, local = fal
     join: () => action(() => backend.join(open.id, codeOk[open.id] || ''), '모임에 참여했어요'),
     leave: () => action(() => backend.leave(open.id), '참여를 취소했어요', () => { setPreview(null); setCodeOk({}); close(); }),
     cancel: () => action(() => backend.cancel(open.id), '모임을 취소했어요'),
+    end: () => action(() => backend.end(open.id), "모임을 끝냈어요 · '지난 모임'에서 다시 볼 수 있어요"),
     regen: () => action(() => backend.regenerate(open.id), '새 참여 코드를 만들었어요. 이전 코드는 사용할 수 없어요.', () => setCodeOk({})),
     edit: () => { if (!open) return; viewVersion.current += 1; setForm(editForm(open)); },
     code: () => setCodeOpen(true),
@@ -105,7 +107,7 @@ export default function useGroupManager({ items, toast, currentUser, local = fal
     if (warning) return warning;
     const version = viewVersion.current;
     const meet = custom ? { meetLat: f.place.lat, meetLng: f.place.lng, meetName: f.place.name.trim() } : {};
-    const body = { placeId: custom ? null : f.place.place_id, ...meet, sport: f.sport, title: f.title, desc: f.desc, date: f.date, start: f.start, end: f.end, max: f.max, visibility: f.visibility };
+    const body = { placeId: custom ? null : f.place.place_id, ...meet, sport: f.sport, title: f.title, desc: f.desc, date: f.date, start: f.start, max: f.max, visibility: f.visibility };
     try {
       const result = await execute(() => f.id ? backend.edit(f.id, body) : backend.create(body), f.id ? '모임을 수정했어요' : '모임을 만들었어요');
       if (result && version === viewVersion.current) { setForm(null); setOpenId(result.group.id); setPreview(null); }
@@ -145,5 +147,6 @@ export default function useGroupManager({ items, toast, currentUser, local = fal
     closeForm: () => { viewVersion.current += 1; setForm(null); }, closeCode: () => setCodeOpen(false),
     hostName: currentUser?.nickname || '', profile, user: currentUser, logout, updateInterests,
     loading: source.loading, error: source.error, refresh: source.refresh, busy,
+    activity: backend, // 댓글처럼 모임 목록과 따로 불러오는 기능이 쓴다 (서버/체험 저장소 같은 모양)
   };
 }

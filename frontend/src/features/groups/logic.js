@@ -5,6 +5,9 @@ export const CAPACITY = { min: 2, max: 30 };
 export const CODE_LENGTH = 6;
 export const CODE_MAX_TRIES = 5;
 export const CODE_LOCK_MS = 60000;
+// 종료 시간을 따로 받지 않는다. 시작하고 이 시간이 지나면 '지난 모임'으로 옮긴다 (지우지는 않음).
+export const ENDS_AFTER_HOURS = 12;
+export const TITLE_MAX = 40;
 
 // [화면 문구, 글자색, 배경색]
 export const STATUS = {
@@ -32,10 +35,9 @@ export function toMin(t) {
   const [h, m] = String(t).split(':').map(Number);
   return h * 60 + (m || 0);
 }
-export function addMin(t, mins) {
-  const total = Math.min(toMin(t) + mins, 23 * 60 + 59);
-  return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
-}
+// 시작 시각과 자동으로 끝나는 시각(시작 + 12시간). 날짜까지 같이 계산하므로 자정을 넘겨도 맞다.
+export const startsAt = (g) => dateTime(g.date, g.start);
+export const endsAt = (g) => new Date(startsAt(g).getTime() + ENDS_AFTER_HOURS * 36e5);
 const addDays = (d, n) => {
   const out = new Date(d.getTime());
   out.setDate(out.getDate() + n);
@@ -57,7 +59,9 @@ export const joined = (g) => g.members.filter((m) => m.status === 'JOINED');
 export const isIn = (g, uid) => g.members.some((m) => m.userId === uid && m.status === 'JOINED');
 // 종료 시점까지 참여를 유지한 회원과 모임장만 지난 모임을 조회한다.
 export const isParticipant = (g, uid) => !!uid && (g.hostId === uid || isIn(g, uid));
-export const hasEnded = (g, now) => g.status === 'COMPLETED' || dateTime(g.date, g.end) <= now;
+// 끝난 모임: 모임장이 '모임 끝내기'를 눌렀거나(endedAt, 서버는 status COMPLETED) 시작하고 12시간이 지남
+export const hasEnded = (g, now) => g.status === 'COMPLETED' || !!g.endedAt || endsAt(g) <= now;
+export const hasStarted = (g, now) => startsAt(g) <= now;
 export const visibleTo = (g, uid, now = new Date()) => (
   hasEnded(g, now) ? isParticipant(g, uid) : g.visibility !== 'PRIVATE' || isParticipant(g, uid)
 );
@@ -70,7 +74,7 @@ export function statusOf(g, now) {
   if (joined(g).length >= g.max) return 'FULL';
   return 'RECRUITING';
 }
-const isOver = (g, now) => ['COMPLETED', 'CANCELLED'].includes(statusOf(g, now));
+export const isOver = (g, now) => ['COMPLETED', 'CANCELLED'].includes(statusOf(g, now));
 
 /* ───────── 참여 코드 ───────── */
 export const normCode = (s) => String(s || '').replace(/[^0-9]/g, '');
@@ -128,6 +132,17 @@ export function cancelGroup(groups, id, uid, now) {
   return { groups: replace(groups, { ...g, cancelledAt: now.toISOString() }), msg: '모임을 취소했어요 · 참여자 기록은 남아요' };
 }
 
+// 모임장이 시작 이후 모임을 바로 끝낸다. 끝난 모임은 '지난 모임'으로 옮겨진다.
+export function endGroup(groups, id, uid, now) {
+  const g = groups.find((x) => x.id === id);
+  if (!g) return { msg: '존재하지 않는 모임이에요' };
+  if (g.hostId !== uid) return { msg: '모임을 만든 사람만 끝낼 수 있어요' };
+  if (g.cancelledAt) return { msg: '취소된 모임이에요' };
+  if (!hasStarted(g, now)) return { msg: '시작 시간 이후에 끝낼 수 있어요' };
+  if (hasEnded(g, now)) return { msg: '이미 끝난 모임이에요' };
+  return { groups: replace(groups, { ...g, endedAt: now.toISOString() }), msg: '모임을 끝냈어요 · 지난 모임에서 다시 볼 수 있어요' };
+}
+
 export function regenCode(groups, id, uid, random) {
   const g = groups.find((x) => x.id === id);
   if (!g || g.hostId !== uid || g.visibility !== 'PRIVATE') return { msg: '모임장만 코드를 바꿀 수 있어요' };
@@ -144,11 +159,30 @@ export function newForm(now, sport = '') {
     hour = 19;
   }
   const start = `${pad(hour)}:00`;
-  return { id: '', place: null, sport, title: '', date: ymd(date), start, end: addMin(start, 120), max: 6, desc: '', visibility: 'PUBLIC' };
+  // titleAuto: 사용자가 제목을 직접 고치기 전까지는 장소·종목·시간으로 제목 초안을 채운다
+  return { id: '', place: null, sport, title: '', titleAuto: true, date: ymd(date), start, max: 6, desc: '', visibility: 'PUBLIC' };
 }
 export function editForm(g) {
-  const { id, place, sport, title, date, start, end, max, desc, visibility } = g;
-  return { id, place, sport, title, date, start, end, max, desc: desc || '', visibility };
+  const { id, place, sport, title, date, start, max, desc, visibility } = g;
+  return { id, place, sport, title, titleAuto: false, date, start, max, desc: desc || '', visibility };
+}
+
+/* ───────── 제목 자동완성 ───────── */
+// 시작 시각으로 나눈 때: 새벽(~5시) 아침(~10시) 점심(~13시) 오후(~17시) 저녁
+export function partOfDay(time) {
+  const h = Math.floor(toMin(time) / 60);
+  return h < 6 ? '새벽' : h < 11 ? '아침' : h < 14 ? '점심' : h < 18 ? '오후' : '저녁';
+}
+// 시설 이름의 괄호 설명은 뺀다: '화산체육관 종합관(배드민턴,농구,탁구)' → '화산체육관 종합관'
+export const shortPlace = (name) => String(name || '').replace(/\s*[([].*?[)\]]/g, '').trim();
+// 예: "토요일 저녁 덕진공원 풋살". 아직 고르지 않은 것은 빼고 만든다.
+export function suggestTitle(f, sportName = (c) => c) {
+  const parts = [];
+  if (f.date) parts.push(`${'일월화수목금토'[parseDate(f.date).getDay()]}요일`);
+  if (f.start) parts.push(partOfDay(f.start));
+  if (f.place?.name) parts.push(shortPlace(f.place.name));
+  if (f.sport) parts.push(sportName(f.sport));
+  return parts.join(' ').slice(0, TITLE_MAX).trim();
 }
 
 export function validateForm(f, groups, uid, now) {
@@ -157,8 +191,7 @@ export function validateForm(f, groups, uid, now) {
   if (f.place.custom && !f.place.name.trim()) return '지도에서 고른 위치의 이름을 적어 주세요. 예: 은파호수 물빛다리 앞';
   if (!f.sport) return '운동 종목을 골라 주세요.';
   if (f.title.trim().length < 2) return '모임 제목을 2자 이상 적어 주세요.';
-  if (!f.date || !f.start || !f.end) return '날짜와 시작·종료 시간을 입력해 주세요.';
-  if (toMin(f.end) <= toMin(f.start)) return '종료 시간은 시작 시간보다 늦어야 해요.';
+  if (!f.date || !f.start) return '날짜와 시작 시간을 입력해 주세요.';
   if (dateTime(f.date, f.start) <= now) return '시작 시간은 지금 이후여야 해요.';
   if (f.max < CAPACITY.min || f.max > CAPACITY.max) return `최대 인원은 ${CAPACITY.min}~${CAPACITY.max}명이에요.`;
   if (f.id) {
@@ -179,7 +212,7 @@ export function saveGroup(groups, f, uid, now, random) {
   const priv = f.visibility === 'PRIVATE';
   const fields = {
     place: f.place, sport: f.sport, title: f.title.trim(), desc: f.desc.trim(),
-    date: f.date, start: f.start, end: f.end, max: f.max, visibility: f.visibility,
+    date: f.date, start: f.start, max: f.max, visibility: f.visibility,
   };
   const privateMsg = (code) => `초대 전용 모임이에요 · 참여 코드 ${code} 를 단톡방에 공유하세요`;
   if (f.id) {
@@ -303,4 +336,14 @@ export function meetPlace(items, point, name = '') {
     name: name || suggested, municipality: near ? near.place.municipality : '', address: '',
     near: near ? { name: near.place.name, meters: Math.round(near.meters) } : null,
   };
+}
+
+/* ───────── 프로필: 내 모임 ───────── */
+// 참여 중: 내가 만들었거나 참여 중이고 아직 끝나지 않은(취소도 안 된) 모임, 가까운 순
+export function myActiveGroups(groups, uid, now) {
+  return groups.filter((g) => isParticipant(g, uid) && !isOver(g, now)).sort((a, b) => startsAt(a) - startsAt(b));
+}
+// 참여했던: '지난 모임'과 같은 기준(끝날 때까지 참여를 유지했거나 모임장), 최근 순
+export function myPastGroups(groups, uid, now) {
+  return segmentGroups(groups, 'past', uid, now).sort((a, b) => startsAt(b) - startsAt(a));
 }

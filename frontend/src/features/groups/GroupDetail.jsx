@@ -2,12 +2,15 @@ import { useState } from 'react';
 import Icon, { ICON } from '../../components/Icon.jsx';
 import SportIcon from '../../components/SportIcon.jsx';
 import { keyOf } from '../../lib/logic.js';
-import { dateLabel, fmtM, isIn, joined, statusOf, STATUS } from './logic.js';
+import GroupComments from './GroupComments.jsx';
+import GroupMiniMap from './GroupMiniMap.jsx';
+import { dateLabel, ENDS_AFTER_HOURS, fmtM, isIn, joined, statusOf, STATUS } from './logic.js';
 
 const CONFIRM = {
   cancel: ['모임을 취소할까요? 참여자에게는 취소됨으로 보여요.', '모임 취소'],
   leave: ['이 모임 참여를 취소할까요?', '참여 취소'],
   regen: ['참여 코드를 새로 만들까요? 지금 코드로는 더 이상 참여할 수 없어요.', '새 코드 만들기'],
+  end: ["모임을 끝낼까요? '지난 모임'으로 옮겨지고 다시 열 수 없어요.", '모임 끝내기'],
 };
 
 function copy(text, okMsg, toast) {
@@ -27,7 +30,7 @@ function guestAction(g, st, mine, codeOk, ask, actions) {
   return { label: `참여하기 · ${joined(g).length}/${g.max}명`, run: actions.join };
 }
 
-export default function GroupDetail({ g, me, now, items, sportName, codeOk, actions, toast, profile, busy, onClose, onOpenPlace, onShowMap, onShowPoint }) {
+export default function GroupDetail({ g, me, now, items, sportName, codeOk, actions, toast, profile, busy, activity, onClose, onOpenPlace, onShowMap, onShowPoint }) {
   const [confirm, setConfirm] = useState('');
   const st = statusOf(g, now);
   const [label, fg] = STATUS[st];
@@ -36,12 +39,14 @@ export default function GroupDetail({ g, me, now, items, sportName, codeOk, acti
   const mine = isIn(g, me);
   const priv = g.visibility === 'PRIVATE';
   const locked = ['IN_PROGRESS', 'COMPLETED', 'CANCELLED'].includes(st);
-  const when = `${dateLabel(g.date)} ${g.start}–${g.end}`;
+  const when = `${dateLabel(g.date)} ${g.start} 시작`;
   const invite = `[오늘, 뭐 하고 운동하지?] ${g.title}\n${when} · ${g.place.name}\n참여 코드: ${g.code}\n운동 모임 > 코드에서 입력해 주세요.`;
   const members = [...joined(g)].sort((a, b) => (b.role === 'HOST') - (a.role === 'HOST'));
   // 추천 목록에 있는 장소만 상세·지도로 이어 준다 (같은 장소의 다른 종목이어도 괜찮음)
   const item = items.find((it) => it.place_id === g.place.place_id && it.sport_code === g.sport)
     || items.find((it) => it.place_id === g.place.place_id);
+  // 작은 지도 좌표: 지도에서 고른 위치는 그 좌표, 시설은 시설 좌표
+  const spot = Number.isFinite(g.place.lat) ? g.place : item;
   const action = guestAction(g, st, mine, codeOk, setConfirm, actions);
   const confirmYes = () => {
     actions[confirm]();
@@ -88,24 +93,25 @@ export default function GroupDetail({ g, me, now, items, sportName, codeOk, acti
             <span className="gm-bar"><i style={{ width: `${Math.min(100, Math.round((count / g.max) * 100))}%`, background: count >= g.max ? '#f26b4a' : 'var(--green)' }} /></span>
             <b>{count}/{g.max}명</b>
           </div>
-          <p className="gm-note">최대 인원에는 모임을 만든 사람도 포함돼요.</p>
+          <p className="gm-note">최대 인원에는 모임을 만든 사람도 포함돼요. 끝나는 시간은 모임 소개를 확인해 주세요(시작 {ENDS_AFTER_HOURS}시간 뒤 지난 모임으로 이동).</p>
         </div>
 
         <div className="gm-box">
           <h2>운동 장소</h2>
           <p className="gm-place">{g.place.name}</p>
+          {spot && <GroupMiniMap lat={spot.lat} lng={spot.lng} label={g.place.name} />}
           {g.place.custom ? (
             <>
               <p className="gm-note">지도에서 고른 위치{g.place.municipality && ` · ${g.place.municipality}`}{g.place.near && ` · ${g.place.near.name}에서 ${fmtM(g.place.near.meters)}`}</p>
               <div className="gm-row">
-                <button className="btn-ghost" onClick={() => { onClose(); onShowPoint(g.place); }}>지도에서 보기</button>
+                <button className="btn-ghost" onClick={() => { onClose(); onShowPoint(g.place); }}>큰 지도에서 보기</button>
               </div>
             </>
           ) : <p className="gm-note">{g.place.address || '주소 정보 없음'} · {g.place.municipality}</p>}
           {!g.place.custom && item && (
             <div className="gm-row">
               <button className="btn-ghost" onClick={() => onOpenPlace(keyOf(item))}>시설 상세</button>
-              <button className="btn-ghost" onClick={() => { onClose(); onShowMap(keyOf(item)); }}>지도에서 보기</button>
+              <button className="btn-ghost" onClick={() => { onClose(); onShowMap(keyOf(item)); }}>큰 지도에서 보기</button>
             </div>
           )}
           <p className="gm-note">모임 참여는 시설 예약이 아니에요. 시설 이용 방법은 각자 확인해 주세요.</p>
@@ -117,7 +123,7 @@ export default function GroupDetail({ g, me, now, items, sportName, codeOk, acti
         </div>
 
         <div className="gm-box">
-          <h2>참여자 {count}명</h2>
+          <h2>{st === 'COMPLETED' ? '함께한 사람' : '참여자'} {count}명</h2>
           <div className="gm-members">
             {members.map((m) => {
               const u = profile(m.userId);
@@ -131,6 +137,7 @@ export default function GroupDetail({ g, me, now, items, sportName, codeOk, acti
             })}
           </div>
         </div>
+        {activity && <GroupComments groupId={g.id} activity={activity} participant={isHost || mine} cancelled={st === 'CANCELLED'} toast={toast} />}
       </div>
 
       <div className="bottom-bar gm-bottom">
@@ -144,6 +151,10 @@ export default function GroupDetail({ g, me, now, items, sportName, codeOk, acti
           </>
         ) : st === 'COMPLETED' ? (
           <button className="btn-primary" disabled>종료된 모임이에요</button>
+        ) : isHost && st === 'IN_PROGRESS' ? (
+          <div className="gm-row">
+            <button className="btn-primary" disabled={busy} onClick={() => setConfirm('end')}>모임 끝내기</button>
+          </div>
         ) : isHost ? (
           <div className="gm-row">
             <button className="btn-ghost" disabled={locked || busy} onClick={() => setConfirm('cancel')}>모임 취소</button>
