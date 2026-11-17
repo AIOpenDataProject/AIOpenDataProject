@@ -31,7 +31,7 @@ function Composer({ placeholder, showPublic, busy, onSubmit, onCancel, autoFocus
         {showPublic ? (
           <label className="gm-check">
             <input type="checkbox" checked={isPublic} onChange={(e) => setPublic(e.target.checked)} />
-            공개로 올리기 <span>(참여하지 않은 사람도 읽을 수 있어요)</span>
+            공개
           </label>
         ) : <span />}
         <span className="gm-count mono">{body.length}/{COMMENT_MAX}</span>
