@@ -36,6 +36,9 @@ import { GUEST_USER } from './features/groups/localActivity.js';
 import MapPickBar from './features/groups/MapPickBar.jsx';
 import PlaceGroupsSheet from './features/groups/PlaceGroupsSheet.jsx';
 import { publicGroups } from './features/groups/logic.js';
+import SettingsDialog from './features/settings/SettingsDialog.jsx';
+import { readGuestLikes, readHome, writeGuestLikes, writeHome } from './features/settings/homeLocation.js';
+import { useSettingsRequest } from './features/settings/openSettings.js';
 
 const SAVE_KEY = 'playlist.saved.v3';
 
@@ -96,9 +99,19 @@ export default function App() {
 
   /* ───── 화면 ───── */
   const [saved, setSaved] = useState([]);
+  const [home, setHome] = useState(null); // 설정의 기본 위치 (새 탭에서 base 의 처음 값)
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [guestLikes, setGuestLikes] = useState(readGuestLikes); // 둘러보기의 관심 종목 (이 브라우저에만)
+  const [placesStart, setPlacesStart] = useState('saved'); // 운동시설 화면을 열 때 먼저 보일 탭
+  useSettingsRequest(useCallback(() => setSettingsOpen(true), []));
   useEffect(() => {
-    setBase(viewer ? readStorage(sessionStorage, 'playlist.base.' + viewer, null) : null);
+    const h = readHome(viewer);
+    setHome(h);
+    const session = viewer ? readStorage(sessionStorage, 'playlist.base.' + viewer, null) : null;
+    setBase(session || (h?.kind === 'fixed' ? { lat: h.lat, lng: h.lng, label: h.label } : null));
+    if (!session && h?.kind === 'gps') askLocation();
     setSaved(viewer ? readStorage(localStorage, SAVE_KEY + '.' + viewer, []) : []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewer]);
   const [sheet, setSheet] = useState(1);
   const [dragPx, setDragPx] = useState(null);
@@ -319,6 +332,13 @@ export default function App() {
     select(key, true);
   };
   const mapView = () => { closeDetail(); showPlaceOnMap(detailKey); };
+  const saveHome = async (h) => {
+    writeHome(viewer, h);
+    setHome(h);
+    if (h.kind === 'gps') askLocation();
+    else applyBase({ lat: h.lat, lng: h.lng, label: h.label }, `${h.label} 기준으로 조회했습니다`);
+  };
+  const goPlaces = (start) => { setPlacesStart(start); setTab('places'); };
 
   const filterCount = (filters.price !== 'ALL') + (filters.io !== 'ALL') + filters.needs.length
     + !!filters.muni + (filters.maxDist < DIST_ALL) + (mode !== 'WALK');
@@ -406,11 +426,11 @@ export default function App() {
         <HomeView
           items={items} counts={counts} loading={loading} error={error}
           onReload={() => setReload((n) => n + 1)}
-          onSport={(code) => { pickAct(code); setBounds(null); setTab('places'); }}
-          onGoPlaces={() => { pickAct('ALL'); setBounds(null); setTab('places'); }}
+          onSport={(code) => { pickAct(code); setBounds(null); goPlaces('all'); }}
+          onGoPlaces={() => { pickAct('ALL'); setBounds(null); goPlaces('all'); }}
           onGoRec={() => setTab('rec')}
           onSearch={() => {
-            setBounds(null); setTab('places');
+            setBounds(null); goPlaces('all');
             setTimeout(() => document.getElementById('v2-place-search')?.focus(), 80);
           }} onOpen={openDetail}
           saved={saved} onSave={toggleSave} groupModel={groupModel} onGoGroups={() => setTab('groups')}
@@ -422,7 +442,8 @@ export default function App() {
           onReload={() => setReload((n) => n + 1)}
           act={act} onAct={pickAct} filters={filters} onFilters={setFilters} onReset={resetPlaceFilters}
           onGoMap={() => setTab('map')} onOpen={openDetail}
-          saved={saved} onSave={toggleSave}
+          saved={saved} onSave={toggleSave} start={placesStart}
+          savedItems={saved.map((k) => byKey.get(k)).filter(Boolean)}
         />
       )}
       {tab === 'rec' && (
@@ -444,7 +465,8 @@ export default function App() {
         </section>
       ))}
 
-      <Tabbar wide={wide} tab={tab} savedCount={saved.length} onTab={(next) => { groupModel.close(); setTab(next); }} />
+      <Tabbar wide={wide} tab={tab} savedCount={saved.length} onTab={(next) => { groupModel.close(); if (next === 'places') setPlacesStart('saved'); setTab(next); }}
+        onSettings={viewer ? () => setSettingsOpen(true) : undefined} />
 
       {detailItem && (
         <Detail
@@ -499,6 +521,12 @@ export default function App() {
           onCreate={() => { setGroupsSheet(false); groupModel.createGroup(selectedItem.place_id, selectedItem.sport_code); }}
           onClose={() => setGroupsSheet(false)}
         />
+      )}
+
+      {settingsOpen && viewer && (
+        <SettingsDialog user={auth.user || { likes: guestLikes }} guest={!auth.user} home={home} base={base} items={items}
+          onSaveHome={saveHome} onClose={() => setSettingsOpen(false)}
+          onSaveInterests={auth.user ? auth.updateInterests : async (likes) => { writeGuestLikes(likes); setGuestLikes(likes); }} />
       )}
 
       {toastMsg && <div className="toast" key={toastMsg.id}>{toastMsg.msg}</div>}

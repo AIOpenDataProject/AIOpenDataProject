@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Modal from './Modal.jsx';
 import { api } from '../lib/api.js';
+import { requestSettings } from '../features/settings/openSettings.js';
 
 export default function AccountDialog({ user, onSave, onLogout, onClose }) {
   const [sports, setSports] = useState([]);
@@ -23,6 +24,7 @@ export default function AccountDialog({ user, onSave, onLogout, onClose }) {
   return <Modal title="내 계정" onClose={onClose}>
     <div className="gm-form member-account">
       <p><b>{user.nickname}</b>님</p><p className="gm-note">아이디: {user.loginId}</p>
+      <button type="button" className="btn-ghost" disabled={busy} onClick={() => { onClose(); requestSettings(); }}>설정 (기본 위치 · 관심 운동)</button>
       <h3>관심 운동</h3><div className="member-chips">
         {sports.map((s) => <button key={s.sport_code} type="button" className={`chip${likes.includes(s.sport_code) ? ' on' : ''}`} aria-pressed={likes.includes(s.sport_code)} disabled={busy} onClick={() => setLikes((current) => current.includes(s.sport_code) ? current.filter((c) => c !== s.sport_code) : [...current, s.sport_code])}>{s.sport_name}</button>)}
       </div>
