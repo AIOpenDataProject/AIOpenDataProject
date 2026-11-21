@@ -7,10 +7,6 @@
 @media (min-width: 900px) {
   .tabbar .st-gear-wide { display: flex; margin-left: auto; color: #5b6470; }
 }
-/* 지도 탭 장소 목록의 '저장 | 전체' 탭 */
-.st-sheet-tabs { flex: none; display: flex; gap: 4px; margin: 0 16px 6px; padding: 3px; background: #e9ecef; border-radius: 12px; }
-.st-sheet-tabs button { flex: 1; height: 36px; border: 0; border-radius: 10px; background: transparent; color: #5b6470; font-size: 13px; font-weight: 700; }
-.st-sheet-tabs button.on { background: #fff; color: #15191e; box-shadow: 0 1px 2px rgba(21,25,30,.08); }
 .st-sheet-empty { padding: 36px 12px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .st-sheet-empty strong { font-size: 15px; }
 .st-sheet-empty p { margin: 0 0 6px; font-size: 13px; color: #5b6470; }

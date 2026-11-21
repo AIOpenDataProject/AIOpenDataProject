@@ -39,7 +39,7 @@ import { publicGroups } from './features/groups/logic.js';
 import SettingsDialog from './features/settings/SettingsDialog.jsx';
 import { readGuestLikes, readHome, writeGuestLikes, writeHome } from './features/settings/homeLocation.js';
 import { useSettingsRequest } from './features/settings/openSettings.js';
-import { SavedSheetList, SheetTabs } from './features/settings/SavedSheetTabs.jsx';
+import MapSavedEmpty from './features/settings/MapSavedEmpty.jsx';
 import { likesFirst } from './features/settings/personalize.js';
 
 const SAVE_KEY = 'playlist.saved.v3';
@@ -104,7 +104,7 @@ export default function App() {
   const [home, setHome] = useState(null); // 설정의 기본 위치 (새 탭에서 base 의 처음 값)
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [guestLikes, setGuestLikes] = useState(readGuestLikes); // 둘러보기의 관심 종목 (이 브라우저에만)
-  const [sheetView, setSheetView] = useState('saved'); // 지도 탭 장소 목록: 'saved'(기본) | 'all'
+  const [mapSaved, setMapSaved] = useState(true); // 지도 위 '저장' 칩: 지도 탭을 열면 기본으로 눌린 상태
   useSettingsRequest(useCallback(() => setSettingsOpen(true), []));
   useEffect(() => {
     const h = readHome(viewer);
@@ -309,7 +309,7 @@ export default function App() {
     kakao.markCenter();
     setBounds(b);
     setShowResearch(false);
-    setSheetView('all');
+    setMapSaved(false);
     if (sheet < 1) setSheet(1);
     toast(`${items.filter((it) => passes(it, { act, filters, bounds: b })).length}개 후보를 찾았습니다`);
   };
@@ -328,6 +328,7 @@ export default function App() {
   };
 
   const showPlaceOnMap = (key) => {
+    setMapSaved(false); // 보여 줄 장소가 저장한 곳이 아닐 수도 있어서 전체로
     setTab('map');
     setBounds(null);
     setShowResearch(false);
@@ -351,14 +352,15 @@ export default function App() {
   useEffect(() => { if (mapVisible) setMapActivated(true); else setPin(null); }, [mapVisible]);
   const listState = <ListState loading={loading} error={error} count={results.length} onReload={() => setReload((n) => n + 1)} />;
   const detailItem = detailKey && byKey.get(detailKey);
-  const savedItems = saved.map((k) => byKey.get(k)).filter(Boolean);
+  // 지도에 보일 장소: '저장' 칩이 눌려 있으면 저장한 곳만 (종목 칩 대신, 필터·지역은 그대로 적용)
+  const mapItems = mapSaved ? items.filter((it) => saved.includes(keyOf(it)) && passes(it, { act: 'ALL', filters, bounds })) : results;
   const likes = auth.user ? auth.user.likes || [] : guestLikes; // 설정한 관심 종목 (홈 종목 순서에 반영)
 
   return (
     <div className="screen">
       <section className="map-screen" hidden={!mapVisible}>
         {mapActivated && <KakaoMap
-          base={here} items={results} selected={selectedItem} visible={mapVisible} wide={wide}
+          base={here} items={mapItems} selected={selectedItem} visible={mapVisible} wide={wide}
           onSelect={(it) => {
             if (picking) {
               // 고르는 중에 시설 아이콘을 누르면 그 시설을 모임 장소로 정한다
@@ -385,7 +387,8 @@ export default function App() {
           onCancel={() => setPin(null)} />}
         {picking && <MapPickBar point={pickPoint} places={groupModel.places} onConfirm={() => finishPick(pickPoint)} onCancel={cancelPick} />}
         {!picking && <MapTop
-          weather={curWeather} counts={counts} total={items.length} act={act} onAct={pickAct}
+          weather={curWeather} counts={counts} total={items.length} act={act} onAct={(code) => { setMapSaved(false); pickAct(code); }}
+          savedOn={mapSaved} savedCount={saved.filter((k) => byKey.has(k)).length} onSaved={() => { setMapSaved(true); setSelected(null); }}
           onSearch={() => openSearch(true)} onWeather={() => openModal('weather')}
         />}
         {!picking && showResearch && <button className="research" onClick={research}>이 지역에서 다시 검색</button>}
@@ -410,19 +413,18 @@ export default function App() {
         {!picking && <Sheet
           height={sheetH} dragging={dragPx !== null} snaps={snaps} index={sheet}
           onDrag={setDragPx} onSnap={(i) => { setSheet(i); setDragPx(null); }}
-          head={(<>
+          head={(
             <div className="sheet-head">
               <div className="sheet-titles">
-                <h2>{sheetView === 'saved' ? '저장한 장소' : sheetTitle}</h2>
-                <div className="sheet-sub">{sheetView === 'saved' ? `${savedItems.length}곳 · ${here.label} 기준` : `${results.length}개 후보 · ${slotLabel(slot)} 기준 · ${fl.length ? fl.join(' · ') : here.label}`}</div>
+                <h2>{mapSaved ? '저장한 장소' : sheetTitle}</h2>
+                <div className="sheet-sub">{mapItems.length}{mapSaved ? '곳' : '개 후보'} · {slotLabel(slot)} 기준 · {fl.length ? fl.join(' · ') : here.label}</div>
               </div>
               <SlotSeg slot={slot} onChange={changeSlot} />
             </div>
-            <SheetTabs view={sheetView} onView={setSheetView} savedCount={savedItems.length} />
-          </>)}
+          )}
         >
-          {sheetView === 'saved' ? (loading ? listState : <SavedSheetList items={savedItems} mode={mode} weather={curWeather} onOpen={openDetail} onAll={() => setSheetView('all')} />)
-            : loading || error || !results.length ? listState : results.map((it, i) => (
+          {mapSaved && !loading && !error && !mapItems.length ? <MapSavedEmpty onAll={() => setMapSaved(false)} />
+            : loading || error || !mapItems.length ? listState : mapItems.map((it, i) => (
               <Row key={keyOf(it)} it={it} rank={i + 1} mode={mode} weather={curWeather} onOpen={() => openDetail(keyOf(it))} />
             ))}
         </Sheet>}
@@ -470,7 +472,7 @@ export default function App() {
         </section>
       ))}
 
-      <Tabbar wide={wide} tab={tab} savedCount={saved.length} onTab={(next) => { groupModel.close(); if (next === 'map') setSheetView('saved'); setTab(next); }}
+      <Tabbar wide={wide} tab={tab} savedCount={saved.length} onTab={(next) => { groupModel.close(); if (next === 'map') setMapSaved(true); setTab(next); }}
         onSettings={viewer ? () => setSettingsOpen(true) : undefined} />
 
       {detailItem && (
@@ -487,7 +489,7 @@ export default function App() {
           onApply={() => {
             setParsed(null);
             closeSearch();
-            setSheetView('all');
+            setMapSaved(false);
             setTab('map');
             setSheet(2);
             toast('검색 조건을 지도에 적용했습니다');
