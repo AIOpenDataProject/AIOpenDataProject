@@ -39,6 +39,8 @@ import { publicGroups } from './features/groups/logic.js';
 import SettingsDialog from './features/settings/SettingsDialog.jsx';
 import { readGuestLikes, readHome, writeGuestLikes, writeHome } from './features/settings/homeLocation.js';
 import { useSettingsRequest } from './features/settings/openSettings.js';
+import { SavedSheetList, SheetTabs } from './features/settings/SavedSheetTabs.jsx';
+import { likesFirst } from './features/settings/personalize.js';
 
 const SAVE_KEY = 'playlist.saved.v3';
 
@@ -102,7 +104,7 @@ export default function App() {
   const [home, setHome] = useState(null); // 설정의 기본 위치 (새 탭에서 base 의 처음 값)
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [guestLikes, setGuestLikes] = useState(readGuestLikes); // 둘러보기의 관심 종목 (이 브라우저에만)
-  const [placesStart, setPlacesStart] = useState('saved'); // 운동시설 화면을 열 때 먼저 보일 탭
+  const [sheetView, setSheetView] = useState('saved'); // 지도 탭 장소 목록: 'saved'(기본) | 'all'
   useSettingsRequest(useCallback(() => setSettingsOpen(true), []));
   useEffect(() => {
     const h = readHome(viewer);
@@ -307,6 +309,7 @@ export default function App() {
     kakao.markCenter();
     setBounds(b);
     setShowResearch(false);
+    setSheetView('all');
     if (sheet < 1) setSheet(1);
     toast(`${items.filter((it) => passes(it, { act, filters, bounds: b })).length}개 후보를 찾았습니다`);
   };
@@ -338,7 +341,6 @@ export default function App() {
     if (h.kind === 'gps') askLocation();
     else applyBase({ lat: h.lat, lng: h.lng, label: h.label }, `${h.label} 기준으로 조회했습니다`);
   };
-  const goPlaces = (start) => { setPlacesStart(start); setTab('places'); };
 
   const filterCount = (filters.price !== 'ALL') + (filters.io !== 'ALL') + filters.needs.length
     + !!filters.muni + (filters.maxDist < DIST_ALL) + (mode !== 'WALK');
@@ -349,6 +351,8 @@ export default function App() {
   useEffect(() => { if (mapVisible) setMapActivated(true); else setPin(null); }, [mapVisible]);
   const listState = <ListState loading={loading} error={error} count={results.length} onReload={() => setReload((n) => n + 1)} />;
   const detailItem = detailKey && byKey.get(detailKey);
+  const savedItems = saved.map((k) => byKey.get(k)).filter(Boolean);
+  const likes = auth.user ? auth.user.likes || [] : guestLikes; // 설정한 관심 종목 (홈 종목 순서에 반영)
 
   return (
     <div className="screen">
@@ -406,31 +410,33 @@ export default function App() {
         {!picking && <Sheet
           height={sheetH} dragging={dragPx !== null} snaps={snaps} index={sheet}
           onDrag={setDragPx} onSnap={(i) => { setSheet(i); setDragPx(null); }}
-          head={(
+          head={(<>
             <div className="sheet-head">
               <div className="sheet-titles">
-                <h2>{sheetTitle}</h2>
-                <div className="sheet-sub">{results.length}개 후보 · {slotLabel(slot)} 기준 · {fl.length ? fl.join(' · ') : here.label}</div>
+                <h2>{sheetView === 'saved' ? '저장한 장소' : sheetTitle}</h2>
+                <div className="sheet-sub">{sheetView === 'saved' ? `${savedItems.length}곳 · ${here.label} 기준` : `${results.length}개 후보 · ${slotLabel(slot)} 기준 · ${fl.length ? fl.join(' · ') : here.label}`}</div>
               </div>
               <SlotSeg slot={slot} onChange={changeSlot} />
             </div>
-          )}
+            <SheetTabs view={sheetView} onView={setSheetView} savedCount={savedItems.length} />
+          </>)}
         >
-          {loading || error || !results.length ? listState : results.map((it, i) => (
-            <Row key={keyOf(it)} it={it} rank={i + 1} mode={mode} weather={curWeather} onOpen={() => openDetail(keyOf(it))} />
-          ))}
+          {sheetView === 'saved' ? (loading ? listState : <SavedSheetList items={savedItems} mode={mode} weather={curWeather} onOpen={openDetail} onAll={() => setSheetView('all')} />)
+            : loading || error || !results.length ? listState : results.map((it, i) => (
+              <Row key={keyOf(it)} it={it} rank={i + 1} mode={mode} weather={curWeather} onOpen={() => openDetail(keyOf(it))} />
+            ))}
         </Sheet>}
       </section>
 
       {tab === 'home' && (
         <HomeView
-          items={items} counts={counts} loading={loading} error={error}
+          items={items} counts={likesFirst(counts, likes)} loading={loading} error={error}
           onReload={() => setReload((n) => n + 1)}
-          onSport={(code) => { pickAct(code); setBounds(null); goPlaces('all'); }}
-          onGoPlaces={() => { pickAct('ALL'); setBounds(null); goPlaces('all'); }}
+          onSport={(code) => { pickAct(code); setBounds(null); setTab('places'); }}
+          onGoPlaces={() => { pickAct('ALL'); setBounds(null); setTab('places'); }}
           onGoRec={() => setTab('rec')}
           onSearch={() => {
-            setBounds(null); goPlaces('all');
+            setBounds(null); setTab('places');
             setTimeout(() => document.getElementById('v2-place-search')?.focus(), 80);
           }} onOpen={openDetail}
           saved={saved} onSave={toggleSave} groupModel={groupModel} onGoGroups={() => setTab('groups')}
@@ -442,8 +448,7 @@ export default function App() {
           onReload={() => setReload((n) => n + 1)}
           act={act} onAct={pickAct} filters={filters} onFilters={setFilters} onReset={resetPlaceFilters}
           onGoMap={() => setTab('map')} onOpen={openDetail}
-          saved={saved} onSave={toggleSave} start={placesStart}
-          savedItems={saved.map((k) => byKey.get(k)).filter(Boolean)}
+          saved={saved} onSave={toggleSave}
         />
       )}
       {tab === 'rec' && (
@@ -465,7 +470,7 @@ export default function App() {
         </section>
       ))}
 
-      <Tabbar wide={wide} tab={tab} savedCount={saved.length} onTab={(next) => { groupModel.close(); if (next === 'places') setPlacesStart('saved'); setTab(next); }}
+      <Tabbar wide={wide} tab={tab} savedCount={saved.length} onTab={(next) => { groupModel.close(); if (next === 'map') setSheetView('saved'); setTab(next); }}
         onSettings={viewer ? () => setSettingsOpen(true) : undefined} />
 
       {detailItem && (
@@ -482,6 +487,7 @@ export default function App() {
           onApply={() => {
             setParsed(null);
             closeSearch();
+            setSheetView('all');
             setTab('map');
             setSheet(2);
             toast('검색 조건을 지도에 적용했습니다');

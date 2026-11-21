@@ -1,14 +1,16 @@
-# 설정 (지민)
-
-`내 계정 → 설정`에서 여는 기본 위치·관심 운동 종목 설정.
+# 개인화·화면 (지민, C)
 
 | 파일 | 하는 일 |
 | --- | --- |
-| `SettingsDialog.jsx` | 설정 창. 현재 값 표시와 수정 |
-| `homeLocation.js` | 기본 위치 읽기·저장(localStorage `playlist.home.<사용자>`), 시·군 중심 계산 |
+| `SettingsDialog.jsx` | 설정 창: 기본 위치·관심 운동 종목의 현재 값 표시와 수정 (⑤⑧) |
+| `homeLocation.js` | 기본 위치 읽기·저장(localStorage `playlist.home.<사용자>`), 시·군 중심 계산, 둘러보기 관심 종목 저장 |
+| `personalize.js` | 관심 종목을 홈 '운동 종목' 순서 맨 앞으로 (⑤) |
+| `SavedSheetTabs.jsx` | 지도 탭 장소 목록의 '저장 \| 전체' 탭과 저장 목록·빈 화면 (⑥) |
 | `openSettings.js` | 내 계정 창에서 설정을 여는 신호 (모임 폴더 파일을 고치지 않으려고 이벤트 사용) |
-| `settings.css` | 설정 전용 스타일 (`st-` 접두사) |
+| `settings.css` | 전용 스타일 (`st-` 접두사) |
 
-- 관심 종목은 기존 `PUT /api/auth/interests`(`useAuth.updateInterests`)를 그대로 쓴다.
-- 기본 위치는 서버 API가 없어 이 브라우저에만 저장된다. 앱을 새로 열 때 탭별 기준 위치(sessionStorage)가 없으면 이 값으로 시작한다.
-- 기본 위치를 서버에 저장하려면 상원 담당 API·SQL이 필요하다 (예: `USER_PROFILE`에 기본 위치 종류·이름·좌표, `GET/PUT /api/auth/home`).
+- 설정은 위쪽 톱니바퀴 버튼(회원·둘러보기 모두)과 `내 계정 → 설정`에서 연다.
+- 관심 종목: 회원은 기존 `PUT /api/auth/interests`, 둘러보기는 이 브라우저(localStorage `playlist.guest.likes`).
+- 기본 위치는 서버 API가 없어 이 브라우저에만 저장된다. 새 탭은 이 위치로 시작한다.
+- 지도 탭을 메뉴로 열면 항상 '저장' 탭부터. 검색 적용·'이 지역에서 다시 검색' 뒤에는 '전체' 탭으로 바뀐다. 지도 마커는 탭과 상관없이 전체 결과를 보여 준다.
+- 서버에 기본 위치를 저장하려면 상원 담당 API·SQL이 필요하다 (예: `07_` SQL, `GET/PUT /api/auth/home`).
