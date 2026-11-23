@@ -218,11 +218,11 @@ def place_detail(
                 "running_spot": p.get("running_spot") == "Y",
             },
             "nearby_parking": [
-                {"parking_id": r["parking_id"], "name": r["name"], "distance_m": d, "fee_type": r["fee_type"], "capacity": r.get("capacity")}
+                {"parking_id": r["parking_id"], "name": r["name"], "lat": r["latitude"], "lng": r["longitude"], "distance_m": d, "fee_type": r["fee_type"], "capacity": r.get("capacity")}
                 for d, r in near["parking"][:5]
             ],
             "nearby_toilets": [
-                {"toilet_id": r["toilet_id"], "name": r["name"], "distance_m": d, "open_hours": r.get("open_hours")}
+                {"toilet_id": r["toilet_id"], "name": r["name"], "lat": r["latitude"], "lng": r["longitude"], "distance_m": d, "open_hours": r.get("open_hours")}
                 for d, r in near["toilets"][:5]
             ],
         }
@@ -388,11 +388,11 @@ def bike_route_detail(
                 for pt in r["points"]
             ],
             "nearby_parking": [
-                {"parking_id": x["parking_id"], "name": x["name"], "distance_m": d, "fee_type": x["fee_type"], "capacity": x.get("capacity")}
+                {"parking_id": x["parking_id"], "name": x["name"], "lat": x["latitude"], "lng": x["longitude"], "distance_m": d, "fee_type": x["fee_type"], "capacity": x.get("capacity")}
                 for d, x in near["parking"][:5]
             ],
             "nearby_toilets": [
-                {"toilet_id": x["toilet_id"], "name": x["name"], "distance_m": d, "open_hours": x.get("open_hours")}
+                {"toilet_id": x["toilet_id"], "name": x["name"], "lat": x["latitude"], "lng": x["longitude"], "distance_m": d, "open_hours": x.get("open_hours")}
                 for d, x in near["toilets"][:5]
             ],
         }

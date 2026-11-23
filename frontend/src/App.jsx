@@ -2,11 +2,11 @@
 // 한 벌의 화면을 CSS가 폭에 따라 다르게 배치한다: 900px 미만은 스마트폰 앱(바텀시트·아래 탭바),
 // 900px 이상은 왼쪽 목록 패널 + 오른쪽 지도. 그래서 PC용·모바일용 화면을 따로 만들지 않는다.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { api, cachedBikeRoute } from './lib/api.js';
+import { cachedBikeRoute } from './lib/api.js';
 import useAuth from './lib/useAuth.js';
 import * as kakao from './lib/kakao.js';
 import {
-  DIST_ALL, DOCHEONG, EMPTY_FILTERS, filterLabels, keyOf, parseQuery, passes, slotAt, slotLabel, SLOTS, sportCounts,
+  DIST_ALL, DOCHEONG, EMPTY_FILTERS, filterLabels, keyOf, parseQuery, passes, slotAt, slotLabel, sportCounts,
 } from './lib/logic.js';
 import { sportInfo } from './lib/sports.js';
 import Detail from './components/Detail.jsx';
@@ -36,6 +36,10 @@ import { GUEST_USER } from './features/groups/localActivity.js';
 import MapPickBar from './features/groups/MapPickBar.jsx';
 import PlaceGroupsSheet from './features/groups/PlaceGroupsSheet.jsx';
 import { publicGroups } from './features/groups/logic.js';
+import MapFeatures from './features/map/MapFeatures.jsx';
+import useMapTools from './features/map/useMapTools.js';
+import useCurrentLocation from './features/map/useCurrentLocation.js';
+import useLocationRecommendations from './features/map/useLocationRecommendations.js';
 
 const SAVE_KEY = 'playlist.saved.v3';
 
@@ -89,9 +93,8 @@ export default function App() {
   const [mapFocus, setMapFocus] = useState(null); // 지도 준비 전의 이동 요청도 보관
 
   /* ───── 데이터 ───── */
-  const [data, setData] = useState({ items: [], weights: {}, loading: true, error: null });
-  const [weather, setWeather] = useState({});
   const [reload, setReload] = useState(0);
+  const { data, weather } = useLocationRecommendations({ viewer, base, slot, mode, reload });
   const [mapMsg, setMapMsg] = useState(null);
 
   /* ───── 화면 ───── */
@@ -132,27 +135,6 @@ export default function App() {
     openCode: () => { if (!groupUser) return needLogin(); groupsState.openCode(); },
   };
   useEffect(() => { if (!detailKey) setGroupPlaceView(false); }, [detailKey]);
-
-  // 추천 목록: 위치·시간대·이동수단이 바뀔 때만 서버에 다시 묻고, 나머지 필터는 브라우저에서 거른다
-  useEffect(() => {
-    if (!base) return undefined;
-    let alive = true;
-    setData((d) => ({ ...d, loading: true, error: null }));
-    api.recommendations({ lat: base.lat, lng: base.lng, at: slotAt(slot), mode })
-      .then((rec) => alive && setData({ items: rec.items, weights: rec.score_weights, loading: false, error: null }))
-      .catch((e) => alive && setData({ items: [], weights: {}, loading: false, error: e.message }));
-    return () => { alive = false; }; // 늦게 도착한 옛 응답은 버림
-  }, [base, slot, mode, reload]);
-
-  // 날씨: 세 시간대를 한 번에 받아 둔다 (날씨 창, 위쪽 날씨 버튼)
-  useEffect(() => {
-    if (!base) return undefined;
-    let alive = true;
-    Promise.all(SLOTS.map((s) => api.weather({ lat: base.lat, lng: base.lng, at: slotAt(s.id) })
-      .catch((e) => ({ available: false, reason: e.message }))))
-      .then((list) => alive && setWeather(Object.fromEntries(SLOTS.map((s, i) => [s.id, list[i]]))));
-    return () => { alive = false; };
-  }, [base]);
 
   const { items, weights, loading, error } = data;
   const byKey = useMemo(() => new Map(items.map((it) => [keyOf(it), it])), [items]);
@@ -269,25 +251,9 @@ export default function App() {
     if (msg) toast(msg);
   };
 
-  const askLocation = () => {
-    if (!navigator.geolocation) {
-      applyBase({ ...DOCHEONG }, '위치를 쓸 수 없어 전북특별자치도청 기준으로 봅니다');
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => applyBase({ lat: pos.coords.latitude, lng: pos.coords.longitude, label: '현재 위치' }, '현재 위치 기준으로 조회했습니다'),
-      () => applyBase({ ...DOCHEONG }, '위치를 가져오지 못해 전북특별자치도청 기준으로 봅니다'),
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 },
-    );
-  };
-
-  const locate = () => {
-    setBounds(null);
-    setShowResearch(false);
-    setSelected(null);
-    kakao.flyTo(here.lat, here.lng, 6);
-    toast(`${here.label} 기준으로 조회했습니다`);
-  };
+  const location = useCurrentLocation({ viewer, base, toast, onLocation: (next, message) => { setPin(null); applyBase(next, message); setReload((n) => n + 1); } });
+  const askLocation = location.request;
+  const locate = location.request;
 
   const research = () => {
     const b = kakao.getBounds();
@@ -329,6 +295,7 @@ export default function App() {
   useEffect(() => { if (mapVisible) setMapActivated(true); else setPin(null); }, [mapVisible]);
   const listState = <ListState loading={loading} error={error} count={results.length} onReload={() => setReload((n) => n + 1)} />;
   const detailItem = detailKey && byKey.get(detailKey);
+  const mapTools = useMapTools({ viewer, visible: mapVisible, picking, toast });
 
   return (
     <div className="screen">
@@ -342,12 +309,14 @@ export default function App() {
               else finishPick({ placeId: it.place_id });
               return;
             }
+            mapTools.close();
             if (pin?.dropped) setPin(null);
             if (selectedItem?.place_id === it.place_id) clearMapSelection();
             else select(keyOf(it), false);
           }}
           onBackgroundClick={(point) => {
             if (picking) { setPickPoint(point); return; }
+            if (mapTools.dismiss()) return;
             // 시설 카드가 열려 있으면 먼저 닫기만 하고, 아니면 누른 곳에 핀을 꽂는다
             if (selectedItem || pin) { clearMapSelection(); setPin(null); return; }
             setPin({ ...point, label: '선택한 위치', dropped: true });
@@ -356,9 +325,11 @@ export default function App() {
           onError={setMapMsg} onReady={setMapReady}
         />}
         {mapMsg && <div className="map-msg">{mapMsg}</div>}
-        {!picking && pin?.dropped && <MapPickBar mode="drop" point={pin} places={groupModel.places}
-          onConfirm={() => { const point = pin; setPin(null); groupModel.createGroupAt(point); }}
-          onCancel={() => setPin(null)} />}
+        <MapFeatures tools={mapTools} viewer={viewer} visible={mapVisible} ready={mapReady} picking={picking}
+          point={pin?.dropped ? pin : null} base={here} weather={curWeather} locating={location.loading}
+          showResearch={showResearch} sheetHeight={sheetH} wide={wide} onClearPoint={() => setPin(null)}
+          onActivate={() => { clearMapSelection(); setPin(null); }}
+          onCreateGroup={() => { const point = pin; setPin(null); groupModel.createGroupAt(point); }} />
         {picking && <MapPickBar point={pickPoint} places={groupModel.places} onConfirm={() => finishPick(pickPoint)} onCancel={cancelPick} />}
         {!picking && <MapTop
           weather={curWeather} counts={counts} total={items.length} act={act} onAct={pickAct}
@@ -371,7 +342,7 @@ export default function App() {
               <Icon path={ICON.filter} size={19} />
               {filterCount > 0 && <span className="fab-badge mono">{filterCount}</span>}
             </button>
-            <button className="fab" aria-label="내 위치" onClick={locate}><Icon path={ICON.locate} size={19} /></button>
+            <button className="fab" aria-label="내 위치" disabled={location.loading} onClick={() => { mapTools.close(); locate(); }}><Icon path={ICON.locate} size={19} /></button>
           </div>
         )}
         {!picking && selectedItem && (
@@ -451,6 +422,7 @@ export default function App() {
           it={detailItem} out={detailOut} ctx={ctx} base={here} weights={weights} groupModel={groupModel}
           saved={saved.includes(detailKey)} onSave={() => toggleSave(detailKey)}
           onClose={closeDetail} onMapView={mapView} onOpen={openDetail}
+          onShowAmenities={(request) => { closeDetail(); clearMapSelection(); setPin(null); setTab('map'); setSheet(0); mapTools.showAmenities(request); }}
         />
       )}
       {searchOpen && (

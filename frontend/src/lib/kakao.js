@@ -65,6 +65,17 @@ export async function initMap(el, appKey, center, on) {
 }
 
 export const ready = () => !!map;
+export const getMap = () => map;
+
+// 지도 확장 모듈이 명시적으로 요청한 화면 범위 이동.
+export function fitPoints(points, padding) {
+  if (!map || !points.length) return;
+  map.relayout();
+  const bounds = new window.kakao.maps.LatLngBounds();
+  points.forEach((p) => bounds.extend(latLng(p.lat, p.lng)));
+  programmatic = true;
+  map.setBounds(bounds, padding.top, padding.right, padding.bottom, padding.left);
+}
 
 export function relayout() {
   if (map) map.relayout();
@@ -130,7 +141,7 @@ function watchBackgroundTap(el, fn) {
   let lastUp = 0;
   el.addEventListener('pointerdown', (e) => {
     if (e.button > 0) return;
-    downs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: Date.now() });
+    downs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: Date.now(), interactive: !!e.target.closest?.('[data-map-interactive]') });
     if (downs.size > 1) multi = true;
     if (timer) { clearTimeout(timer); timer = null; } // 두 번째 누름 → 두 번 눌러 확대로 본다
   });
@@ -139,7 +150,7 @@ function watchBackgroundTap(el, fn) {
     downs.delete(e.pointerId);
     const wasMulti = multi;
     if (downs.size === 0) multi = false;
-    if (cancel || !s || wasMulti) return;
+    if (cancel || !s || wasMulti || s.interactive) return;
     if (Math.hypot(e.clientX - s.x, e.clientY - s.y) >= 10 || Date.now() - s.t >= 500) return;
     const now = Date.now();
     const dbl = now - lastUp < 300;
