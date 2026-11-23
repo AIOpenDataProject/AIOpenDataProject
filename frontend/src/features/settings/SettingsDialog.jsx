@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import Modal from '../../components/Modal.jsx';
 import { api } from '../../lib/api.js';
 import { DOCHEONG_HOME, homeLabel, muniCenters, PROVINCE } from './homeLocation.js';
 import pkg from '../../../package.json';
@@ -30,6 +29,9 @@ const SOURCES = [
 ];
 
 // 둘러보기(guest)면 관심 종목도 이 브라우저에만 저장한다.
+// 인스타그램 설정처럼: 휴대폰은 전체 화면이 오른쪽에서 들어오고, PC는 오른쪽 패널. 왼쪽 위 화살표로 뒤로/닫기.
+const BACK = <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>;
+
 export default function SettingsDialog({ user, guest = false, likes: savedLikes = [], home, items, savedCount,
   onSaveHome, onSaveInterests, onClearSaved, onReset, onLogout, onLogin, onClose }) {
   const [page, setPage] = useState(''); // '' = 첫 화면
@@ -55,6 +57,12 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
   useEffect(() => { setLikes(likesKey ? likesKey.split(',') : []); }, [likesKey]); // 저장된 값이 바뀔 때만
 
   const go = (next) => { setPage(next); setMessage(''); setConfirm(''); };
+  // Esc: 세부 화면이면 설정 첫 화면으로, 첫 화면이면 닫기
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') { if (page) go(''); else onClose(); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [page, onClose]);
   const run = async (work, done) => {
     setBusy(true); setMessage('');
     try { await work(); if (done) setMessage(done); } catch (e) { setMessage(e.message); } finally { setBusy(false); }
@@ -155,16 +163,24 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
     ),
   };
 
+  const title = page ? TITLES[page] : '설정';
   return (
-    <Modal title={page ? TITLES[page] : '설정'} onClose={onClose} className="st-modal">
+    <>
+      <div className="st-scrim" onClick={onClose} />
+      <section className="st-screen" role="dialog" aria-modal="true" aria-label={title}>
+        <header className="st-top">
+          <button type="button" className="st-top-btn" aria-label={page ? '설정으로 돌아가기' : '닫기'} onClick={page ? () => go('') : onClose}>{BACK}</button>
+          <h2>{title}</h2>
+          <span aria-hidden="true" />
+        </header>
+        <div className="st-scroll no-scrollbar">
       {page ? (
-        <div className="st-body">
-          <button type="button" className="st-back" onClick={() => go('')}>‹ 설정</button>
+        <div className="st-body st-page" key={page}>
           {detail[page]}
           {message && <p className="st-message" role="status">{message}</p>}
         </div>
       ) : (
-        <div className="st-body">
+        <div className="st-body st-page" key="home">
           <button type="button" className="st-card st-profile" onClick={() => go('account')} aria-label="계정">
             <span className="st-avatar">{name[0]}</span>
             <span className="st-profile-text"><strong>{name}</strong><span>계정</span></span>
@@ -186,6 +202,8 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
           ))}
         </div>
       )}
-    </Modal>
+        </div>
+      </section>
+    </>
   );
 }

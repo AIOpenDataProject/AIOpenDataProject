@@ -15,7 +15,22 @@
 .st-sheet-empty .btn-primary { height: 44px; padding: 0 22px; border-radius: 13px; }
 
 /* ── 설정 창: 연한 회색 바탕 위에 흰 카드 ── */
-.modal.st-modal { background: #f3f5f7; }
+/* 휴대폰: 전체 화면이 오른쪽에서 들어옴 / PC: 오른쪽 패널 */
+.st-scrim { position: fixed; inset: 0; z-index: 900; background: rgba(15,20,25,.32); animation: st-fade .2s ease; }
+.st-screen { position: fixed; top: 0; right: 0; bottom: 0; z-index: 901; width: 100%; display: flex; flex-direction: column; background: #f3f5f7; animation: st-slide .28s cubic-bezier(.2,.8,.2,1); }
+.st-top { flex: none; display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; min-height: 56px; padding: env(safe-area-inset-top) 4px 0; background: #fff; border-bottom: 1px solid #eef0f2; }
+.st-top h2 { margin: 0; text-align: center; font-size: 17px; font-weight: 800; color: #15191e; }
+.st-top-btn { width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: #15191e; display: grid; place-items: center; }
+.st-top-btn:hover { background: #f1f3f5; }
+.st-scroll { flex: 1; overflow-y: auto; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+.st-page { animation: st-page .22s ease; }
+@media (min-width: 900px) {
+  .st-screen { width: 420px; box-shadow: -16px 0 40px rgba(15,20,25,.14); }
+}
+@keyframes st-slide { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes st-fade { from { opacity: 0; } }
+@keyframes st-page { from { opacity: 0; transform: translateX(18px); } }
+@media (prefers-reduced-motion: reduce) { .st-screen, .st-scrim, .st-page { animation: none; } }
 .st-body { display: flex; flex-direction: column; gap: 12px; padding: 2px 0 22px; }
 .st-card { background: #fff; border-radius: 18px; box-shadow: 0 1px 2px rgba(21,25,30,.05); }
 .st-note { margin: 0 2px; font-size: 12px; color: #6b7480; line-height: 1.6; }
@@ -44,8 +59,6 @@
 .st-icon-info { background: #eef0f2; color: #5b6470; }
 
 /* 세부 화면 */
-.st-back { align-self: flex-start; height: 34px; margin-left: -4px; padding: 0 10px 0 6px; border: 0; border-radius: 10px; background: transparent; color: #0f6e7e; font-size: 14px; font-weight: 700; }
-.st-back:hover { background: #e3f1f3; }
 .st-kv { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 13px 16px; font-size: 13.5px; }
 .st-kv + .st-kv { border-top: 1px solid #eef0f2; }
 .st-kv span { color: #6b7480; flex: none; }
