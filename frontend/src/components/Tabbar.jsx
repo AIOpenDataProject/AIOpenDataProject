@@ -1,4 +1,8 @@
 import BrandMark from './BrandMark.jsx';
+import { requestSettings } from '../features/settings/openSettings.js';
+
+// 설정 버튼 아이콘. 누르면 requestSettings() 로 App 의 설정 화면을 연다(탭바 props 는 그대로 둔다).
+const GEAR = <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>;
 
 const TABS = [
   ['home', '홈', 'home'],
@@ -21,10 +25,7 @@ function NavIcon({ name, on }) {
 
 // v2 시안처럼 PC에서는 상단 내비게이션, 모바일에서는 하단 내비게이션.
 // 탭 수는 CSS 변수로 전달해 모바일 열 수와 메뉴 개수가 일치하게 한다.
-const GEAR = <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>;
-
-// onSettings 가 있으면(로그인 또는 둘러보기 중) 위쪽에 설정 버튼을 둔다. 아래 탭바에는 넣지 않는다.
-export default function Tabbar({ tab, savedCount, onTab, wide, onSettings }) {
+export default function Tabbar({ tab, savedCount, onTab, wide }) {
   const tabs = wide ? TABS : TABS.filter(([id]) => id !== 'rec');
   const activeTab = !wide && tab === 'rec' ? 'home' : tab;
   return (
@@ -32,7 +33,7 @@ export default function Tabbar({ tab, savedCount, onTab, wide, onSettings }) {
       <header className="v2-mobile-header">
         <div className="v2-brand-mark"><BrandMark size={34} /></div>
         <strong>오늘, 뭐 하고 운동하지?</strong>
-        {onSettings && <button type="button" className="st-gear" aria-label="설정" onClick={onSettings}>{GEAR}</button>}
+        <button type="button" className="st-gear" aria-label="설정" onClick={requestSettings}>{GEAR}</button>
       </header>
       <nav className="tabbar" aria-label="주요 메뉴" style={{ '--tab-count': tabs.length }}>
         <div className="tab-brand"><span><BrandMark size={34} /></span>오늘, 뭐 하고 운동하지?</div>
@@ -43,7 +44,7 @@ export default function Tabbar({ tab, savedCount, onTab, wide, onSettings }) {
             {label}
           </button>;
         })}
-        {onSettings && <button type="button" className="st-gear-wide" aria-label="설정" onClick={onSettings}><span className="tab-icon">{GEAR}</span>설정</button>}
+        <button type="button" className="st-gear-wide" aria-label="설정" onClick={requestSettings}><span className="tab-icon">{GEAR}</span>설정</button>
       </nav>
     </>
   );

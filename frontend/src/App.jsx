@@ -105,6 +105,8 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [guestLikes, setGuestLikes] = useState(readGuestLikes); // 둘러보기의 관심 종목 (이 브라우저에만)
   const [mapSaved, setMapSaved] = useState(true); // 지도 위 '저장' 칩: 지도 탭을 열면 기본으로 눌린 상태
+  // 지도 탭을 떠나면 다시 '저장'으로. ('지도에서 보기'처럼 전체로 바꾸고 바로 지도로 오는 경우는 그대로 둔다)
+  useEffect(() => { if (tab !== 'map') setMapSaved(true); }, [tab]);
   useSettingsRequest(useCallback(() => setSettingsOpen(true), []));
   useEffect(() => {
     const h = readHome(viewer);
@@ -472,8 +474,7 @@ export default function App() {
         </section>
       ))}
 
-      <Tabbar wide={wide} tab={tab} savedCount={saved.length} onTab={(next) => { groupModel.close(); if (next === 'map') setMapSaved(true); setTab(next); }}
-        onSettings={viewer ? () => setSettingsOpen(true) : undefined} />
+      <Tabbar wide={wide} tab={tab} savedCount={saved.length} onTab={(next) => { groupModel.close(); setTab(next); }} />
 
       {detailItem && (
         <Detail

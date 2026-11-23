@@ -4,7 +4,7 @@
 import { CAPACITY, dateTime, genCode } from './logic.js';
 import { DEMO_USERS, seedGroups } from './seed.js';
 
-export const GUEST_USER = { id: 'guest', nickname: '게스트', color: '#7b5ea7', interests: [] };
+export const GUEST_USER = { id: 'guest', nickname: '둘러보기 손님', color: '#7b5ea7', interests: [] };
 const KEY = 'playlist.guest.groups.v1';
 
 let memory = null; // 저장소를 못 쓰는 브라우저에서도 이번 화면 동안은 유지
