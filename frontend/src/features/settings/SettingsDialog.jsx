@@ -1,35 +1,42 @@
 import { useEffect, useMemo, useState } from 'react';
 import Modal from '../../components/Modal.jsx';
 import { api } from '../../lib/api.js';
-import { MODES } from '../../lib/logic.js';
 import { DOCHEONG_HOME, homeLabel, muniCenters } from './homeLocation.js';
 import pkg from '../../../package.json';
 import './settings.css';
 
-// 설정 첫 화면은 항목 이름만 있는 목록. 항목을 누르면 그 항목의 세부 화면으로 들어간다.
-const PAGES = [
-  ['account', '계정'],
-  ['home', '기본 위치'],
-  ['likes', '관심 운동 종목'],
-  ['mode', '기본 이동수단'],
-  ['data', '저장·데이터 관리'],
-  ['info', '앱 정보'],
+// 줄 아이콘 (24x24, 선)
+const ICONS = {
+  home: <><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>,
+  likes: <path d="M12 20s-7-4.4-9.2-8.6C1.3 8.3 3.1 5 6.4 5c2 0 3.6 1.2 4.6 2.6l1 1.3 1-1.3C14 6.2 15.6 5 17.6 5c3.3 0 5.1 3.3 3.6 6.4C19 15.6 12 20 12 20z" />,
+  data: <><ellipse cx="12" cy="6" rx="7" ry="2.8" /><path d="M5 6v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-6" /></>,
+  info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.6v.4" /></>,
+};
+const Icon = ({ name }) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[name]}</svg>
+);
+// 첫 화면: 프로필 카드(계정) + 묶음별 항목 이름
+const GROUPS = [
+  ['개인화', [['home', '기본 위치'], ['likes', '관심 운동 종목']]],
+  ['데이터', [['data', '저장·데이터 관리']]],
+  ['정보', [['info', '앱 정보']]],
 ];
+const TITLES = { account: '계정', home: '기본 위치', likes: '관심 운동 종목', data: '저장·데이터 관리', info: '앱 정보' };
 const SOURCES = [
-  ['운동 장소', '공공데이터포털 · 전국 공공체육시설, 도시공원, 자전거길 (전북)'],
+  ['운동 장소', '공공데이터포털 · 공공체육시설, 도시공원, 자전거길 (전북)'],
   ['편의시설', '공공데이터포털 · 주차장, 공중화장실'],
   ['날씨', '기상청 단기예보 API'],
   ['지도·길찾기', '카카오맵'],
 ];
 
 // 둘러보기(guest)면 관심 종목도 이 브라우저에만 저장한다.
-export default function SettingsDialog({ user, guest = false, likes: savedLikes = [], home, base, items, mode, savedCount,
-  onSaveHome, onSaveInterests, onSaveMode, onClearSaved, onReset, onLogout, onLogin, onClose }) {
-  const [page, setPage] = useState(''); // '' = 목록
+export default function SettingsDialog({ user, guest = false, likes: savedLikes = [], home, base, items, savedCount,
+  onSaveHome, onSaveInterests, onClearSaved, onReset, onLogout, onLogin, onClose }) {
+  const [page, setPage] = useState(''); // '' = 첫 화면
   const [sports, setSports] = useState([]);
   const [likes, setLikes] = useState(savedLikes);
   const [choice, setChoice] = useState(home?.kind === 'gps' ? 'gps' : home?.id || '');
-  const [busy, setBusy] = useState('');
+  const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [confirm, setConfirm] = useState(''); // 'clear' | 'reset' — 한 번 더 눌러야 실행
   const [health, setHealth] = useState(null);
@@ -47,8 +54,8 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
 
   const go = (next) => { setPage(next); setMessage(''); setConfirm(''); };
   const run = async (work, done) => {
-    setBusy(page); setMessage('');
-    try { await work(); if (done) setMessage(done); } catch (e) { setMessage(e.message); } finally { setBusy(''); }
+    setBusy(true); setMessage('');
+    try { await work(); if (done) setMessage(done); } catch (e) { setMessage(e.message); } finally { setBusy(false); }
   };
   const saveHome = () => {
     const next = choice === 'gps' ? { kind: 'gps' } : options.find((o) => o.id === choice);
@@ -66,30 +73,32 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
     setConfirm('');
     run(work, done);
   };
+  const name = user ? user.nickname : '둘러보기 손님';
 
   const detail = {
-    account: user ? (
+    account: (
       <>
-        <dl className="st-now">
-          <div><dt>닉네임</dt><dd>{user.nickname}</dd></div>
-          <div><dt>아이디</dt><dd>{user.loginId}</dd></div>
-        </dl>
-        <button type="button" className="btn-ghost st-wide" disabled={!!busy} onClick={() => run(onLogout)}>로그아웃</button>
-      </>
-    ) : (
-      <>
-        <dl className="st-now"><div><dt>상태</dt><dd>둘러보기 중</dd></div></dl>
-        <p className="st-note">로그인하면 모임을 다른 사람과 함께 쓰고, 관심 운동이 계정에 저장돼요.</p>
-        <button type="button" className="btn-primary st-save" onClick={onLogin}>로그인 · 회원가입</button>
+        <div className="st-card st-profile-big">
+          <span className="st-avatar st-avatar-lg">{name[0]}</span>
+          <div><strong>{name}</strong><span>{user ? `아이디 ${user.loginId}` : '로그인하지 않고 둘러보는 중'}</span></div>
+        </div>
+        {user ? (
+          <button type="button" className="st-card st-action st-action-danger" disabled={busy} onClick={() => run(onLogout)}>로그아웃</button>
+        ) : (
+          <>
+            <p className="st-note">로그인하면 모임을 다른 사람과 함께 쓰고, 관심 운동이 계정에 저장돼요.</p>
+            <button type="button" className="btn-primary st-save" onClick={onLogin}>로그인 · 회원가입</button>
+          </>
+        )}
       </>
     ),
     home: (
       <>
-        <dl className="st-now">
-          <div><dt>저장된 기본 위치</dt><dd>{homeLabel(home)}</dd></div>
-          <div><dt>지금 보고 있는 기준</dt><dd>{base?.label || '정하지 않음'}</dd></div>
-        </dl>
-        <p className="st-note">앱을 새로 열 때 이 위치를 기준으로 추천·거리를 계산해요. 이 기기에만 저장돼요.</p>
+        <div className="st-card">
+          <div className="st-kv"><span>저장된 기본 위치</span><b>{homeLabel(home)}</b></div>
+          <div className="st-kv"><span>지금 보고 있는 기준</span><b>{base?.label || '정하지 않음'}</b></div>
+        </div>
+        <p className="st-note">앱을 새로 열 때 이 위치를 기준으로 추천·거리·날씨를 계산해요. 이 기기에만 저장돼요.</p>
         <label className="st-field">
           <span>기본 위치 바꾸기</span>
           <select value={choice} onChange={(e) => setChoice(e.target.value)} aria-label="기본 위치 선택">
@@ -98,80 +107,78 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
             {options.map((o) => <option key={o.id} value={o.id}>{o.label}{o.count ? ` · 시설 ${o.count}곳` : ''}</option>)}
           </select>
         </label>
-        <button type="button" className="btn-primary st-save" disabled={!!busy || !choice} onClick={saveHome}>
-          {busy ? '저장 중…' : '기본 위치 저장'}
-        </button>
+        <button type="button" className="btn-primary st-save" disabled={busy || !choice} onClick={saveHome}>{busy ? '저장 중…' : '기본 위치 저장'}</button>
       </>
     ),
     likes: (
       <>
-        <p className="st-now-line">지금: <b>{likedNames.length ? likedNames.join(', ') : '없음'}</b></p>
-        {guest && <p className="st-note">둘러보기 중이라 이 브라우저에만 저장돼요. 로그인하면 계정에 저장할 수 있어요.</p>}
+        <div className="st-card"><div className="st-kv"><span>지금 관심 종목</span><b>{likedNames.length ? likedNames.join(', ') : '없음'}</b></div></div>
+        <p className="st-note">고른 종목은 홈 '운동 종목' 맨 앞에 보여요.{guest ? ' 둘러보기 중이라 이 브라우저에만 저장돼요.' : ''}</p>
         <div className="st-chips" role="group" aria-label="관심 운동 종목 선택">
           {sports.map((s) => (
             <button key={s.sport_code} type="button" className={`chip${likes.includes(s.sport_code) ? ' on' : ''}`}
-              aria-pressed={likes.includes(s.sport_code)} disabled={!!busy} onClick={() => toggle(s.sport_code)}>{s.sport_name}</button>
+              aria-pressed={likes.includes(s.sport_code)} disabled={busy} onClick={() => toggle(s.sport_code)}>{s.sport_name}</button>
           ))}
         </div>
-        <button type="button" className="btn-primary st-save" disabled={!!busy} onClick={saveInterests}>
-          {busy ? '저장 중…' : `관심 종목 저장 (${likes.length}개 선택)`}
-        </button>
-      </>
-    ),
-    mode: (
-      <>
-        <p className="st-note">추천 장소까지의 거리·예상 시간을 이 수단으로 계산해요. 다음에 열 때도 유지돼요.</p>
-        <div className="st-seg" role="group" aria-label="기본 이동수단">
-          {Object.entries(MODES).map(([id, label]) => (
-            <button key={id} type="button" className={mode === id ? 'on' : ''} aria-pressed={mode === id}
-              onClick={() => { onSaveMode(id); setMessage(`기본 이동수단을 ${label}(으)로 바꿨어요.`); }}>{label}</button>
-          ))}
-        </div>
+        <button type="button" className="btn-primary st-save" disabled={busy} onClick={saveInterests}>{busy ? '저장 중…' : `관심 종목 저장 (${likes.length}개 선택)`}</button>
       </>
     ),
     data: (
-      <>
+      <div className="st-card st-list">
         <div className="st-row">
           <div><b>저장한 장소</b><p className="st-note">{savedCount}곳 · 이 기기에 저장돼요</p></div>
-          <button type="button" className={`btn-ghost st-small${confirm === 'clear' ? ' st-danger' : ''}`} disabled={!!busy || !savedCount}
+          <button type="button" className={`btn-ghost st-small${confirm === 'clear' ? ' st-danger' : ''}`} disabled={busy || !savedCount}
             onClick={() => ask('clear', onClearSaved, '저장한 장소를 모두 지웠어요.')}>{confirm === 'clear' ? '정말 지울까요?' : '모두 지우기'}</button>
         </div>
         <div className="st-row">
-          <div><b>설정 초기화</b><p className="st-note">기본 위치·이동수단{guest ? '·관심 종목' : ''}을 처음 상태로 돌려요</p></div>
-          <button type="button" className={`btn-ghost st-small${confirm === 'reset' ? ' st-danger' : ''}`} disabled={!!busy}
+          <div><b>설정 초기화</b><p className="st-note">기본 위치{guest ? '·관심 종목' : ''}을 처음 상태로 돌려요</p></div>
+          <button type="button" className={`btn-ghost st-small${confirm === 'reset' ? ' st-danger' : ''}`} disabled={busy}
             onClick={() => ask('reset', onReset, '설정을 처음 상태로 돌렸어요.')}>{confirm === 'reset' ? '정말 초기화할까요?' : '초기화'}</button>
         </div>
-      </>
+      </div>
     ),
     info: (
       <>
-        <dl className="st-now">
-          <div><dt>버전</dt><dd>{pkg.version}</dd></div>
-          {health && <div><dt>등록된 장소</dt><dd>{health.place_count}곳 · {health.data_source === 'oracle' ? 'DB' : 'CSV 데이터'}</dd></div>}
-          {SOURCES.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
-        </dl>
+        <div className="st-card">
+          <div className="st-kv"><span>버전</span><b>{pkg.version}</b></div>
+          {health && <div className="st-kv"><span>등록된 장소</span><b>{health.place_count}곳 · {health.data_source === 'oracle' ? 'DB' : 'CSV 데이터'}</b></div>}
+        </div>
+        <div className="st-card">{SOURCES.map(([k, v]) => <div className="st-kv" key={k}><span>{k}</span><b>{v}</b></div>)}</div>
         <p className="st-note">점수와 추천 이유는 정해진 규칙으로 계산하며, 시설 이용 방법은 각 시설에 확인해 주세요.</p>
       </>
     ),
   };
-  const title = page ? PAGES.find(([id]) => id === page)[1] : '설정';
 
   return (
-    <Modal title={title} onClose={onClose} className="st-modal">
+    <Modal title={page ? TITLES[page] : '설정'} onClose={onClose} className="st-modal">
       {page ? (
         <div className="st-body">
           <button type="button" className="st-back" onClick={() => go('')}>‹ 설정</button>
-          <section className="st-section" aria-label={title}>{detail[page]}</section>
+          {detail[page]}
           {message && <p className="st-message" role="status">{message}</p>}
         </div>
       ) : (
-        <nav className="st-menu" aria-label="설정 항목">
-          {PAGES.map(([id, label]) => (
-            <button key={id} type="button" className="st-menu-item" onClick={() => go(id)}>
-              <span>{label}</span><span className="st-chevron" aria-hidden="true">›</span>
-            </button>
+        <div className="st-body">
+          <button type="button" className="st-card st-profile" onClick={() => go('account')} aria-label="계정">
+            <span className="st-avatar">{name[0]}</span>
+            <span className="st-profile-text"><strong>{name}</strong><span>계정</span></span>
+            <span className="st-chevron" aria-hidden="true">›</span>
+          </button>
+          {GROUPS.map(([group, rows]) => (
+            <div key={group} className="st-group">
+              <p className="st-group-title">{group}</p>
+              <nav className="st-card st-menu" aria-label={group}>
+                {rows.map(([id, label]) => (
+                  <button key={id} type="button" className="st-menu-item" onClick={() => go(id)}>
+                    <span className={`st-icon st-icon-${id}`}><Icon name={id} /></span>
+                    <span className="st-menu-label">{label}</span>
+                    <span className="st-chevron" aria-hidden="true">›</span>
+                  </button>
+                ))}
+              </nav>
+            </div>
           ))}
-        </nav>
+        </div>
       )}
     </Modal>
   );
