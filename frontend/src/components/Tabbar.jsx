@@ -12,7 +12,7 @@ const TABS = [
   ['map', '지도', 'pin'],
   ['groups', '모임', 'users'],
   ['rec', '추천', 'star'],
-  ['saved', '저장', 'heart'],
+  ['profile', '프로필', 'person'],
 ];
 
 function NavIcon({ name, on }) {
@@ -23,12 +23,13 @@ function NavIcon({ name, on }) {
   if (name === 'pin') return <svg {...common}><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>;
   if (name === 'users') return <svg {...common}><circle cx="9" cy="8" r="3.4"/><path d="M2.8 20a6.2 6.2 0 0112.4 0M15.5 4.9a3.4 3.4 0 010 6.2M17.6 14.4a6.2 6.2 0 013.6 5.6"/></svg>;
   if (name === 'star') return <svg {...common}><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 16 .7 1.8L21.5 18l-1.8.7L19 20.5l-.7-1.8L16.5 18l1.8-.2z"/></svg>;
+  if (name === 'person') return <svg {...common}><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>;
   return <svg {...common} fill={on ? 'currentColor' : 'none'}><path d="M12 20s-7-4.4-9.2-8.6C1.3 8.3 3.1 5 6.4 5c2 0 3.6 1.2 4.6 2.6l1 1.3 1-1.3C14 6.2 15.6 5 17.6 5c3.3 0 5.1 3.3 3.6 6.4C19 15.6 12 20 12 20z"/></svg>;
 }
 
 // v2 시안처럼 PC에서는 상단 내비게이션, 모바일에서는 하단 내비게이션.
 // 탭 수는 CSS 변수로 전달해 모바일 열 수와 메뉴 개수가 일치하게 한다.
-export default function Tabbar({ tab, savedCount, onTab, wide }) {
+export default function Tabbar({ tab, onTab, wide }) {
   const tabs = wide ? TABS : TABS.filter(([id]) => id !== 'rec');
   const activeTab = !wide && tab === 'rec' ? 'home' : tab;
   return (
@@ -43,7 +44,7 @@ export default function Tabbar({ tab, savedCount, onTab, wide }) {
         {tabs.map(([id, label, glyph]) => {
           const on = activeTab === id;
           return <button type="button" key={id} className={on ? 'on' : ''} aria-current={on ? 'page' : undefined} onClick={() => onTab(id)}>
-            <span className="tab-icon"><NavIcon name={glyph} on={on} />{id === 'saved' && savedCount > 0 && <span className="tab-badge">{savedCount}</span>}</span>
+            <span className="tab-icon"><NavIcon name={glyph} on={on} /></span>
             {label}
           </button>;
         })}

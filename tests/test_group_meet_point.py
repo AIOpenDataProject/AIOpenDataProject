@@ -36,12 +36,13 @@ class Cursor:
 @pytest.fixture(autouse=True)
 def fresh_column_check(monkeypatch):
     monkeypatch.setattr(activity, '_meet_ready', False)
+    monkeypatch.setattr(activity, '_ended_ready', False)
 
 
 def form(**over):
     day = (datetime.now(activity.KST) + timedelta(days=1)).date().isoformat()
     data = dict(placeId=None, meetLat=35.848, meetLng=127.122, meetName='정문 앞', sport='RUNNING',
-                title='지도 모임', desc='', date=day, start='10:00', end='11:00', max=4)
+                title='지도 모임', desc='', date=day, start='10:00', max=4)
     data.update(over)
     return activity.GroupForm(**data)
 
