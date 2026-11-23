@@ -73,7 +73,7 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
     setConfirm('');
     run(work, done);
   };
-  const name = user ? user.nickname : '둘러보기 손님';
+  const name = user ? user.nickname : '게스트';
 
   const detail = {
     account: (
