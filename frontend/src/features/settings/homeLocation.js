@@ -41,6 +41,24 @@ export function muniCenters(items) {
 
 export const DOCHEONG_HOME = { kind: 'fixed', id: 'docheong', ...DOCHEONG };
 
+// 기본 이동수단 (WALK | BIKE | CAR). 사용자별로 이 브라우저에 저장
+const MODE_KEY = 'playlist.mode.';
+export function readMode(viewer) {
+  try { const v = localStorage.getItem(MODE_KEY + viewer); return ['WALK', 'BIKE', 'CAR'].includes(v) ? v : null; } catch { return null; }
+}
+export function writeMode(viewer, mode) {
+  try { localStorage.setItem(MODE_KEY + viewer, mode); } catch { /* 이번 접속 동안만 유지 */ }
+}
+
+// 설정 초기화: 이 브라우저에 둔 설정(기본 위치·이동수단, 둘러보기면 관심 종목)만 지운다. 저장한 장소는 그대로.
+export function clearPrefs(viewer, guest) {
+  try {
+    localStorage.removeItem(KEY + viewer);
+    localStorage.removeItem(MODE_KEY + viewer);
+    if (guest) localStorage.removeItem(LIKES_KEY);
+  } catch { /* 저장소를 못 쓰는 경우 */ }
+}
+
 // 둘러보기(로그인 없음)의 관심 운동 종목. 서버에 저장할 수 없어 이 브라우저에만 둔다.
 const LIKES_KEY = 'playlist.guest.likes';
 export function readGuestLikes() {

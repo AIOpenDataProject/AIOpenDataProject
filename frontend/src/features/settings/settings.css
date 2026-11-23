@@ -29,4 +29,14 @@
 .st-chips .chip { flex-shrink: 0; }
 .st-save { width: 100%; }
 .st-save:disabled { opacity: .6; cursor: default; }
+.st-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
+.st-row > div { min-width: 0; }
+.st-row .st-note { margin-top: 2px; }
+.st-small { flex: none; height: 38px; padding: 0 14px; border-radius: 12px; font-size: 13px; }
+.st-small:disabled { opacity: .5; cursor: default; }
+.st-danger { border-color: #a93f1c; color: #a93f1c; font-weight: 700; }
+.st-seg { display: flex; background: #e9ecef; padding: 3px; border-radius: 12px; }
+.st-seg button { flex: 1; height: 38px; border: 0; border-radius: 10px; background: transparent; color: #5b6470; font-size: 13px; font-weight: 700; }
+.st-seg button.on { background: #fff; color: #15191e; box-shadow: 0 1px 2px rgba(21,25,30,.08); }
+.st-now dd { word-break: keep-all; }
 .st-message { margin: 0; padding: 10px 12px; border-radius: 12px; background: #e3f1f3; color: #0b4f5b; font-size: 13px; }

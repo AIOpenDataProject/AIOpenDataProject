@@ -37,7 +37,7 @@ import MapPickBar from './features/groups/MapPickBar.jsx';
 import PlaceGroupsSheet from './features/groups/PlaceGroupsSheet.jsx';
 import { publicGroups } from './features/groups/logic.js';
 import SettingsDialog from './features/settings/SettingsDialog.jsx';
-import { readGuestLikes, readHome, writeGuestLikes, writeHome } from './features/settings/homeLocation.js';
+import { clearPrefs, readGuestLikes, readHome, readMode, writeGuestLikes, writeHome, writeMode } from './features/settings/homeLocation.js';
 import { useSettingsRequest } from './features/settings/openSettings.js';
 import MapSavedEmpty from './features/settings/MapSavedEmpty.jsx';
 import { likesFirst } from './features/settings/personalize.js';
@@ -112,6 +112,7 @@ export default function App() {
     const session = viewer ? readStorage(sessionStorage, 'playlist.base.' + viewer, null) : null;
     setBase(session || (h?.kind === 'fixed' ? { lat: h.lat, lng: h.lng, label: h.label } : null));
     if (!session && h?.kind === 'gps') askLocation();
+    if (viewer) setMode(readMode(viewer) || 'WALK'); // 설정의 기본 이동수단
     setSaved(viewer ? readStorage(localStorage, SAVE_KEY + '.' + viewer, []) : []);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewer]);
@@ -532,9 +533,14 @@ export default function App() {
       )}
 
       {settingsOpen && viewer && (
-        <SettingsDialog user={auth.user || { likes: guestLikes }} guest={!auth.user} home={home} base={base} items={items}
+        <SettingsDialog user={auth.user} guest={!auth.user} likes={likes} home={home} base={base} items={items} mode={mode} savedCount={saved.length}
           onSaveHome={saveHome} onClose={() => setSettingsOpen(false)}
-          onSaveInterests={auth.user ? auth.updateInterests : async (likes) => { writeGuestLikes(likes); setGuestLikes(likes); }} />
+          onSaveInterests={auth.user ? auth.updateInterests : async (l) => { writeGuestLikes(l); setGuestLikes(l); }}
+          onSaveMode={(m) => { setMode(m); writeMode(viewer, m); }}
+          onClearSaved={() => { setSaved([]); writeStorage(localStorage, SAVE_KEY + '.' + viewer, []); }}
+          onReset={() => { clearPrefs(viewer, !auth.user); setHome(null); setMode('WALK'); if (!auth.user) setGuestLikes([]); }}
+          onLogout={async () => { await auth.logout(); setSettingsOpen(false); }}
+          onLogin={() => { setSettingsOpen(false); auth.leaveGuest(); }} />
       )}
 
       {toastMsg && <div className="toast" key={toastMsg.id}>{toastMsg.msg}</div>}
