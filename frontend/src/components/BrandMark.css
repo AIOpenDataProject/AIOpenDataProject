@@ -1,0 +1,8 @@
+/* 로고를 네모 상자 없이 그대로 보여 준다 (상단·PC 메뉴·로그인 화면).
+   다른 CSS(style.css·design-v2.css)의 상자 규칙보다 우선하도록 .screen 을 붙였다. */
+.screen .v2-brand-mark,
+.screen .tab-brand span,
+.screen .login-logo {
+  width: max-content; height: auto; border-radius: 0; background: none; box-shadow: none;
+}
+.screen .login-logo svg { stroke: none; } /* 넓은 화면 로그인의 아이콘 테두리 규칙 무시 */
