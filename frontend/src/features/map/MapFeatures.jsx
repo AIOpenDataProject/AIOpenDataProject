@@ -1,3 +1,4 @@
+import PinPreview from './PinPreview.jsx';
 import { useEffect, useRef, useState } from 'react';
 import Modal from '../../components/Modal.jsx';
 import Icon, { ICON } from '../../components/Icon.jsx';
@@ -49,32 +50,84 @@ export default function MapFeatures({ tools, viewer, visible, ready, picking, po
   }, [ready, visible, picking, request, wide]);
   const showPin = (pin) => { onActivate(); tools.select(pin); mapApi.flyTo(pin.lat, pin.lng, 4); };
   if (!visible || picking || !viewer) return null;
-  const bottom = wide ? 24 : sheetHeight + 86;
+  const bottom = wide ? 24 : sheetHeight + 12;
   return <>
     <div className="map-feature-toolbar" style={{ top: showResearch ? 166 : 118 }}>
-      <span title={base.label}>{locating ? '현재 위치 확인 중…' : base.label + ' 날씨 기준'}{!locating && weather && !weather.available && ' · 예보 없음'}</span>
       <button type="button" onPointerDown={(event) => { if (event.button === 0) listPress.current = { id: event.pointerId, x: event.clientX, y: event.clientY, time: Date.now() }; }}
         onPointerCancel={() => { listPress.current = null; }} onPointerUp={listPointerUp}
         onClick={(event) => { if (event.detail === 0) tools.openList(); }}>저장한 위치 {pins.length}</button>
     </div>
-    {point && !panel && <section className="map-feature-card map-point-card" style={{ bottom }} aria-label="선택한 위치">
-      <div className="map-feature-card-head"><b>선택한 위치</b><button type="button" className="icon-btn" aria-label="선택한 위치 닫기" onClick={onClearPoint}><Icon path={ICON.close} /></button></div>
-      <p className="map-feature-note">{point.lat.toFixed(5)}, {point.lng.toFixed(5)}</p>
-      <div className="map-feature-actions"><button type="button" className="btn-ghost" onClick={() => tools.edit(point)}>위치 저장</button>
-        <button type="button" className="btn-primary" onClick={onCreateGroup}>여기서 모임 만들기</button></div>
-    </section>}
+    {point && !panel && (
+  <PinPreview
+    point={point}
+    title="선택한 위치"
+    bottom={bottom}
+    ready={ready}
+    onClose={onClearPoint}
+  >
+    <button
+      type="button"
+      className="btn-ghost"
+      onClick={() => tools.edit(point)}
+    >
+      위치 저장
+    </button>
+    <button
+      type="button"
+      className="btn-primary"
+      onClick={onCreateGroup}
+    >
+      여기서 모임 만들기
+    </button>
+  </PinPreview>
+)}
     {panel?.kind === 'list' && <Modal title="저장한 위치" className="map-feature-dialog" onClose={tools.close}>
       <p className="map-feature-note">이 브라우저에 저장한 나의 위치예요.</p>
-      {!pins.length && <p className="map-feature-empty">저장한 위치가 없어요. 지도 빈 곳을 누른 뒤 위치를 저장해 보세요.</p>}
+      {!pins.length && <p className="map-feature-empty">지도 빈 곳을 길게 누른 뒤 위치를 저장해 보세요.</p>}
       <div className="map-pin-list">{pins.map((pin) => <button type="button" key={pin.id} onClick={() => showPin(pin)}><b>{pin.name}</b><span>{pin.memo || pin.lat.toFixed(5) + ', ' + pin.lng.toFixed(5)}</span></button>)}</div>
     </Modal>}
     {panel?.kind === 'edit' && <Editor key={panel.point.id || panel.point.lat + ':' + panel.point.lng} point={panel.point} onSave={(value) => { const err = tools.save(value); if (!err) onClearPoint(); return err; }} onClose={tools.close} />}
-    {panel?.kind === 'saved' && <section className="map-feature-card" style={{ bottom }} aria-label="저장한 위치 정보">
-      <div className="map-feature-card-head"><b>{panel.point.name}</b><button type="button" className="icon-btn" aria-label="저장한 위치 정보 닫기" onClick={tools.close}><Icon path={ICON.close} /></button></div>
-      {panel.point.memo && <p className="map-feature-note">{panel.point.memo}</p>}
-      {confirmDelete ? <div className="map-feature-actions"><button type="button" className="btn-ghost" onClick={() => setConfirmDelete(false)}>유지하기</button><button type="button" className="btn-primary" onClick={() => tools.remove(panel.point.id)}>삭제 확인</button></div>
-        : <div className="map-feature-actions"><button type="button" className="btn-ghost" onClick={() => tools.edit(panel.point)}>수정</button><button type="button" className="btn-ghost" onClick={() => setConfirmDelete(true)}>삭제</button></div>}
-    </section>}
+    {panel?.kind === 'saved' && (
+  <PinPreview
+    point={panel.point}
+    title={panel.point.name}
+    bottom={bottom}
+    ready={ready}
+    onClose={tools.close}
+  >
+    {confirmDelete ? <>
+      <button
+        type="button"
+        className="btn-ghost"
+        onClick={() => setConfirmDelete(false)}
+      >
+        유지하기
+      </button>
+      <button
+        type="button"
+        className="btn-primary"
+        onClick={() => tools.remove(panel.point.id)}
+      >
+        삭제 확인
+      </button>
+    </> : <>
+      <button
+        type="button"
+        className="btn-ghost"
+        onClick={() => tools.edit(panel.point)}
+      >
+        수정
+      </button>
+      <button
+        type="button"
+        className="btn-ghost"
+        onClick={() => setConfirmDelete(true)}
+      >
+        삭제
+      </button>
+    </>}
+  </PinPreview>
+)}
     {request && <section className="map-feature-card map-amenity-card" style={{ bottom: wide ? 24 : 116 }} aria-label="주변 편의시설 지도">
       <div className="map-feature-card-head"><b>{request.place.name} 주변</b><button type="button" className="icon-btn" aria-label="편의시설 표시 닫기" onClick={tools.close}><Icon path={ICON.close} /></button></div>
       <div className="map-feature-actions">{['parking', 'toilet'].map((kind) => <button type="button" key={kind} aria-pressed={request.kind === kind} disabled={!request[kind].length}

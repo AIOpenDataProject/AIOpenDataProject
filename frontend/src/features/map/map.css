@@ -32,3 +32,40 @@
  .map-feature-toolbar > span { max-width: 60%; }
  .map-feature-card { left: calc(var(--side) + 50px); right: auto; width: 390px; margin: 0; }
 }
+.map-pin-preview .row-summary {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.map-pin-preview .preview-actions > button {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 10px;
+  border-radius: 13px;
+  font-size: 12px;
+}
+.fab.map-weather-fab {
+  grid-template-rows: auto auto;
+  align-content: center;
+  gap: 1px;
+  padding: 4px 2px;
+  color: var(--ink);
+  font-family: inherit;
+}
+
+.map-weather-fab strong {
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.map-weather-fab small {
+  font-size: 9px;
+  line-height: 1.2;
+  color: var(--muted);
+}
+
+/* 날씨 문구 삭제 후 저장한 위치 버튼은 오른쪽에 배치 */
+.map-feature-toolbar {
+  justify-content: flex-end;
+}

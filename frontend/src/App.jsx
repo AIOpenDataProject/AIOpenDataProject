@@ -1,6 +1,7 @@
 // 앱 전체 상태와 화면 배치.
 // 한 벌의 화면을 CSS가 폭에 따라 다르게 배치한다: 900px 미만은 스마트폰 앱(바텀시트·아래 탭바),
 // 900px 이상은 왼쪽 목록 패널 + 오른쪽 지도. 그래서 PC용·모바일용 화면을 따로 만들지 않는다.
+import MapWeatherButton from './features/map/MapWeatherButton.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cachedBikeRoute } from './lib/api.js';
 import useAuth from './lib/useAuth.js';
@@ -86,6 +87,7 @@ export default function App() {
   const [mapActivated, setMapActivated] = useState(false);
   const [mapReady, setMapReady] = useState(false);
   const [act, setAct] = useState('ALL');
+  const [mapPinsVisible, setMapPinsVisible] = useState(false);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [bounds, setBounds] = useState(null);
   const [showResearch, setShowResearch] = useState(false);
@@ -278,6 +280,7 @@ export default function App() {
   };
 
   const showPlaceOnMap = (key) => {
+    setMapPinsVisible(true);
     setTab('map');
     setBounds(null);
     setShowResearch(false);
@@ -296,12 +299,22 @@ export default function App() {
   const listState = <ListState loading={loading} error={error} count={results.length} onReload={() => setReload((n) => n + 1)} />;
   const detailItem = detailKey && byKey.get(detailKey);
   const mapTools = useMapTools({ viewer, visible: mapVisible, picking, toast });
+  const toggleMapAct = (code) => {
+  const visible = !mapPinsVisible || act !== code;
+
+  setMapPinsVisible(visible);
+  mapTools.close();
+  clearMapSelection();
+  setPin(null);
+
+  if (visible) pickAct(code);
+};
 
   return (
     <div className="screen">
       <section className="map-screen" hidden={!mapVisible}>
         {mapActivated && <KakaoMap
-          base={here} items={results} selected={selectedItem} visible={mapVisible} wide={wide}
+          base={here} items={picking || mapPinsVisible ? results : []} selected={selectedItem} visible={mapVisible} wide={wide}
           onSelect={(it) => {
             if (picking) {
               // 고르는 중에 시설 아이콘을 누르면 그 시설을 모임 장소로 정한다
@@ -315,11 +328,26 @@ export default function App() {
             else select(keyOf(it), false);
           }}
           onBackgroundClick={(point) => {
-            if (picking) { setPickPoint(point); return; }
-            if (mapTools.dismiss()) return;
-            // 시설 카드가 열려 있으면 먼저 닫기만 하고, 아니면 누른 곳에 핀을 꽂는다
-            if (selectedItem || pin) { clearMapSelection(); setPin(null); return; }
-            setPin({ ...point, label: '선택한 위치', dropped: true });
+            if (picking) {
+              setPickPoint(point);
+              return;
+            }
+
+            mapTools.close();
+            clearMapSelection();
+            setPin(null);
+          }}
+
+          onBackgroundLongPress={(point) => {
+            if (picking) return;
+
+            mapTools.close();
+            clearMapSelection();
+            setPin({
+              ...point,
+              label: '선택한 위치',
+              dropped: true,
+            });
           }}
           onMoved={() => setShowResearch(true)}
           onError={setMapMsg} onReady={setMapReady}
@@ -332,12 +360,17 @@ export default function App() {
           onCreateGroup={() => { const point = pin; setPin(null); groupModel.createGroupAt(point); }} />
         {picking && <MapPickBar point={pickPoint} places={groupModel.places} onConfirm={() => finishPick(pickPoint)} onCancel={cancelPick} />}
         {!picking && <MapTop
-          weather={curWeather} counts={counts} total={items.length} act={act} onAct={pickAct}
+          weather={curWeather} counts={counts} total={items.length} act={mapPinsVisible ? act : null} onAct={toggleMapAct}
           onSearch={() => openSearch(true)} onWeather={() => openModal('weather')}
         />}
         {!picking && showResearch && <button className="research" onClick={research}>이 지역에서 다시 검색</button>}
         {!picking && (
           <div className="fabs" style={{ bottom: sheetH + 12 + (selectedItem ? 136 : 0) }}>
+            <MapWeatherButton
+              weather={weather.now}
+              baseLabel={here.label}
+              onClick={() => openModal('weather')}
+            />
             <button className="fab" aria-label="필터" onClick={() => openModal('filter')}>
               <Icon path={ICON.filter} size={19} />
               {filterCount > 0 && <span className="fab-badge mono">{filterCount}</span>}
