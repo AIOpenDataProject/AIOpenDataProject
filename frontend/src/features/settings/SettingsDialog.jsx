@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../../lib/api.js';
 import SportIcon from '../../components/SportIcon.jsx';
-import { DOCHEONG_HOME, muniCenters } from './homeLocation.js';
+import { muniCenters } from './homeLocation.js';
 import { readTheme, THEMES, writeTheme } from './theme.js';
 import pkg from '../../../package.json';
 import './settings.css';
@@ -59,7 +59,7 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
   const [confirm, setConfirm] = useState(''); // 'clear' | 'reset' — 한 번 더 눌러야 실행
   const [health, setHealth] = useState(null);
   const munis = useMemo(() => muniCenters(items), [items]);
-  const options = [DOCHEONG_HOME, ...munis];
+  const options = munis; // 도청은 목록에서 뺐다(정하지 않으면 어차피 도청 기준)
   const provinces = [...new Set(options.map((o) => o.province))];
 
   useEffect(() => {
@@ -129,12 +129,12 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
             <p className="st-group-title">{p}</p>
             <div className="st-card st-menu" role="radiogroup" aria-label={`${p} 시·군`}>
               {options.filter((o) => o.province === p).map((o) => (
-                <Choice key={o.id} on={choice === o.id} label={o.short} note={o.id === 'docheong' ? o.label : undefined} onPick={() => pickHome(o.id)} />
+                <Choice key={o.id} on={choice === o.id} label={o.short} onPick={() => pickHome(o.id)} />
               ))}
             </div>
           </div>
         ))}
-        <p className="st-note">앱을 새로 열 때 이 위치를 기준으로 추천·거리·날씨를 계산해요. 이 기기에만 저장돼요.</p>
+        <p className="st-note">앱을 새로 열 때 이 위치를 기준으로 추천·거리·날씨를 계산해요. 정하지 않으면 전북특별자치도청 기준이에요. 이 기기에만 저장돼요.</p>
       </>
     ),
     likes: (
