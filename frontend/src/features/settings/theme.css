@@ -1,0 +1,8 @@
+/* 다크 모드: 앱 화면(.screen) 색을 통째로 뒤집고(밝은 바탕 → 어두운 바탕, 색상은 hue-rotate 로 유지)
+   지도·사진은 한 번 더 뒤집어 원래 색으로 되돌린다. 다른 화면 CSS 파일은 고치지 않는다. */
+html[data-theme="dark"], html[data-theme="dark"] body { background: #000; color-scheme: dark; }
+html[data-theme="dark"] .screen { filter: invert(1) hue-rotate(180deg); }
+html[data-theme="dark"] .screen .map,
+html[data-theme="dark"] .screen .gm-minimap,
+html[data-theme="dark"] .screen img,
+html[data-theme="dark"] .screen video { filter: invert(1) hue-rotate(180deg); }

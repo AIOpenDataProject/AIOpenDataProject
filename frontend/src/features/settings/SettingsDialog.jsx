@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../../lib/api.js';
 import { DOCHEONG_HOME, homeLabel, muniCenters, PROVINCE } from './homeLocation.js';
+import { readTheme, THEMES, writeTheme } from './theme.js';
 import pkg from '../../../package.json';
 import './settings.css';
 
@@ -9,6 +10,7 @@ const ICONS = {
   home: <><path d="M12 21.5s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10.5" r="2.3" /></>,
   likes: <path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.8 4.8 0 0 1 6.8 0l.6.6.6-.6a4.8 4.8 0 0 1 6.8 0 4.7 4.7 0 0 1 0 6.7z" />,
   data: <path d="M18.5 21 12 15.6 5.5 21V4.5A1.5 1.5 0 0 1 7 3h10a1.5 1.5 0 0 1 1.5 1.5z" />,
+  theme: <path d="M20.2 14.6A8.5 8.5 0 0 1 9.4 3.8a8.5 8.5 0 1 0 10.8 10.8z" />,
   info: <><circle cx="12" cy="12" r="9.2" /><path d="M12 11.2v5.3" /><circle cx="12" cy="7.9" r=".4" fill="currentColor" /></>,
 };
 const Icon = ({ name }) => (
@@ -18,10 +20,11 @@ const CHEVRON = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stro
 // 첫 화면: 프로필 카드(계정) + 묶음별 항목 이름
 const GROUPS = [
   ['개인화', [['home', '기본 위치'], ['likes', '관심 운동 종목']]],
+  ['화면', [['theme', '화면 모드']]],
   ['데이터', [['data', '저장·데이터 관리']]],
   ['정보', [['info', '앱 정보']]],
 ];
-const TITLES = { account: '계정', home: '기본 위치', likes: '관심 운동 종목', data: '저장·데이터 관리', info: '앱 정보' };
+const TITLES = { account: '계정', home: '기본 위치', likes: '관심 운동 종목', theme: '화면 모드', data: '저장·데이터 관리', info: '앱 정보' };
 const SOURCES = [
   ['운동 장소', '공공데이터포털 · 공공체육시설, 도시공원, 자전거길 (전북)'],
   ['편의시설', '공공데이터포털 · 주차장, 공중화장실'],
@@ -36,6 +39,7 @@ const BACK = <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke=
 export default function SettingsDialog({ user, guest = false, likes: savedLikes = [], home, items, savedCount,
   onSaveHome, onSaveInterests, onClearSaved, onReset, onLogout, onLogin, onClose }) {
   const [page, setPage] = useState(''); // '' = 첫 화면
+  const [theme, setTheme] = useState(readTheme);
   const [sports, setSports] = useState([]);
   const [likes, setLikes] = useState(savedLikes);
   const [choice, setChoice] = useState(home?.kind === 'gps' ? 'gps' : home?.id || '');
@@ -151,6 +155,20 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
             onClick={() => ask('reset', onReset, '설정을 처음 상태로 돌렸어요.')}>{confirm === 'reset' ? '정말 초기화할까요?' : '초기화'}</button>
         </div>
       </div>
+    ),
+    theme: (
+      <>
+        <div className="st-card st-menu" role="radiogroup" aria-label="화면 모드">
+          {THEMES.map(([id, label, note]) => (
+            <button key={id} type="button" role="radio" aria-checked={theme === id} className="st-menu-item st-option"
+              onClick={() => { writeTheme(id); setTheme(id); }}>
+              <span className="st-option-text"><span className="st-menu-label">{label}</span><span className="st-note">{note}</span></span>
+              <span className={`st-radio${theme === id ? ' on' : ''}`} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+        <p className="st-note">이 기기에만 저장돼요.</p>
+      </>
     ),
     info: (
       <>
