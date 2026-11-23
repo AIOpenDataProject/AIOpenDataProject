@@ -34,7 +34,7 @@
 .st-body { display: flex; flex-direction: column; gap: 12px; padding: 2px 0 22px; }
 .st-card { background: #fff; border-radius: 18px; box-shadow: 0 1px 2px rgba(21,25,30,.05); }
 .st-note { margin: 0 2px; font-size: 12px; color: #6b7480; line-height: 1.6; }
-.st-chevron { margin-left: auto; font-size: 22px; line-height: 1; color: #b3bac2; }
+.st-chevron { margin-left: auto; display: grid; color: #a7aeb6; }
 
 /* 첫 화면: 프로필 카드 */
 .st-profile { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; border: 0; text-align: left; }
@@ -49,14 +49,10 @@
 .st-group { display: flex; flex-direction: column; gap: 6px; }
 .st-group-title { margin: 6px 6px 0; font-size: 12px; font-weight: 700; color: #6b7480; }
 .st-menu { display: flex; flex-direction: column; overflow: hidden; }
-.st-menu-item { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; border: 0; background: transparent; text-align: left; position: relative; }
-.st-menu-item + .st-menu-item::before { content: ''; position: absolute; top: 0; left: 60px; right: 0; border-top: 1px solid #eef0f2; }
-.st-menu-label { font-size: 15px; font-weight: 600; color: #15191e; }
-.st-icon { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; flex: none; }
-.st-icon-home { background: #e3f1f3; color: #0f6e7e; }
-.st-icon-likes { background: #fdece6; color: #d85a3b; }
-.st-icon-data { background: #ecebf7; color: #5b4a9c; }
-.st-icon-info { background: #eef0f2; color: #5b6470; }
+.st-menu-item { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 16px; border: 0; background: transparent; text-align: left; position: relative; }
+.st-menu-item + .st-menu-item::before { content: ''; position: absolute; top: 0; left: 52px; right: 0; border-top: 1px solid #eef0f2; }
+.st-menu-label { font-size: 15px; font-weight: 500; color: #15191e; }
+.st-icon { width: 24px; height: 24px; display: grid; place-items: center; flex: none; color: #15191e; }
 
 /* 세부 화면 */
 .st-kv { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 13px 16px; font-size: 13.5px; }

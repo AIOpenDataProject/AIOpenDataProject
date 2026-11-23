@@ -4,16 +4,17 @@ import { DOCHEONG_HOME, homeLabel, muniCenters, PROVINCE } from './homeLocation.
 import pkg from '../../../package.json';
 import './settings.css';
 
-// 줄 아이콘 (24x24, 선)
+// 줄 아이콘: 인스타그램 설정처럼 바탕 없이 얇은 검은 선 (24x24)
 const ICONS = {
-  home: <><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>,
-  likes: <path d="M12 20s-7-4.4-9.2-8.6C1.3 8.3 3.1 5 6.4 5c2 0 3.6 1.2 4.6 2.6l1 1.3 1-1.3C14 6.2 15.6 5 17.6 5c3.3 0 5.1 3.3 3.6 6.4C19 15.6 12 20 12 20z" />,
-  data: <><ellipse cx="12" cy="6" rx="7" ry="2.8" /><path d="M5 6v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-6" /></>,
-  info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.6v.4" /></>,
+  home: <><path d="M12 21.5s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10.5" r="2.3" /></>,
+  likes: <path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.8 4.8 0 0 1 6.8 0l.6.6.6-.6a4.8 4.8 0 0 1 6.8 0 4.7 4.7 0 0 1 0 6.7z" />,
+  data: <path d="M18.5 21 12 15.6 5.5 21V4.5A1.5 1.5 0 0 1 7 3h10a1.5 1.5 0 0 1 1.5 1.5z" />,
+  info: <><circle cx="12" cy="12" r="9.2" /><path d="M12 11.2v5.3" /><circle cx="12" cy="7.9" r=".4" fill="currentColor" /></>,
 };
 const Icon = ({ name }) => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[name]}</svg>
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[name]}</svg>
 );
+const CHEVRON = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>;
 // 첫 화면: 프로필 카드(계정) + 묶음별 항목 이름
 const GROUPS = [
   ['개인화', [['home', '기본 위치'], ['likes', '관심 운동 종목']]],
@@ -184,7 +185,7 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
           <button type="button" className="st-card st-profile" onClick={() => go('account')} aria-label="계정">
             <span className="st-avatar">{name[0]}</span>
             <span className="st-profile-text"><strong>{name}</strong><span>계정</span></span>
-            <span className="st-chevron" aria-hidden="true">›</span>
+            <span className="st-chevron">{CHEVRON}</span>
           </button>
           {GROUPS.map(([group, rows]) => (
             <div key={group} className="st-group">
@@ -194,7 +195,7 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
                   <button key={id} type="button" className="st-menu-item" onClick={() => go(id)}>
                     <span className={`st-icon st-icon-${id}`}><Icon name={id} /></span>
                     <span className="st-menu-label">{label}</span>
-                    <span className="st-chevron" aria-hidden="true">›</span>
+                    <span className="st-chevron">{CHEVRON}</span>
                   </button>
                 ))}
               </nav>
