@@ -532,7 +532,7 @@ export default function App() {
       )}
 
       {settingsOpen && viewer && (
-        <SettingsDialog user={auth.user} guest={!auth.user} likes={likes} home={home} base={base} items={items} savedCount={saved.length}
+        <SettingsDialog user={auth.user} guest={!auth.user} likes={likes} home={home} items={items} savedCount={saved.length}
           onSaveHome={saveHome} onClose={() => setSettingsOpen(false)}
           onSaveInterests={auth.user ? auth.updateInterests : async (l) => { writeGuestLikes(l); setGuestLikes(l); }}
           onClearSaved={() => { setSaved([]); writeStorage(localStorage, SAVE_KEY + '.' + viewer, []); }}

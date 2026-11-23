@@ -30,7 +30,7 @@ const SOURCES = [
 ];
 
 // 둘러보기(guest)면 관심 종목도 이 브라우저에만 저장한다.
-export default function SettingsDialog({ user, guest = false, likes: savedLikes = [], home, base, items, savedCount,
+export default function SettingsDialog({ user, guest = false, likes: savedLikes = [], home, items, savedCount,
   onSaveHome, onSaveInterests, onClearSaved, onReset, onLogout, onLogin, onClose }) {
   const [page, setPage] = useState(''); // '' = 첫 화면
   const [sports, setSports] = useState([]);
@@ -96,7 +96,6 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
       <>
         <div className="st-card">
           <div className="st-kv"><span>저장된 기본 위치</span><b>{homeLabel(home)}</b></div>
-          <div className="st-kv"><span>지금 보고 있는 기준</span><b>{base?.label || '정하지 않음'}</b></div>
         </div>
         <p className="st-note">앱을 새로 열 때 이 위치를 기준으로 추천·거리·날씨를 계산해요. 이 기기에만 저장돼요.</p>
         <label className="st-field">
