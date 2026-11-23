@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  cancelGroup, editForm, EMPTY_FILTER, filterGroups, findByCode, genCode, joined, joinGroup, leaveGroup, newForm,
+  cancelGroup, editForm, endGroup, endsAt, myActiveGroups, myPastGroups, suggestTitle, EMPTY_FILTER, filterGroups, findByCode, genCode, joined, joinGroup, leaveGroup, newForm,
   formAtPlace, publicGroups, placeOptions, regenCode, saveGroup, segmentGroups, statusOf, validateForm, visibleTo,
 } from './logic.js';
 import { seedGroups } from './seed.js';
@@ -20,7 +20,7 @@ test('상태는 인원과 시각으로 계산한다', () => {
   assert.equal(statusOf(byId(groups, 'g1'), NOW), 'RECRUITING');
   assert.equal(statusOf(byId(groups, 'g4'), NOW), 'FULL');
   assert.equal(statusOf(byId(groups, 'g6'), NOW), 'COMPLETED');
-  const g = { ...byId(groups, 'g1'), date: '2026-11-02', start: '11:00', end: '13:00' };
+  const g = { ...byId(groups, 'g1'), date: '2026-11-02', start: '11:00' };
   assert.equal(statusOf(g, NOW), 'IN_PROGRESS');
   assert.equal(statusOf({ ...g, cancelledAt: 'x' }, NOW), 'CANCELLED');
 });
@@ -93,8 +93,7 @@ test('입력값 검사', () => {
   assert.match(v({ place: null }), /장소/);
   assert.match(v({ sport: '' }), /종목/);
   assert.match(v({ title: ' a ' }), /2자/);
-  assert.match(v({ start: '20:00', end: '19:00' }), /늦어야/);
-  assert.match(v({ date: '2026-11-02', start: '11:00', end: '13:00' }), /지금 이후/);
+  assert.match(v({ date: '2026-11-02', start: '11:00' }), /지금 이후/);
   assert.match(v({ max: 31 }), /2~30/);
 });
 
@@ -189,7 +188,7 @@ test('가상의 코스 ID는 시설 모임의 장소로 미리 선택되지 않�
 });
 
 const historyGroup = (over = {}) => ({
-  ...byId(seed(), 'g1'), id: 'past', hostId: 'host', date: '2026-11-01', start: '10:00', end: '11:00',
+  ...byId(seed(), 'g1'), id: 'past', hostId: 'host', date: '2026-11-01', start: '10:00',
   members: [{ userId: 'host', status: 'JOINED' }, { userId: 'member', status: 'JOINED' }, { userId: 'left', status: 'LEFT' }],
   visibility: 'PUBLIC', cancelledAt: null, ...over,
 });
@@ -214,7 +213,7 @@ test('지난 모임은 기존 목록에서 빠지고 취소·예정·진행 중 
   for (const over of [
     { cancelledAt: NOW.toISOString() },
     { date: '2026-11-03' },
-    { date: '2026-11-02', start: '11:00', end: '13:00' },
+    { date: '2026-11-02', start: '11:00' },
   ]) assert.deepEqual(segmentGroups([historyGroup(over)], 'past', 'member', NOW), []);
 });
 
@@ -229,10 +228,55 @@ test('지난 모임은 최근 순 정렬과 검색·종목·지역 필터를 지
 });
 
 test('종료 시각 경계와 서버 완료 상태에도 참여자 권한을 적용한다', () => {
-  const g = historyGroup({ date: '2026-11-02', start: '11:00', end: '12:00' });
+  // 시작 + 12시간이 되는 순간부터 끝난 모임
+  const g = historyGroup({ date: '2026-11-02', start: '00:00' });
   assert.equal(statusOf(g, NOW), 'COMPLETED');
+  assert.equal(statusOf(historyGroup({ date: '2026-11-02', start: '00:01' }), NOW), 'IN_PROGRESS');
   assert.equal(segmentGroups([g], 'past', 'member', NOW).length, 1);
   const serverEnded = historyGroup({ date: '2026-11-03', status: 'COMPLETED' });
   assert.equal(statusOf(serverEnded, NOW), 'COMPLETED');
   assert.equal(visibleTo(serverEnded, 'outsider', NOW), false);
+});
+
+test('종료 시간 입력 없이 시작 12시간 뒤에 끝나고, 자정을 넘겨도 맞게 계산한다', () => {
+  assert.equal('end' in newForm(NOW), false);
+  const night = historyGroup({ date: '2026-11-01', start: '22:00' }); // 11/2 10:00 에 끝남
+  assert.equal(endsAt(night).getTime(), new Date(2026, 10, 2, 10, 0).getTime());
+  assert.equal(statusOf(night, NOW), 'COMPLETED');
+  assert.equal(statusOf(night, new Date(2026, 10, 2, 9, 59)), 'IN_PROGRESS');
+});
+
+test('모임장은 시작 이후에 모임을 바로 끝낼 수 있다', () => {
+  const live = historyGroup({ date: '2026-11-02', start: '11:00' });
+  assert.match(endGroup([live], 'past', 'member', NOW).msg, /만든 사람/);
+  assert.match(endGroup([{ ...live, start: '13:00' }], 'past', 'host', NOW).msg, /시작 시간 이후/);
+  assert.match(endGroup([{ ...live, cancelledAt: 'x' }], 'past', 'host', NOW).msg, /취소/);
+  const r = endGroup([live], 'past', 'host', NOW);
+  const ended = r.groups[0];
+  assert.equal(statusOf(ended, NOW), 'COMPLETED');
+  assert.deepEqual(segmentGroups([ended], 'past', 'member', NOW).map((g) => g.id), ['past']);
+  assert.match(endGroup(r.groups, 'past', 'host', NOW).msg, /이미 끝난/);
+});
+
+test('제목 초안은 요일·때·장소·종목으로 만들고 괄호 설명은 뺀다', () => {
+  const names = { FUTSAL: '풋살', BADMINTON: '배드민턴' };
+  const name = (c) => names[c];
+  // 2026-11-07 은 토요일
+  assert.equal(suggestTitle({ date: '2026-11-07', start: '19:00', place: { name: '덕진공원' }, sport: 'FUTSAL' }, name), '토요일 저녁 덕진공원 풋살');
+  assert.equal(suggestTitle({ date: '2026-11-03', start: '07:00', place: { name: '화산체육관 종합관(배드민턴,농구,탁구)' }, sport: 'BADMINTON' }, name), '화요일 아침 화산체육관 종합관 배드민턴');
+  assert.equal(suggestTitle({ date: '2026-11-03', start: '12:30', place: null, sport: '' }, name), '화요일 점심');
+  assert.ok(suggestTitle({ date: '2026-11-03', start: '05:00', place: { name: 'ㄱ'.repeat(60) }, sport: '' }).length <= 40);
+  assert.equal(newForm(NOW).titleAuto, true);
+  assert.equal(editForm(byId(seed(), 'g1')).titleAuto, false);
+});
+
+test('프로필: 참여 중은 끝나지 않은 내 모임, 참여했던은 지난 모임 기준', () => {
+  const groups = seed();
+  const active = myActiveGroups(groups, 'u2', NOW).map((g) => g.id);
+  assert.ok(active.includes('g1') && active.includes('g2') && active.includes('g8'));
+  assert.ok(!active.includes('g6')); // 지난 모임
+  assert.deepEqual(myPastGroups(groups, 'u2', NOW).map((g) => g.id), ['g6']);
+  assert.deepEqual(myPastGroups(groups, 'u4', NOW), []);
+  const left = leaveGroup(groups, 'g2', 'u2', NOW).groups;
+  assert.ok(!myActiveGroups(left, 'u2', NOW).some((g) => g.id === 'g2'));
 });

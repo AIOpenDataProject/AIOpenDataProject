@@ -44,6 +44,13 @@ export const api = {
     cancel: (id) => post(group(id, '/cancel')),
     regenerate: (id) => post(group(id, '/regenerate-code')),
     lookup: (code) => post('/api/activity/groups/lookup', { code }),
+    end: (id) => post(group(id, '/end')),
+    // 댓글 API (상원 담당, 07 SQL 이후). 서버가 아직 없으면 404 가 오고 화면이 '준비 중'으로 안내한다.
+    comments: (id) => get(group(id, '/comments')),
+    addComment: (id, data) => post(group(id, '/comments'), data),
+    deleteComment: (id, cid) => request(group(id, `/comments/${encodeURIComponent(cid)}`), { method: 'DELETE' }),
+    like: (id, cid) => post(group(id, `/comments/${encodeURIComponent(cid)}/like`)),
+    unlike: (id, cid) => request(group(id, `/comments/${encodeURIComponent(cid)}/like`), { method: 'DELETE' }),
   },
 };
 

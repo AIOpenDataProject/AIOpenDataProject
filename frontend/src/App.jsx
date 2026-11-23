@@ -22,7 +22,6 @@ import PermDialog from './components/PermDialog.jsx';
 import Preview from './components/Preview.jsx';
 import RecTab from './components/RecTab.jsx';
 import Row from './components/Row.jsx';
-import SavedTab from './components/SavedTab.jsx';
 import SearchPanel from './components/SearchPanel.jsx';
 import Sheet from './components/Sheet.jsx';
 import SlotSeg from './components/SlotSeg.jsx';
@@ -35,6 +34,7 @@ import useGroupManager from './features/groups/useGroupManager.js';
 import { GUEST_USER } from './features/groups/localActivity.js';
 import MapPickBar from './features/groups/MapPickBar.jsx';
 import PlaceGroupsSheet from './features/groups/PlaceGroupsSheet.jsx';
+import ProfileTab from './features/profile/ProfileTab.jsx';
 import { publicGroups } from './features/groups/logic.js';
 
 const SAVE_KEY = 'playlist.saved.v3';
@@ -428,8 +428,9 @@ export default function App() {
       {tab === 'rec' && (
         <RecTab results={results} ctx={ctx} loading={loading} error={error} onReload={() => setReload((n) => n + 1)} onSlot={changeSlot} onOpen={openDetail} />
       )}
-      {tab === 'saved' && (
-        <SavedTab saved={saved} byKey={byKey} ctx={ctx} onOpen={openDetail} onToggle={toggleSave} onGoMap={() => setTab('map')} />
+      {tab === 'profile' && groupUser && (
+        <ProfileTab model={groupModel} saved={saved} byKey={byKey} ctx={ctx} onOpen={openDetail} onToggle={toggleSave}
+          onGoMap={() => setTab('map')} onGoGroups={() => setTab('groups')} onSettings={() => toast('설정 화면은 준비 중이에요')} />
       )}
 
       {tab === 'groups' && (groupUser ? <GroupsTab model={groupModel} wide={wide} /> : (
@@ -444,7 +445,7 @@ export default function App() {
         </section>
       ))}
 
-      <Tabbar wide={wide} tab={tab} savedCount={saved.length} onTab={(next) => { groupModel.close(); setTab(next); }} />
+      <Tabbar wide={wide} tab={tab} onTab={(next) => { groupModel.close(); setTab(next); }} />
 
       {detailItem && (
         <Detail

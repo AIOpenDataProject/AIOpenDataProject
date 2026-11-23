@@ -14,6 +14,7 @@ from .app.db import get_pool
 
 router=APIRouter(prefix='/api/activity',tags=['모임·일정'])
 KST=timezone(timedelta(hours=9))
+ENDS_AFTER_HOURS=12  # 종료 시간을 따로 받지 않고 시작하고 12시간 뒤를 끝으로 본다 (지난 모임으로 이동)
 TIME_FORMAT='YYYY-MM-DD"T"HH24:MI:SSTZH:TZM'
 
 
@@ -28,7 +29,7 @@ class GroupForm(BaseModel):
     desc: str=Field(default='',max_length=2000)
     date: str
     start: str
-    end: str
+    end: Optional[str]=None  # 예전 화면 호환용. 받아도 쓰지 않는다 (끝나는 시각 = 시작 + 12시간)
     max: int=Field(ge=2,le=30)
     visibility: str='PUBLIC'
 
@@ -72,10 +73,11 @@ GROUP_SELECT_BASE="""SELECT g.GROUP_ID,g.HOST_USER_ID,g.PLACE_ID,{meet}g.SPORT_C
  g.CAPACITY, TO_CHAR(g.CREATED_AT,'YYYY-MM-DD"T"HH24:MI:SS') AS created_at,
  CASE WHEN g.CANCELLED_AT IS NOT NULL THEN 1 ELSE 0 END AS cancelled,
  CASE WHEN g.STARTS_AT<=SYSTIMESTAMP THEN 1 ELSE 0 END AS started,
- CASE WHEN g.ENDS_AT<=SYSTIMESTAMP THEN 1 ELSE 0 END AS ended,
+ CASE WHEN {ended}g.STARTS_AT+NUMTODSINTERVAL(12,'HOUR')<=SYSTIMESTAMP THEN 1 ELSE 0 END AS ended,
  i.INVITE_CODE FROM EXERCISE_GROUP g LEFT JOIN GROUP_INVITE i ON i.GROUP_ID=g.GROUP_ID """
-GROUP_SELECT=GROUP_SELECT_BASE.format(meet='')  # 06 SQL 실행 전 DB용 (지도 위치 칸 없음)
+GROUP_SELECT=GROUP_SELECT_BASE.format(meet='',ended='')  # 06·07 SQL 실행 전 DB용 (지도 위치·끝낸 시각 칸 없음)
 _meet_ready=False
+_ended_ready=False
 
 
 def has_meet_columns(cur):
@@ -87,8 +89,18 @@ def has_meet_columns(cur):
     return _meet_ready
 
 
+def has_ended_column(cur):
+    """상원의 07 SQL로 EXERCISE_GROUP.ENDED_AT(모임장이 끝낸 시각)이 생겼는지. 없으면 '모임 끝내기'만 503, 나머지는 그대로."""
+    global _ended_ready
+    if not _ended_ready:
+        cur.execute("SELECT COUNT(*) FROM USER_TAB_COLUMNS WHERE TABLE_NAME='EXERCISE_GROUP' AND COLUMN_NAME='ENDED_AT'")
+        _ended_ready=bool(cur.fetchone()[0])
+    return _ended_ready
+
+
 def group_select(cur):
-    return GROUP_SELECT_BASE.format(meet='g.MEET_LAT,g.MEET_LNG,g.MEET_NAME,' if has_meet_columns(cur) else '')
+    return GROUP_SELECT_BASE.format(meet='g.MEET_LAT,g.MEET_LNG,g.MEET_NAME,' if has_meet_columns(cur) else '',
+                                    ended='g.ENDED_AT IS NOT NULL OR ' if has_ended_column(cur) else '')
 
 
 def serialize_group(cur, record, user_id):
@@ -104,7 +116,7 @@ def serialize_group(cur, record, user_id):
         meet=dict(lat=float(record['meet_lat']),lng=float(record['meet_lng']),name=record.get('meet_name') or '')
     return dict(id=record['group_id'],hostId=record['host_user_id'],placeId=record['place_id'] or '',meet=meet,
         sport=record['sport_code'],title=record['title'],desc=record['description'] or '',
-        date=record['event_date'],start=record['start_time'],end=record['end_time'],max=record['capacity'],
+        date=record['event_date'],start=record['start_time'],max=record['capacity'],
         status='CANCELLED' if record['cancelled'] else 'COMPLETED' if record['ended'] else ('FULL' if count>=record['capacity'] else 'RECRUITING'),
         members=members,visibility='PRIVATE' if record['invite_code'] else 'PUBLIC',
         code=record['invite_code'] if user_id==record['host_user_id'] else '',
@@ -168,9 +180,9 @@ def validate_group(cur, form):
     title=form.title.strip()
     if len(title)<2:raise HTTPException(400,'모임 제목은 2자 이상이어야 합니다.')
     if form.visibility not in ['PUBLIC','PRIVATE']:raise HTTPException(400,'공개 범위를 확인해 주세요.')
-    start,end=timestamp(form.date,form.start),timestamp(form.date,form.end)
+    start=timestamp(form.date,form.start)
+    end=start+timedelta(hours=ENDS_AFTER_HOURS)
     if start<=datetime.now(KST):raise HTTPException(400,'시작 시간은 현재 이후여야 합니다.')
-    if end<=start:raise HTTPException(400,'종료 시간은 시작 시간보다 늦어야 합니다.')
     meet=dict(lat=None,lng=None,name=None)
     if form.placeId:
         cur.execute('SELECT COUNT(*) FROM N_PLACE_SPORT WHERE PLACE_ID=:p AND SPORT_CODE=:s',p=form.placeId,s=form.sport)
@@ -333,6 +345,22 @@ def cancel(group_id:str,request:Request):
         require_host(record,user_id);require_future(record)
         cur.execute('UPDATE EXERCISE_GROUP SET CANCELLED_AT=SYSTIMESTAMP,UPDATED_AT=SYSTIMESTAMP WHERE GROUP_ID=:g',g=group_id)
         conn.commit();return {'status':'ok'}
+
+
+@router.post('/groups/{group_id}/end')
+def end_group(group_id:str,request:Request):
+    """모임장이 시작 이후 모임을 바로 끝낸다. 07 SQL(ENDED_AT 칸) 실행 전이면 503."""
+    write_guard(request)
+    with get_pool().acquire() as conn,conn.cursor() as cur:
+        if not has_ended_column(cur):
+            raise HTTPException(503,'DB에 모임 끝낸 시각 칸(ENDED_AT)이 아직 없어요. 07 SQL을 먼저 실행해 주세요.')
+        user_id=current_id(cur,request);record=lock_group(cur,group_id)
+        require_host(record,user_id)
+        if record['cancelled']:raise HTTPException(409,'취소된 모임입니다.')
+        if not record['started']:raise HTTPException(409,'시작 시간 이후에 끝낼 수 있습니다.')
+        if record['ended']:raise HTTPException(409,'이미 끝난 모임입니다.')
+        cur.execute('UPDATE EXERCISE_GROUP SET ENDED_AT=SYSTIMESTAMP,UPDATED_AT=SYSTIMESTAMP WHERE GROUP_ID=:g',g=group_id)
+        result=group_result(cur,group_id,user_id);conn.commit();return result
 
 
 @router.post('/groups/{group_id}/regenerate-code')

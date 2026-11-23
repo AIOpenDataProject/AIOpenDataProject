@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import Modal from '../../components/Modal.jsx';
 import SportIcon from '../../components/SportIcon.jsx';
-import { addMin, CAPACITY, fmtM, joined, MEET_NAME_MAX, placeOptions, toMin, ymd } from './logic.js';
+import { CAPACITY, fmtM, joined, MEET_NAME_MAX, placeOptions, suggestTitle, TITLE_MAX, ymd } from './logic.js';
 
 const VISIBILITY = [['PUBLIC', '공개 모임', '누구나 보고 참여'], ['PRIVATE', '초대 전용', '참여 코드를 아는 사람만']];
 const LIST_LIMIT = 40;
@@ -32,7 +32,9 @@ function PlacePicker({ items, sport, sportName, onPick, onBack }) {
 // 모임 만들기·수정 창
 // onPickMap(작성 중인 내용): 지도에서 모임 위치를 고르러 간다
 export default function GroupForm({ initial, items, sportName, groups, hostName, local, onSave, onClose, onPickMap }) {
-  const [f, setF] = useState(initial);
+  // 제목을 직접 고치기 전(titleAuto)에는 장소·종목·날짜·시간이 바뀔 때마다 제목 초안을 다시 채운다
+  const withTitle = (next) => (next.titleAuto ? { ...next, title: suggestTitle(next, sportName) } : next);
+  const [f, setF] = useState(() => withTitle(initial));
   const [warn, setWarn] = useState('');
   const [saving, setSaving] = useState(false);
   const submit = async () => {
@@ -43,7 +45,7 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
     finally { setSaving(false); }
   };
   const [picking, setPicking] = useState(false);
-  const set = (p) => { setF((cur) => ({ ...cur, ...p })); setWarn(''); };
+  const set = (p) => { setF((cur) => withTitle({ ...cur, ...p })); setWarn(''); };
 
   const editing = f.id ? groups.find((g) => g.id === f.id) : null;
   const minMax = Math.max(CAPACITY.min, editing ? joined(editing).length : 1);
@@ -59,7 +61,6 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
     set({ place: { place_id, name, municipality, address }, sport: keep ? f.sport : p.sports.length === 1 ? p.sports[0].code : '' });
     setPicking(false);
   };
-  const changeStart = (start) => set(start && f.end && toMin(f.end) <= toMin(start) ? { start, end: addMin(start, 120) } : { start });
   const step = (d) => {
     const max = f.max + d;
     if (max < minMax) return setWarn(editing ? `현재 참여 인원(${minMax}명)보다 적게 줄일 수 없어요.` : `최소 ${CAPACITY.min}명이에요.`);
@@ -129,16 +130,18 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
         </div>
         <label className="gm-field">
           모임 제목
-          <input className="gm-input" value={f.title} maxLength={40} placeholder="예: 목요일 저녁 풋살 5:5" onChange={(e) => set({ title: e.target.value })} />
+          <input className="gm-input" value={f.title} maxLength={TITLE_MAX} placeholder="예: 목요일 저녁 풋살 5:5" onChange={(e) => set({ title: e.target.value, titleAuto: false })} />
+          {f.titleAuto && f.title && <span className="gm-note">장소·종목·시간으로 만든 초안이에요. 고치면 그대로 둘게요.</span>}
         </label>
         <label className="gm-field">
           모임 날짜
           <input className="gm-input" type="date" value={f.date} min={ymd(new Date())} onChange={(e) => set({ date: e.target.value })} />
         </label>
-        <div className="gm-two gm-time-fields">
-          <label className="gm-field">시작 시간<input className="gm-input" type="time" value={f.start} onChange={(e) => changeStart(e.target.value)} /></label>
-          <label className="gm-field">종료 시간<input className="gm-input" type="time" value={f.end} onChange={(e) => set({ end: e.target.value })} /></label>
-        </div>
+        <label className="gm-field">
+          시작 시간
+          <input className="gm-input" type="time" value={f.start} onChange={(e) => set({ start: e.target.value })} />
+          <span className="gm-note">끝나는 시간은 따로 정하지 않아요. 시작하고 12시간이 지나면 '지난 모임'으로 옮겨져요.</span>
+        </label>
         <div className="gm-field">
           최대 참여 인원 (나 포함 · {CAPACITY.min}~{CAPACITY.max}명)
           <div className="gm-stepper">
@@ -151,7 +154,7 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
           모임 설명
           <textarea
             className="gm-input" rows={4} maxLength={500} value={f.desc}
-            placeholder="실력, 준비물, 만나는 곳 등을 적어 주세요. 시설 예약이 필요하면 누가 예약하는지도 알려 주세요."
+            placeholder="끝나는 시간·준비물·집결 장소는 여기에 적어 주세요. 시설 예약이 필요하면 누가 예약하는지도 알려 주세요."
             onChange={(e) => set({ desc: e.target.value })}
           />
         </label>
