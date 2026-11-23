@@ -460,7 +460,7 @@ export default function App() {
       )}
       {tab === 'profile' && groupUser && (
         <ProfileTab model={groupModel} saved={saved} byKey={byKey} ctx={ctx} onOpen={openDetail} onToggle={toggleSave}
-          onGoMap={() => setTab('map')} onGoGroups={() => setTab('groups')} onSettings={() => toast('설정 화면은 준비 중이에요')} />
+          onGoMap={() => setTab('map')} onGoGroups={() => setTab('groups')} onSettings={() => setSettingsOpen(true)} />
       )}
 
       {tab === 'groups' && (groupUser ? <GroupsTab model={groupModel} wide={wide} /> : (
