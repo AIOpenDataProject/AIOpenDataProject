@@ -26,3 +26,7 @@
 }
 @keyframes ps-drop { from { opacity: 0; transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .ps-panel, .ps-scrim, .ps-btn svg { animation: none; transition: none; } }
+
+/* 모임 필터 창(휴대폰) 안에서는 칸을 꽉 채우는 모양 */
+.gm-filter-fields .ps { width: 100%; }
+.gm-filter-fields .ps-btn { width: 100%; min-height: 48px; justify-content: space-between; border-radius: 12px; padding: 0 14px; font-size: 15px; font-weight: 500; }
