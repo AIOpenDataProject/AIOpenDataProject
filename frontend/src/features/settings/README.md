@@ -4,7 +4,7 @@
 | --- | --- |
 | `SettingsDialog.jsx` | 설정 창 (⑤⑧). 첫 화면은 프로필 카드(계정)와 묶음별 항목 이름(개인화: 기본 위치·관심 운동 종목 / 데이터: 저장·데이터 관리 / 정보: 앱 정보), 누르면 세부 화면 |
 | `homeLocation.js` | 이 브라우저에 두는 설정: 기본 위치(`playlist.home.<사용자>`), 둘러보기 관심 종목, 설정 초기화, 시·군 중심 계산 |
-| `personalize.js` | 관심 종목을 홈 '운동 종목' 순서 맨 앞으로 (⑤) |
+| `personalize.js` | 관심 종목을 먼저: 홈 운동 종목·추천 운동시설, 지도 위 종목 버튼 (⑤). 홈 모집 중인 모임은 `groups/GroupHighlights.jsx`가 `preferSports`로 정렬 |
 | `MapSavedEmpty.jsx` | 지도 위 '저장' 칩이 눌렸는데 저장한 장소가 없을 때 아래 목록 안내 (⑥) |
 | `openSettings.js` | 내 계정 창에서 설정을 여는 신호 (모임 폴더 파일을 고치지 않으려고 이벤트 사용) |
 | `settings.css` | 전용 스타일 (`st-` 접두사) |

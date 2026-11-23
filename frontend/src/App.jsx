@@ -40,7 +40,7 @@ import SettingsDialog from './features/settings/SettingsDialog.jsx';
 import { clearPrefs, readGuestLikes, readHome, writeGuestLikes, writeHome } from './features/settings/homeLocation.js';
 import { useSettingsRequest } from './features/settings/openSettings.js';
 import MapSavedEmpty from './features/settings/MapSavedEmpty.jsx';
-import { likesFirst } from './features/settings/personalize.js';
+import { likedItemsFirst, likesFirst } from './features/settings/personalize.js';
 
 const SAVE_KEY = 'playlist.saved.v3';
 
@@ -387,7 +387,7 @@ export default function App() {
           onCancel={() => setPin(null)} />}
         {picking && <MapPickBar point={pickPoint} places={groupModel.places} onConfirm={() => finishPick(pickPoint)} onCancel={cancelPick} />}
         {!picking && <MapTop
-          weather={curWeather} counts={counts} total={items.length} act={act} onAct={(code) => { setMapSaved(false); pickAct(code); }}
+          weather={curWeather} counts={likesFirst(counts, likes)} total={items.length} act={act} onAct={(code) => { setMapSaved(false); pickAct(code); }}
           savedOn={mapSaved} savedCount={saved.filter((k) => byKey.has(k)).length} onSaved={() => { setMapSaved(true); setSelected(null); }}
           onSearch={() => openSearch(true)} onWeather={() => openModal('weather')}
         />}
@@ -432,7 +432,7 @@ export default function App() {
 
       {tab === 'home' && (
         <HomeView
-          items={items} counts={likesFirst(counts, likes)} loading={loading} error={error}
+          items={likedItemsFirst(items, likes)} counts={likesFirst(counts, likes)} loading={loading} error={error}
           onReload={() => setReload((n) => n + 1)}
           onSport={(code) => { pickAct(code); setBounds(null); setTab('places'); }}
           onGoPlaces={() => { pickAct('ALL'); setBounds(null); setTab('places'); }}
@@ -441,7 +441,7 @@ export default function App() {
             setBounds(null); setTab('places');
             setTimeout(() => document.getElementById('v2-place-search')?.focus(), 80);
           }} onOpen={openDetail}
-          saved={saved} onSave={toggleSave} groupModel={groupModel} onGoGroups={() => setTab('groups')}
+          saved={saved} onSave={toggleSave} groupModel={{ ...groupModel, preferSports: likes }} onGoGroups={() => setTab('groups')}
         />
       )}
       {tab === 'places' && (
