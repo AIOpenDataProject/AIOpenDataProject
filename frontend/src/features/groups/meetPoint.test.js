@@ -39,7 +39,7 @@ const tomorrow = () => {
   const d = new Date(Date.now() + 864e5);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
-const body = (over = {}) => ({ placeId: null, meetLat: 35.848, meetLng: 127.122, meetName: '정문 앞', sport: 'RUNNING', title: '체험 모임', desc: '', date: tomorrow(), start: '10:00', end: '11:00', max: 4, visibility: 'PUBLIC', ...over });
+const body = (over = {}) => ({ placeId: null, meetLat: 35.848, meetLng: 127.122, meetName: '정문 앞', sport: 'RUNNING', title: '체험 모임', desc: '', date: tomorrow(), start: '10:00', max: 4, visibility: 'PUBLIC', ...over });
 
 test('체험 저장소: 예시 모임을 보여 주고, 지도 위치로 모임을 만든다', async () => {
   resetLocalGroups();

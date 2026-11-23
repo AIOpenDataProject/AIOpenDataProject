@@ -23,7 +23,6 @@ import PermDialog from './components/PermDialog.jsx';
 import Preview from './components/Preview.jsx';
 import RecTab from './components/RecTab.jsx';
 import Row from './components/Row.jsx';
-import SavedTab from './components/SavedTab.jsx';
 import SearchPanel from './components/SearchPanel.jsx';
 import Sheet from './components/Sheet.jsx';
 import SlotSeg from './components/SlotSeg.jsx';
@@ -36,11 +35,17 @@ import useGroupManager from './features/groups/useGroupManager.js';
 import { GUEST_USER } from './features/groups/localActivity.js';
 import MapPickBar from './features/groups/MapPickBar.jsx';
 import PlaceGroupsSheet from './features/groups/PlaceGroupsSheet.jsx';
+import ProfileTab from './features/profile/ProfileTab.jsx';
 import { publicGroups } from './features/groups/logic.js';
 import MapFeatures from './features/map/MapFeatures.jsx';
 import useMapTools from './features/map/useMapTools.js';
 import useCurrentLocation from './features/map/useCurrentLocation.js';
 import useLocationRecommendations from './features/map/useLocationRecommendations.js';
+import SettingsDialog from './features/settings/SettingsDialog.jsx';
+import { clearPrefs, readGuestLikes, readHome, writeGuestLikes, writeHome } from './features/settings/homeLocation.js';
+import { useSettingsRequest } from './features/settings/openSettings.js';
+import MapSavedEmpty from './features/settings/MapSavedEmpty.jsx';
+import { likedItemsFirst, likesFirst } from './features/settings/personalize.js';
 
 const SAVE_KEY = 'playlist.saved.v3';
 
@@ -101,9 +106,21 @@ export default function App() {
 
   /* ───── 화면 ───── */
   const [saved, setSaved] = useState([]);
+  const [home, setHome] = useState(null); // 설정의 기본 위치 (새 탭에서 base 의 처음 값)
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [guestLikes, setGuestLikes] = useState(readGuestLikes); // 둘러보기의 관심 종목 (이 브라우저에만)
+  const [mapSaved, setMapSaved] = useState(true); // 지도 위 '저장' 칩: 지도 탭을 열면 기본으로 눌린 상태
+  // 지도 탭을 떠나면 다시 '저장'으로. ('지도에서 보기'처럼 전체로 바꾸고 바로 지도로 오는 경우는 그대로 둔다)
+  useEffect(() => { if (tab !== 'map') setMapSaved(true); }, [tab]);
+  useSettingsRequest(useCallback(() => setSettingsOpen(true), []));
   useEffect(() => {
-    setBase(viewer ? readStorage(sessionStorage, 'playlist.base.' + viewer, null) : null);
+    const h = readHome(viewer);
+    setHome(h);
+    const session = viewer ? readStorage(sessionStorage, 'playlist.base.' + viewer, null) : null;
+    setBase(session || (h?.kind === 'fixed' ? { lat: h.lat, lng: h.lng, label: h.label } : null));
+    if (!session && h?.kind === 'gps') askLocation();
     setSaved(viewer ? readStorage(localStorage, SAVE_KEY + '.' + viewer, []) : []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewer]);
   const [sheet, setSheet] = useState(1);
   const [dragPx, setDragPx] = useState(null);
@@ -262,6 +279,7 @@ export default function App() {
     kakao.markCenter();
     setBounds(b);
     setShowResearch(false);
+    setMapSaved(false);
     if (sheet < 1) setSheet(1);
     toast(`${items.filter((it) => passes(it, { act, filters, bounds: b })).length}개 후보를 찾았습니다`);
   };
@@ -281,6 +299,7 @@ export default function App() {
 
   const showPlaceOnMap = (key) => {
     setMapPinsVisible(true);
+    setMapSaved(false);
     setTab('map');
     setBounds(null);
     setShowResearch(false);
@@ -288,6 +307,12 @@ export default function App() {
     select(key, true);
   };
   const mapView = () => { closeDetail(); showPlaceOnMap(detailKey); };
+  const saveHome = async (h) => {
+    writeHome(viewer, h);
+    setHome(h);
+    if (h.kind === 'gps') askLocation();
+    else applyBase({ lat: h.lat, lng: h.lng, label: h.label }, `${h.label} 기준으로 조회했습니다`);
+  };
 
   const filterCount = (filters.price !== 'ALL') + (filters.io !== 'ALL') + filters.needs.length
     + !!filters.muni + (filters.maxDist < DIST_ALL) + (mode !== 'WALK');
@@ -298,23 +323,47 @@ export default function App() {
   useEffect(() => { if (mapVisible) setMapActivated(true); else setPin(null); }, [mapVisible]);
   const listState = <ListState loading={loading} error={error} count={results.length} onReload={() => setReload((n) => n + 1)} />;
   const detailItem = detailKey && byKey.get(detailKey);
-  const mapTools = useMapTools({ viewer, visible: mapVisible, picking, toast });
+  const mapTools = useMapTools({
+    viewer, visible: mapVisible, picking, toast,
+  });
+
   const toggleMapAct = (code) => {
-  const visible = !mapPinsVisible || act !== code;
+    const visible = !mapPinsVisible || mapSaved || act !== code;
 
-  setMapPinsVisible(visible);
-  mapTools.close();
-  clearMapSelection();
-  setPin(null);
+    setMapPinsVisible(visible);
+    setMapSaved(false);
+    mapTools.close();
+    clearMapSelection();
+    setPin(null);
 
-  if (visible) pickAct(code);
-};
+    if (visible) pickAct(code);
+  };
+
+  const toggleMapSaved = () => {
+    setMapPinsVisible(!mapPinsVisible || !mapSaved);
+    setMapSaved(true);
+    mapTools.close();
+    clearMapSelection();
+    setPin(null);
+  };
+
+  const mapItems = mapSaved
+    ? items.filter((it) =>
+        saved.includes(keyOf(it))
+        && passes(it, { act: 'ALL', filters, bounds }))
+    : results;
+
+  const likes = auth.user ? auth.user.likes || [] : guestLikes;
 
   return (
     <div className="screen">
       <section className="map-screen" hidden={!mapVisible}>
         {mapActivated && <KakaoMap
-          base={here} items={picking || mapPinsVisible ? results : []} selected={selectedItem} visible={mapVisible} wide={wide}
+          base={here}
+          items={picking ? results : (mapPinsVisible ? mapItems : [])}
+          selected={selectedItem}
+          visible={mapVisible}
+          wide={wide}
           onSelect={(it) => {
             if (picking) {
               // 고르는 중에 시설 아이콘을 누르면 그 시설을 모임 장소로 정한다
@@ -360,7 +409,14 @@ export default function App() {
           onCreateGroup={() => { const point = pin; setPin(null); groupModel.createGroupAt(point); }} />
         {picking && <MapPickBar point={pickPoint} places={groupModel.places} onConfirm={() => finishPick(pickPoint)} onCancel={cancelPick} />}
         {!picking && <MapTop
-          weather={curWeather} counts={counts} total={items.length} act={mapPinsVisible ? act : null} onAct={toggleMapAct}
+          weather={curWeather}
+          counts={likesFirst(counts, likes)}
+          total={items.length}
+          act={mapPinsVisible ? act : null}
+          onAct={toggleMapAct}
+          savedOn={mapPinsVisible && mapSaved}
+          savedCount={saved.filter((key) => byKey.has(key)).length}
+          onSaved={toggleMapSaved}
           onSearch={() => openSearch(true)} onWeather={() => openModal('weather')}
         />}
         {!picking && showResearch && <button className="research" onClick={research}>이 지역에서 다시 검색</button>}
@@ -393,22 +449,23 @@ export default function App() {
           head={(
             <div className="sheet-head">
               <div className="sheet-titles">
-                <h2>{sheetTitle}</h2>
-                <div className="sheet-sub">{results.length}개 후보 · {slotLabel(slot)} 기준 · {fl.length ? fl.join(' · ') : here.label}</div>
+                <h2>{mapSaved ? '저장한 장소' : sheetTitle}</h2>
+                <div className="sheet-sub">{mapItems.length}{mapSaved ? '곳' : '개 후보'} · {slotLabel(slot)} 기준 · {fl.length ? fl.join(' · ') : here.label}</div>
               </div>
               <SlotSeg slot={slot} onChange={changeSlot} />
             </div>
           )}
         >
-          {loading || error || !results.length ? listState : results.map((it, i) => (
-            <Row key={keyOf(it)} it={it} rank={i + 1} mode={mode} weather={curWeather} onOpen={() => openDetail(keyOf(it))} />
-          ))}
+          {mapSaved && !loading && !error && !mapItems.length ? <MapSavedEmpty onAll={() => setMapSaved(false)} />
+            : loading || error || !mapItems.length ? listState : mapItems.map((it, i) => (
+              <Row key={keyOf(it)} it={it} rank={i + 1} mode={mode} weather={curWeather} onOpen={() => openDetail(keyOf(it))} />
+            ))}
         </Sheet>}
       </section>
 
       {tab === 'home' && (
         <HomeView
-          items={items} counts={counts} loading={loading} error={error}
+          items={likedItemsFirst(items, likes)} counts={likesFirst(counts, likes)} likes={likes} loading={loading} error={error}
           onReload={() => setReload((n) => n + 1)}
           onSport={(code) => { pickAct(code); setBounds(null); setTab('places'); }}
           onGoPlaces={() => { pickAct('ALL'); setBounds(null); setTab('places'); }}
@@ -417,7 +474,7 @@ export default function App() {
             setBounds(null); setTab('places');
             setTimeout(() => document.getElementById('v2-place-search')?.focus(), 80);
           }} onOpen={openDetail}
-          saved={saved} onSave={toggleSave} groupModel={groupModel} onGoGroups={() => setTab('groups')}
+          saved={saved} onSave={toggleSave} groupModel={{ ...groupModel, preferSports: likes }} onGoGroups={() => setTab('groups')}
         />
       )}
       {tab === 'places' && (
@@ -432,8 +489,9 @@ export default function App() {
       {tab === 'rec' && (
         <RecTab results={results} ctx={ctx} loading={loading} error={error} onReload={() => setReload((n) => n + 1)} onSlot={changeSlot} onOpen={openDetail} />
       )}
-      {tab === 'saved' && (
-        <SavedTab saved={saved} byKey={byKey} ctx={ctx} onOpen={openDetail} onToggle={toggleSave} onGoMap={() => setTab('map')} />
+      {tab === 'profile' && groupUser && (
+        <ProfileTab model={groupModel} saved={saved} byKey={byKey} ctx={ctx} onOpen={openDetail} onToggle={toggleSave}
+          onGoMap={() => setTab('map')} onGoGroups={() => setTab('groups')} onSettings={() => setSettingsOpen(true)} />
       )}
 
       {tab === 'groups' && (groupUser ? <GroupsTab model={groupModel} wide={wide} /> : (
@@ -448,7 +506,7 @@ export default function App() {
         </section>
       ))}
 
-      <Tabbar wide={wide} tab={tab} savedCount={saved.length} onTab={(next) => { groupModel.close(); setTab(next); }} />
+      <Tabbar wide={wide} tab={tab} onTab={(next) => { groupModel.close(); setTab(next); }} />
 
       {detailItem && (
         <Detail
@@ -465,6 +523,7 @@ export default function App() {
           onApply={() => {
             setParsed(null);
             closeSearch();
+            setMapSaved(false);
             setTab('map');
             setSheet(2);
             toast('검색 조건을 지도에 적용했습니다');
@@ -504,6 +563,16 @@ export default function App() {
           onCreate={() => { setGroupsSheet(false); groupModel.createGroup(selectedItem.place_id, selectedItem.sport_code); }}
           onClose={() => setGroupsSheet(false)}
         />
+      )}
+
+      {settingsOpen && viewer && (
+        <SettingsDialog user={auth.user} guest={!auth.user} likes={likes} home={home} items={items} savedCount={saved.length}
+          onSaveHome={saveHome} onClose={() => setSettingsOpen(false)}
+          onSaveInterests={auth.user ? auth.updateInterests : async (l) => { writeGuestLikes(l); setGuestLikes(l); }}
+          onClearSaved={() => { setSaved([]); writeStorage(localStorage, SAVE_KEY + '.' + viewer, []); }}
+          onReset={() => { clearPrefs(viewer, !auth.user); setHome(null); if (!auth.user) setGuestLikes([]); }}
+          onLogout={async () => { await auth.logout(); setSettingsOpen(false); }}
+          onLogin={() => { setSettingsOpen(false); auth.leaveGuest(); }} />
       )}
 
       {toastMsg && <div className="toast" key={toastMsg.id}>{toastMsg.msg}</div>}

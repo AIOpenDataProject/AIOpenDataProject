@@ -12,7 +12,8 @@ let lastCenter = null;
 let pinOverlay = null; // 모임 위치 핀 (지도에서 고르기·모임 위치 보기)
 let lastMarkerTap = 0; // 마커를 누른 직후 지도 '빈 곳 클릭'이 같이 들어오는 것을 무시하기 위해
 
-function loadSdk(appKey) {
+// 모임 상세의 작은 지도(GroupMiniMap)도 같은 SDK를 쓴다
+export function loadSdk(appKey) {
   if (window.kakao?.maps?.Map) return Promise.resolve();
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');

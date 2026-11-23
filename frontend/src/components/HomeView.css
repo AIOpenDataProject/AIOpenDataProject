@@ -1,0 +1,47 @@
+/* 홈 화면 정리 (인스타그램·페이스북 참고)
+   - 섹션마다 흰 블록, 섹션 사이는 회색 띠 (휴대폰은 화면 끝까지, PC는 둥근 카드)
+   - 운동 종목: 스토리처럼 동그라미 한 줄, 관심 종목은 색 링
+   - 추천 시설·모집 중인 모임: 옆으로 넘기는 카드 한 줄 */
+.screen .v2-home .v2-container { gap: 8px; padding: 0 0 28px; }
+.v2-home .hm-block { background: #fff; padding: 18px 16px; }
+.v2-home .v2-welcome { gap: 10px; padding: 14px 16px 16px; }
+.v2-home .v2-searchbox { background: #f3f5f7; border-color: transparent; }
+.v2-home .v2-recommend-teaser { background: #f3f5f7; box-shadow: none; }
+.v2-home .v2-section { gap: 12px; }
+.v2-home .v2-section-title { align-items: center; }
+.v2-home .v2-section-title h2 { font-size: 17px; }
+.v2-home .v2-section-title p { display: none; }
+.v2-home .v2-section-title button { color: #0f6e7e; font-weight: 600; }
+
+/* 운동 종목: 동그라미 한 줄 */
+.hm-stories { display: flex; gap: 14px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 4px; scroll-snap-type: x proximity; scroll-padding: 0 16px; }
+.hm-story { flex: none; width: 68px; padding: 0; border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 6px; scroll-snap-align: start; }
+.hm-ring { width: 68px; height: 68px; border-radius: 50%; padding: 2.5px; background: #e3e7eb; display: grid; }
+.hm-story.liked .hm-ring { background: conic-gradient(from 210deg, #0f6e7e, #39b3a3, #f2b544, #f26b4a, #0f6e7e); }
+.hm-circle { border-radius: 50%; background: #eef4f5; box-shadow: 0 0 0 2.5px #fff inset; border: 2.5px solid #fff; display: grid; place-items: center; }
+.hm-story strong { max-width: 72px; font-size: 12px; font-weight: 600; color: #15191e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-story:active .hm-ring { transform: scale(.94); }
+
+/* 옆으로 넘기는 카드 한 줄 (추천 시설) */
+.hm-rail { display: flex; gap: 12px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 6px; scroll-snap-type: x mandatory; scroll-padding: 0 16px; }
+.hm-rail > * { flex: 0 0 72%; max-width: 280px; scroll-snap-align: start; }
+.v2-home .hm-rail .v2-place-card { border: 1px solid #eceff2; box-shadow: none; }
+
+/* 모집 중인 모임 (groups 화면의 GroupHighlights 를 홈에서만 한 줄 카드로) */
+.v2-home .hm-groups .gm-highlights { gap: 12px; }
+.v2-home .hm-groups .gm-highlights-grid { display: flex; gap: 12px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 6px; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; }
+.v2-home .hm-groups .gm-highlights-grid::-webkit-scrollbar { display: none; }
+.v2-home .hm-groups .gm-card { flex: 0 0 82%; max-width: 340px; margin: 0; scroll-snap-align: start; border: 1px solid #eceff2; box-shadow: none; }
+.v2-home .hm-groups .gm-empty-card { background: #f3f5f7; }
+
+@media (min-width: 900px) {
+  .screen .v2-home .v2-container { gap: 16px; padding: 24px 20px 56px; }
+  .v2-home .hm-block { border-radius: 22px; padding: 22px 24px; }
+  .v2-home .v2-section-title h2 { font-size: 19px; }
+  /* PC는 마우스로 옆으로 넘기기 불편해서: 종목은 한 줄 그대로, 시설은 4개·모임은 3개를 한 줄에 다 보여 준다 */
+  .hm-stories { margin: 0 -24px; padding-left: 24px; padding-right: 24px; scroll-padding: 0 24px; gap: 20px; }
+  .hm-rail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; overflow: visible; }
+  .hm-rail > *:nth-child(n+5) { display: none; }
+  .v2-home .hm-groups .gm-highlights-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) { .hm-story:active .hm-ring { transform: none; } }
