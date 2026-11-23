@@ -23,9 +23,6 @@ export default function HomeView({ items, counts, loading, error, onReload, onSp
     <main className="v2-scroll-page v2-home">
       <div className="v2-container">
         <section className="v2-welcome">
-          <p className="v2-eyebrow">JEONBUK · ACTIVE LIFE</p>
-          <h1>오늘, 뭐 하고 운동하지?</h1>
-          <p>내 주변 운동시설을 찾고, 오늘 나에게 맞는 활동을 추천받아 보세요.</p>
           <button type="button" className="v2-searchbox v2-home-search" onClick={onSearch}>
             <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
             <span>운동 종목, 시설, 지역을 검색해 보세요</span>
