@@ -434,7 +434,7 @@ export default function App() {
 
       {tab === 'home' && (
         <HomeView
-          items={likedItemsFirst(items, likes)} counts={likesFirst(counts, likes)} loading={loading} error={error}
+          items={likedItemsFirst(items, likes)} counts={likesFirst(counts, likes)} likes={likes} loading={loading} error={error}
           onReload={() => setReload((n) => n + 1)}
           onSport={(code) => { pickAct(code); setBounds(null); setTab('places'); }}
           onGoPlaces={() => { pickAct('ALL'); setBounds(null); setTab('places'); }}
