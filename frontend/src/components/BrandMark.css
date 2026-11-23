@@ -6,3 +6,9 @@
   width: max-content; height: auto; border-radius: 0; background: none; box-shadow: none;
 }
 .screen .login-logo svg { stroke: none; } /* 넓은 화면 로그인의 아이콘 테두리 규칙 무시 */
+
+/* 서비스 이름 FLO: 인스타그램 로고처럼 영어 흘림체 글자 */
+.screen .brand-word { font-family: 'Pacifico', cursive; font-weight: 400; letter-spacing: .02em; color: #15191e; line-height: 1.2; }
+.screen .v2-mobile-header .brand-word { font-size: 25px; }
+.screen .tab-brand .brand-word { font-size: 26px; }
+.screen .login-top .login-word { margin: 6px 0 0; font-size: 40px; color: inherit; }
