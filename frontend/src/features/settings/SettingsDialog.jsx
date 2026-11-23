@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../../lib/api.js';
-import { DOCHEONG_HOME, homeLabel, muniCenters, PROVINCE } from './homeLocation.js';
+import SportIcon from '../../components/SportIcon.jsx';
+import { DOCHEONG_HOME, muniCenters } from './homeLocation.js';
 import { readTheme, THEMES, writeTheme } from './theme.js';
 import pkg from '../../../package.json';
 import './settings.css';
@@ -16,6 +17,16 @@ const ICONS = {
 const Icon = ({ name }) => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[name]}</svg>
 );
+// 인스타그램 설정처럼 한 줄짜리 선택 항목. 누르면 바로 저장되고 오른쪽 동그라미(하나만)·체크(여러 개)가 바뀐다.
+function Choice({ on, label, note, icon, multi = false, disabled, onPick }) {
+  return (
+    <button type="button" role={multi ? 'checkbox' : 'radio'} aria-checked={on} className="st-menu-item st-option" disabled={disabled} onClick={onPick}>
+      {icon && <span className="st-icon">{icon}</span>}
+      <span className="st-option-text"><span className="st-menu-label">{label}</span>{note && <span className="st-note">{note}</span>}</span>
+      <span className={`${multi ? 'st-check' : 'st-radio'}${on ? ' on' : ''}`} aria-hidden="true" />
+    </button>
+  );
+}
 const CHEVRON = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>;
 // 첫 화면: 프로필 카드(계정) + 묶음별 항목 이름
 const GROUPS = [
@@ -50,7 +61,6 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
   const munis = useMemo(() => muniCenters(items), [items]);
   const options = [DOCHEONG_HOME, ...munis];
   const provinces = [...new Set(options.map((o) => o.province))];
-  const [province, setProvince] = useState(() => options.find((o) => o.id === home?.id)?.province || PROVINCE);
 
   useEffect(() => {
     let alive = true;
@@ -72,17 +82,19 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
     setBusy(true); setMessage('');
     try { await work(); if (done) setMessage(done); } catch (e) { setMessage(e.message); } finally { setBusy(false); }
   };
-  const saveHome = () => {
-    const next = choice === 'gps' ? { kind: 'gps' } : options.find((o) => o.id === choice);
-    if (!next) return setMessage('기본 위치를 골라 주세요.');
-    return run(() => onSaveHome(next), `기본 위치를 '${homeLabel(next)}'(으)로 저장했어요.`);
+  // 고르면 바로 저장 (따로 '저장했어요' 안내는 띄우지 않는다. 실패했을 때만 알려 준다)
+  const pickHome = (id) => {
+    const next = id === 'gps' ? { kind: 'gps' } : options.find((o) => o.id === id);
+    if (!next || id === choice) return;
+    setChoice(id);
+    run(() => onSaveHome(next));
   };
-  const saveInterests = () => {
-    if (!likes.length) return setMessage('관심 운동을 한 개 이상 골라 주세요.');
-    return run(() => onSaveInterests(likes), '관심 운동 종목을 저장했어요. 홈 운동 종목 맨 앞에 보여요.');
+  const toggleLike = (code) => {
+    const next = likes.includes(code) ? likes.filter((c) => c !== code) : [...likes, code];
+    if (!guest && !next.length) return setMessage('관심 운동을 한 개 이상 골라 주세요.');
+    setLikes(next);
+    run(() => onSaveInterests(next));
   };
-  const toggle = (code) => setLikes((cur) => (cur.includes(code) ? cur.filter((c) => c !== code) : [...cur, code]));
-  const likedNames = sports.filter((s) => savedLikes.includes(s.sport_code)).map((s) => s.sport_name);
   const ask = (what, work, done) => {
     if (confirm !== what) { setConfirm(what); return; }
     setConfirm('');
@@ -109,37 +121,31 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
     ),
     home: (
       <>
-        <div className="st-card">
-          <div className="st-kv"><span>저장된 기본 위치</span><b>{homeLabel(home)}</b></div>
+        <div className="st-card st-menu" role="radiogroup" aria-label="현재 위치">
+          <Choice on={choice === 'gps'} label="현재 위치 사용" note="앱을 열 때마다 위치를 확인해요" onPick={() => pickHome('gps')} />
         </div>
+        {provinces.map((p) => (
+          <div key={p} className="st-group">
+            <p className="st-group-title">{p}</p>
+            <div className="st-card st-menu" role="radiogroup" aria-label={`${p} 시·군`}>
+              {options.filter((o) => o.province === p).map((o) => (
+                <Choice key={o.id} on={choice === o.id} label={o.short} note={o.id === 'docheong' ? o.label : undefined} onPick={() => pickHome(o.id)} />
+              ))}
+            </div>
+          </div>
+        ))}
         <p className="st-note">앱을 새로 열 때 이 위치를 기준으로 추천·거리·날씨를 계산해요. 이 기기에만 저장돼요.</p>
-        <div className="st-pick">
-          <button type="button" className={`chip st-gps${choice === 'gps' ? ' on' : ''}`} aria-pressed={choice === 'gps'} onClick={() => setChoice('gps')}>현재 위치 사용</button>
-          <span className="st-step">시·도</span>
-          <div className="st-pick-row" role="group" aria-label="시·도 선택">
-            {provinces.map((p) => <button type="button" key={p} className={`chip${province === p && choice !== 'gps' ? ' on' : ''}`}
-              aria-pressed={province === p} onClick={() => { setProvince(p); if (choice === 'gps') setChoice(''); }}>{p}</button>)}
-          </div>
-          <span className="st-step">시·군</span>
-          <div className="st-pick-row" role="group" aria-label="시·군 선택">
-            {options.filter((o) => o.province === province).map((o) => <button type="button" key={o.id} className={`chip${choice === o.id ? ' on' : ''}`}
-              aria-pressed={choice === o.id} onClick={() => setChoice(o.id)}>{o.short}</button>)}
-          </div>
-        </div>
-        <button type="button" className="btn-primary st-save" disabled={busy || !choice} onClick={saveHome}>{busy ? '저장 중…' : '기본 위치 저장'}</button>
       </>
     ),
     likes: (
       <>
-        <div className="st-card"><div className="st-kv"><span>지금 관심 종목</span><b>{likedNames.length ? likedNames.join(', ') : '없음'}</b></div></div>
-        <p className="st-note">고른 종목은 홈 '운동 종목' 맨 앞에 보여요.{guest ? ' 둘러보기 중이라 이 브라우저에만 저장돼요.' : ''}</p>
-        <div className="st-chips" role="group" aria-label="관심 운동 종목 선택">
+        <p className="st-note">고른 종목은 홈·지도에서 먼저 보여요.{guest ? ' 둘러보기 중이라 이 브라우저에만 저장돼요.' : ''}</p>
+        <div className="st-card st-menu" role="group" aria-label="관심 운동 종목">
           {sports.map((s) => (
-            <button key={s.sport_code} type="button" className={`chip${likes.includes(s.sport_code) ? ' on' : ''}`}
-              aria-pressed={likes.includes(s.sport_code)} disabled={busy} onClick={() => toggle(s.sport_code)}>{s.sport_name}</button>
+            <Choice key={s.sport_code} multi on={likes.includes(s.sport_code)} label={s.sport_name} disabled={busy}
+              icon={<SportIcon code={s.sport_code} size={22} color="#15191e" />} onPick={() => toggleLike(s.sport_code)} />
           ))}
         </div>
-        <button type="button" className="btn-primary st-save" disabled={busy} onClick={saveInterests}>{busy ? '저장 중…' : `관심 종목 저장 (${likes.length}개 선택)`}</button>
       </>
     ),
     data: (
@@ -160,11 +166,7 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
       <>
         <div className="st-card st-menu" role="radiogroup" aria-label="화면 모드">
           {THEMES.map(([id, label, note]) => (
-            <button key={id} type="button" role="radio" aria-checked={theme === id} className="st-menu-item st-option"
-              onClick={() => { writeTheme(id); setTheme(id); }}>
-              <span className="st-option-text"><span className="st-menu-label">{label}</span><span className="st-note">{note}</span></span>
-              <span className={`st-radio${theme === id ? ' on' : ''}`} aria-hidden="true" />
-            </button>
+            <Choice key={id} on={theme === id} label={label} note={note} onPick={() => { writeTheme(id); setTheme(id); }} />
           ))}
         </div>
         <p className="st-note">이 기기에만 저장돼요.</p>
