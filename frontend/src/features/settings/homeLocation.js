@@ -22,12 +22,14 @@ export function writeHome(viewer, home) {
 
 export const homeLabel = (home) => (!home ? '정하지 않음' : home.kind === 'gps' ? '현재 위치 (접속할 때마다 확인)' : home.label);
 
-// 시·군 중심: 추천 목록에 이미 있는 시설 좌표의 평균. 시설이 없는 시·군은 빼고, 시설 수가 많은 순.
+export const PROVINCE = '전북특별자치도'; // 지금 데이터는 전북만 있다. 주소 첫 단어로 시·도를 나눈다.
+
+// 시·군 중심: 추천 목록에 이미 있는 시설 좌표의 평균. 시설이 없는 시·군은 뺀다. 순서는 MUNIS 순.
 export function muniCenters(items) {
   const sum = new Map();
   for (const it of items) {
     if (!MUNIS.includes(it.municipality) || !Number.isFinite(it.lat) || !Number.isFinite(it.lng)) continue;
-    const s = sum.get(it.municipality) || { lat: 0, lng: 0, n: 0, places: new Set() };
+    const s = sum.get(it.municipality) || { lat: 0, lng: 0, n: 0, places: new Set(), province: String(it.address || '').split(' ')[0] || PROVINCE };
     if (s.places.has(it.place_id)) continue; // 같은 장소의 종목 여러 줄은 한 번만
     s.places.add(it.place_id);
     s.lat += it.lat; s.lng += it.lng; s.n += 1;
@@ -35,11 +37,11 @@ export function muniCenters(items) {
   }
   return MUNIS.filter((m) => sum.has(m)).map((m) => {
     const s = sum.get(m);
-    return { kind: 'fixed', id: `muni:${m}`, lat: +(s.lat / s.n).toFixed(6), lng: +(s.lng / s.n).toFixed(6), label: `${m} 중심`, count: s.n };
+    return { kind: 'fixed', id: `muni:${m}`, lat: +(s.lat / s.n).toFixed(6), lng: +(s.lng / s.n).toFixed(6), label: `${m} 중심`, short: m, province: s.province, count: s.n };
   });
 }
 
-export const DOCHEONG_HOME = { kind: 'fixed', id: 'docheong', ...DOCHEONG };
+export const DOCHEONG_HOME = { kind: 'fixed', id: 'docheong', ...DOCHEONG, short: '도청', province: PROVINCE };
 
 // 설정 초기화: 이 브라우저에 둔 설정(기본 위치, 둘러보기면 관심 종목)만 지운다. 저장한 장소는 그대로.
 export function clearPrefs(viewer, guest) {

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Modal from '../../components/Modal.jsx';
 import { api } from '../../lib/api.js';
-import { DOCHEONG_HOME, homeLabel, muniCenters } from './homeLocation.js';
+import { DOCHEONG_HOME, homeLabel, muniCenters, PROVINCE } from './homeLocation.js';
 import pkg from '../../../package.json';
 import './settings.css';
 
@@ -42,6 +42,8 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
   const [health, setHealth] = useState(null);
   const munis = useMemo(() => muniCenters(items), [items]);
   const options = [DOCHEONG_HOME, ...munis];
+  const provinces = [...new Set(options.map((o) => o.province))];
+  const [province, setProvince] = useState(() => options.find((o) => o.id === home?.id)?.province || PROVINCE);
 
   useEffect(() => {
     let alive = true;
@@ -98,14 +100,19 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
           <div className="st-kv"><span>저장된 기본 위치</span><b>{homeLabel(home)}</b></div>
         </div>
         <p className="st-note">앱을 새로 열 때 이 위치를 기준으로 추천·거리·날씨를 계산해요. 이 기기에만 저장돼요.</p>
-        <label className="st-field">
-          <span>기본 위치 바꾸기</span>
-          <select value={choice} onChange={(e) => setChoice(e.target.value)} aria-label="기본 위치 선택">
-            <option value="" disabled>선택해 주세요</option>
-            <option value="gps">현재 위치 (접속할 때마다 확인)</option>
-            {options.map((o) => <option key={o.id} value={o.id}>{o.label}{o.count ? ` · 시설 ${o.count}곳` : ''}</option>)}
-          </select>
-        </label>
+        <div className="st-pick">
+          <button type="button" className={`chip st-gps${choice === 'gps' ? ' on' : ''}`} aria-pressed={choice === 'gps'} onClick={() => setChoice('gps')}>현재 위치 사용</button>
+          <span className="st-step">시·도</span>
+          <div className="st-pick-row" role="group" aria-label="시·도 선택">
+            {provinces.map((p) => <button type="button" key={p} className={`chip${province === p && choice !== 'gps' ? ' on' : ''}`}
+              aria-pressed={province === p} onClick={() => { setProvince(p); if (choice === 'gps') setChoice(''); }}>{p}</button>)}
+          </div>
+          <span className="st-step">시·군</span>
+          <div className="st-pick-row" role="group" aria-label="시·군 선택">
+            {options.filter((o) => o.province === province).map((o) => <button type="button" key={o.id} className={`chip${choice === o.id ? ' on' : ''}`}
+              aria-pressed={choice === o.id} onClick={() => setChoice(o.id)}>{o.short}</button>)}
+          </div>
+        </div>
         <button type="button" className="btn-primary st-save" disabled={busy || !choice} onClick={saveHome}>{busy ? '저장 중…' : '기본 위치 저장'}</button>
       </>
     ),
