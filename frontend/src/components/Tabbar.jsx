@@ -36,11 +36,11 @@ export default function Tabbar({ tab, onTab, wide }) {
     <>
       <header className="v2-mobile-header">
         <div className="v2-brand-mark"><BrandMark size={34} /></div>
-        <strong>오늘, 뭐 하고 운동하지?</strong>
+        <strong className="brand-word">FLO</strong>
         <button type="button" className="st-gear" aria-label="설정" onClick={requestSettings}>{GEAR}</button>
       </header>
       <nav className="tabbar" aria-label="주요 메뉴" style={{ '--tab-count': tabs.length }}>
-        <div className="tab-brand"><span><BrandMark size={34} /></span>오늘, 뭐 하고 운동하지?</div>
+        <div className="tab-brand"><span><BrandMark size={34} /></span><b className="brand-word">FLO</b></div>
         {tabs.map(([id, label, glyph]) => {
           const on = activeTab === id;
           return <button type="button" key={id} className={on ? 'on' : ''} aria-current={on ? 'page' : undefined} onClick={() => onTab(id)}>

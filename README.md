@@ -1,4 +1,4 @@
-# 플레이리스트 · React 모바일 v2 / Oracle 연결본
+# FLO(플로) · React 모바일 v2 / Oracle 연결본
 
 실행 대상은 이 `AIOpenDataProject-junsang-v2` 프로젝트다. main 기반 React 화면과 모바일 v2·모임 컴포넌트에 기존 FastAPI·정규화 Oracle DB를 연결했다. 기존 화면의 탭·모바일/PC 배치·검색·추천·지도·모임 폼을 유지하면서 시연 인증을 실제 회원가입·로그인으로 교체했다.
 

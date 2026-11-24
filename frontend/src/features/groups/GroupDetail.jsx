@@ -40,7 +40,7 @@ export default function GroupDetail({ g, me, now, items, sportName, codeOk, acti
   const priv = g.visibility === 'PRIVATE';
   const locked = ['IN_PROGRESS', 'COMPLETED', 'CANCELLED'].includes(st);
   const when = `${dateLabel(g.date)} ${g.start} 시작`;
-  const invite = `[오늘, 뭐 하고 운동하지?] ${g.title}\n${when} · ${g.place.name}\n참여 코드: ${g.code}\n운동 모임 > 코드에서 입력해 주세요.`;
+  const invite = `[FLO] ${g.title}\n${when} · ${g.place.name}\n참여 코드: ${g.code}\n운동 모임 > 코드에서 입력해 주세요.`;
   const members = [...joined(g)].sort((a, b) => (b.role === 'HOST') - (a.role === 'HOST'));
   // 추천 목록에 있는 장소만 상세·지도로 이어 준다 (같은 장소의 다른 종목이어도 괜찮음)
   const item = items.find((it) => it.place_id === g.place.place_id && it.sport_code === g.sport)

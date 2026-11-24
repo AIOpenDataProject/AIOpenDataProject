@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { keyOf, MUNIS } from '../lib/logic.js';
 import ListState from './ListState.jsx';
 import PlaceCard from './PlaceCard.jsx';
+import PickerSelect from './PickerSelect.jsx';
+
+const REGIONS = [['', '전북 전체'], ...MUNIS.map((m) => [m, m])];
 
 // main의 필터/추천 결과를 재사용하는 v2 시설 목록. 지도·추천과 동일한 선택 상태를 공유한다.
 export default function PlacesView({ items, counts, loading, error, onReload, act, onAct, filters, onFilters, onReset,
@@ -34,9 +37,7 @@ export default function PlacesView({ items, counts, loading, error, onReload, ac
           <input id="v2-place-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="시설 이름, 주소, 종목으로 검색" />
         </label>
         <div className="v2-places-filters">
-          <select aria-label="지역 선택" value={filters.muni || ''} onChange={(e) => onFilters({ ...filters, muni: e.target.value || null })}>
-            <option value="">전북 전체</option>{MUNIS.map((m) => <option key={m} value={m}>{m}</option>)}
-          </select>
+          <PickerSelect label="지역" value={filters.muni || ''} options={REGIONS} onChange={(v) => onFilters({ ...filters, muni: v || null })} />
           <div className="v2-seg" aria-label="실내 또는 실외">
             {[['ALL', '전체'], ['INDOOR', '실내'], ['OUTDOOR', '야외']].map(([v, label]) => (
               <button key={v} type="button" className={filters.io === v ? 'on' : ''} onClick={() => onFilters({ ...filters, io: v })}>{label}</button>

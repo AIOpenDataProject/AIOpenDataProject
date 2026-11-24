@@ -35,7 +35,7 @@ export default function Login({ onLogin, onSignup, onGuest, dbDown, loading, err
   return <section className={`login member-login${signup ? ' signing-up' : ''}`} aria-label={signup ? '회원가입' : '로그인'}>
     <div className="login-top">
       <span className="login-logo"><BrandMark size={60} /></span>
-      <h1>오늘, 뭐 하고 운동하지?<br />전북의 운동 장소를 찾고</h1>
+      <p className="brand-word login-word">FLO</p>
       <p>내 주변 운동시설을 찾고, 날씨와 거리까지 고려해 운동 장소를 추천받아 보세요.</p>
     </div>
     <form className="login-form member-form" onSubmit={submit}>

@@ -1,6 +1,6 @@
 // 설정의 '기본 위치'. 서버 저장 API가 아직 없어서 사용자별로 이 브라우저의 localStorage 에 둔다.
 // (기준 위치 base 는 탭마다 sessionStorage 에 따로 있고, 기본 위치는 새 탭·다음 접속 때 base 의 처음 값이 된다)
-import { DOCHEONG, MUNIS } from '../../lib/logic.js';
+import { MUNIS } from '../../lib/logic.js';
 
 const KEY = 'playlist.home.';
 
@@ -41,7 +41,6 @@ export function muniCenters(items) {
   });
 }
 
-export const DOCHEONG_HOME = { kind: 'fixed', id: 'docheong', ...DOCHEONG, short: '도청', province: PROVINCE };
 
 // 설정 초기화: 이 브라우저에 둔 설정(기본 위치, 둘러보기면 관심 종목)만 지운다. 저장한 장소는 그대로.
 export function clearPrefs(viewer, guest) {

@@ -22,7 +22,7 @@ from .weather import get_weather
 KST = timezone(timedelta(hours=9))
 Mode = Literal["WALK", "BIKE", "CAR"]
 
-app = FastAPI(title="플레이리스트 API", version="0.1.0")
+app = FastAPI(title="FLO API", version="0.1.0")
 from ..auth import router as auth_router
 from ..v2_data import router as v2_router
 from ..activity import router as activity_router

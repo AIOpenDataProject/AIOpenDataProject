@@ -4,26 +4,22 @@ import Modal from '../../components/Modal.jsx';
 import GroupCard from './GroupCard.jsx';
 import { DATE_OPTIONS, EMPTY_FILTER, filterGroups, SEGMENTS, segmentGroups } from './logic.js';
 import AccountDialog from '../../components/AccountDialog.jsx';
+import PickerSelect from '../../components/PickerSelect.jsx';
 
 const GROUP_ICON = '<circle cx="9" cy="8" r="3.4"/><path d="M2.8 20a6.2 6.2 0 0112.4 0"/><path d="M15.5 4.9a3.4 3.4 0 010 6.2M17.6 14.4a6.2 6.2 0 013.6 5.6"/>';
 
+// 필터 선택은 브라우저 기본 드롭다운 대신 앱 모양 선택 목록(PickerSelect)을 쓴다.
 function GroupFilterFields({ filter, patch, sports, regions, sportName, past }) {
   return <>
-    <label className="gm-filter-field"><span className="gm-filter-caption">운동 종목</span>
-      <select aria-label="운동 종목 선택" value={filter.sport} onChange={(e) => patch({ sport: e.target.value })}>
-        <option value="">전체 종목</option>{sports.map((c) => <option key={c} value={c}>{sportName(c)}</option>)}
-      </select>
-    </label>
-    <label className="gm-filter-field"><span className="gm-filter-caption">지역</span>
-      <select aria-label="지역 선택" value={filter.region} onChange={(e) => patch({ region: e.target.value })}>
-        <option value="">전체 지역</option>{regions.map((r) => <option key={r} value={r}>{r}</option>)}
-      </select>
-    </label>
-    {!past && <label className="gm-filter-field"><span className="gm-filter-caption">날짜</span>
-      <select aria-label="날짜 선택" value={filter.date} onChange={(e) => patch({ date: e.target.value })}>
-        {DATE_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-      </select>
-    </label>}
+    <div className="gm-filter-field"><span className="gm-filter-caption">운동 종목</span>
+      <PickerSelect label="운동 종목" value={filter.sport} options={[['', '전체 종목'], ...sports.map((c) => [c, sportName(c)])]} onChange={(v) => patch({ sport: v })} />
+    </div>
+    <div className="gm-filter-field"><span className="gm-filter-caption">지역</span>
+      <PickerSelect label="지역" value={filter.region} options={[['', '전체 지역'], ...regions.map((r) => [r, r])]} onChange={(v) => patch({ region: v })} />
+    </div>
+    {!past && <div className="gm-filter-field"><span className="gm-filter-caption">날짜</span>
+      <PickerSelect label="날짜" value={filter.date === 'all' ? '' : filter.date} options={DATE_OPTIONS.map(([v, l]) => [v === 'all' ? '' : v, l])} onChange={(v) => patch({ date: v || 'all' })} />
+    </div>}
   </>;
 }
 
