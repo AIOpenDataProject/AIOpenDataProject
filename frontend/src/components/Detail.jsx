@@ -5,6 +5,7 @@ import { sportInfo } from '../lib/sports.js';
 import Icon, { ICON } from './Icon.jsx';
 import SportIcon from './SportIcon.jsx';
 import PlaceGroups from '../features/groups/PlaceGroups.jsx';
+import AmenityActions from '../features/map/AmenityActions.jsx';
 
 const OPEN_TEXT = { OPEN: '운영 중', CLOSED: '운영시간 아님', UNKNOWN: '확인 필요' };
 const hoursText = (pair) => (pair ? `${pair[0]}–${pair[1]}` : null);
@@ -20,7 +21,7 @@ function Amenity({ label, list }) {
 }
 
 // 장소·코스 상세. 목록에 있던 점수는 바로 보여 주고, 운영시간·주변 시설은 상세 API로 받아 채운다.
-export default function Detail({ it, out, ctx, base, weights, saved, onSave, onClose, onMapView, onOpen, groupModel }) {
+export default function Detail({ it, out, ctx, base, weights, saved, onSave, onClose, onMapView, onOpen, groupModel, onShowAmenities }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const isRoute = it.kind === 'ROUTE';
@@ -162,6 +163,7 @@ export default function Detail({ it, out, ctx, base, weights, saved, onSave, onC
           <h3>편의시설 · {isRoute ? '출발지' : '장소'} 반경 500m</h3>
           <Amenity label="주차장" list={data?.nearby_parking} />
           <Amenity label="화장실" list={data?.nearby_toilets} />
+          <AmenityActions data={data} place={it} onShow={onShowAmenities} />
           {error && <div className="note">상세 정보를 불러오지 못했어요: {error}</div>}
         </div>
 

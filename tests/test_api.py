@@ -98,6 +98,7 @@ def test_kma_grid():
 def test_weather_parsing(monkeypatch):
     from server.app import weather
 
+    monkeypatch.setattr(config, "EXTERNAL_APIS_ENABLED", True)
     monkeypatch.setattr(config, "KMA_SERVICE_KEY", "dummy")
     fake = {"202611021800": {"TMP": "12", "POP": "60", "WSD": "3.1", "REH": "70", "SKY": "4", "PTY": "1"}}
     monkeypatch.setattr(weather, "_fetch", lambda nx, ny, base: fake)
@@ -114,6 +115,7 @@ def test_weather_uses_previous_base_for_current_hour(monkeypatch):
     """23:30 에 '지금'을 물으면 23시 발표에는 23시 값이 없어서 20시 발표를 써야 한다."""
     from server.app import weather
 
+    monkeypatch.setattr(config, "EXTERNAL_APIS_ENABLED", True)
     monkeypatch.setattr(config, "KMA_SERVICE_KEY", "dummy")
     by_base = {
         23: {"202611030000": {"TMP": "9"}},

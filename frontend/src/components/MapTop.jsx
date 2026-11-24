@@ -10,10 +10,6 @@ export default function MapTop({ weather, counts, total, act, onAct, onSearch, o
           <span className="ai-badge">AI</span>
           <span className="search-hint">“오늘 저녁 자전거 타기 좋은 곳”</span>
         </button>
-        <button className="weather-btn" onClick={onWeather}>
-          <span className="mono">{weather?.available ? `${Math.round(weather.temp_c)}°` : '--°'}</span>
-          <span className="weather-sub">{weather?.available ? `강수 ${weather.pop}%` : '날씨 없음'}</span>
-        </button>
       </div>
       <div className="chips no-scrollbar">
         {onSaved && (
