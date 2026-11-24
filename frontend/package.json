@@ -3,12 +3,12 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
- "scripts": {
-  "dev": "vite",
-  "build": "vite build",
-  "preview": "vite preview",
-  "test": "node --test src/features/groups/logic.test.js src/features/groups/meetPoint.test.js src/features/groups/comments.test.js src/features/map/map.test.js"
-},
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test src/features/groups/logic.test.js src/features/groups/meetPoint.test.js src/features/groups/comments.test.js src/features/map/map.test.js src/lib/personalization.test.js src/features/groups/history.test.js"
+  },
   "dependencies": {
     "@mdi/js": "^7.4.47",
     "react": "^19.1.0",

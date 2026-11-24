@@ -86,8 +86,7 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
   const pickHome = (id) => {
     const next = id === 'gps' ? { kind: 'gps' } : options.find((o) => o.id === id);
     if (!next || id === choice) return;
-    setChoice(id);
-    run(() => onSaveHome(next));
+    run(async () => { await onSaveHome(next); setChoice(id); });
   };
   const toggleLike = (code) => {
     const next = likes.includes(code) ? likes.filter((c) => c !== code) : [...likes, code];
@@ -122,19 +121,19 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
     home: (
       <>
         <div className="st-card st-menu" role="radiogroup" aria-label="현재 위치">
-          <Choice on={choice === 'gps'} label="현재 위치 사용" note="앱을 열 때마다 위치를 확인해요" onPick={() => pickHome('gps')} />
+          <Choice on={choice === 'gps'} label="현재 위치 사용" note="앱을 열 때마다 위치를 확인해요" disabled={busy} onPick={() => pickHome('gps')} />
         </div>
         {provinces.map((p) => (
           <div key={p} className="st-group">
             <p className="st-group-title">{p}</p>
             <div className="st-card st-menu" role="radiogroup" aria-label={`${p} 시·군`}>
               {options.filter((o) => o.province === p).map((o) => (
-                <Choice key={o.id} on={choice === o.id} label={o.short} onPick={() => pickHome(o.id)} />
+                <Choice key={o.id} on={choice === o.id} label={o.short} disabled={busy} onPick={() => pickHome(o.id)} />
               ))}
             </div>
           </div>
         ))}
-        <p className="st-note">앱을 새로 열 때 이 위치를 기준으로 추천·거리·날씨를 계산해요. 정하지 않으면 전북특별자치도청 기준이에요. 이 기기에만 저장돼요.</p>
+        <p className="st-note">앱을 새로 열 때 이 위치를 기준으로 추천·거리·날씨를 계산해요. 정하지 않으면 전북특별자치도청 기준이에요. {guest ? '이 기기에만 저장돼요.' : '회원 계정에 저장돼 다른 기기에서도 사용할 수 있어요.'}</p>
       </>
     ),
     likes: (
@@ -151,7 +150,7 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
     data: (
       <div className="st-card st-list">
         <div className="st-row">
-          <div><b>저장한 장소</b><p className="st-note">{savedCount}곳 · 이 기기에 저장돼요</p></div>
+          <div><b>저장한 장소</b><p className="st-note">{savedCount}곳 · {guest ? '이 기기에 저장돼요' : '회원 계정에 저장돼요'}</p></div>
           <button type="button" className={`btn-ghost st-small${confirm === 'clear' ? ' st-danger' : ''}`} disabled={busy || !savedCount}
             onClick={() => ask('clear', onClearSaved, '저장한 장소를 모두 지웠어요.')}>{confirm === 'clear' ? '정말 지울까요?' : '모두 지우기'}</button>
         </div>

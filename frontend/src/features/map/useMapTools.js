@@ -1,43 +1,67 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPinRepository, pinStorageKey } from './pinStore.js';
+import { api } from '../../lib/api.js';
+import { pointKey, upsertPin } from './logic.js';
 
-export default function useMapTools({ viewer, visible, picking, toast }) {
+export default function useMapTools({ viewer, member = false, visible, picking, toast }) {
   const [stored, setStored] = useState({ owner: null, pins: [] });
   const [view, setView] = useState(null);
   const owner = useRef(viewer); owner.current = viewer;
+  const generation = useRef(0), pending = useRef(false);
+  const [ready, setReady] = useState(false);
   const pins = stored.owner === viewer ? stored.pins : [];
   const panel = view?.owner === viewer ? view : null;
   const close = () => setView(null);
   useEffect(() => {
+    const version = ++generation.current;
+    pending.current = false; setReady(false);
     setView(null);
-    const reload = () => {
+    const reload = async () => {
       if (!viewer) { setStored({ owner: null, pins: [] }); return; }
-      try { setStored({ owner: viewer, pins: createPinRepository(window.localStorage).list(viewer) }); }
-      catch { setStored({ owner: viewer, pins: [] }); }
+      try {
+        const pins = member ? (await api.me.markers()).items : createPinRepository(window.localStorage).list(viewer);
+        if (generation.current === version) { setStored({ owner: viewer, pins }); setReady(true); }
+      } catch (e) { if (generation.current === version) { setStored({ owner: viewer, pins: [] }); toast('저장한 위치 조회 실패: ' + e.message); } }
     };
     reload();
     const sync = (event) => { if (!event.key || event.key === pinStorageKey(viewer || '')) reload(); };
     window.addEventListener('storage', sync);
-    return () => window.removeEventListener('storage', sync);
-  }, [viewer]);
+    return () => { generation.current += 1; window.removeEventListener('storage', sync); };
+  }, [viewer, member]);
   useEffect(() => { if (!visible || picking) setView(null); }, [visible, picking]);
   const open = (next) => setView({ ...next, owner: viewer });
-  const save = (value) => {
+  const save = async (value) => {
     if (!viewer || owner.current !== viewer) return '사용자를 확인해 주세요.';
+    if (!ready) return '저장한 위치를 불러온 후 다시 시도해 주세요.';
+    if (pending.current) return '저장 중이에요.';
+    pending.current = true;
+    const version = generation.current;
     try {
-      const next = createPinRepository(window.localStorage).save(viewer, value);
-      setStored({ owner: viewer, pins: next }); close(); toast('이 브라우저에 위치를 저장했어요.');
+      let next;
+      if (member) {
+        const candidate = upsertPin(pins, value)[0];
+        const previous = pins.find((p) => p.id === candidate.id || pointKey(p) === pointKey(candidate));
+        const { marker } = await api.me.saveMarker({ name: candidate.name, lat: candidate.lat, lng: candidate.lng, memo: candidate.memo }, previous?.id);
+        next = [marker, ...pins.filter((p) => p.id !== marker.id)];
+      } else next = createPinRepository(window.localStorage).save(viewer, value);
+      if (generation.current === version) { setStored({ owner: viewer, pins: next }); close(); toast(member ? '회원 계정에 위치를 저장했어요.' : '이 브라우저에 위치를 저장했어요.'); }
       return '';
-    } catch (e) { return e.message.includes('입력') || e.message.includes('최대') ? e.message : '위치를 저장하지 못했어요. 브라우저 저장 공간과 설정을 확인해 주세요.'; }
+    } catch (e) { return e.message; }
+    finally { if (generation.current === version) pending.current = false; }
   };
-  const remove = (id) => {
+  const remove = async (id) => {
+    if (pending.current || !ready) return;
+    pending.current = true;
+    const version = generation.current;
     try {
-      const next = createPinRepository(window.localStorage).remove(viewer, id);
-      setStored({ owner: viewer, pins: next }); close(); toast('저장한 위치를 삭제했어요.');
-    } catch { toast('삭제하지 못했어요. 브라우저 저장 설정을 확인해 주세요.'); }
+      if (member) await api.me.deleteMarker(id);
+      const next = member ? pins.filter((p) => p.id !== id) : createPinRepository(window.localStorage).remove(viewer, id);
+      if (generation.current === version) { setStored({ owner: viewer, pins: next }); close(); toast('저장한 위치를 삭제했어요.'); }
+    } catch (e) { if (generation.current === version) toast(e.message); }
+    finally { if (generation.current === version) pending.current = false; }
   };
   return {
-    pins, panel, close, save, remove,
+    pins, panel, close, save, remove, member,
     openList: () => open({ kind: 'list' }),
     edit: (point) => open({ kind: 'edit', point }),
     select: (point) => open({ kind: 'saved', point }),

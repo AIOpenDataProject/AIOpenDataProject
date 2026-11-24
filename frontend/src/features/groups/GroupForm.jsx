@@ -140,7 +140,7 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
         <label className="gm-field">
           시작 시간
           <input className="gm-input" type="time" value={f.start} onChange={(e) => set({ start: e.target.value })} />
-          <span className="gm-note">끝나는 시간은 따로 정하지 않아요. 시작하고 12시간이 지나면 '지난 모임'으로 옮겨져요.</span>
+          <span className="gm-note">모임 시작 시각부터 '지난 모임'으로 옮겨져요. 내용과 참여 기록은 남고, 모임장과 시작 시점의 참여자만 볼 수 있어요.</span>
         </label>
         <div className="gm-field">
           최대 참여 인원 (나 포함 · {CAPACITY.min}~{CAPACITY.max}명)

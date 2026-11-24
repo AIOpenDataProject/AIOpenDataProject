@@ -39,13 +39,14 @@ const count = (g) => g.members.filter((m) => m.status === 'JOINED').length;
 const ended = (g) => !!g.endedAt || endsAt(g) <= new Date();
 const started = (g) => dateTime(g.date, g.start) <= new Date();
 const participant = (g, uid) => g.hostId === uid || isMember(g, uid);
-const allowed = (g, uid, code = '') => (ended(g) ? participant(g, uid)
+const history = (g) => started(g) || ended(g);
+const allowed = (g, uid, code = '') => (history(g) ? participant(g, uid)
   : g.visibility !== 'PRIVATE' || participant(g, uid) || (!g.cancelled && !!code && code === g.code));
 
 // 서버의 serialize_group 과 같은 모양으로 돌려준다 (참여 코드는 모임장에게만)
 function serialize(g, uid) {
   const { cancelled, ...rest } = g;
-  return { ...rest, status: cancelled ? 'CANCELLED' : g.endedAt ? 'COMPLETED' : 'RECRUITING', code: g.hostId === uid ? g.code : '' };
+  return { ...rest, inHistory: history(g), status: cancelled ? 'CANCELLED' : g.endedAt ? 'COMPLETED' : 'RECRUITING', code: g.hostId === uid ? g.code : '' };
 }
 function profiles(groups) {
   const ids = new Set(groups.flatMap((g) => g.members.map((m) => m.userId)));
@@ -82,9 +83,9 @@ export function createLocalActivity(uid = GUEST_USER.id) {
     const deleted = !!c.deletedAt;
     return {
       id: c.id, parentId: c.parentId, userId: deleted ? '' : c.userId, name: deleted ? '' : nameOf(c.userId),
-      body: deleted ? '' : c.body, isPublic: c.isPublic, createdAt: c.createdAt,
+      body: deleted ? '' : c.body, isPublic: true, createdAt: c.createdAt,
       likes: deleted ? 0 : c.likes.length, liked: !deleted && c.likes.includes(me),
-      canDelete: !deleted && (c.userId === me || g.hostId === me), deleted,
+      canDelete: !deleted && c.userId === me, deleted,
     };
   };
   const likeToggle = (id, commentId, on) => {
@@ -183,7 +184,7 @@ export function createLocalActivity(uid = GUEST_USER.id) {
       if (problem) fail(problem);
       const c = {
         id: `c${Date.now()}${Math.floor(Math.random() * 1000)}`, groupId: id, parentId: parent ? parent.id : null, userId: uid,
-        body: String(data.body).trim(), isPublic: parent ? !!parent.isPublic : !!data.isPublic,
+        body: String(data.body).trim(), isPublic: true,
         createdAt: new Date().toISOString(), deletedAt: null, likes: [],
       };
       load().comments.push(c);
@@ -192,7 +193,7 @@ export function createLocalActivity(uid = GUEST_USER.id) {
     deleteComment: (id, commentId) => commit(() => {
       const g = find(id);
       const c = load().comments.find((x) => x.id === commentId && x.groupId === id && !x.deletedAt) || fail('이미 지워진 댓글이에요.');
-      if (c.userId !== uid && g.hostId !== uid) fail('작성자와 모임장만 지울 수 있어요.');
+      if (c.userId !== uid) fail('작성자만 지울 수 있어요.');
       c.deletedAt = new Date().toISOString();
       return { status: 'ok' };
     }),
@@ -211,7 +212,7 @@ export function createLocalActivity(uid = GUEST_USER.id) {
     lookup: (code) => run(() => {
       const g = load().groups.find((x) => x.visibility === 'PRIVATE' && x.code === code && !x.cancelled);
       if (!g) fail('이 코드로 열린 모임이 없어요.');
-      if (!allowed(g, uid, code)) fail(ended(g) ? '종료된 모임은 참여했던 회원만 볼 수 있어요.' : '유효한 참여 코드가 필요해요.');
+      if (!allowed(g, uid, code)) fail(history(g) ? '지난 모임은 시작 시점의 참여자와 모임장만 볼 수 있어요.' : '유효한 참여 코드가 필요해요.');
       return result(g, uid);
     }),
   };

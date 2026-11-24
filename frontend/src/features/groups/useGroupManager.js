@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sportInfo } from '../../lib/sports.js';
-import { editForm, formAtPlace, hasEnded, meetPlace, newForm, placeOptions, validateForm, visibleTo } from './logic.js';
+import { editForm, formAtPlace, isHistory, groupRefreshDelay, meetPlace, newForm, placeOptions, validateForm, visibleTo } from './logic.js';
 import useGroups from './useGroups.js';
 
 // local: 로그인 없이 둘러보기 중이면 true (모임을 이 브라우저에만 저장하는 체험 모드)
@@ -43,21 +43,22 @@ export default function useGroupManager({ items, toast, currentUser, local = fal
     viewVersion.current += 1;
     setOpenId(null); setForm(null); setCodeOpen(false); setCodeOk({}); setPreview(null); setMapPick(null);
   }, [me]);
+  const timingKey = source.groups.map((g) => `${g.id}:${g.startsAt || g.date + ':' + g.start}:${g.endsAt || ''}`).join('|');
   useEffect(() => {
     const refresh = () => setNow(new Date());
-    const timer = setInterval(refresh, 15000);
+    const timer = setTimeout(refresh, groupRefreshDelay(source.groups, new Date()));
     document.addEventListener('visibilitychange', refresh);
-    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', refresh); };
-  }, []);
+    return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', refresh); };
+  }, [timingKey, now]);
   const close = () => { viewVersion.current += 1; setOpenId(null); setForm(null); setCodeOpen(false); setMapPick(null); };
   const candidate = groups.find((g) => g.id === openId);
-  const open = candidate && (visibleTo(candidate, me, now) || (!hasEnded(candidate, now) && preview?.owner === me && preview.group.id === candidate.id && codeOk[candidate.id])) ? candidate : null;
+  const open = candidate && (visibleTo(candidate, me, now) || (!isHistory(candidate, now) && preview?.owner === me && preview.group.id === candidate.id && codeOk[candidate.id])) ? candidate : null;
   const openGroup = (id) => {
     const g = groups.find((entry) => entry.id === id);
     if (!g) return;
     viewVersion.current += 1; setForm(null);
     if (!visibleTo(g, me, now)) {
-      if (hasEnded(g, now)) { toast('종료된 모임은 참여했던 회원만 볼 수 있어요.'); return; }
+      if (isHistory(g, now)) { toast('지난 모임은 시작 시점의 참여자와 모임장만 볼 수 있어요.'); return; }
       if (!codeOk[id]) { setCodeOpen(true); return; }
     }
     setOpenId(id); setCodeOpen(false);

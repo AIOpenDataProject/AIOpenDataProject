@@ -29,6 +29,14 @@ from ..activity import router as activity_router
 app.include_router(auth_router)
 app.include_router(v2_router)
 app.include_router(activity_router)
+from ..comments import router as comments_router
+from ..personalization import router as personalization_router
+from ..amenities import router as amenities_router
+app.include_router(comments_router)
+app.include_router(personalization_router)
+from ..location_preferences import router as location_preferences_router
+app.include_router(location_preferences_router)
+app.include_router(amenities_router)
 
 
 # ---------- 오류 응답 모양 통일: {"error": {"code", "message"}} ----------
@@ -129,7 +137,7 @@ def health():
         "fallback_reason": repository.status["reason"] if repository.status["fallback"] else None,
         "schema_mode": config.ORACLE_SCHEMA_MODE,
         "place_count": len(ds.places),
-        "app_variant": "junsang-v2",
+        "app_variant": "final-integrated",
     }
 
 

@@ -69,15 +69,15 @@ function Comment({ c, reply, canReply, busy, confirming, onReply, onLike, onAskD
   );
 }
 
-export default function GroupComments({ groupId, activity, participant, cancelled, toast }) {
+export default function GroupComments({ groupId, activity, participant, cancelled, toast, canComment = false, code = '' }) {
   const [list, setList] = useState([]);
   const [status, setStatus] = useState('loading'); // loading | ok | missing | error
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [replyTo, setReplyTo] = useState(null);
   const [confirmId, setConfirmId] = useState(null);
-  const load = useCallback(() => activity.comments(groupId).then((data) => { setList(data.comments || []); setStatus('ok'); })
-    .catch((e) => { setStatus(notReady(e) ? 'missing' : 'error'); setError(e.message); }), [activity, groupId]);
+  const load = useCallback(() => activity.comments(groupId, code).then((data) => { setList(data.comments || []); setStatus('ok'); })
+    .catch((e) => { setStatus(notReady(e) ? 'missing' : 'error'); setError(e.message); }), [activity, groupId, code]);
   useEffect(() => { setStatus('loading'); load(); }, [load]);
 
   const run = async (fn) => {
@@ -87,15 +87,15 @@ export default function GroupComments({ groupId, activity, participant, cancelle
     catch (e) { toast(notReady(e) ? '댓글 서버가 아직 준비 중이에요.' : e.message); return false; }
     finally { setBusy(false); }
   };
-  const write = (body, isPublic, parentId = null) => run(() => activity.addComment(groupId, { body: body.trim(), isPublic, parentId }))
+  const write = (body, isPublic, parentId = null) => run(() => activity.addComment(groupId, { body: body.trim(), isPublic, parentId }, code))
     .then((ok) => { if (ok && parentId) setReplyTo(null); return ok; });
-  const like = (c) => run(() => (c.liked ? activity.unlike(groupId, c.id) : activity.like(groupId, c.id)));
+  const like = (c) => run(() => (c.liked ? activity.unlike(groupId, c.id, code) : activity.like(groupId, c.id, code)));
   const remove = (c) => run(() => activity.deleteComment(groupId, c.id)).then(() => setConfirmId(null));
 
   const thread = threadOf(list);
-  const canWrite = participant && !cancelled;
+  const canWrite = canComment && !cancelled;
   const item = (c, reply) => (
-    <Comment key={c.id} c={c} reply={reply} canReply={!reply && canWrite} busy={busy} confirming={confirmId === c.id}
+    <Comment key={c.id} c={c} reply={reply} canReply={!reply && canWrite} busy={busy || !canComment} confirming={confirmId === c.id}
       onReply={() => setReplyTo(replyTo === c.id ? null : c.id)} onLike={() => like(c)}
       onAskDelete={() => setConfirmId(c.id)} onCancelDelete={() => setConfirmId(null)} onDelete={() => remove(c)} />
   );
@@ -108,8 +108,7 @@ export default function GroupComments({ groupId, activity, participant, cancelle
       {status === 'error' && <p className="gm-request-error" role="alert">{error}<button type="button" className="btn-ghost" onClick={load}>다시 조회</button></p>}
       {status === 'ok' && <>
         <p className="gm-note">
-          {participant ? '참여자끼리만 보는 댓글이 기본이에요. 공개로 올린 댓글은 모임을 보는 누구나 읽을 수 있어요.'
-            : '공개로 올라온 댓글만 보여요. 모임에 참여하면 참여자 댓글도 보고 쓸 수 있어요.'}
+          모임을 볼 수 있는 누구나 댓글을 읽고, 로그인한 모든 회원이 작성할 수 있어요. 삭제는 작성자만 가능해요.
         </p>
         {thread.map((c) => (
           <div key={c.id} className="gm-thread">
@@ -122,7 +121,7 @@ export default function GroupComments({ groupId, activity, participant, cancelle
           </div>
         ))}
         {!thread.length && <p className="gm-note">아직 댓글이 없어요.</p>}
-        {canWrite && <Composer placeholder="댓글을 남겨 주세요 (300자)" showPublic busy={busy} onSubmit={(body, isPublic) => write(body, isPublic)} />}
+        {canWrite && <Composer placeholder="댓글을 남겨 주세요 (1000자)" busy={busy} onSubmit={(body, isPublic) => write(body, isPublic)} />}
         {participant && cancelled && <p className="gm-note">취소된 모임에는 댓글을 쓸 수 없어요.</p>}
       </>}
     </div>

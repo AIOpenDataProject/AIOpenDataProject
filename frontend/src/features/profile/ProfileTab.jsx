@@ -55,7 +55,7 @@ export default function ProfileTab({ model, saved, byKey, ctx, onOpen, onToggle,
               : <>아직 참여했던 모임이 없어요.<br />참여한 모임이 끝나면 여기에 기록돼요.</>}<br />
             <button type="button" className="btn-primary" style={{ marginTop: 18, padding: '0 22px' }} onClick={onGoGroups}>모임 둘러보기</button>
           </div>}
-          {inner === 'past' && !!list.length && <p className="gm-note">모임이 끝날 때까지 참여했거나 내가 만든 모임이에요. 중간에 참여를 취소한 모임과 취소된 모임은 빠져요.</p>}
+          {inner === 'past' && !!list.length && <p className="gm-note">시작 시점에 참여 중이었거나 내가 만든 모임의 기록이에요. 중간에 참여를 취소한 모임과 취소된 모임은 빠져요.</p>}
         </>}
       </div>
     </section>

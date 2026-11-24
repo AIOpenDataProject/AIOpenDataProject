@@ -42,12 +42,12 @@ import useMapTools from './features/map/useMapTools.js';
 import useCurrentLocation from './features/map/useCurrentLocation.js';
 import useLocationRecommendations from './features/map/useLocationRecommendations.js';
 import SettingsDialog from './features/settings/SettingsDialog.jsx';
-import { clearPrefs, readGuestLikes, readHome, writeGuestLikes, writeHome } from './features/settings/homeLocation.js';
+import { readGuestLikes, writeGuestLikes } from './features/settings/homeLocation.js';
 import { useSettingsRequest } from './features/settings/openSettings.js';
+import usePersonalization from './features/settings/usePersonalization.js';
 import MapSavedEmpty from './features/settings/MapSavedEmpty.jsx';
 import { likedItemsFirst, likesFirst } from './features/settings/personalize.js';
 
-const SAVE_KEY = 'playlist.saved.v3';
 
 function readStorage(store, key, fallback) {
   try {
@@ -105,8 +105,8 @@ export default function App() {
   const [mapMsg, setMapMsg] = useState(null);
 
   /* ───── 화면 ───── */
-  const [saved, setSaved] = useState([]);
-  const [home, setHome] = useState(null); // 설정의 기본 위치 (새 탭에서 base 의 처음 값)
+  const personal = usePersonalization({ viewer, member: !!auth.user });
+  const { saved, home } = personal; // 설정의 기본 위치 (새 탭에서 base 의 처음 값)
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [guestLikes, setGuestLikes] = useState(readGuestLikes); // 둘러보기의 관심 종목 (이 브라우저에만)
   const [mapSaved, setMapSaved] = useState(true); // 지도 위 '저장' 칩: 지도 탭을 열면 기본으로 눌린 상태
@@ -114,14 +114,14 @@ export default function App() {
   useEffect(() => { if (tab !== 'map') setMapSaved(true); }, [tab]);
   useSettingsRequest(useCallback(() => setSettingsOpen(true), []));
   useEffect(() => {
-    const h = readHome(viewer);
-    setHome(h);
+    if (!personal.ready) return;
+    const h = home;
     const session = viewer ? readStorage(sessionStorage, 'playlist.base.' + viewer, null) : null;
     setBase(session || (h?.kind === 'fixed' ? { lat: h.lat, lng: h.lng, label: h.label } : null));
     if (!session && h?.kind === 'gps') askLocation();
-    setSaved(viewer ? readStorage(localStorage, SAVE_KEY + '.' + viewer, []) : []);
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [viewer]);
+  }, [viewer, personal.ready]);
   const [sheet, setSheet] = useState(1);
   const [dragPx, setDragPx] = useState(null);
   const [detailKey, detailOut, openDetail, closeDetail] = useClosable();
@@ -138,6 +138,8 @@ export default function App() {
     setToastMsg({ msg, id: Date.now() });
     toastTimer.current = setTimeout(() => setToastMsg(null), 2000);
   }, []);
+
+  useEffect(() => { if (personal.error) toast('저장 정보 조회 실패: ' + personal.error); }, [personal.error, toast]);
 
   // 모임 기능 사용자: 회원이면 서버 계정, 둘러보기 중이면 체험용 손님(모임은 이 브라우저 탭에만 저장)
   const groupUser = auth.user || (auth.guest ? GUEST_USER : null);
@@ -235,11 +237,11 @@ export default function App() {
     setSelected(key);
   };
 
-  const toggleSave = (key) => {
-    const next = saved.includes(key) ? saved.filter((k) => k !== key) : [...saved, key];
-    toast(saved.includes(key) ? '저장을 해제했습니다' : '저장했습니다');
-    setSaved(next);
-    if (viewer) writeStorage(localStorage, SAVE_KEY + '.' + viewer, next);
+  const toggleSave = async (key) => {
+    try {
+      await personal.toggleSaved(key);
+      toast(saved.includes(key) ? '저장을 해제했습니다' : '저장했습니다');
+    } catch (e) { toast(e.message); }
   };
 
   const changeSlot = (id) => {
@@ -308,8 +310,7 @@ export default function App() {
   };
   const mapView = () => { closeDetail(); showPlaceOnMap(detailKey); };
   const saveHome = async (h) => {
-    writeHome(viewer, h);
-    setHome(h);
+    await personal.saveHome(h);
     if (h.kind === 'gps') askLocation();
     else applyBase({ lat: h.lat, lng: h.lng, label: h.label }, `${h.label} 기준으로 조회했습니다`);
   };
@@ -324,7 +325,7 @@ export default function App() {
   const listState = <ListState loading={loading} error={error} count={results.length} onReload={() => setReload((n) => n + 1)} />;
   const detailItem = detailKey && byKey.get(detailKey);
   const mapTools = useMapTools({
-    viewer, visible: mapVisible, picking, toast,
+    viewer, member: !!auth.user, visible: mapVisible, picking, toast,
   });
 
   const toggleMapAct = (code) => {
@@ -569,8 +570,8 @@ export default function App() {
         <SettingsDialog user={auth.user} guest={!auth.user} likes={likes} home={home} items={items} savedCount={saved.length}
           onSaveHome={saveHome} onClose={() => setSettingsOpen(false)}
           onSaveInterests={auth.user ? auth.updateInterests : async (l) => { writeGuestLikes(l); setGuestLikes(l); }}
-          onClearSaved={() => { setSaved([]); writeStorage(localStorage, SAVE_KEY + '.' + viewer, []); }}
-          onReset={() => { clearPrefs(viewer, !auth.user); setHome(null); if (!auth.user) setGuestLikes([]); }}
+          onClearSaved={personal.clearSaved}
+          onReset={async () => { await personal.reset(); if (!auth.user) setGuestLikes([]); }}
           onLogout={async () => { await auth.logout(); setSettingsOpen(false); }}
           onLogin={() => { setSettingsOpen(false); auth.leaveGuest(); }} />
       )}

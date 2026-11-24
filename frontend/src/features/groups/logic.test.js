@@ -193,7 +193,7 @@ const historyGroup = (over = {}) => ({
   visibility: 'PUBLIC', cancelledAt: null, ...over,
 });
 
-test('지난 모임은 모임장과 종료 시점 참여자에게만 보인다', () => {
+test('지난 모임은 모임장과 시작 시점 참여자에게만 보인다', () => {
   for (const visibility of ['PUBLIC', 'PRIVATE']) {
     const g = historyGroup({ visibility });
     for (const uid of ['host', 'member']) {
@@ -207,13 +207,12 @@ test('지난 모임은 모임장과 종료 시점 참여자에게만 보인다',
   }
 });
 
-test('지난 모임은 기존 목록에서 빠지고 취소·예정·진행 중 모임을 포함하지 않는다', () => {
+test('지난 모임은 기존 목록에서 빠지고 취소·예정 모임은 포함하지 않는다', () => {
   const past = historyGroup();
   for (const seg of ['all', 'mine', 'joined']) assert.deepEqual(segmentGroups([past], seg, 'host', NOW), []);
   for (const over of [
     { cancelledAt: NOW.toISOString() },
     { date: '2026-11-03' },
-    { date: '2026-11-02', start: '11:00' },
   ]) assert.deepEqual(segmentGroups([historyGroup(over)], 'past', 'member', NOW), []);
 });
 

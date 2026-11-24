@@ -6,6 +6,7 @@
 import csv
 import logging
 import time
+from threading import Lock
 from collections import defaultdict
 
 from . import config
@@ -177,11 +178,15 @@ def _near(grid, lat, lng):
 
 
 _cache = {"dataset": None, "loaded_at": 0.0}
+_cache_lock = Lock()
 
 
 def get_dataset():
-    now = time.time()
-    if _cache["dataset"] is None or now - _cache["loaded_at"] > config.CACHE_SECONDS:
-        _cache["dataset"] = Dataset(read_all_tables())
-        _cache["loaded_at"] = now
+    # The first screen issues several requests at once. Only one worker loads
+    # a fresh snapshot; other workers reuse the completed Oracle/CSV snapshot.
+    with _cache_lock:
+        now = time.time()
+        if _cache["dataset"] is None or now - _cache["loaded_at"] > config.CACHE_SECONDS:
+            _cache["dataset"] = Dataset(read_all_tables())
+            _cache["loaded_at"] = time.time()
     return _cache["dataset"]
