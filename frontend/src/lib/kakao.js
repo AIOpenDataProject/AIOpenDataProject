@@ -49,24 +49,18 @@ export async function initMap(el, appKey, center, on) {
   // 빈 곳을 누르면 그 지점의 위도·경도를 함께 넘긴다 (지도에 핀 꽂기, 모임 위치 고르기)
   // 카카오맵 'click' 이벤트는 휴대폰 터치(손가락이 조금만 흔들려도 드래그로 봄)나 모바일 화면에서 들어오지 않을 때가 있어서,
   // pointer 이벤트로 '짧게 누름'을 직접 판단하고 화면 좌표를 지도 좌표로 바꾼다.
-    const emitBackground = (kind, x, y) => {
+  watchBackgroundTap(el, (x, y) => {
     if (Date.now() - lastMarkerTap < 500) return;
 
     const point = map.getProjection().coordsFromContainerPoint(
       new kakao.maps.Point(x, y)
     );
 
-    on.current[kind]?.({
+    on.current.backgroundClick?.({
       lat: point.getLat(),
       lng: point.getLng(),
     });
-  };
-
-  watchBackgroundTap(
-    el,
-    (x, y) => emitBackground('backgroundClick', x, y),
-    (x, y) => emitBackground('backgroundLongPress', x, y),
-  );
+  });
   kakao.maps.event.addListener(map, 'idle', () => {
     const c = map.getCenter();
     if (programmatic) {

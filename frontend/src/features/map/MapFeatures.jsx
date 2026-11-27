@@ -83,7 +83,7 @@ export default function MapFeatures({ tools, viewer, visible, ready, picking, po
 )}
     {panel?.kind === 'list' && <Modal title="저장한 위치" className="map-feature-dialog" onClose={tools.close}>
       <p className="map-feature-note">이 브라우저에 저장한 나의 위치예요.</p>
-      {!pins.length && <p className="map-feature-empty">지도 빈 곳을 길게 누른 뒤 위치를 저장해 보세요.</p>}
+      {!pins.length && <p className="map-feature-empty">지도 빈 곳을 터치하여 위치를 저장해 보세요.</p>}
       <div className="map-pin-list">{pins.map((pin) => <button type="button" key={pin.id} onClick={() => showPin(pin)}><b>{pin.name}</b><span>{pin.memo || pin.lat.toFixed(5) + ', ' + pin.lng.toFixed(5)}</span></button>)}</div>
     </Modal>}
     {panel?.kind === 'edit' && <Editor key={panel.point.id || panel.point.lat + ':' + panel.point.lng} point={panel.point} onSave={(value) => { const err = tools.save(value); if (!err) onClearPoint(); return err; }} onClose={tools.close} />}

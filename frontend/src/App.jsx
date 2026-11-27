@@ -377,27 +377,16 @@ export default function App() {
             else select(keyOf(it), false);
           }}
           onBackgroundClick={(point) => {
-            if (picking) {
-              setPickPoint(point);
-              return;
-            }
+          if (picking) {
+            setPickPoint(point);
+            return;
+          }
 
-            mapTools.close();
-            clearMapSelection();
-            setPin(null);
-          }}
-
-          onBackgroundLongPress={(point) => {
-            if (picking) return;
-
-            mapTools.close();
-            clearMapSelection();
-            setPin({
-              ...point,
-              label: '선택한 위치',
-              dropped: true,
-            });
-          }}
+          mapTools.close();
+          clearMapSelection();
+          setPin({ ...point, label: '선택한 위치', dropped: true });
+        }}
+        
           onMoved={() => setShowResearch(true)}
           onError={setMapMsg} onReady={setMapReady}
         />}

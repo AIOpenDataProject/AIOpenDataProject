@@ -1,12 +1,8 @@
-export function watchBackgroundTap(el, onTap, onLongPress) {
+export function watchBackgroundTap(el, onTap) {
   const downs = new Map();
-  let holdTimer = null, tapTimer = null;
+  let tapTimer = null;
   let multi = false, lastUp = 0;
 
-  const stopHold = () => {
-    clearTimeout(holdTimer);
-    holdTimer = null;
-  };
   const stopTap = () => {
     clearTimeout(tapTimer);
     tapTimer = null;
@@ -19,7 +15,6 @@ export function watchBackgroundTap(el, onTap, onLongPress) {
     '.mk, .meet-pin, .me-dot, [data-map-interactive], button, a, input, textarea, select'
   );
   const cancelAll = () => {
-    stopHold();
     stopTap();
     downs.clear();
     multi = false;
@@ -27,7 +22,6 @@ export function watchBackgroundTap(el, onTap, onLongPress) {
 
   el.addEventListener('pointerdown', (event) => {
     if (event.button > 0) return;
-    stopHold();
     stopTap();
 
     const point = {
@@ -35,20 +29,9 @@ export function watchBackgroundTap(el, onTap, onLongPress) {
       y: event.clientY,
       time: Date.now(),
       blocked: isControl(event.target),
-      held: false,
     };
     downs.set(event.pointerId, point);
     if (downs.size > 1) multi = true;
-    if (multi || point.blocked) return;
-
-    holdTimer = setTimeout(() => {
-      holdTimer = null;
-      if (multi || point.blocked ||
-          downs.get(event.pointerId) !== point) return;
-
-      point.held = true;
-      onLongPress(...xy(point));
-    }, 600);
   }, true);
 
   el.addEventListener('pointermove', (event) => {
@@ -56,7 +39,6 @@ export function watchBackgroundTap(el, onTap, onLongPress) {
     if (point &&
         Math.hypot(event.clientX - point.x, event.clientY - point.y) >= 10) {
       point.blocked = true;
-      stopHold();
     }
   }, true);
 
@@ -65,7 +47,6 @@ export function watchBackgroundTap(el, onTap, onLongPress) {
     if (!point) return;
 
     downs.delete(event.pointerId);
-    stopHold();
     const wasMulti = multi;
     if (!downs.size) multi = false;
 
@@ -73,7 +54,7 @@ export function watchBackgroundTap(el, onTap, onLongPress) {
       stopTap();
       return;
     }
-    if (wasMulti || point.blocked || point.held) return;
+    if (wasMulti || point.blocked) return;
     if (Math.hypot(event.clientX - point.x, event.clientY - point.y) >= 10 ||
         Date.now() - point.time >= 500) return;
 
