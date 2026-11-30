@@ -13,3 +13,8 @@ html[data-theme="dark"] .screen video { filter: invert(1) contrast(1.316) hue-ro
 /* 한국어 문장을 글자 중간이 아니라 어절(띄어쓰기) 단위로 줄바꿈해서 읽기 쉽게.
    띄어쓰기 없는 긴 글자(주소·링크 등)는 칸을 넘치지 않게 필요할 때만 끊는다. */
 body { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 지도 안의 타일·아이콘 이미지는 이미 .map 에서 원래 색으로 되돌렸으므로 한 번 더 뒤집지 않는다
+   (안 그러면 지도 바탕만 세 번 뒤집혀 어둡게 보인다) */
+html[data-theme="dark"] .screen .map img,
+html[data-theme="dark"] .screen .gm-minimap img { filter: none; }
