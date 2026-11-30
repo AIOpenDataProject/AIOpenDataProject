@@ -14,7 +14,8 @@ html[data-theme="dark"] .screen video { filter: invert(1) contrast(1.316) hue-ro
    띄어쓰기 없는 긴 글자(주소·링크 등)는 칸을 넘치지 않게 필요할 때만 끊는다. */
 body { word-break: keep-all; overflow-wrap: anywhere; }
 
-/* 지도 안의 타일·아이콘 이미지는 이미 .map 에서 원래 색으로 되돌렸으므로 한 번 더 뒤집지 않는다
-   (안 그러면 지도 바탕만 세 번 뒤집혀 어둡게 보인다) */
+/* 지도 바탕(타일 이미지): 하얀 지도 대신 다크 화면에 맞춘 어두운 지도.
+   단순히 뒤집기만 하면 길·강이 바탕에 묻혀서, 밝기·대비를 올리고 채도는 낮춰 길과 글자가 잘 보이게 한다.
+   (.map 은 위에서 원래 색으로 되돌려 두었으므로 이 값이 그대로 보인다) */
 html[data-theme="dark"] .screen .map img,
-html[data-theme="dark"] .screen .gm-minimap img { filter: none; }
+html[data-theme="dark"] .screen .gm-minimap img { filter: invert(.9) hue-rotate(180deg) brightness(1.35) contrast(1.15) saturate(.7); }
