@@ -10,14 +10,14 @@ from server import activity
 @pytest.fixture
 def history_api(monkeypatch):
     records = {}
-    for ended in [False, True]:
+    for phase, started, ended in [('future', False, False), ('live', True, False), ('past', True, True)]:
         for private in [False, True]:
-            gid = ('past' if ended else 'future') + ('-private' if private else '-public')
+            gid = phase + ('-private' if private else '-public')
             records[gid] = dict(
                 group_id=gid, host_user_id='host', place_id='P1', sport_code='RUNNING',
                 title=gid, description='참여자용 기록', event_date='2026-11-01' if ended else '2099-01-01',
                 start_time='10:00', end_time='11:00', capacity=4, created_at='2026-10-01T10:00:00',
-                cancelled=0, started=int(ended), ended=int(ended), invite_code='482915' if private else None,
+                cancelled=0, started=int(started), ended=int(ended), invite_code='482915' if private else None,
             )
 
     class Cursor:
@@ -97,28 +97,29 @@ def test_history_state_only_returns_own_completed_groups(history_api, user):
     expected = set(records) if user in ['host', 'member'] else {'future-public'}
     assert set(groups) == expected
     for group in groups.values():
-        assert group['status'] == ('COMPLETED' if group['id'].startswith('past') else 'RECRUITING')
+        assert group['status'] == ('COMPLETED' if group['id'].startswith('past') else 'IN_PROGRESS' if group['id'].startswith('live') else 'RECRUITING')
     assert response.headers['cache-control'] == 'no-store'
 
 
 @pytest.mark.parametrize('user', ['host', 'member', 'left', 'outsider'])
-@pytest.mark.parametrize('gid', ['past-public', 'past-private', 'future-public', 'future-private'])
+@pytest.mark.parametrize('gid', ['past-public', 'past-private', 'live-public', 'live-private', 'future-public', 'future-private'])
 def test_completed_preview_cannot_be_opened_by_code_or_public_visibility(history_api, user, gid):
     client, _ = history_api
     response = client.post('/api/activity/groups/' + gid + '/preview', json={'code': '482915'}, headers={'x-test-user': user})
-    allowed = not gid.startswith('past') or user in ['host', 'member']
+    allowed = gid.startswith('future') or user in ['host', 'member']
     assert response.status_code == (200 if allowed else 403)
     if allowed:
         assert response.json()['group']['id'] == gid
     else:
         assert 'group' not in response.json()
-        assert '종료된 모임' in response.json()['detail']
+        assert '지난 모임' in response.json()['detail']
 
 
 @pytest.mark.parametrize('user', ['host', 'member', 'left', 'outsider'])
 @pytest.mark.parametrize('ended', [False, True])
 def test_completed_code_lookup_requires_participation(history_api, user, ended):
     client, records = history_api
+    records.pop('live-private')
     records.pop('future-private' if ended else 'past-private')
     response = client.post('/api/activity/groups/lookup', json={'code': '482915'}, headers={'x-test-user': user})
     assert response.status_code == (200 if not ended or user in ['host', 'member'] else 403)
@@ -136,3 +137,18 @@ def test_invalid_invite_code_does_not_return_history(history_api):
     client, _ = history_api
     response = client.post('/api/activity/groups/lookup', json={'code': '000000'}, headers={'x-test-user': 'outsider'})
     assert response.status_code == 404
+
+
+@pytest.mark.parametrize('user', ['host', 'member', 'left', 'outsider'])
+def test_start_time_archives_even_before_end_and_invite_cannot_bypass_it(history_api, user):
+    client, records = history_api
+    records.pop('past-private')
+    records.pop('future-private')
+    response = client.post('/api/activity/groups/lookup', json={'code': '482915'}, headers={'x-test-user': user})
+    assert response.status_code == (200 if user in ['host', 'member'] else 403)
+    if response.status_code == 200:
+        group = response.json()['group']
+        assert group['id'] == 'live-private'
+        assert group['inHistory'] is True
+        assert group['status'] == 'IN_PROGRESS'
+        assert group['desc'] == '참여자용 기록'

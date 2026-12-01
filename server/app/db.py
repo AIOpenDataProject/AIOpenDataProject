@@ -5,10 +5,12 @@ main.py 가 이 오류를 503(DB_UNAVAILABLE) 응답으로 바꿔 주고,
 장소·추천 조회는 repository.py 가 CSV 로 대신 읽는다.
 """
 import oracledb
+from threading import Lock
 
 from . import config
 
 _pool = None
+_pool_lock = Lock()
 
 
 class DatabaseUnavailable(RuntimeError):
@@ -21,19 +23,20 @@ CONNECT_TIMEOUT = 3
 
 def get_pool():
     global _pool
-    if _pool is None:
-        if not config.ORACLE_USER or not config.ORACLE_PASSWORD:
-            raise DatabaseUnavailable(".env 에 ORACLE_USER / ORACLE_PASSWORD 가 비어 있어요")
-        _pool = oracledb.create_pool(
-            user=config.ORACLE_USER,
-            password=config.ORACLE_PASSWORD,
-            dsn=config.ORACLE_DSN,
-            min=1,
-            max=4,
-            tcp_connect_timeout=CONNECT_TIMEOUT,
-            getmode=oracledb.POOL_GETMODE_TIMEDWAIT,
-            wait_timeout=CONNECT_TIMEOUT * 1000,
-        )
+    with _pool_lock:
+        if _pool is None:
+            if not config.ORACLE_USER or not config.ORACLE_PASSWORD:
+                raise DatabaseUnavailable(".env 에 ORACLE_USER / ORACLE_PASSWORD 가 비어 있어요")
+            _pool = oracledb.create_pool(
+                user=config.ORACLE_USER,
+                password=config.ORACLE_PASSWORD,
+                dsn=config.ORACLE_DSN,
+                min=1,
+                max=4,
+                tcp_connect_timeout=CONNECT_TIMEOUT,
+                getmode=oracledb.POOL_GETMODE_TIMEDWAIT,
+                wait_timeout=CONNECT_TIMEOUT * 1000,
+            )
     return _pool
 
 

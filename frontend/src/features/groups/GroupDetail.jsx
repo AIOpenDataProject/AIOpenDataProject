@@ -4,7 +4,7 @@ import SportIcon from '../../components/SportIcon.jsx';
 import { keyOf } from '../../lib/logic.js';
 import GroupComments from './GroupComments.jsx';
 import GroupMiniMap from './GroupMiniMap.jsx';
-import { dateLabel, ENDS_AFTER_HOURS, fmtM, isIn, joined, statusOf, STATUS } from './logic.js';
+import { dateLabel, fmtM, isIn, joined, statusOf, STATUS } from './logic.js';
 
 const CONFIRM = {
   cancel: ['모임을 취소할까요? 참여자에게는 취소됨으로 보여요.', '모임 취소'],
@@ -93,7 +93,7 @@ export default function GroupDetail({ g, me, now, items, sportName, codeOk, acti
             <span className="gm-bar"><i style={{ width: `${Math.min(100, Math.round((count / g.max) * 100))}%`, background: count >= g.max ? '#f26b4a' : 'var(--green)' }} /></span>
             <b>{count}/{g.max}명</b>
           </div>
-          <p className="gm-note">최대 인원에는 모임을 만든 사람도 포함돼요. 끝나는 시간은 모임 소개를 확인해 주세요(시작 {ENDS_AFTER_HOURS}시간 뒤 지난 모임으로 이동).</p>
+          <p className="gm-note">최대 인원에는 모임을 만든 사람도 포함돼요. 시작 시각부터 '지난 모임'에 기록이 남고, 모임장과 시작 시점의 참여자만 볼 수 있어요.</p>
         </div>
 
         <div className="gm-box">
@@ -137,7 +137,7 @@ export default function GroupDetail({ g, me, now, items, sportName, codeOk, acti
             })}
           </div>
         </div>
-        {activity && <GroupComments groupId={g.id} activity={activity} participant={isHost || mine} cancelled={st === 'CANCELLED'} toast={toast} />}
+        {activity && <GroupComments groupId={g.id} activity={activity} code={codeOk || ''} canComment={!!me} participant={isHost || mine} cancelled={st === 'CANCELLED'} toast={toast} />}
       </div>
 
       <div className="bottom-bar gm-bottom">

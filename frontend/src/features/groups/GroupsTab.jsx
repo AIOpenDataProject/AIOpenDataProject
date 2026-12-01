@@ -67,7 +67,7 @@ export default function GroupsTab({ model, wide }) {
         <div className="gm-seg">
           {SEGMENTS.map(([id, label]) => <button type="button" key={id} className={seg === id ? 'on' : ''} aria-pressed={seg === id} onClick={() => selectSegment(id)}>{label}</button>)}
         </div>
-        {past && <p className="gm-note">종료 시점까지 참여한 모임과 내가 만든 종료 모임을 최근 순으로 보여요. 참여를 취소한 모임과 취소된 모임은 제외돼요.</p>}
+        {past && <p className="gm-note">시작 시각이 지난 모임 중 시작 시점에 참여 중이었거나 내가 만든 모임을 최근 순으로 보여요. 기록은 삭제되지 않아요. 참여를 취소한 모임과 취소된 모임은 제외돼요.</p>}
         <div className="gm-search">
           <input type="search" value={filter.q} placeholder="모임 제목, 장소로 검색" aria-label="모임 검색" onChange={(e) => patch({ q: e.target.value })} />
           <button type="button" className="btn-ghost" onClick={openCode}>코드</button>
@@ -88,10 +88,10 @@ export default function GroupsTab({ model, wide }) {
         <div className="gm-list">{list.map((g) => <GroupCard key={g.id} g={g} now={now} sportName={sportName} onOpen={() => openGroup(g.id)} />)}</div>
         {!list.length && <div className="empty">
           <div className="empty-icon"><Icon path={GROUP_ICON} size={24} stroke="#0b4f5b" /></div>
-          {past ? <>조건에 맞는 지난 모임이 없어요.<br />참여한 모임이 종료되면 여기에 표시돼요. 검색어나 필터도 확인해 주세요.</> : <>조건에 맞는 모임이 없어요.<br />필터를 바꾸거나 직접 모임을 만들어 보세요.</>}<br />
+          {past ? <>조건에 맞는 지난 모임이 없어요.<br />참여한 모임의 시작 시각이 되면 여기에 표시돼요. 검색어나 필터도 확인해 주세요.</> : <>조건에 맞는 모임이 없어요.<br />필터를 바꾸거나 직접 모임을 만들어 보세요.</>}<br />
           <button type="button" className="btn-ghost gm-reset" onClick={() => setFilter(EMPTY_FILTER)}>필터 초기화</button>
         </div>}
-        <p className="gm-note">{past ? '지난 모임은 참여 기록 확인용이에요. 종료된 모임에는 새로 참여하거나 수정할 수 없어요.' : '초대 전용 모임은 모임장과 참여자에게만 보여요. 받은 참여 코드로 들어갈 수 있어요. 모임 참여는 시설 예약이 아니에요.'}</p>
+        <p className="gm-note">{past ? '지난 모임은 시작 시각부터 참여 기록을 확인하는 곳이에요. 새로 참여하거나 수정할 수 없어요.' : '초대 전용 모임은 모임장과 참여자에게만 보여요. 받은 참여 코드로 들어갈 수 있어요. 모임 참여는 시설 예약이 아니에요.'}</p>
       </div>
     </section>
     {accountOpen && model.user && !model.local && <AccountDialog user={model.user} onSave={model.updateInterests} onLogout={model.logout} onClose={() => setAccountOpen(false)} />}

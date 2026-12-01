@@ -47,16 +47,21 @@ def test_end_is_start_plus_12_hours_even_across_midnight():
     assert end.date() > start.date()
 
 
-def test_old_clients_sending_end_are_ignored():
-    values = activity.validate_group(Columns(), form(end='01:00'))  # 예전에는 '종료가 시작보다 빨라' 오류였다
-    assert datetime.fromisoformat(values['b']) - datetime.fromisoformat(values['a']) == timedelta(hours=12)
+def test_legacy_explicit_end_is_validated_while_new_clients_omit_it():
+    # The integrated API retains the existing documented legacy contract.
+    # New forms omit end and receive 12 hours; invalid explicit ends still fail.
+    with pytest.raises(HTTPException) as error:
+        activity.validate_group(Columns(), form(end='01:00'))
+    assert error.value.status_code == 400
+    values = activity.validate_group(Columns(), form(end='23:30'))
+    assert datetime.fromisoformat(values['b']) - datetime.fromisoformat(values['a']) == timedelta(hours=1)
 
 
 def test_ended_rule_uses_ended_at_only_after_migration():
     assert 'ENDED_AT' in activity.group_select(Columns(ended=True))
     activity._ended_ready = False
     sql = activity.group_select(Columns(ended=False))
-    assert 'ENDED_AT' not in sql and "NUMTODSINTERVAL(12,'HOUR')" in sql
+    assert 'ENDED_AT' not in sql and 'g.ENDS_AT<=SYSTIMESTAMP' in sql
 
 
 @pytest.fixture

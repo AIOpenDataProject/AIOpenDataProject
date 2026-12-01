@@ -16,7 +16,7 @@ url = f'http://localhost:{args.port}'
 try:
     with urlopen(url + '/api/health', timeout=2) as response:
         if response.status == 200:
-            if json.load(response).get('app_variant') != 'junsang-v2':
+            if json.load(response).get('app_variant') != 'final-integrated':
                 raise SystemExit('Port is used by another app. Stop that app first: ' + url)
             print('Already running: ' + url)
             if not args.no_browser:

@@ -5,7 +5,7 @@ export const CAPACITY = { min: 2, max: 30 };
 export const CODE_LENGTH = 6;
 export const CODE_MAX_TRIES = 5;
 export const CODE_LOCK_MS = 60000;
-// 종료 시간을 따로 받지 않는다. 시작하고 이 시간이 지나면 '지난 모임'으로 옮긴다 (지우지는 않음).
+// 종료시간 생략 시 실제 종료 상태를 계산하는 기본 길이. 이력 이동은 시작 시각이다.
 export const ENDS_AFTER_HOURS = 12;
 export const TITLE_MAX = 40;
 
@@ -36,8 +36,8 @@ export function toMin(t) {
   return h * 60 + (m || 0);
 }
 // 시작 시각과 자동으로 끝나는 시각(시작 + 12시간). 날짜까지 같이 계산하므로 자정을 넘겨도 맞다.
-export const startsAt = (g) => dateTime(g.date, g.start);
-export const endsAt = (g) => new Date(startsAt(g).getTime() + ENDS_AFTER_HOURS * 36e5);
+export const startsAt = (g) => g.startsAt ? new Date(g.startsAt) : dateTime(g.date, g.start);
+export const endsAt = (g) => g.endsAt ? new Date(g.endsAt) : new Date(startsAt(g).getTime() + ENDS_AFTER_HOURS * 36e5);
 const addDays = (d, n) => {
   const out = new Date(d.getTime());
   out.setDate(out.getDate() + n);
@@ -57,20 +57,27 @@ export function dayWord(s, now) {
 /* ───────── 모임 상태 ───────── */
 export const joined = (g) => g.members.filter((m) => m.status === 'JOINED');
 export const isIn = (g, uid) => g.members.some((m) => m.userId === uid && m.status === 'JOINED');
-// 종료 시점까지 참여를 유지한 회원과 모임장만 지난 모임을 조회한다.
+// 시작 시점까지 참여를 유지한 회원과 모임장만 지난 모임을 조회한다.
 export const isParticipant = (g, uid) => !!uid && (g.hostId === uid || isIn(g, uid));
 // 끝난 모임: 모임장이 '모임 끝내기'를 눌렀거나(endedAt, 서버는 status COMPLETED) 시작하고 12시간이 지남
 export const hasEnded = (g, now) => g.status === 'COMPLETED' || !!g.endedAt || endsAt(g) <= now;
 export const hasStarted = (g, now) => startsAt(g) <= now;
+export const isHistory = (g, now) => !!g.inHistory || hasStarted(g, now) || hasEnded(g, now);
 export const visibleTo = (g, uid, now = new Date()) => (
-  hasEnded(g, now) ? isParticipant(g, uid) : g.visibility !== 'PRIVATE' || isParticipant(g, uid)
+  isHistory(g, now) ? isParticipant(g, uid) : g.visibility !== 'PRIVATE' || isParticipant(g, uid)
 );
+
+// Re-render at the next start/end boundary rather than waiting for a poll.
+export function groupRefreshDelay(groups, now = new Date()) {
+  const future = groups.flatMap((g) => [+startsAt(g), +endsAt(g)]).filter((at) => Number.isFinite(at) && at > +now);
+  return future.length ? Math.min(60000, Math.max(1, Math.min(...future) - +now + 1)) : 60000;
+}
 
 // 모집 완료·진행 중·종료는 저장하지 않고 인원과 시각으로 그때그때 계산한다
 export function statusOf(g, now) {
   if (g.cancelledAt) return 'CANCELLED';
   if (hasEnded(g, now)) return 'COMPLETED';
-  if (dateTime(g.date, g.start) <= now) return 'IN_PROGRESS';
+  if (hasStarted(g, now)) return 'IN_PROGRESS';
   if (joined(g).length >= g.max) return 'FULL';
   return 'RECRUITING';
 }
@@ -247,8 +254,8 @@ function inDateRange(date, range, now) {
 
 // 필터를 걸기 전 단계: 필터 선택지(종목·지역)도 이 목록에서 뽑는다
 export function segmentGroups(groups, seg, uid, now) {
-  if (seg === 'past') return groups.filter((g) => statusOf(g, now) === 'COMPLETED' && isParticipant(g, uid));
-  return groups.filter((g) => visibleTo(g, uid, now) && !isOver(g, now) && (
+  if (seg === 'past') return groups.filter((g) => isHistory(g, now) && statusOf(g, now) !== 'CANCELLED' && isParticipant(g, uid));
+  return groups.filter((g) => visibleTo(g, uid, now) && !isHistory(g, now) && !isOver(g, now) && (
     seg === 'mine' ? g.hostId === uid : seg === 'joined' ? isIn(g, uid) && g.hostId !== uid : true
   ));
 }
@@ -286,7 +293,7 @@ export function placeOptions(items, sport, query) {
 
 // 홈과 시설 상세에는 공개 모임만 표시한다. 초대 전용은 내 모임·코드로 접근한다.
 export function publicGroups(groups, now, { placeId = '', recruitingOnly = false, limit = Infinity } = {}) {
-  return groups.filter((g) => g.visibility === 'PUBLIC' && !isOver(g, now)
+  return groups.filter((g) => g.visibility === 'PUBLIC' && !isHistory(g, now) && !isOver(g, now)
     && (!placeId || g.place.place_id === placeId)
     && (!recruitingOnly || statusOf(g, now) === 'RECRUITING'))
     .sort((a, b) => dateTime(a.date, a.start) - dateTime(b.date, b.start)).slice(0, limit);
@@ -339,11 +346,11 @@ export function meetPlace(items, point, name = '') {
 }
 
 /* ───────── 프로필: 내 모임 ───────── */
-// 참여 중: 내가 만들었거나 참여 중이고 아직 끝나지 않은(취소도 안 된) 모임, 가까운 순
+// 참여 중: 내가 만들었거나 참여 중이고 아직 시작하지 않은 모임, 가까운 순
 export function myActiveGroups(groups, uid, now) {
-  return groups.filter((g) => isParticipant(g, uid) && !isOver(g, now)).sort((a, b) => startsAt(a) - startsAt(b));
+  return groups.filter((g) => isParticipant(g, uid) && !isHistory(g, now) && !isOver(g, now)).sort((a, b) => startsAt(a) - startsAt(b));
 }
-// 참여했던: '지난 모임'과 같은 기준(끝날 때까지 참여를 유지했거나 모임장), 최근 순
+// 참여했던: '지난 모임'과 같은 기준(시작 시점의 참여자 또는 모임장), 최근 순
 export function myPastGroups(groups, uid, now) {
   return segmentGroups(groups, 'past', uid, now).sort((a, b) => startsAt(b) - startsAt(a));
 }

@@ -19,7 +19,7 @@ if ($Stop) {
 }
 if (!(Test-Path -LiteralPath (Join-Path $appRoot 'frontend\dist\index.html'))) { throw 'React build is missing. Run build_frontend.bat first.' }
 try { $appHealth = Invoke-RestMethod 'http://127.0.0.1:8001/api/health' -TimeoutSec 2 } catch { $appHealth = $null }
-if ($appHealth -and $appHealth.app_variant -ne 'junsang-v2') { throw 'Port 8001 belongs to another app. Stop that app before starting this project.' }
+if ($appHealth -and $appHealth.app_variant -ne 'final-integrated') { throw 'Port 8001 belongs to another app. Stop that app before starting this project.' }
 if (!$appHealth) {
     $appProcess = Start-Process -FilePath (Join-Path $appRoot '.venv\Scripts\python.exe') -ArgumentList @('-m','server.run_local','--port','8001','--no-browser') -WorkingDirectory $appRoot -WindowStyle Hidden -RedirectStandardOutput (Join-Path $appRuntime 'server.out.log') -RedirectStandardError (Join-Path $appRuntime 'server.err.log') -PassThru
     Set-Content -LiteralPath (Join-Path $appRuntime 'server.pid') -Value $appProcess.Id -Encoding ascii
@@ -27,11 +27,11 @@ if (!$appHealth) {
         try { $appHealth = Invoke-RestMethod 'http://127.0.0.1:8001/api/health' -TimeoutSec 2; break } catch { Start-Sleep -Seconds 1 }
     }
 }
-if (!$appHealth -or $appHealth.app_variant -ne 'junsang-v2' -or $appHealth.data_source -ne 'oracle') { throw 'The Oracle-backed React app is not ready.' }
+if (!$appHealth -or $appHealth.app_variant -ne 'final-integrated' -or $appHealth.data_source -ne 'oracle') { throw 'The Oracle-backed React app is not ready.' }
 if ($existingTunnel -and (Test-Path -LiteralPath $tunnelUrlFile)) {
     $appPublicUrl = (Get-Content -LiteralPath $tunnelUrlFile -Raw).Trim()
     try { $existingPublicHealth = Invoke-RestMethod -Uri ($appPublicUrl + '/api/health') -TimeoutSec 5 } catch { $existingPublicHealth = $null }
-    if ($existingPublicHealth -and $existingPublicHealth.app_variant -eq 'junsang-v2') {
+    if ($existingPublicHealth -and $existingPublicHealth.app_variant -eq 'final-integrated') {
         Write-Host $appPublicUrl
         if (!$NoBrowser) { Start-Process $appPublicUrl }
         exit

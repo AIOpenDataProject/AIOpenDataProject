@@ -1,3 +1,5 @@
+import { allComments } from './personalization.js';
+
 // All application requests use the current site's FastAPI server and cookie session.
 async function request(path, { method = 'GET', data, params } = {}) {
   const query = new URLSearchParams();
@@ -35,6 +37,17 @@ export const api = {
     signup: (data) => post('/api/auth/signup', data), logout: () => post('/api/auth/logout'),
     interests: (sports) => request('/api/auth/interests', { method: 'PUT', data: { sports } }),
   },
+  me: {
+    home: () => get('/api/me/location-preference'),
+    saveHome: (data) => request('/api/me/location-preference', { method: 'PUT', data }),
+    clearHome: () => request('/api/me/location-preference', { method: 'DELETE' }),
+    saved: () => get('/api/me/saved-places'),
+    clearSaved: () => request('/api/me/saved-places', { method: 'DELETE' }),
+    write: (suffix, method, data) => request('/api/me' + suffix, { method, data }),
+    markers: () => get('/api/me/markers'),
+    saveMarker: (data, id) => request('/api/me/markers' + (id ? '/' + encodeURIComponent(id) : ''), { method: id ? 'PUT' : 'POST', data }),
+    deleteMarker: (id) => request('/api/me/markers/' + encodeURIComponent(id), { method: 'DELETE' }),
+  },
   activity: {
     state: () => get('/api/activity/state'),
     create: (data) => post('/api/activity/groups', data),
@@ -46,11 +59,12 @@ export const api = {
     lookup: (code) => post('/api/activity/groups/lookup', { code }),
     end: (id) => post(group(id, '/end')),
     // 댓글 API (상원 담당, 07 SQL 이후). 서버가 아직 없으면 404 가 오고 화면이 '준비 중'으로 안내한다.
-    comments: (id) => get(group(id, '/comments')),
-    addComment: (id, data) => post(group(id, '/comments'), data),
+    comments: allComments,
+    commentPage: (id, params) => get(group(id, '/comments'), params),
+    addComment: (id, data, code = '') => request(group(id, '/comments'), { method: 'POST', params: { code }, data: { content: data.body, parentId: data.parentId || null } }),
     deleteComment: (id, cid) => request(group(id, `/comments/${encodeURIComponent(cid)}`), { method: 'DELETE' }),
-    like: (id, cid) => post(group(id, `/comments/${encodeURIComponent(cid)}/like`)),
-    unlike: (id, cid) => request(group(id, `/comments/${encodeURIComponent(cid)}/like`), { method: 'DELETE' }),
+    like: (id, cid, code = '') => request(group(id, `/comments/${encodeURIComponent(cid)}/like`), { method: 'POST', params: { code } }),
+    unlike: (id, cid, code = '') => request(group(id, `/comments/${encodeURIComponent(cid)}/like`), { method: 'DELETE', params: { code } }),
   },
 };
 

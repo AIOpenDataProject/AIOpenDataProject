@@ -1,6 +1,7 @@
 fastapi>=0.110
 uvicorn[standard]>=0.29
-oracledb>=2.0
+oracledb==26.0.1; sys_platform == 'win32'
+oracledb>=2.0; sys_platform != 'win32'
 python-dotenv>=1.0
 # for tests
 pytest>=8.0
