@@ -17,7 +17,8 @@ export default function PickerSelect({ label, value, options, onChange, classNam
   }, [open]);
   const pick = (v) => { setOpen(false); if (v !== value) onChange(v); };
   return (
-    <div className={`ps${open ? ' open' : ''} ${className}`}>
+    // 창(Modal) 안에서 Esc 를 누르면 이 목록만 닫고 창은 그대로 둔다
+    <div className={`ps${open ? ' open' : ''} ${className}`} onKeyDown={(e) => { if (open && e.key === 'Escape') { e.stopPropagation(); setOpen(false); } }}>
       <button type="button" className={`ps-btn${value ? ' on' : ''}`} aria-haspopup="listbox" aria-expanded={open} aria-controls={id} aria-label={`${label}: ${current[1]}`} onClick={() => setOpen((o) => !o)}>
         <span>{current[1]}</span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
