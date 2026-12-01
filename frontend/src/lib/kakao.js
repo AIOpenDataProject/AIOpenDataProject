@@ -1,6 +1,6 @@
 // 카카오맵을 직접 다루는 함수 모음. React 컴포넌트(KakaoMap.jsx)가 이 함수들을 부른다.
 // 마커는 데모 시안 모양의 CustomOverlay(종목 아이콘만), 자전거 코스는 경유지를 이은 점선.
-import { watchBackgroundTap } from '../features/map/mapGestures.js';
+import { watchMapGestures } from '../features/map/mapGestures.js';
 let map = null;
 let meOverlay = null;
 let markers = new Map(); // place_id -> {overlay, el, item, info}
@@ -10,7 +10,7 @@ let routeLabel = null;
 let programmatic = false;
 let lastCenter = null;
 let pinOverlay = null; // 모임 위치 핀 (지도에서 고르기·모임 위치 보기)
-let lastMarkerTap = 0; // 마커를 누른 직후 지도 '빈 곳 클릭'이 같이 들어오는 것을 무시하기 위해
+const markerActions = new WeakMap();
 
 // 모임 상세의 작은 지도(GroupMiniMap)도 같은 SDK를 쓴다
 export function loadSdk(appKey) {
@@ -43,24 +43,56 @@ export async function initMap(el, appKey, center, on) {
     throw new Error(`${e.message}. 카카오 개발자 콘솔에 지금 주소(${location.origin})가 등록됐는지 확인하세요.`);
   }
   const { kakao } = window;
-  map = new kakao.maps.Map(el, { center: latLng(center.lat, center.lng), level: 6 });
-  lastCenter = map.getCenter();
-  kakao.maps.event.addListener(map, 'dragstart', () => on.current.dragStart?.());
-  // 빈 곳을 누르면 그 지점의 위도·경도를 함께 넘긴다 (지도에 핀 꽂기, 모임 위치 고르기)
-  // 카카오맵 'click' 이벤트는 휴대폰 터치(손가락이 조금만 흔들려도 드래그로 봄)나 모바일 화면에서 들어오지 않을 때가 있어서,
-  // pointer 이벤트로 '짧게 누름'을 직접 판단하고 화면 좌표를 지도 좌표로 바꾼다.
-  watchBackgroundTap(el, (x, y) => {
-    if (Date.now() - lastMarkerTap < 500) return;
+  const sdkMap = new kakao.maps.Map(el, { center: latLng(center.lat, center.lng), level: 6 });
+  map = sdkMap;
+  lastCenter = sdkMap.getCenter();
+  let sdkDragCount = 0;
+  kakao.maps.event.addListener(sdkMap, 'drag', () => { sdkDragCount += 1; });
 
-    const point = map.getProjection().coordsFromContainerPoint(
-      new kakao.maps.Point(x, y)
-    );
+  watchMapGestures(el, {
+    onBackgroundTap(x, y) {
+      const point = sdkMap.getProjection().coordsFromContainerPoint(new kakao.maps.Point(x, y));
+      on.current.backgroundClick?.({ lat: point.getLat(), lng: point.getLng() });
+    },
+    onMarkerTap(marker) {
+      if (marker.isConnected) markerActions.get(marker)?.();
+    },
+    startTouchPan() {
+      const initialCenter = sdkMap.getCenter();
+      const initialDragCount = sdkDragCount;
+      let frame = null;
+      let dx = 0, dy = 0;
+      let started = false;
 
-    on.current.backgroundClick?.({
-      lat: point.getLat(),
-      lng: point.getLng(),
-    });
+      const apply = () => {
+        frame = null;
+        if (sdkDragCount !== initialDragCount) return;
+        const projection = sdkMap.getProjection();
+        const origin = projection.containerPointFromCoords(initialCenter);
+        const target = new kakao.maps.Point(origin.x - dx, origin.y - dy);
+        if (!started) on.current.dragStart?.();
+        started = true;
+        sdkMap.setCenter(projection.coordsFromContainerPoint(target));
+      };
+
+      return {
+        move(x, y) {
+          if (sdkDragCount !== initialDragCount) return;
+          dx = x;
+          dy = y;
+          // SDK가 현재 터치를 먼저 처리할 수 있게 화면 갱신 시점까지 기다린다.
+          if (frame === null) frame = requestAnimationFrame(apply);
+        },
+        finish(cancelled) {
+          if (frame === null) return;
+          cancelAnimationFrame(frame);
+          frame = null;
+          if (!cancelled) apply();
+        },
+      };
+    },
   });
+  kakao.maps.event.addListener(map, 'dragstart', () => on.current.dragStart?.());
   kakao.maps.event.addListener(map, 'idle', () => {
     const c = map.getCenter();
     if (programmatic) {
@@ -126,20 +158,6 @@ function paint(entry, sel) {
   entry.overlay.setZIndex(sel ? 1000 : 10);
 }
 
-// 손가락·마우스로 '짧게 누름'(10px 미만 이동, 0.5초 이내)만 탭으로 본다. 끌면 지도 이동으로 둔다.
-// pointer 이벤트는 카카오맵이 터치 기본 동작을 막아도 전달되므로 휴대폰에서도 동작한다.
-function onTap(el, fn) {
-  let start = null;
-  el.addEventListener('pointerdown', (e) => { start = { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId }; });
-  el.addEventListener('pointerup', (e) => {
-    const s = start;
-    start = null;
-    if (!s || s.id !== e.pointerId) return;
-    if (Math.hypot(e.clientX - s.x, e.clientY - s.y) < 10 && Date.now() - s.t < 500) fn();
-  });
-  el.addEventListener('pointercancel', () => { start = null; });
-}
-
 // 장소 하나에 마커 하나: 같은 장소의 여러 종목 중 점수가 가장 높은 항목의 아이콘으로 표시
 export function showMarkers(items, sportInfo, onClick) {
   if (!map) return;
@@ -154,10 +172,7 @@ export function showMarkers(items, sportInfo, onClick) {
     entry.overlay = new window.kakao.maps.CustomOverlay({
       position: latLng(item.lat, item.lng), content: el, yAnchor: 1, clickable: false,
     });
-    onTap(el, () => {
-      lastMarkerTap = Date.now();
-      onClick(entry.item);
-    });
+    markerActions.set(el, () => onClick(entry.item));
     paint(entry, item.place_id === selectedId);
     entry.overlay.setMap(map);
     markers.set(item.place_id, entry);

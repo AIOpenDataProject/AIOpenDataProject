@@ -48,6 +48,7 @@ import MapSavedEmpty from './features/settings/MapSavedEmpty.jsx';
 import { likedItemsFirst, likesFirst } from './features/settings/personalize.js';
 
 const SAVE_KEY = 'playlist.saved.v3';
+const NO_MAP_ITEMS = [];
 
 function readStorage(store, key, fallback) {
   try {
@@ -318,7 +319,7 @@ export default function App() {
     + !!filters.muni + (filters.maxDist < DIST_ALL) + (mode !== 'WALK');
   const fl = filterLabels(filters, mode);
   const sheetTitle = bounds ? '이 지역의 활동' : act === 'ALL' ? '내 주변 추천' : `${counts.find(([c]) => c === act)?.[1].name || ''} 추천`;
-  const mapVisible = tab === 'map';
+  const mapVisible = picking || tab === 'map';
   // 새 홈 화면에서 시작할 때 0px짜리 숨겨진 지도에 SDK를 초기화하지 않는다.
   useEffect(() => { if (mapVisible) setMapActivated(true); else setPin(null); }, [mapVisible]);
   const listState = <ListState loading={loading} error={error} count={results.length} onReload={() => setReload((n) => n + 1)} />;
@@ -347,11 +348,11 @@ export default function App() {
     setPin(null);
   };
 
-  const mapItems = mapSaved
+  const mapItems = useMemo(() => mapSaved
     ? items.filter((it) =>
         saved.includes(keyOf(it))
         && passes(it, { act: 'ALL', filters, bounds }))
-    : results;
+    : results, [mapSaved, items, saved, filters, bounds, results]);
 
   const likes = auth.user ? auth.user.likes || [] : guestLikes;
 
@@ -360,7 +361,7 @@ export default function App() {
       <section className="map-screen" hidden={!mapVisible}>
         {mapActivated && <KakaoMap
           base={here}
-          items={picking ? results : (mapPinsVisible ? mapItems : [])}
+          items={picking ? results : (mapPinsVisible ? mapItems : NO_MAP_ITEMS)}
           selected={selectedItem}
           visible={mapVisible}
           wide={wide}
@@ -377,16 +378,15 @@ export default function App() {
             else select(keyOf(it), false);
           }}
           onBackgroundClick={(point) => {
-          if (picking) {
-            setPickPoint(point);
-            return;
-          }
-
-          mapTools.close();
-          clearMapSelection();
-          setPin({ ...point, label: '선택한 위치', dropped: true });
-        }}
-        
+            if (!mapVisible) return;
+            if (picking) {
+              setPickPoint(point);
+              return;
+            }
+            mapTools.close();
+            clearMapSelection();
+            setPin({ ...point, label: '선택한 위치', dropped: true });
+          }}
           onMoved={() => setShowResearch(true)}
           onError={setMapMsg} onReady={setMapReady}
         />}
@@ -396,7 +396,10 @@ export default function App() {
           showResearch={showResearch} sheetHeight={sheetH} wide={wide} onClearPoint={() => setPin(null)}
           onActivate={() => { clearMapSelection(); setPin(null); }}
           onCreateGroup={() => { const point = pin; setPin(null); groupModel.createGroupAt(point); }} />
-        {picking && <MapPickBar point={pickPoint} places={groupModel.places} onConfirm={() => finishPick(pickPoint)} onCancel={cancelPick} />}
+        {picking && <MapPickBar
+          point={pickPoint} places={groupModel.places} ready={mapReady} showAddress={!wide}
+          onConfirm={() => finishPick(pickPoint)} onCancel={cancelPick}
+        />}
         {!picking && <MapTop
           weather={curWeather}
           counts={likesFirst(counts, likes)}
@@ -497,7 +500,7 @@ export default function App() {
 
       <Tabbar wide={wide} tab={tab} onTab={(next) => { groupModel.close(); setTab(next); }} />
 
-      {detailItem && (
+      {!picking && detailItem && (
         <Detail
           it={detailItem} out={detailOut} ctx={ctx} base={here} weights={weights} groupModel={groupModel}
           saved={saved.includes(detailKey)} onSave={() => toggleSave(detailKey)}
@@ -505,7 +508,7 @@ export default function App() {
           onShowAmenities={(request) => { closeDetail(); clearMapSelection(); setPin(null); setTab('map'); setSheet(0); mapTools.showAmenities(request); }}
         />
       )}
-      {searchOpen && (
+      {!picking && searchOpen && (
         <SearchPanel
           out={searchOut} parsed={parsed} query={query} results={results} ctx={ctx} loading={loading}
           onRun={runQuery} onOpen={openDetail} onClose={closeSearch}
@@ -531,7 +534,7 @@ export default function App() {
         <WeatherModal out={modalOut} onClose={closeModal} weather={weather} slot={slot} baseLabel={here.label} onSlot={changeSlot} />
       )}
 
-      <GroupDialogs model={groupModel} toast={toast} suspended={groupPlaceView && !!detailItem}
+      <GroupDialogs model={groupModel} toast={toast} suspended={picking || (groupPlaceView && !!detailItem)}
         onOpenPlace={(key) => { setGroupPlaceView(true); openDetail(key); }}
         onShowMap={(key) => {
           groupModel.close(); closeDetail(); setGroupPlaceView(false);
