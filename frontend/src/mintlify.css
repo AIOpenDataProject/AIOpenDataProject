@@ -1,0 +1,399 @@
+/*
+ * Mintlify Design System Layer (DESIGN-mintlify.md 기반)
+ * - 순백 캔버스(#ffffff) + 뉴트럴 서피스(#f7f7f7) + 1px 헤어라인(#e5e5e5)
+ * - 블랙 필 Primary CTA(#0a0a0a) + 시그니처 Mintlify Green(#00d4a4 / #00b48a) 액센트
+ * - 딥 틸·포레스트 다크 히어로 그라데이션(#1a3d4a -> #2d5a4f)
+ */
+
+:root {
+  --ml-primary: #0a0a0a;
+  --ml-on-primary: #ffffff;
+  --ml-green: #00d4a4;
+  --ml-green-deep: #00b48a;
+  --ml-green-soft: #7cebcb;
+  --ml-green-tint: rgba(0, 212, 164, .12);
+  --ml-canvas: #ffffff;
+  --ml-surface: #f7f7f7;
+  --ml-surface-soft: #fafafa;
+  --ml-hairline: #e5e5e5;
+  --ml-hairline-soft: #ededed;
+  --ml-ink: #0a0a0a;
+  --ml-charcoal: #1c1c1e;
+  --ml-slate: #3a3a3c;
+  --ml-steel: #5a5a5c;
+  --ml-stone: #888888;
+  --ml-muted: #a8a8aa;
+  --ml-error: #d45656;
+  --ml-hero-dark: linear-gradient(135deg, #1a3d4a 0%, #2d5a4f 100%);
+
+  /* 기존 CSS 토큰을 Mintlify 팔레트에 매핑 */
+  --ink: #0a0a0a;
+  --ink-2: #5a5a5c;
+  --muted: #888888;
+  --muted-2: #5a5a5c;
+  --faint: #a8a8aa;
+  --green: #00b48a;
+  --dark-card: #1a3d4a;
+  --bg: #ffffff;
+  --line: #e5e5e5;
+  --line-2: #e5e5e5;
+  --line-3: #e5e5e5;
+  --line-soft: #ededed;
+  --chip-bg: #f7f7f7;
+  --shadow-card: 0 1px 2px rgba(10, 10, 10, .04);
+}
+
+body {
+  font-family: 'Inter', Pretendard, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--ml-ink);
+  background: var(--ml-canvas);
+}
+
+/* 1. 순백 캔버스 + 1px 헤어라인 프레임 */
+.screen,
+.v2-scroll-page,
+.tab-screen,
+.cl-hub,
+.pf-bento-page,
+.detail {
+  background: var(--ml-surface-soft);
+}
+
+.v2-mobile-header,
+.tabbar,
+.topbar,
+.bottom-bar,
+.cl-hub-head {
+  background: var(--ml-canvas) !important;
+  border-color: var(--ml-hairline) !important;
+  box-shadow: none;
+}
+
+.cl-hub-head.scrolled {
+  box-shadow: 0 4px 16px -12px rgba(10, 10, 10, .14);
+}
+
+/* 2. Mintlify 타이포그래피 (타이트한 헤딩 트래킹) */
+.cl-hub-title-row h1,
+.v2-section-title h2,
+.v2-places-head h1,
+.pf-bento-head h2,
+.cl-hero-info h1,
+.cl-step-head h2 {
+  color: var(--ml-ink);
+  font-weight: 600;
+  letter-spacing: -.03em;
+}
+
+/* 3. 블랙 필 Primary CTA (#0a0a0a + rounded-full) & Secondary Outline Pill */
+.btn-primary,
+.cl-full-btn {
+  background: var(--ml-primary) !important;
+  color: var(--ml-on-primary) !important;
+  border-radius: 9999px !important;
+  font-weight: 500;
+  letter-spacing: -.01em;
+  border: 1px solid var(--ml-primary);
+  transition: background .15s ease, transform .12s ease;
+}
+
+.btn-primary:hover { background: var(--ml-charcoal) !important; }
+.btn-primary:active { transform: scale(.98); }
+.btn-primary:disabled {
+  background: var(--ml-hairline) !important;
+  border-color: var(--ml-hairline) !important;
+  color: var(--ml-muted) !important;
+}
+
+.btn-ghost,
+.cl-ghost-sm {
+  background: var(--ml-canvas);
+  color: var(--ml-ink);
+  border: 1px solid var(--ml-hairline);
+  border-radius: 9999px;
+  font-weight: 500;
+}
+
+.btn-ghost:hover,
+.cl-ghost-sm:hover {
+  background: var(--ml-surface);
+  border-color: #d4d4d4;
+}
+
+/* 4. 카드 (12px 라운드 + 1px #e5e5e5 헤어라인, 과한 그림자 제거) */
+.hm-block,
+.v2-place-card,
+.v2-recommend-teaser,
+.cl-card,
+.cl-feed-card,
+.cl-sess-card,
+.cl-home-card,
+.cl-hero,
+.cl-quickbar,
+.cl-box,
+.cl-empty,
+.pf-bento-card,
+.pf-stat-tile,
+.pf-club-tile,
+.gm-card,
+.gm-box {
+  background: var(--ml-canvas);
+  border: 1px solid var(--ml-hairline);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.cl-card:hover,
+.cl-feed-card:hover,
+.cl-home-card:hover,
+.pf-club-tile:hover {
+  border-color: #cfcfcf;
+}
+
+/* Featured Hero / Mission 카드: Mintlify Green 2px 보더 + 소프트 글로우 */
+.cl-mission,
+.pf-bento-hero {
+  background: var(--ml-canvas);
+  border: 2px solid var(--ml-green);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 212, 164, .09);
+}
+
+.cl-mission small,
+.cl-mission-arrow,
+.pf-bento-eyebrow,
+.pf-bento-head h2 em {
+  color: var(--ml-green-deep);
+}
+
+.cl-mission strong { color: var(--ml-ink); }
+
+/* 5. 세그먼트(Full Pill) · 언더라인 탭 · 입력창(8px 라운드 + 2px Green Focus) */
+.cl-seg3,
+.cl-seg-two,
+.v2-seg,
+.gm-seg {
+  background: var(--ml-surface);
+  border-radius: 9999px;
+  padding: 4px;
+  border: 1px solid var(--ml-hairline-soft);
+}
+
+.cl-seg3 button,
+.cl-seg-two button,
+.v2-seg button {
+  border-radius: 9999px;
+  color: var(--ml-steel);
+  font-weight: 500;
+}
+
+.cl-seg3 button.on,
+.cl-seg-two button.on,
+.v2-seg button.on {
+  background: var(--ml-primary);
+  color: var(--ml-on-primary);
+  box-shadow: none;
+}
+
+.cl-seg-cnt {
+  background: var(--ml-green);
+  color: var(--ml-primary);
+  font-weight: 700;
+}
+
+.cl-tabs {
+  background: var(--ml-canvas);
+  border-radius: 12px 12px 0 0;
+  border: 1px solid var(--ml-hairline);
+  border-bottom: 1px solid var(--ml-hairline);
+}
+
+.cl-tabs button { color: var(--ml-steel); font-weight: 500; }
+.cl-tabs button.on { color: var(--ml-ink); font-weight: 600; }
+.cl-tabs button.on::after { background: var(--ml-ink); height: 2px; }
+
+.cl-search-input,
+.cl-region-select,
+.cl-input,
+.v2-searchbox {
+  background: var(--ml-canvas);
+  border: 1px solid var(--ml-hairline);
+  border-radius: 8px;
+  color: var(--ml-ink);
+}
+
+.cl-search-input:focus,
+.cl-input:focus {
+  outline: none;
+  border: 2px solid var(--ml-green);
+}
+
+.v2-searchbox b,
+.v2-teaser-symbol {
+  background: var(--ml-green-tint);
+  color: var(--ml-green-deep);
+}
+
+/* 6. 원형 종목 레일 & 필 칩 (Black Pill Active + Mintlify Green 포인트) */
+.cl-rail-circle {
+  background: var(--ml-canvas);
+  border: 1px solid var(--ml-hairline);
+  box-shadow: none;
+}
+
+.cl-rail-item.liked .cl-rail-circle {
+  border-color: var(--ml-green);
+}
+
+.cl-rail-item.on .cl-rail-circle {
+  background: var(--ml-primary);
+  border-color: var(--ml-primary);
+  box-shadow: 0 6px 16px -6px rgba(10, 10, 10, .35);
+}
+
+.cl-rail-all { color: var(--ml-ink); }
+.cl-rail-item.on strong { color: var(--ml-ink); font-weight: 700; }
+
+.cl-pill,
+.chip {
+  background: var(--ml-canvas);
+  border: 1px solid var(--ml-hairline);
+  color: var(--ml-steel);
+  border-radius: 9999px;
+  font-weight: 500;
+}
+
+.cl-pill.on,
+.chip.on,
+.opt.on {
+  background: var(--ml-primary) !important;
+  border-color: var(--ml-primary) !important;
+  color: var(--ml-on-primary) !important;
+}
+
+/* 7. 배지 · 썸네일 · 날짜 블록 (Mintlify Green 시그니처 액센트) */
+.cl-thumb,
+.cl-hero-thumb,
+.cl-home-ico,
+.pf-club-thumb,
+.cl-photo-preview {
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-hairline-soft);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.cl-recruiting,
+.cl-home-foot b,
+.cl-more-link,
+.cl-feed-dist,
+.cl-range-head b,
+.cl-place-name em {
+  color: var(--ml-green-deep);
+}
+
+.cl-mini-chip {
+  background: var(--ml-surface);
+  color: var(--ml-steel);
+  border-radius: 6px;
+}
+
+.cl-mini-teal,
+.cl-tag,
+.cl-pill-teal,
+.cl-badge.reg,
+.cl-badge.open,
+.cl-weather-pill {
+  background: var(--ml-green-tint);
+  color: #066a54;
+}
+
+.cl-date-box {
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-hairline-soft);
+  border-radius: 10px;
+}
+
+.cl-date-box b { color: var(--ml-ink); }
+
+.cl-progress i { background: var(--ml-green); }
+.cl-range { accent-color: var(--ml-green-deep); }
+.cl-ai-box {
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-hairline);
+  border-radius: 12px;
+}
+.cl-ai-toggle { color: var(--ml-ink); }
+.cl-ai-toggle input { accent-color: var(--ml-green-deep); }
+
+/* 8. 다크 히어로 밴드 (#1a3d4a -> #2d5a4f) */
+.cl-share-card,
+.pf-stat-tile.on,
+.v2-about {
+  background: var(--ml-hero-dark);
+  border: 1px solid #1a3d4a;
+  color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 12px 28px -14px rgba(26, 61, 74, .45);
+}
+
+.pf-stat-tile.on .pf-stat-label,
+.pf-stat-tile.on .pf-stat-sub {
+  color: #b7e4dc;
+}
+
+/* 9. 우측 하단 + FAB (Mintlify Black Pill + Green Focus Ring) */
+.cl-fab {
+  background: var(--ml-primary);
+  color: var(--ml-on-primary);
+  border: 1px solid var(--ml-charcoal);
+  box-shadow: 0 10px 24px -8px rgba(10, 10, 10, .45);
+}
+
+.cl-fab:active { background: var(--ml-charcoal); }
+
+.ai-badge,
+.research {
+  background: var(--ml-primary);
+  color: var(--ml-on-primary);
+}
+
+.cl-sess-btn {
+  background: var(--ml-primary);
+  color: var(--ml-on-primary);
+  border-radius: 9999px;
+}
+
+.cl-sess-btn.joined {
+  background: var(--ml-green-tint);
+  color: #066a54;
+}
+
+.cl-top-share {
+  background: var(--ml-canvas);
+  border: 1px solid var(--ml-hairline);
+  color: var(--ml-ink);
+  border-radius: 9999px;
+}
+
+.cl-choose-card {
+  border-radius: 12px;
+  border: 1px solid var(--ml-hairline);
+}
+
+.cl-choose-card.primary {
+  border: 2px solid var(--ml-green);
+  background: var(--ml-canvas);
+  box-shadow: 0 8px 24px rgba(0, 212, 164, .08);
+}
+
+.cl-choose-card strong em {
+  background: var(--ml-green);
+  color: var(--ml-primary);
+}
+
+.modal {
+  background: var(--ml-canvas);
+  border: 1px solid var(--ml-hairline);
+  border-radius: 16px;
+}
