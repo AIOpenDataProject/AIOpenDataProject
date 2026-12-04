@@ -552,7 +552,6 @@
 }
 
 .cl-fab.wide b { font-size: 14px; font-weight: 700; }
-.cl-fab.dim { opacity: .62; transform: scale(.86); }
 .cl-fab:active { transform: scale(.93); background: #0b4f5b; }
 
 /* 유형 선택 바텀시트 */

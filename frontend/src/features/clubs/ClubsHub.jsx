@@ -1,6 +1,6 @@
 // 당근 실화면 기반 모바일 우선 모임 허브:
 // 상단 3단 세그먼트(모임[정기] | 일정[정기+즉석] | 내 모임) + 원형 종목 레일(기타 묶음) + 우측 하단 + FAB.
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Modal from '../../components/Modal.jsx';
 import SportIcon from '../../components/SportIcon.jsx';
 import AccountDialog from '../../components/AccountDialog.jsx';
@@ -28,15 +28,9 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
   const [fabSheet, setFabSheet] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [fabDim, setFabDim] = useState(false);
-  const scrollTimer = useRef(null);
 
   const onBodyScroll = (e) => {
-    const top = e.currentTarget.scrollTop;
-    setScrolled(top > 12);
-    setFabDim(true);
-    clearTimeout(scrollTimer.current);
-    scrollTimer.current = setTimeout(() => setFabDim(false), 320);
+    setScrolled(e.currentTarget.scrollTop > 12);
   };
 
   // 관심 종목을 원형 레일 맨 앞에 배치
@@ -420,10 +414,10 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
           )}
         </div>
 
-        {/* 우측 하단 + FAB (스크롤 시 살짝 축소되어 카드 가림 최소화) */}
+        {/* 우측 하단 + FAB */}
         <button
           type="button"
-          className={`cl-fab${wide ? ' wide' : ''}${fabDim && !wide ? ' dim' : ''}`}
+          className={`cl-fab${wide ? ' wide' : ''}`}
           aria-label="모임 만들기"
           onClick={() => setFabSheet(true)}
         >
