@@ -3,13 +3,14 @@
 // 공·라켓·도구 모양이라 종목을 바로 알아보기 쉽고, 작은 지도 마커에서도 뭉개지지 않는다.
 import {
   mdiBadminton, mdiBaseballBat, mdiBasketball, mdiBike, mdiBowArrow, mdiBowling, mdiCarabiner, mdiCricket,
-  mdiDumbbell, mdiGolf, mdiGolfTee, mdiHorseHuman, mdiKabaddi, mdiRollerblade, mdiRun, mdiRunFast, mdiSkate,
-  mdiSoccer, mdiSoccerField, mdiSwim, mdiTennis, mdiTennisBall, mdiVolleyball,
+  mdiDotsHorizontalCircle, mdiDumbbell, mdiGolf, mdiGolfTee, mdiHorseHuman, mdiKabaddi, mdiRollerblade, mdiRun, mdiRunFast, mdiSkate,
+  mdiSoccer, mdiSoccerField, mdiSwim, mdiTennis, mdiTennisBall, mdiVolleyball, mdiWalk,
 } from '@mdi/js';
 
 // [아이콘, 색상, 검색어(동의어)]
 const TABLE = {
-  RUNNING: [mdiRun, 'oklch(0.62 0.19 35)', ['러닝', '달리', '뛰', '조깅', '산책']],
+  WALKING: [mdiWalk, 'oklch(0.58 0.14 165)', ['걷기', '산책', '워킹', '트레킹']],
+  RUNNING: [mdiRun, 'oklch(0.62 0.19 35)', ['러닝', '달리', '뛰', '조깅']],
   BASKETBALL: [mdiBasketball, 'oklch(0.62 0.18 55)', ['농구']],
   FITNESS: [mdiDumbbell, 'oklch(0.56 0.16 278)', ['헬스', '웨이트', '근력', '짐']],
   CYCLING: [mdiBike, 'oklch(0.58 0.13 215)', ['자전거', '사이클', '라이딩']],
@@ -34,6 +35,7 @@ const TABLE = {
   LAWN_BOWLS: [mdiBowling, 'oklch(0.56 0.09 180)', ['론볼']],
   HORSE_RIDING: [mdiHorseHuman, 'oklch(0.50 0.09 70)', ['승마']],
   SSIREUM: [mdiKabaddi, 'oklch(0.52 0.12 40)', ['씨름']],
+  OTHER: [mdiDotsHorizontalCircle, 'oklch(0.52 0.06 210)', ['기타', '자유', '운동']],
 };
 
 // path: SVG <path d="..."> 값 (fill 로 칠함)
