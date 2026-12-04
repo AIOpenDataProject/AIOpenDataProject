@@ -1,7 +1,11 @@
+// 지도 빈 곳 1탭 감지 (확대·축소·드래그·슬라이딩·더블탭 시에는 작동하지 않음)
 export function watchBackgroundTap(el, onTap, onLongPress) {
   const downs = new Map();
-  let holdTimer = null, tapTimer = null;
-  let multi = false, lastUp = 0;
+  let holdTimer = null;
+  let tapTimer = null;
+  let multi = false;
+  let lastUp = 0;
+  let lastTransform = 0;
 
   const stopHold = () => {
     clearTimeout(holdTimer);
@@ -18,12 +22,13 @@ export function watchBackgroundTap(el, onTap, onLongPress) {
   const isControl = (target) => !!target?.closest?.(
     '.mk, .meet-pin, .me-dot, [data-map-interactive], button, a, input, textarea, select'
   );
-  const cancelAll = () => {
+
+  // 마우스 휠 확대/축소 시 직후 탭 무시
+  el.addEventListener('wheel', () => {
+    lastTransform = Date.now();
     stopHold();
     stopTap();
-    downs.clear();
-    multi = false;
-  };
+  }, { passive: true, capture: true });
 
   el.addEventListener('pointerdown', (event) => {
     if (event.button > 0) return;
@@ -38,25 +43,29 @@ export function watchBackgroundTap(el, onTap, onLongPress) {
       held: false,
     };
     downs.set(event.pointerId, point);
-    if (downs.size > 1) multi = true;
+    if (downs.size > 1) {
+      multi = true;
+      lastTransform = Date.now();
+    }
     if (multi || point.blocked) return;
 
-    holdTimer = setTimeout(() => {
-      holdTimer = null;
-      if (multi || point.blocked ||
-          downs.get(event.pointerId) !== point) return;
-
-      point.held = true;
-      onLongPress(...xy(point));
-    }, 600);
+    if (onLongPress) {
+      holdTimer = setTimeout(() => {
+        holdTimer = null;
+        if (multi || point.blocked || downs.get(event.pointerId) !== point) return;
+        point.held = true;
+        onLongPress(...xy(point));
+      }, 600);
+    }
   }, true);
 
   el.addEventListener('pointermove', (event) => {
     const point = downs.get(event.pointerId);
-    if (point &&
-        Math.hypot(event.clientX - point.x, event.clientY - point.y) >= 10) {
+    if (point && Math.hypot(event.clientX - point.x, event.clientY - point.y) >= 8) {
       point.blocked = true;
+      lastTransform = Date.now();
       stopHold();
+      stopTap();
     }
   }, true);
 
@@ -73,24 +82,40 @@ export function watchBackgroundTap(el, onTap, onLongPress) {
       stopTap();
       return;
     }
-    if (wasMulti || point.blocked || point.held) return;
-    if (Math.hypot(event.clientX - point.x, event.clientY - point.y) >= 10 ||
-        Date.now() - point.time >= 500) return;
+    if (wasMulti || point.blocked || point.held) {
+      if (wasMulti) lastTransform = Date.now();
+      return;
+    }
+    if (Math.hypot(event.clientX - point.x, event.clientY - point.y) >= 8 || Date.now() - point.time >= 450) {
+      return;
+    }
+    if (Date.now() - lastTransform < 320) return;
 
     const now = Date.now();
-    const doubleTap = now - lastUp < 300;
+    const doubleTap = now - lastUp < 240;
     lastUp = now;
-    if (doubleTap) return;
+    if (doubleTap) {
+      lastTransform = now;
+      stopTap();
+      return;
+    }
 
+    const tapX = point.x;
+    const tapY = point.y;
     tapTimer = setTimeout(() => {
       tapTimer = null;
-      onTap(...xy(point));
-    }, 300);
+      if (Date.now() - lastTransform < 320) return;
+      onTap(...xy({ x: tapX, y: tapY }));
+    }, 240);
   };
 
   el.addEventListener('pointerup', (event) => end(event, false), true);
   el.addEventListener('pointercancel', (event) => end(event, true), true);
-  el.addEventListener('pointerleave', cancelAll);
+  el.addEventListener('pointerleave', () => {
+    stopHold();
+    downs.clear();
+    multi = false;
+  });
   el.addEventListener('contextmenu', (event) => {
     if (!isControl(event.target)) event.preventDefault();
   });

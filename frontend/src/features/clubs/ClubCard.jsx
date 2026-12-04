@@ -16,7 +16,7 @@ export default function ClubCard({ club, here, sportName, onOpen }) {
         {club.coverImage ? (
           <img src={club.coverImage} alt={`${club.title} 대표 사진`} />
         ) : (
-          <SportIcon code={club.sport} size={30} color="#0f6e7e" />
+          <SportIcon code={club.sport} size={30} color="#14532d" />
         )}
       </span>
       <span className="cl-card-body">
@@ -24,7 +24,6 @@ export default function ClubCard({ club, here, sportName, onOpen }) {
           <strong className="cl-title">{club.title}</strong>
           {club.joinMode === 'APPROVAL' && <span className="cl-tag">승인제</span>}
         </span>
-        <span className="cl-desc">{club.desc || '함께 꾸준히 운동할 이웃을 찾고 있어요.'}</span>
         <span className="cl-meta">
           <span>{club.regionName}</span>
           <span>·</span>

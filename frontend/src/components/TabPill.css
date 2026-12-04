@@ -34,7 +34,7 @@
 }
 
 .tp-tabs.green .tp-pill {
-  background: var(--ml-green, #0b4f5b);
+  background: var(--ml-green, #14532d);
 }
 
 .tp-tabs button {
@@ -85,3 +85,154 @@
   background: rgba(255, 255, 255, .24);
   color: #ffffff;
 }
+
+/* 가로 스크롤 가능한 슬라이딩 그룹 바 (지도 '저장한 장소' 시트용) */
+.tp-scroll-wrap {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+
+.tp-scroll-wrap .tp-tabs {
+  width: max-content;
+  min-width: 100%;
+}
+
+.sg-new-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.sg-add-btn {
+  flex: none;
+  height: 40px;
+  padding: 0 16px;
+}
+
+.sg-pin-row {
+  width: 100%;
+  border: 1px solid #e5e5e5;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  transition: border-color .15s ease, transform .12s ease;
+}
+
+.sg-pin-row:active { transform: scale(.985); }
+
+.sg-pin-dot {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1.5px solid #14532d;
+  color: #14532d;
+  display: grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  transition: transform .12s ease, background .15s ease;
+}
+
+.sg-pin-dot:active { transform: scale(.92); background: rgba(20, 83, 45, .08); }
+
+.sg-pin-hit {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+
+.sg-sheet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sg-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sg-icon-opt {
+  border: 1px solid #e5e5e5;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  transition: border-color .15s ease, transform .12s ease;
+}
+
+.sg-icon-opt:active { transform: scale(.95); }
+.sg-icon-opt.on { border-color: #14532d; background: rgba(20, 83, 45, .06); }
+
+.sg-icon-disc {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1.5px solid #14532d;
+  display: grid;
+  place-items: center;
+}
+
+.sg-icon-opt.on .sg-icon-disc {
+  background: #14532d;
+  border-color: #14532d;
+}
+
+.sg-icon-opt small {
+  font-size: 11px;
+  font-weight: 600;
+  color: #3a3a3c;
+}
+
+/* 모집 정원 직접 입력 스테퍼 */
+.cl-stepper-val {
+  border: 1px dashed #d4d4d4;
+  background: #fafafa;
+  border-radius: 8px;
+  padding: 4px 12px;
+  min-width: 68px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cl-stepper-val:hover { border-color: #14532d; }
+
+.cl-stepper-input {
+  width: 72px;
+  height: 36px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  border: 2px solid #14532d;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0a0a0a;
+}
+
+.sg-pin-main { flex: 1; min-width: 0; }
+.sg-pin-main strong { display: block; font-size: 14px; font-weight: 700; color: #0a0a0a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-pin-main small { display: block; font-size: 12px; color: #5a5a5c; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-pin-badge { flex: none; font-size: 11px; font-weight: 600; color: #14532d; background: rgba(20, 83, 45, .10); padding: 3px 8px; border-radius: 9999px; }

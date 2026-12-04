@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Modal from '../../components/Modal.jsx';
 import TabPill from '../../components/TabPill.jsx';
+import CapacityStepper from '../../components/CapacityStepper.jsx';
 
 function tomorrowYmd() {
   const d = new Date(Date.now() + 86400000);
@@ -133,12 +134,8 @@ export default function ClubSessionForm({ club, busy, onSave, onClose }) {
         </label>
 
         <div className="cl-field">
-          <span>모집 정원 ({max}명)</span>
-          <div className="gm-stepper">
-            <button type="button" className="btn-ghost" onClick={() => setMax((v) => Math.max(2, v - 1))}>−</button>
-            <b>{max}명</b>
-            <button type="button" className="btn-ghost" onClick={() => setMax((v) => Math.min(30, v + 1))}>+</button>
-          </div>
+          <span>모집 정원 (숫자 눌러 직접 입력)</span>
+          <CapacityStepper value={max} min={2} max={30} onChange={setMax} onWarn={setWarn} />
         </div>
 
         <label className="cl-toggle-row">

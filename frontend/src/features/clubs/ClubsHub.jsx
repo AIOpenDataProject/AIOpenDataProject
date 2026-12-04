@@ -218,7 +218,7 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
                       ) : code === OTHER_SPORT_CODE ? (
                         <span className="cl-rail-all">···</span>
                       ) : (
-                        <SportIcon code={code} size={22} color={active ? '#fff' : '#0b4f5b'} />
+                        <SportIcon code={code} size={22} color={active ? '#fff' : '#14532d'} />
                       )}
                     </span>
                     <strong>{label}</strong>

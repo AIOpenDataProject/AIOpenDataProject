@@ -8,10 +8,10 @@
 :root {
   --ml-primary: #0a0a0a;
   --ml-on-primary: #ffffff;
-  --ml-green: #0b4f5b;
-  --ml-green-deep: #0b4f5b;
-  --ml-green-mid: #165950;
-  --ml-green-tint: rgba(11, 79, 91, .10);
+  --ml-green: #14532d;
+  --ml-green-deep: #14532d;
+  --ml-green-mid: #166534;
+  --ml-green-tint: rgba(20, 83, 45, .10);
   --ml-canvas: #ffffff;
   --ml-surface: #f7f7f7;
   --ml-surface-soft: #fafafa;
@@ -24,16 +24,16 @@
   --ml-stone: #888888;
   --ml-muted: #a8a8aa;
   --ml-error: #d45656;
-  --ml-hero-dark: linear-gradient(135deg, #163740 0%, #1f4c43 100%);
+  --ml-hero-dark: linear-gradient(135deg, #0d3321 0%, #14532d 100%);
 
-  /* 기존 CSS 토큰을 짙은 초록 + Mintlify 뉴트럴 팔레트에 매핑 */
+  /* 기존 CSS 토큰을 딥 포레스트 그린(#14532d) + Mintlify 뉴트럴 팔레트에 매핑 */
   --ink: #0a0a0a;
   --ink-2: #5a5a5c;
   --muted: #888888;
   --muted-2: #5a5a5c;
   --faint: #a8a8aa;
-  --green: #0b4f5b;
-  --dark-card: #163740;
+  --green: #14532d;
+  --dark-card: #0d3321;
   --bg: #ffffff;
   --line: #e5e5e5;
   --line-2: #e5e5e5;
@@ -150,13 +150,13 @@ body {
   border-color: #cfcfcf;
 }
 
-/* Featured Hero / Mission 카드: 짙은 초록 보더 + 절제된 그림자 */
+/* Featured Hero / Mission 카드: 딥 포레스트 그린 보더 + 절제된 그림자 */
 .cl-mission,
 .pf-bento-hero {
   background: var(--ml-canvas);
   border: 1.5px solid var(--ml-green);
   border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(11, 79, 91, .08);
+  box-shadow: 0 8px 24px rgba(20, 83, 45, .09);
 }
 
 .cl-mission small,
@@ -214,7 +214,7 @@ body {
 .cl-rail-item.on .cl-rail-circle {
   background: var(--ml-green);
   border-color: var(--ml-green);
-  box-shadow: 0 6px 16px -6px rgba(11, 79, 91, .4);
+  box-shadow: 0 6px 16px -6px rgba(20, 83, 45, .42);
 }
 
 .cl-rail-all { color: var(--ml-ink); font-size: 11px; }
@@ -292,20 +292,20 @@ body {
 .cl-ai-toggle { color: var(--ml-ink); }
 .cl-ai-toggle input { accent-color: var(--ml-green); }
 
-/* 8. 다크 히어로 밴드 (#163740 -> #1f4c43) */
+/* 8. 다크 히어로 밴드 (#0d3321 -> #14532d) */
 .cl-share-card,
 .pf-stat-tile.on,
 .v2-about {
   background: var(--ml-hero-dark);
-  border: 1px solid #163740;
+  border: 1px solid #0d3321;
   color: #ffffff;
   border-radius: 12px;
-  box-shadow: 0 12px 28px -14px rgba(22, 55, 64, .45);
+  box-shadow: 0 12px 28px -14px rgba(13, 51, 33, .48);
 }
 
 .pf-stat-tile.on .pf-stat-label,
 .pf-stat-tile.on .pf-stat-sub {
-  color: #b7d7d3;
+  color: #bbf7d0;
 }
 
 /* 9. 우측 하단 + FAB & 기타 컨트롤 */
@@ -349,7 +349,7 @@ body {
 .cl-choose-card.primary {
   border: 1.5px solid var(--ml-green);
   background: var(--ml-canvas);
-  box-shadow: 0 8px 24px rgba(11, 79, 91, .08);
+  box-shadow: 0 8px 24px rgba(20, 83, 45, .09);
 }
 
 .cl-choose-card strong em {

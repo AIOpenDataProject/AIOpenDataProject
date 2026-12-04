@@ -26,6 +26,7 @@ import Row from './components/Row.jsx';
 import SearchPanel from './components/SearchPanel.jsx';
 import Sheet from './components/Sheet.jsx';
 import SlotSeg from './components/SlotSeg.jsx';
+import TabPill from './components/TabPill.jsx';
 import Tabbar from './components/Tabbar.jsx';
 import WeatherModal from './components/WeatherModal.jsx';
 import useWindowSize from './lib/useWindow.js';
@@ -43,6 +44,8 @@ import ProfileTab from './features/profile/ProfileTab.jsx';
 import { publicGroups } from './features/groups/logic.js';
 import MapFeatures from './features/map/MapFeatures.jsx';
 import useMapTools from './features/map/useMapTools.js';
+import useSavedGroups, { SavedIconGlyph } from './features/map/savedGroups.js';
+import SavedGroupPickerModal from './features/map/SavedGroupPickerModal.jsx';
 import useCurrentLocation from './features/map/useCurrentLocation.js';
 import useLocationRecommendations from './features/map/useLocationRecommendations.js';
 import SettingsDialog from './features/settings/SettingsDialog.jsx';
@@ -244,10 +247,41 @@ export default function App() {
     setSelected(key);
   };
 
+  const savedGroups = useSavedGroups(viewer);
+  const [savePickKey, setSavePickKey] = useState(null);
+  const [iconEditTarget, setIconEditTarget] = useState(null); // { key, name }
+  const [addingSheetGroup, setAddingSheetGroup] = useState(false);
+  const [sheetGroupName, setSheetGroupName] = useState('');
+
+  const addSheetGroup = () => {
+    const created = savedGroups.createGroup(sheetGroupName);
+    if (!created) return;
+    savedGroups.setActiveGroup(created.id);
+    setSheetGroupName('');
+    setAddingSheetGroup(false);
+    toast(`'${created.name}' 그룹을 만들었습니다`);
+  };
+
   const toggleSave = async (key) => {
     try {
+      if (saved.includes(key)) {
+        await personal.toggleSaved(key);
+        savedGroups.removeItem(key);
+        toast('저장을 해제했습니다');
+      } else {
+        setSavePickKey(key);
+      }
+    } catch (e) { toast(e.message); }
+  };
+
+  const confirmSaveToGroup = async (groupId, iconId) => {
+    const key = savePickKey;
+    setSavePickKey(null);
+    if (!key) return;
+    try {
       await personal.toggleSaved(key);
-      toast(saved.includes(key) ? '저장을 해제했습니다' : '저장했습니다');
+      savedGroups.assignItem(key, groupId, iconId);
+      toast('선택한 그룹에 저장했습니다');
     } catch (e) { toast(e.message); }
   };
 
@@ -358,8 +392,16 @@ export default function App() {
   const mapItems = mapSaved
     ? items.filter((it) =>
         saved.includes(keyOf(it))
+        && (savedGroups.activeGroup === 'ALL' || savedGroups.groupOf(keyOf(it)) === savedGroups.activeGroup)
         && passes(it, { act: 'ALL', filters, bounds }))
     : results;
+
+  const savedPinsInSheet = mapSaved
+    ? mapTools.pins.filter((p) => {
+        const pk = `pin:${Number(p.lat).toFixed(5)},${Number(p.lng).toFixed(5)}`;
+        return savedGroups.activeGroup === 'ALL' || savedGroups.groupOf(pk) === savedGroups.activeGroup;
+      })
+    : [];
 
   const likes = auth.user ? auth.user.likes || [] : guestLikes;
 
@@ -392,11 +434,18 @@ export default function App() {
 
             mapTools.close();
             clearMapSelection();
-            setPin(null);
+            setPin({
+              ...point,
+              label: '선택한 위치',
+              dropped: true,
+            });
           }}
 
           onBackgroundLongPress={(point) => {
-            if (picking) return;
+            if (picking) {
+              setPickPoint(point);
+              return;
+            }
 
             mapTools.close();
             clearMapSelection();
@@ -410,7 +459,7 @@ export default function App() {
           onError={setMapMsg} onReady={setMapReady}
         />}
         {mapMsg && <div className="map-msg">{mapMsg}</div>}
-        <MapFeatures tools={mapTools} viewer={viewer} visible={mapVisible} ready={mapReady} picking={picking}
+        <MapFeatures tools={mapTools} savedGroups={savedGroups} viewer={viewer} visible={mapVisible} ready={mapReady} picking={picking}
           point={pin?.dropped ? pin : null} base={here} weather={curWeather} locating={location.loading}
           showResearch={showResearch} sheetHeight={sheetH} wide={wide} onClearPoint={() => setPin(null)}
           onActivate={() => { clearMapSelection(); setPin(null); }}
@@ -423,7 +472,7 @@ export default function App() {
           act={mapPinsVisible ? act : null}
           onAct={toggleMapAct}
           savedOn={mapPinsVisible && mapSaved}
-          savedCount={saved.filter((key) => byKey.has(key)).length}
+          savedCount={saved.filter((key) => byKey.has(key)).length + mapTools.pins.length}
           onSaved={toggleMapSaved}
           onSearch={() => openSearch(true)} onWeather={() => openModal('weather')}
         />}
@@ -455,19 +504,103 @@ export default function App() {
           height={sheetH} dragging={dragPx !== null} snaps={snaps} index={sheet}
           onDrag={setDragPx} onSnap={(i) => { setSheet(i); setDragPx(null); }}
           head={(
-            <div className="sheet-head">
-              <div className="sheet-titles">
-                <h2>{mapSaved ? '저장한 장소' : sheetTitle}</h2>
-                <div className="sheet-sub">{mapItems.length}{mapSaved ? '곳' : '개 후보'} · {slotLabel(slot)} 기준 · {fl.length ? fl.join(' · ') : here.label}</div>
+            <div className="sheet-head" style={mapSaved ? { flexDirection: 'column', alignItems: 'stretch', gap: 10 } : undefined}>
+              <div className={mapSaved ? 'sg-sheet-top' : 'sheet-titles'}>
+                <div className="sheet-titles">
+                  <h2>{mapSaved ? '저장한 장소' : sheetTitle}</h2>
+                  <div className="sheet-sub">
+                    {mapSaved
+                      ? `${mapItems.length + savedPinsInSheet.length}곳 · 그룹별로 모아보기`
+                      : `${mapItems.length}개 후보 · ${slotLabel(slot)} 기준 · ${fl.length ? fl.join(' · ') : here.label}`}
+                  </div>
+                </div>
+                {mapSaved && (
+                  <button
+                    type="button"
+                    className="cl-ghost-sm"
+                    onClick={() => setAddingSheetGroup((v) => !v)}
+                  >
+                    + 새 그룹
+                  </button>
+                )}
               </div>
-              <SlotSeg slot={slot} onChange={changeSlot} />
+              {mapSaved && addingSheetGroup && (
+                <div className="sg-new-row">
+                  <input
+                    className="cl-input"
+                    value={sheetGroupName}
+                    maxLength={20}
+                    autoFocus
+                    placeholder="새 그룹 이름 (예: 러닝 코스)"
+                    onChange={(e) => setSheetGroupName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') { e.preventDefault(); addSheetGroup(); }
+                    }}
+                  />
+                  <button type="button" className="btn-primary sg-add-btn" disabled={!sheetGroupName.trim()} onClick={addSheetGroup}>
+                    추가
+                  </button>
+                </div>
+              )}
+              {mapSaved ? (
+                <div className="tp-scroll-wrap no-scrollbar">
+                  <TabPill
+                    ariaLabel="저장 그룹 선택"
+                    compact
+                    tone="green"
+                    value={savedGroups.activeGroup}
+                    onChange={savedGroups.setActiveGroup}
+                    options={[
+                      { value: 'ALL', label: '전체' },
+                      ...savedGroups.groups.map((g) => ({ value: g.id, label: g.name })),
+                    ]}
+                  />
+                </div>
+              ) : (
+                <SlotSeg slot={slot} onChange={changeSlot} />
+              )}
             </div>
           )}
         >
-          {mapSaved && !loading && !error && !mapItems.length ? <MapSavedEmpty onAll={() => setMapSaved(false)} />
-            : loading || error || !mapItems.length ? listState : mapItems.map((it, i) => (
-              <Row key={keyOf(it)} it={it} rank={i + 1} mode={mode} weather={curWeather} onOpen={() => openDetail(keyOf(it))} />
-            ))}
+          {mapSaved && !loading && !error && !mapItems.length && !savedPinsInSheet.length ? <MapSavedEmpty onAll={() => setMapSaved(false)} />
+            : loading || error || (!mapItems.length && !savedPinsInSheet.length) ? listState : <>
+              {savedPinsInSheet.map((p) => {
+                const pk = `pin:${Number(p.lat).toFixed(5)},${Number(p.lng).toFixed(5)}`;
+                return (
+                  <div key={p.id} className="sg-pin-row">
+                    <button
+                      type="button"
+                      className="sg-pin-dot"
+                      aria-label={`${p.name} 아이콘 변경`}
+                      title="아이콘 변경"
+                      onClick={() => setIconEditTarget({ key: pk, name: p.name })}
+                    >
+                      <SavedIconGlyph id={savedGroups.iconOf(pk)} size={18} color="#14532d" />
+                    </button>
+                    <button
+                      type="button"
+                      className="sg-pin-hit"
+                      onClick={() => {
+                        clearMapSelection();
+                        setPin(null);
+                        mapTools.select(p);
+                        kakao.flyTo(p.lat, p.lng, 4);
+                        if (sheet > 1) setSheet(1);
+                      }}
+                    >
+                      <span className="sg-pin-main">
+                        <strong>{p.name}</strong>
+                        <small>{p.memo || `${Number(p.lat).toFixed(4)}, ${Number(p.lng).toFixed(4)}`}</small>
+                      </span>
+                      <span className="sg-pin-badge">{savedGroups.groupNameOf(pk)}</span>
+                    </button>
+                  </div>
+                );
+              })}
+              {mapItems.map((it, i) => (
+                <Row key={keyOf(it)} it={it} rank={i + 1} mode={mode} weather={curWeather} onOpen={() => openDetail(keyOf(it))} />
+              ))}
+            </>}
         </Sheet>}
       </section>
 
@@ -627,6 +760,31 @@ export default function App() {
           onReset={async () => { await personal.reset(); if (!auth.user) setGuestLikes([]); }}
           onLogout={async () => { await auth.logout(); setSettingsOpen(false); }}
           onLogin={() => { setSettingsOpen(false); auth.leaveGuest(); }} />
+      )}
+
+      {savePickKey && (
+        <SavedGroupPickerModal
+          placeName={byKey.get(savePickKey)?.name || ''}
+          groups={savedGroups.groups}
+          onCreateGroup={savedGroups.createGroup}
+          onConfirm={confirmSaveToGroup}
+          onClose={() => setSavePickKey(null)}
+        />
+      )}
+
+      {iconEditTarget && (
+        <SavedGroupPickerModal
+          iconOnly
+          placeName={iconEditTarget.name}
+          groups={savedGroups.groups}
+          initialIconId={savedGroups.iconOf(iconEditTarget.key)}
+          onConfirm={(_, iconId) => {
+            savedGroups.setIcon(iconEditTarget.key, iconId);
+            setIconEditTarget(null);
+            toast('아이콘을 변경했습니다');
+          }}
+          onClose={() => setIconEditTarget(null)}
+        />
       )}
 
       {toastMsg && <div className="toast" key={toastMsg.id}>{toastMsg.msg}</div>}

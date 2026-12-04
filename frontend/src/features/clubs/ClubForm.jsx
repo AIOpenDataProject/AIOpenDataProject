@@ -1,8 +1,9 @@
 // 당근 실화면 기반 2단계 정기 모임 만들기 + 생성 직후 가입 조건(나이·성별·승인제) 설정 위자드.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Modal from '../../components/Modal.jsx';
 import SportIcon from '../../components/SportIcon.jsx';
 import TabPill from '../../components/TabPill.jsx';
+import CapacityStepper from '../../components/CapacityStepper.jsx';
 import { requestAiClubDraft } from './clubStore.js';
 import ImageCropModal from './ImageCropModal.jsx';
 import RadiusOsmMap from './RadiusOsmMap.jsx';
@@ -68,11 +69,51 @@ export default function ClubForm({
     initial?.homeSpot?.lng ?? preset?.lng ?? defaultRegionObj.lng,
   );
 
-  // Step 2 state (소개글 + AI)
+  // Step 2 state (소개글 + AI + 스프링 높이 확장)
   const [desc, setDesc] = useState(initial?.desc || '');
+  const [descExpanded, setDescExpanded] = useState(false);
+  const descRef = useRef(null);
+  const descSpring = useRef({ x: 116, v: 0, t: 116, raf: 0, last: 0 });
   const [aiOn, setAiOn] = useState(false);
   const [aiKeywords, setAiKeywords] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
+
+  useEffect(() => {
+    const targetH = descExpanded ? 240 : desc.trim() ? 168 : 116;
+    const sp = descSpring.current;
+    sp.t = targetH;
+    const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      sp.x = targetH; sp.v = 0;
+      if (descRef.current) descRef.current.style.height = `${targetH}px`;
+      return;
+    }
+    if (sp.raf) return;
+    sp.last = performance.now();
+    const tick = (now) => {
+      const dt = Math.min((now - sp.last) / 1000, 1 / 30);
+      sp.last = now;
+      const k = 320;
+      const c = 22;
+      for (let i = 0; i < 4; i += 1) {
+        const a = -k * (sp.x - sp.t) - c * sp.v;
+        sp.v += a * (dt / 4);
+        sp.x += sp.v * (dt / 4);
+      }
+      if (descRef.current) descRef.current.style.height = `${Math.max(100, sp.x).toFixed(1)}px`;
+      if (Math.abs(sp.x - sp.t) < 0.2 && Math.abs(sp.v) < 0.2) {
+        sp.x = sp.t; sp.v = 0; sp.raf = 0;
+        if (descRef.current) descRef.current.style.height = `${sp.t}px`;
+      } else {
+        sp.raf = requestAnimationFrame(tick);
+      }
+    };
+    sp.raf = requestAnimationFrame(tick);
+  }, [descExpanded, desc, step]);
+
+  useEffect(() => () => {
+    if (descSpring.current.raf) cancelAnimationFrame(descSpring.current.raf);
+  }, []);
 
   // Step 3 state (생성 직후 조건 설정: 정기 주기, 나이, 성별, 승인제, 정원, 공개범위)
   const [scheduleText, setScheduleText] = useState(initial?.scheduleText || '');
@@ -255,7 +296,7 @@ export default function ClubForm({
                 {coverImage ? (
                   <img src={coverImage} alt="모임 대표 사진" />
                 ) : (
-                  <SportIcon code={sport} size={32} color="#0f6e7e" />
+                  <SportIcon code={sport} size={32} color="#14532d" />
                 )}
               </div>
               <div className="cl-photo-btns">
@@ -308,7 +349,7 @@ export default function ClubForm({
                   className={`cl-pill${sport === code ? ' on' : ''}`}
                   onClick={() => setSport(code)}
                 >
-                  <SportIcon code={code} size={14} color={sport === code ? '#fff' : '#0f6e7e'} />
+                  <SportIcon code={code} size={14} color={sport === code ? '#fff' : '#14532d'} />
                   {sName(code)}
                 </button>
               ))}
@@ -453,11 +494,14 @@ export default function ClubForm({
               <small className="mono">{desc.length}/500</small>
             </div>
             <textarea
-              className="cl-input"
-              rows={6}
+              ref={descRef}
+              className="cl-input cl-desc-spring"
               maxLength={500}
               value={desc}
-              placeholder="활동 중심으로 모임을 소개해주세요. 소개를 잘 작성한 모임은 2배 많은 이웃이 가입해요."
+              style={{ height: 116 }}
+              placeholder="활동 중심으로 모임을 소개해주세요. 누르면 입력창이 넓어져요."
+              onFocus={() => setDescExpanded(true)}
+              onBlur={() => setDescExpanded(false)}
               onChange={(e) => setDesc(e.target.value)}
             />
           </label>
@@ -638,12 +682,8 @@ export default function ClubForm({
 
           <div className="cl-row-two">
             <div className="cl-field">
-              <span>최대 정원 ({maxMembers}명)</span>
-              <div className="gm-stepper">
-                <button type="button" className="btn-ghost" onClick={() => setMaxMembers((v) => Math.max(3, v - 5))}>−</button>
-                <b>{maxMembers}명</b>
-                <button type="button" className="btn-ghost" onClick={() => setMaxMembers((v) => Math.min(100, v + 5))}>+</button>
-              </div>
+              <span>최대 정원 (직접 입력 가능)</span>
+              <CapacityStepper value={maxMembers} min={3} max={100} step={5} onChange={setMaxMembers} onWarn={setWarn} />
             </div>
             <div className="cl-field">
               <span>공개 범위</span>
