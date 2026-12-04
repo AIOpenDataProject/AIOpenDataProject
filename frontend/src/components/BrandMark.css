@@ -7,19 +7,19 @@
 }
 .screen .login-logo svg { stroke: none; }
 
-/* 서비스 이름 FLO: 흐름(Flow)을 감각적으로 표현하는 흘림체 워드마크 + 딥틸→민트 그라데이션 */
+/* 서비스 이름 FLO: 역동적으로 휘날리면서도 선명한 트렌디 스포츠 이탤릭 워드마크 (Fugaz One) */
 .screen .brand-word {
-  font-family: 'Kaushan Script', 'Inter', cursive;
+  font-family: 'Fugaz One', 'Inter', sans-serif;
   font-weight: 400;
-  letter-spacing: .01em;
-  line-height: 1.05;
+  letter-spacing: .02em;
+  line-height: 1;
   padding-right: 4px;
   display: inline-block;
-  background: linear-gradient(120deg, #0a0a0a 0%, #1a3d4a 52%, #00b48a 100%);
+  background: linear-gradient(125deg, #0a0a0a 0%, #0b4f5b 62%, #185c52 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-.screen .v2-mobile-header .brand-word { font-size: 27px; }
-.screen .tab-brand .brand-word { font-size: 28px; }
-.screen .login-top .login-word { margin: 10px 0 4px; font-size: 48px; }
+.screen .v2-mobile-header .brand-word { font-size: 24px; }
+.screen .tab-brand .brand-word { font-size: 25px; }
+.screen .login-top .login-word { margin: 10px 0 4px; font-size: 44px; }

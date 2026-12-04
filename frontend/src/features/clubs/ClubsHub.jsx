@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import Modal from '../../components/Modal.jsx';
 import SportIcon from '../../components/SportIcon.jsx';
+import TabPill from '../../components/TabPill.jsx';
 import AccountDialog from '../../components/AccountDialog.jsx';
 import { joined, segmentGroups, statusOf, STATUS } from '../groups/logic.js';
 import ClubCard from './ClubCard.jsx';
@@ -158,19 +159,17 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
             </div>
           </div>
 
-          {/* 당근식 3단 필 세그먼트 */}
-          <div className="cl-seg3" role="tablist" aria-label="모임 분류">
-            <button type="button" role="tab" aria-selected={seg === 'clubs'} className={seg === 'clubs' ? 'on' : ''} onClick={() => setSeg('clubs')}>
-              정기 모임
-            </button>
-            <button type="button" role="tab" aria-selected={seg === 'sessions'} className={seg === 'sessions' ? 'on' : ''} onClick={() => setSeg('sessions')}>
-              일정 · 즉석
-            </button>
-            <button type="button" role="tab" aria-selected={seg === 'mine'} className={seg === 'mine' ? 'on' : ''} onClick={() => setSeg('mine')}>
-              내 모임
-              {myClubs.length > 0 && <span className="cl-seg-cnt">{myClubs.length}</span>}
-            </button>
-          </div>
+          {/* Tab Pill 스프링 애니메이션 3단 세그먼트 */}
+          <TabPill
+            ariaLabel="모임 분류"
+            value={seg}
+            onChange={setSeg}
+            options={[
+              { value: 'clubs', label: '정기 모임' },
+              { value: 'sessions', label: '일정 · 즉석' },
+              { value: 'mine', label: '내 모임', badge: myClubs.length },
+            ]}
+          />
         </div>
 
         <div className="tab-body no-scrollbar cl-hub-body" onScroll={onBodyScroll}>
@@ -215,11 +214,11 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
                   >
                     <span className="cl-rail-circle">
                       {code === 'ALL' ? (
-                        <span className="cl-rail-all">ALL</span>
+                        <span className="cl-rail-all">전체</span>
                       ) : code === OTHER_SPORT_CODE ? (
                         <span className="cl-rail-all">···</span>
                       ) : (
-                        <SportIcon code={code} size={22} color={active ? '#fff' : '#0f6e7e'} />
+                        <SportIcon code={code} size={22} color={active ? '#fff' : '#0b4f5b'} />
                       )}
                     </span>
                     <strong>{label}</strong>

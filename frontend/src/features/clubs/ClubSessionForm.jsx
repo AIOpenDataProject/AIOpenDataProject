@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Modal from '../../components/Modal.jsx';
+import TabPill from '../../components/TabPill.jsx';
 
 function tomorrowYmd() {
   const d = new Date(Date.now() + 86400000);
@@ -68,28 +69,19 @@ export default function ClubSessionForm({ club, busy, onSave, onClose }) {
       }
     >
       <div className="cl-form">
-        <div className="cl-seg-two">
-          <button
-            type="button"
-            className={sessionType === 'REGULAR' ? 'on' : ''}
-            onClick={() => {
-              setSessionType('REGULAR');
-              setTitle(`${club.title.slice(0, 20)} 정기 운동`);
-            }}
-          >
-            정기 일정
-          </button>
-          <button
-            type="button"
-            className={sessionType === 'LIGHTNING' ? 'on' : ''}
-            onClick={() => {
-              setSessionType('LIGHTNING');
-              setTitle(`${club.title.slice(0, 20)} 번개 운동`);
-            }}
-          >
-            번개 일정
-          </button>
-        </div>
+        <TabPill
+          ariaLabel="일정 유형"
+          tone="green"
+          value={sessionType}
+          onChange={(next) => {
+            setSessionType(next);
+            setTitle(`${club.title.slice(0, 20)} ${next === 'LIGHTNING' ? '번개' : '정기'} 운동`);
+          }}
+          options={[
+            { value: 'REGULAR', label: '정기 일정' },
+            { value: 'LIGHTNING', label: '번개 일정' },
+          ]}
+        />
 
         <label className="cl-field">
           <span>일정 제목</span>

@@ -14,7 +14,7 @@ export default function SearchPanel({ out, parsed, query, results, ctx, loading,
     <section className={`overlay search${out ? ' out' : ''}`}>
       <div className="topbar">
         <button className="icon-btn" aria-label="뒤로" onClick={onClose}><Icon path={ICON.back} size={22} width={1.9} /></button>
-        <div className="topbar-title">AI 검색</div>
+        <div className="topbar-title">조건 검색</div>
       </div>
       <form className="search-input-row" onSubmit={(e) => { e.preventDefault(); onRun(q); }}>
         <input ref={input} type="search" placeholder="예: 오늘 저녁 군산에서 자전거" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" />
@@ -31,7 +31,7 @@ export default function SearchPanel({ out, parsed, query, results, ctx, loading,
         ) : (
           <>
             <div className="parsed">
-              <div className="parsed-kicker">AI가 이해한 조건</div>
+              <div className="parsed-kicker">인식된 검색 조건</div>
               <div className="parsed-chips">{parsed.chips.map(([k, v]) => <span key={k + v}>{k} <b>{v}</b></span>)}</div>
             </div>
             <div className="rest-label" style={{ paddingTop: 0 }}>{results.length}개 후보 · {slotLabel(ctx.slot)} 기준</div>
