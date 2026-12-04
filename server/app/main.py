@@ -17,7 +17,7 @@ from .db import DatabaseUnavailable
 from .geo import distance_km, travel_min_est
 from .hours import hours_dict, open_status
 from .repository import get_dataset
-from .weather import get_weather
+from .weather import get_regional_weather, get_weather
 
 KST = timezone(timedelta(hours=9))
 Mode = Literal["WALK", "BIKE", "CAR"]
@@ -35,8 +35,10 @@ from ..amenities import router as amenities_router
 app.include_router(comments_router)
 app.include_router(personalization_router)
 from ..location_preferences import router as location_preferences_router
+from ..clubs import router as clubs_router
 app.include_router(location_preferences_router)
 app.include_router(amenities_router)
+app.include_router(clubs_router)
 
 
 # ---------- 오류 응답 모양 통일: {"error": {"code", "message"}} ----------
@@ -261,12 +263,13 @@ def recommendations(
     limit: int = Query(2000, ge=1, le=5000),
 ):
     """장소 x 종목 단위 추천 목록, 점수 높은 순.
-    날씨는 기준 위치 한 곳의 예보를 모든 장소에 같이 쓴다 (장소마다 기상청을 부르지 않기 위해)."""
+    날씨는 시설이 속한 시·군별 격자 예보(30분 캐시)를 우선 적용하고, 실패 시 기준 위치 예보로 보완한다."""
     ds = get_dataset()
     when = parse_at(at)
     wanted = split_codes(sports)
     w = get_weather(lat, lng, when)
     w_used = w if w["available"] else None
+    regional_w = get_regional_weather(ds.places.values(), when, base_weather=w, fetcher=get_weather) if w_used else {}
 
     items = []
     for p in ds.places.values():
@@ -300,11 +303,19 @@ def recommendations(
                 "has_parking": bool(near["parking"]),
                 "has_toilet": bool(near["toilets"]),
             }
+            pw = regional_w.get(p["municipality"]) or w_used
             item["score"] = scoring.score(
                 ps["evidence_level"], item["travel_min_est"], item["has_parking"],
-                item["has_toilet"], item["is_indoor"], w_used,
+                item["has_toilet"], item["is_indoor"], pw,
             )
-            item["reasons"] = scoring.reasons(item, w_used)
+            item["reasons"] = scoring.reasons(item, pw)
+            if pw:
+                item["region_weather"] = {
+                    "municipality": p["municipality"],
+                    "temp_c": pw.get("temp_c"),
+                    "sky": pw.get("sky"),
+                    "precip_type": pw.get("precip_type"),
+                }
             items.append(item)
 
     # 자전거 추천코스: 코스 시작점(첫 경유지)을 하나의 후보로 넣는다
@@ -316,11 +327,12 @@ def recommendations(
             if max_km is not None and item["distance_km"] > max_km:
                 continue
             item["open_status"] = "OPEN"  # 도로라서 상시 이용
+            rw = regional_w.get(r["municipality"]) or w_used
             item["score"] = scoring.score(
                 "SOURCE_DECLARED", item["travel_min_est"], item["has_parking"],
-                item["has_toilet"], False, w_used,
+                item["has_toilet"], False, rw,
             )
-            item["reasons"] = scoring.reasons(item, w_used)
+            item["reasons"] = scoring.reasons(item, rw)
             items.append(item)
 
     items.sort(key=lambda x: (-x["score"]["total"], x["distance_km"]))

@@ -32,6 +32,10 @@ import useWindowSize from './lib/useWindow.js';
 import GroupsTab from './features/groups/GroupsTab.jsx';
 import GroupDialogs from './features/groups/GroupDialogs.jsx';
 import useGroupManager from './features/groups/useGroupManager.js';
+import useClubManager from './features/clubs/clubStore.js';
+import ClubsHub from './features/clubs/ClubsHub.jsx';
+import ClubDetail from './features/clubs/ClubDetail.jsx';
+import ClubForm from './features/clubs/ClubForm.jsx';
 import { GUEST_USER } from './features/groups/localActivity.js';
 import MapPickBar from './features/groups/MapPickBar.jsx';
 import PlaceGroupsSheet from './features/groups/PlaceGroupsSheet.jsx';
@@ -146,6 +150,9 @@ export default function App() {
   const groupsState = useGroupManager({
     items: data.items, toast, currentUser: groupUser, local: !auth.user && auth.guest,
     logout: auth.user ? auth.logout : auth.leaveGuest, updateInterests: auth.updateInterests,
+  });
+  const clubModel = useClubManager({
+    currentUser: groupUser, local: !auth.user && auth.guest, toast,
   });
   const needLogin = () => toast('모임 기능은 로그인 후 이용할 수 있어요');
   const groupModel = {
@@ -475,7 +482,7 @@ export default function App() {
             setBounds(null); setTab('places');
             setTimeout(() => document.getElementById('v2-place-search')?.focus(), 80);
           }} onOpen={openDetail}
-          saved={saved} onSave={toggleSave} groupModel={{ ...groupModel, preferSports: likes }} onGoGroups={() => setTab('groups')}
+          saved={saved} onSave={toggleSave} groupModel={{ ...groupModel, preferSports: likes }} clubModel={clubModel} here={here} onGoGroups={() => setTab('groups')}
         />
       )}
       {tab === 'places' && (
@@ -491,11 +498,15 @@ export default function App() {
         <RecTab results={results} ctx={ctx} loading={loading} error={error} onReload={() => setReload((n) => n + 1)} onSlot={changeSlot} onOpen={openDetail} />
       )}
       {tab === 'profile' && groupUser && (
-        <ProfileTab model={groupModel} saved={saved} byKey={byKey} ctx={ctx} onOpen={openDetail} onToggle={toggleSave}
-          onGoMap={() => setTab('map')} onGoGroups={() => setTab('groups')} onSettings={() => setSettingsOpen(true)} />
+        <ProfileTab model={groupModel} clubModel={clubModel} saved={saved} byKey={byKey} ctx={ctx} onOpen={openDetail} onToggle={toggleSave}
+          onGoMap={() => setTab('map')} onGoGroups={() => setTab('groups')}
+          onOpenClub={(cid) => { setTab('groups'); clubModel.setOpenClubId(cid); }}
+          onSettings={() => setSettingsOpen(true)} />
       )}
 
-      {tab === 'groups' && (groupUser ? <GroupsTab model={groupModel} wide={wide} /> : (
+      {tab === 'groups' && (groupUser ? (
+        <ClubsHub groupModel={groupModel} clubModel={clubModel} here={here} likes={likes} wide={wide} />
+      ) : (
         <section className="tab-screen gm">
           <div className="tab-head gm-head"><h1>운동 모임</h1></div>
           <div className="guest-gate">
@@ -507,7 +518,7 @@ export default function App() {
         </section>
       ))}
 
-      <Tabbar wide={wide} tab={tab} onTab={(next) => { groupModel.close(); setTab(next); }} />
+      <Tabbar wide={wide} tab={tab} onTab={(next) => { groupModel.close(); clubModel.setOpenClubId(null); setTab(next); }} />
 
       {detailItem && (
         <Detail
@@ -541,6 +552,48 @@ export default function App() {
       )}
       {modal === 'weather' && (
         <WeatherModal out={modalOut} onClose={closeModal} weather={weather} slot={slot} baseLabel={here.label} onSlot={changeSlot} />
+      )}
+
+      {clubModel.openClub && !(groupPlaceView && !!detailItem) && (
+        <ClubDetail
+          club={clubModel.openClub}
+          here={here}
+          weather={curWeather}
+          items={items}
+          sportName={groupModel.sportName}
+          clubModel={clubModel}
+          toast={toast}
+          onClose={() => clubModel.setOpenClubId(null)}
+          onOpenPlace={(key) => { setGroupPlaceView(true); openDetail(key); }}
+          onShowMap={(key) => {
+            clubModel.setOpenClubId(null); closeDetail(); setGroupPlaceView(false);
+            setAct('ALL'); setFilters({ ...EMPTY_FILTERS, needs: [] }); showPlaceOnMap(key);
+          }}
+          onShowPoint={(place) => {
+            clubModel.setOpenClubId(null); closeDetail(); setGroupPlaceView(false);
+            clearMapSelection(); setTab('map');
+            setPin({ lat: place.lat, lng: place.lng, label: place.name });
+          }}
+        />
+      )}
+
+      {clubModel.createOpen && (
+        <ClubForm
+          preset={clubModel.createPreset}
+          sportName={groupModel.sportName}
+          busy={clubModel.busy}
+          onCreate={clubModel.createClub}
+          onUpdate={clubModel.updateClub}
+          onDone={(cid) => {
+            clubModel.closeCreateClub();
+            if (cid) {
+              setTab('groups');
+              clubModel.setOpenClubId(cid);
+            }
+            toast('정기 모임을 만들었어요!');
+          }}
+          onClose={clubModel.closeCreateClub}
+        />
       )}
 
       <GroupDialogs model={groupModel} toast={toast} suspended={groupPlaceView && !!detailItem}

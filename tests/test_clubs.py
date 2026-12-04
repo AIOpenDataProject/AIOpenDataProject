@@ -1,0 +1,79 @@
+"""정기 모임(clubs.py) 하이브리드 AI 소개글 생성 및 스키마·검증 테스트."""
+from fastapi.testclient import TestClient
+
+from server.app.main import app
+from server.clubs import AiDraftRequest, ClubForm, ClubSessionForm, build_smart_draft
+
+client = TestClient(app)
+
+
+def test_ai_draft_endpoint_returns_smart_draft(monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    resp = client.post(
+        "/api/clubs/ai-draft",
+        json={
+            "title": "전주 저녁 러닝 크루",
+            "sportName": "러닝",
+            "regionName": "전주시 덕진구",
+            "homePlaceName": "덕진공원",
+            "scheduleText": "매주 화·목 오후 7시 30분",
+            "ageLabel": "20~30대",
+            "genderLimit": "ALL",
+            "joinMode": "APPROVAL",
+            "keywords": "초보 환영, 5km 가볍게 뛰기",
+        },
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["source"] == "smart"
+    assert "전주 저녁 러닝 크루" in body["draft"]
+    assert "덕진공원" in body["draft"]
+    assert "매주 화·목 오후 7시 30분" in body["draft"]
+    assert "승인" in body["draft"]
+    assert len(body["draft"]) <= 500
+
+
+def test_smart_draft_handles_unknown_sport_and_direct_join():
+    text = build_smart_draft(
+        AiDraftRequest(
+            title="군산 배드민턴",
+            sportName="파크골프",
+            regionName="군산시 수송동",
+            joinMode="DIRECT",
+        )
+    )
+    assert "군산 배드민턴" in text
+    assert "바로 가입" in text
+    assert len(text) <= 500
+
+
+def test_club_form_and_session_form_validation():
+    form = ClubForm(
+        title="군산 초보 배드민턴",
+        sport="BADMINTON",
+        regionName="군산시 수송동",
+        radiusKm=5,
+        ageLabel="20~30대",
+        ageMin=20,
+        ageMax=39,
+        genderLimit="ALL",
+        strictCondition=True,
+        joinMode="APPROVAL",
+        joinQuestion="구력과 활동 가능한 요일을 알려주세요.",
+        maxMembers=40,
+    )
+    assert form.strictCondition is True
+    assert form.joinMode == "APPROVAL"
+
+    sess = ClubSessionForm(
+        title="수요 정기 배드민턴",
+        date="2026-12-16",
+        start="19:00",
+        max=12,
+        sessionType="REGULAR",
+        membersOnly=True,
+        repeatCount=4,
+        repeatIntervalDays=7,
+    )
+    assert sess.repeatCount == 4
+    assert sess.membersOnly is True

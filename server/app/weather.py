@@ -5,6 +5,7 @@
 - 같은 격자·같은 발표시각은 30분 동안 다시 부르지 않는다(캐시).
 - 실패하거나 키가 없으면 available=False 를 돌려주고, 추천은 날씨 점수 없이 계산된다.
 """
+from concurrent.futures import ThreadPoolExecutor
 import json
 import math
 import time
@@ -129,7 +130,7 @@ def get_weather(lat, lng, at, now=None):
             if values is not None:
                 base = b
                 break
-    except Exception as e:  # 네트워크·키 오류 등. 날씨가 없어도 추천은 동작해야 함
+    except Exception:  # 네트워크·키 오류 등. 날씨가 없어도 추천은 동작해야 함
         result["reason"] = "FETCH_FAILED"
         return result
 
@@ -157,4 +158,46 @@ def get_weather(lat, lng, at, now=None):
             "precip_type": PTY.get(values.get("PTY")),
         }
     )
+    return result
+
+
+def get_regional_weather(places, at, base_weather=None, fetcher=None):
+    """시·군별 대표 좌표로 기상청 단기예보를 병렬 조회한다(격자당 30분 캐시 재사용).
+
+    전북 14개 시·군 기준 30분 주기 호출 시 일 최대 ~672회(공공데이터 무료 한도 10,000회의 6.7%).
+    API 키가 없거나 비활성화 상태면 빈 딕셔너리를 즉시 반환한다.
+    """
+    fetch_fn = fetcher or get_weather
+    if fetch_fn is get_weather and (not config.KMA_SERVICE_KEY or not config.EXTERNAL_APIS_ENABLED):
+        return {}
+
+    reps = {}
+    for p in places:
+        muni = p.get("municipality")
+        if muni and muni not in reps and p.get("latitude") is not None and p.get("longitude") is not None:
+            reps[muni] = (p["latitude"], p["longitude"])
+    if not reps:
+        return {}
+
+    base_grid = (base_weather["nx"], base_weather["ny"]) if base_weather and base_weather.get("available") else None
+    result = {}
+    to_fetch = {}
+    for muni, (plat, plng) in reps.items():
+        if base_grid and to_grid(plat, plng) == base_grid:
+            result[muni] = base_weather
+        else:
+            to_fetch[muni] = (plat, plng)
+
+    if not to_fetch:
+        return result
+
+    with ThreadPoolExecutor(max_workers=min(6, len(to_fetch))) as pool:
+        futs = {muni: pool.submit(fetch_fn, plat, plng, at) for muni, (plat, plng) in to_fetch.items()}
+        for muni, fut in futs.items():
+            try:
+                w = fut.result(timeout=12)
+                if w and w.get("available"):
+                    result[muni] = w
+            except Exception:
+                continue
     return result
