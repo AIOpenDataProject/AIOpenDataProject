@@ -27,6 +27,11 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
   const [query, setQuery] = useState('');
   const [fabSheet, setFabSheet] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  const onBodyScroll = (e) => {
+    setScrolled(e.currentTarget.scrollTop > 12);
+  };
 
   // 관심 종목을 원형 레일 맨 앞에 배치
   const railSports = useMemo(() => {
@@ -138,7 +143,7 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
   return (
     <>
       <section className="tab-screen cl-hub">
-        <div className="cl-hub-head">
+        <div className={`cl-hub-head${scrolled ? ' scrolled' : ''}`}>
           <div className="cl-hub-title-row">
             <h1>운동 모임</h1>
             <div className="cl-hub-actions">
@@ -168,7 +173,7 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
           </div>
         </div>
 
-        <div className="tab-body no-scrollbar cl-hub-body">
+        <div className="tab-body no-scrollbar cl-hub-body" onScroll={onBodyScroll}>
           {/* 검색 + 지역 선택 */}
           <div className="cl-search-row">
             <input
@@ -409,7 +414,7 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
           )}
         </div>
 
-        {/* 우측 하단 + FAB (모바일 우선 인터랙션) */}
+        {/* 우측 하단 + FAB */}
         <button
           type="button"
           className={`cl-fab${wide ? ' wide' : ''}`}

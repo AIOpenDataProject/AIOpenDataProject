@@ -8,11 +8,17 @@
 
 .cl-hub-head {
   background: #fff;
-  padding: 14px 16px 12px;
+  padding: 10px 16px 10px;
   border-bottom: 1px solid var(--line, #e6e9ed);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
+  transition: box-shadow .18s ease;
+  z-index: 5;
+}
+
+.cl-hub-head.scrolled {
+  box-shadow: 0 6px 16px -10px rgba(15, 42, 34, .18);
 }
 
 .cl-hub-title-row {
@@ -24,7 +30,7 @@
 
 .cl-hub-title-row h1 {
   margin: 0;
-  font-size: 21px;
+  font-size: 18px;
   font-weight: 800;
   letter-spacing: -.035em;
   color: var(--ink, #15191e);
@@ -95,10 +101,10 @@
 }
 
 .cl-hub-body {
-  padding: 14px 16px 104px;
+  padding: 10px 16px 116px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 11px;
 }
 
 .cl-hub-body > * {
@@ -115,48 +121,48 @@
 .cl-search-input {
   flex: 1;
   min-width: 0;
-  height: 44px;
-  padding: 0 14px;
-  border-radius: 14px;
+  height: 40px;
+  padding: 0 13px;
+  border-radius: 12px;
   border: 1px solid var(--line, #e6e9ed);
   background: #fff;
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--ink, #15191e);
 }
 
 .cl-region-select {
-  height: 44px;
-  padding: 0 12px;
-  border-radius: 14px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 12px;
   border: 1px solid var(--line, #e6e9ed);
   background: #fff;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink, #15191e);
-  max-width: 126px;
+  max-width: 118px;
 }
 
 /* 원형 운동 종목 레일 */
 .cl-sport-rail {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 10px;
   overflow-x: auto;
   overflow-y: visible;
-  padding: 4px 2px 6px;
+  padding: 2px 2px 2px;
   flex: none;
 }
 
 .cl-rail-item {
   flex: none;
-  width: 60px;
+  width: 54px;
   border: 0;
   background: transparent;
   padding: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   transition: transform .14s ease;
 }
 
@@ -164,8 +170,8 @@
 
 .cl-rail-circle {
   flex: none;
-  width: 52px;
-  height: 52px;
+  width: 46px;
+  height: 46px;
   aspect-ratio: 1;
   border-radius: 50%;
   background: #fff;

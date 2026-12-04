@@ -8,6 +8,7 @@ export default function ClubCard({ club, here, sportName, onOpen }) {
       : null;
   const distText = formatDistanceKm(distKm);
   const recruiting = (club.recruitingSessions || 0) > 0;
+  const ageSuffix = club.ageLabel && club.ageLabel !== '누구나' ? ` · ${club.ageLabel}` : '';
 
   return (
     <button type="button" className="cl-card" data-club-id={club.id} onClick={onOpen}>
@@ -27,22 +28,22 @@ export default function ClubCard({ club, here, sportName, onOpen }) {
         <span className="cl-meta">
           <span>{club.regionName}</span>
           <span>·</span>
-          <span>멤버 {club.memberCount}명</span>
+          <span>{sportName(club.sport)}{ageSuffix}</span>
+          <span>·</span>
+          <span>{club.memberCount}명</span>
           {recruiting && (
             <>
               <span>·</span>
-              <b className="cl-recruiting">일정 모집 중</b>
+              <b className="cl-recruiting">모집 중</b>
             </>
           )}
         </span>
-        <span className="cl-chips">
-          <span className="cl-mini-chip">{sportName(club.sport)}</span>
-          {club.scheduleText && <span className="cl-mini-chip">{club.scheduleText}</span>}
-          {distText && <span className="cl-mini-chip cl-mini-teal">{distText}</span>}
-          {club.ageLabel && club.ageLabel !== '누구나' && (
-            <span className="cl-mini-chip">{club.ageLabel}</span>
-          )}
-        </span>
+        {(distText || club.scheduleText) && (
+          <span className="cl-chips">
+            {distText && <span className="cl-mini-chip cl-mini-teal">{distText}</span>}
+            {club.scheduleText && <span className="cl-mini-chip">{club.scheduleText}</span>}
+          </span>
+        )}
       </span>
     </button>
   );
