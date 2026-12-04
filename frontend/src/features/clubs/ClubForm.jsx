@@ -2,9 +2,10 @@
 import { useMemo, useState } from 'react';
 import Modal from '../../components/Modal.jsx';
 import SportIcon from '../../components/SportIcon.jsx';
-import GroupMiniMap from '../groups/GroupMiniMap.jsx';
+import TabPill from '../../components/TabPill.jsx';
 import { requestAiClubDraft } from './clubStore.js';
 import ImageCropModal from './ImageCropModal.jsx';
+import RadiusOsmMap from './RadiusOsmMap.jsx';
 import {
   AGE_PRESETS,
   isOtherSport,
@@ -385,8 +386,7 @@ export default function ClubForm({
             </div>
             {Number.isFinite(homeLat) && Number.isFinite(homeLng) && (
               <div className="cl-map-preview">
-                <GroupMiniMap lat={homeLat} lng={homeLng} label={homePlaceName || `${regionName} (${radius.km}km)`} />
-                <span className="cl-radius-badge">반경 {radius.km}km</span>
+                <RadiusOsmMap lat={homeLat} lng={homeLng} radiusKm={radius.km} label={homePlaceName || regionName} />
               </div>
             )}
           </div>
@@ -647,10 +647,16 @@ export default function ClubForm({
             </div>
             <div className="cl-field">
               <span>공개 범위</span>
-              <div className="cl-seg-two">
-                <button type="button" className={visibility === 'PUBLIC' ? 'on' : ''} onClick={() => setVisibility('PUBLIC')}>공개</button>
-                <button type="button" className={visibility === 'PRIVATE' ? 'on' : ''} onClick={() => setVisibility('PRIVATE')}>초대 전용</button>
-              </div>
+              <TabPill
+                ariaLabel="공개 범위"
+                tone="green"
+                value={visibility}
+                onChange={setVisibility}
+                options={[
+                  { value: 'PUBLIC', label: '공개' },
+                  { value: 'PRIVATE', label: '초대 전용' },
+                ]}
+              />
             </div>
           </div>
 

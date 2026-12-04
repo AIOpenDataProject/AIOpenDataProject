@@ -7,7 +7,7 @@ export default function MapTop({ weather, counts, total, act, onAct, onSearch, o
     <div className="map-top">
       <div className="map-top-row">
         <button className="search-btn" onClick={onSearch}>
-          <span className="ai-badge">AI</span>
+          <svg width="17" height="17" fill="none" stroke="#0b4f5b" strokeWidth="2.1" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: 'none' }}><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" strokeLinecap="round" /></svg>
           <span className="search-hint">“오늘 저녁 자전거 타기 좋은 곳”</span>
         </button>
       </div>

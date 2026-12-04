@@ -1,0 +1,364 @@
+/*
+ * Mintlify Design System Layer — 짙은 초록(Deep Forest / Deep Teal) 포인트 통일 버전
+ * - 순백 캔버스(#ffffff) + 뉴트럴 서피스(#f7f7f7) + 1px 헤어라인(#e5e5e5)
+ * - 블랙 필 Primary CTA(#0a0a0a) + 짙은 초록(#0b4f5b / #164e45) 포인트 컬러 통일 (밝은 형광 민트 미사용)
+ * - 딥 틸·포레스트 다크 히어로 그라데이션(#1a3d4a -> #244d43)
+ */
+
+:root {
+  --ml-primary: #0a0a0a;
+  --ml-on-primary: #ffffff;
+  --ml-green: #0b4f5b;
+  --ml-green-deep: #0b4f5b;
+  --ml-green-mid: #165950;
+  --ml-green-tint: rgba(11, 79, 91, .10);
+  --ml-canvas: #ffffff;
+  --ml-surface: #f7f7f7;
+  --ml-surface-soft: #fafafa;
+  --ml-hairline: #e5e5e5;
+  --ml-hairline-soft: #ededed;
+  --ml-ink: #0a0a0a;
+  --ml-charcoal: #1c1c1e;
+  --ml-slate: #3a3a3c;
+  --ml-steel: #5a5a5c;
+  --ml-stone: #888888;
+  --ml-muted: #a8a8aa;
+  --ml-error: #d45656;
+  --ml-hero-dark: linear-gradient(135deg, #163740 0%, #1f4c43 100%);
+
+  /* 기존 CSS 토큰을 짙은 초록 + Mintlify 뉴트럴 팔레트에 매핑 */
+  --ink: #0a0a0a;
+  --ink-2: #5a5a5c;
+  --muted: #888888;
+  --muted-2: #5a5a5c;
+  --faint: #a8a8aa;
+  --green: #0b4f5b;
+  --dark-card: #163740;
+  --bg: #ffffff;
+  --line: #e5e5e5;
+  --line-2: #e5e5e5;
+  --line-3: #e5e5e5;
+  --line-soft: #ededed;
+  --chip-bg: #f7f7f7;
+  --shadow-card: 0 1px 2px rgba(10, 10, 10, .04);
+}
+
+body {
+  font-family: 'Inter', Pretendard, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--ml-ink);
+  background: var(--ml-canvas);
+}
+
+/* 1. 순백 캔버스 + 1px 헤어라인 프레임 */
+.screen,
+.v2-scroll-page,
+.tab-screen,
+.cl-hub,
+.pf-bento-page,
+.detail {
+  background: var(--ml-surface-soft);
+}
+
+.v2-mobile-header,
+.tabbar,
+.topbar,
+.bottom-bar,
+.cl-hub-head {
+  background: var(--ml-canvas) !important;
+  border-color: var(--ml-hairline) !important;
+  box-shadow: none;
+}
+
+.cl-hub-head.scrolled {
+  box-shadow: 0 4px 16px -12px rgba(10, 10, 10, .14);
+}
+
+/* 2. Mintlify 타이포그래피 */
+.cl-hub-title-row h1,
+.v2-section-title h2,
+.v2-places-head h1,
+.pf-bento-head h2,
+.cl-hero-info h1,
+.cl-step-head h2 {
+  color: var(--ml-ink);
+  font-weight: 600;
+  letter-spacing: -.03em;
+}
+
+/* 3. 블랙 필 Primary CTA (#0a0a0a + rounded-full) & Secondary Outline Pill */
+.btn-primary,
+.cl-full-btn {
+  background: var(--ml-primary) !important;
+  color: var(--ml-on-primary) !important;
+  border-radius: 9999px !important;
+  font-weight: 500;
+  letter-spacing: -.01em;
+  border: 1px solid var(--ml-primary);
+  transition: background .15s ease, transform .12s ease;
+}
+
+.btn-primary:hover { background: var(--ml-charcoal) !important; }
+.btn-primary:active { transform: scale(.98); }
+.btn-primary:disabled {
+  background: var(--ml-hairline) !important;
+  border-color: var(--ml-hairline) !important;
+  color: var(--ml-muted) !important;
+}
+
+.btn-ghost,
+.cl-ghost-sm {
+  background: var(--ml-canvas);
+  color: var(--ml-ink);
+  border: 1px solid var(--ml-hairline);
+  border-radius: 9999px;
+  font-weight: 500;
+}
+
+.btn-ghost:hover,
+.cl-ghost-sm:hover {
+  background: var(--ml-surface);
+  border-color: #d4d4d4;
+}
+
+/* 4. 카드 (12px 라운드 + 1px #e5e5e5 헤어라인) */
+.hm-block,
+.v2-place-card,
+.v2-recommend-teaser,
+.cl-card,
+.cl-feed-card,
+.cl-sess-card,
+.cl-home-card,
+.cl-hero,
+.cl-quickbar,
+.cl-box,
+.cl-empty,
+.pf-bento-card,
+.pf-stat-tile,
+.pf-club-tile,
+.gm-card,
+.gm-box {
+  background: var(--ml-canvas);
+  border: 1px solid var(--ml-hairline);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.cl-card:hover,
+.cl-feed-card:hover,
+.cl-home-card:hover,
+.pf-club-tile:hover {
+  border-color: #cfcfcf;
+}
+
+/* Featured Hero / Mission 카드: 짙은 초록 보더 + 절제된 그림자 */
+.cl-mission,
+.pf-bento-hero {
+  background: var(--ml-canvas);
+  border: 1.5px solid var(--ml-green);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(11, 79, 91, .08);
+}
+
+.cl-mission small,
+.cl-mission-arrow,
+.pf-bento-head h2 em {
+  color: var(--ml-green);
+}
+
+.cl-mission strong { color: var(--ml-ink); }
+
+/* 5. 입력창 (8px 라운드 + 짙은 초록 포커스) */
+.cl-tabs {
+  background: var(--ml-canvas);
+  border-radius: 12px 12px 0 0;
+  border: 1px solid var(--ml-hairline);
+}
+
+.cl-tabs button { color: var(--ml-steel); font-weight: 500; }
+.cl-tabs button.on { color: var(--ml-ink); font-weight: 600; }
+.cl-tabs button.on::after { background: var(--ml-green); height: 2px; }
+
+.cl-search-input,
+.cl-region-select,
+.cl-input,
+.v2-searchbox {
+  background: var(--ml-canvas);
+  border: 1px solid var(--ml-hairline);
+  border-radius: 8px;
+  color: var(--ml-ink);
+}
+
+.cl-search-input:focus,
+.cl-input:focus {
+  outline: none;
+  border: 2px solid var(--ml-green);
+}
+
+.v2-searchbox b,
+.v2-teaser-symbol {
+  background: var(--ml-green-tint);
+  color: var(--ml-green);
+}
+
+/* 6. 원형 종목 레일 & 필 칩 */
+.cl-rail-circle {
+  background: var(--ml-canvas);
+  border: 1px solid var(--ml-hairline);
+  box-shadow: none;
+}
+
+.cl-rail-item.liked .cl-rail-circle {
+  border-color: var(--ml-green);
+}
+
+.cl-rail-item.on .cl-rail-circle {
+  background: var(--ml-green);
+  border-color: var(--ml-green);
+  box-shadow: 0 6px 16px -6px rgba(11, 79, 91, .4);
+}
+
+.cl-rail-all { color: var(--ml-ink); font-size: 11px; }
+.cl-rail-item.on strong { color: var(--ml-green); font-weight: 700; }
+
+.cl-pill,
+.chip {
+  background: var(--ml-canvas);
+  border: 1px solid var(--ml-hairline);
+  color: var(--ml-steel);
+  border-radius: 9999px;
+  font-weight: 500;
+}
+
+.cl-pill.on,
+.chip.on,
+.opt.on {
+  background: var(--ml-green) !important;
+  border-color: var(--ml-green) !important;
+  color: var(--ml-on-primary) !important;
+}
+
+/* 7. 배지 · 썸네일 · 날짜 블록 (짙은 초록 통일) */
+.cl-thumb,
+.cl-hero-thumb,
+.cl-home-ico,
+.pf-club-thumb,
+.cl-photo-preview {
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-hairline-soft);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.cl-recruiting,
+.cl-home-foot b,
+.cl-more-link,
+.cl-feed-dist,
+.cl-range-head b,
+.cl-place-name em {
+  color: var(--ml-green);
+}
+
+.cl-mini-chip {
+  background: var(--ml-surface);
+  color: var(--ml-steel);
+  border-radius: 6px;
+}
+
+.cl-mini-teal,
+.cl-tag,
+.cl-pill-teal,
+.cl-badge.reg,
+.cl-badge.open,
+.cl-weather-pill {
+  background: var(--ml-green-tint);
+  color: var(--ml-green);
+}
+
+.cl-date-box {
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-hairline-soft);
+  border-radius: 10px;
+}
+
+.cl-date-box b { color: var(--ml-ink); }
+
+.cl-progress i { background: var(--ml-green); }
+.cl-range { accent-color: var(--ml-green); }
+.cl-ai-box {
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-hairline);
+  border-radius: 12px;
+}
+.cl-ai-toggle { color: var(--ml-ink); }
+.cl-ai-toggle input { accent-color: var(--ml-green); }
+
+/* 8. 다크 히어로 밴드 (#163740 -> #1f4c43) */
+.cl-share-card,
+.pf-stat-tile.on,
+.v2-about {
+  background: var(--ml-hero-dark);
+  border: 1px solid #163740;
+  color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 12px 28px -14px rgba(22, 55, 64, .45);
+}
+
+.pf-stat-tile.on .pf-stat-label,
+.pf-stat-tile.on .pf-stat-sub {
+  color: #b7d7d3;
+}
+
+/* 9. 우측 하단 + FAB & 기타 컨트롤 */
+.cl-fab {
+  background: var(--ml-primary);
+  color: var(--ml-on-primary);
+  border: 1px solid var(--ml-charcoal);
+  box-shadow: 0 10px 24px -8px rgba(10, 10, 10, .45);
+}
+
+.cl-fab:active { background: var(--ml-charcoal); }
+
+.research {
+  background: var(--ml-green);
+  color: var(--ml-on-primary);
+}
+
+.cl-sess-btn {
+  background: var(--ml-primary);
+  color: var(--ml-on-primary);
+  border-radius: 9999px;
+}
+
+.cl-sess-btn.joined {
+  background: var(--ml-green-tint);
+  color: var(--ml-green);
+}
+
+.cl-top-share {
+  background: var(--ml-canvas);
+  border: 1px solid var(--ml-hairline);
+  color: var(--ml-ink);
+  border-radius: 9999px;
+}
+
+.cl-choose-card {
+  border-radius: 12px;
+  border: 1px solid var(--ml-hairline);
+}
+
+.cl-choose-card.primary {
+  border: 1.5px solid var(--ml-green);
+  background: var(--ml-canvas);
+  box-shadow: 0 8px 24px rgba(11, 79, 91, .08);
+}
+
+.cl-choose-card strong em {
+  background: var(--ml-green);
+  color: #ffffff;
+}
+
+.modal {
+  background: var(--ml-canvas);
+  border: 1px solid var(--ml-hairline);
+  border-radius: 16px;
+}

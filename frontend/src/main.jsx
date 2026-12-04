@@ -6,5 +6,6 @@ import './features/groups/groups.css';
 import './mobile.css';
 import './member.css';
 import './features/map/map.css';
+import './mintlify.css';
 
 createRoot(document.getElementById('root')).render(<App />);

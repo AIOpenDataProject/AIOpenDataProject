@@ -52,10 +52,7 @@ export default function ProfileTab({
           {/* 벤토 1: 내가 들어가 있는 정기 모임 (Hero Full Card) */}
           <section className="pf-bento-card pf-bento-hero" aria-label="내가 들어가 있는 모임">
             <div className="pf-bento-head">
-              <div>
-                <span className="pf-bento-eyebrow">MY CLUBS</span>
-                <h2>내가 들어가 있는 모임 <em>{myClubs.length}</em></h2>
-              </div>
+              <h2>내가 들어가 있는 모임 <em>{myClubs.length}</em></h2>
               <button type="button" className="pf-bento-more" onClick={onGoGroups}>
                 더보기 ›
               </button>
@@ -144,10 +141,7 @@ export default function ProfileTab({
           {/* 벤토 4: 저장한 장소 */}
           <section className="pf-bento-card" aria-label="저장한 장소">
             <div className="pf-bento-head">
-              <div>
-                <span className="pf-bento-eyebrow">SAVED PLACES</span>
-                <h2>저장한 장소 <em>{saved.length}</em></h2>
-              </div>
+              <h2>저장한 장소 <em>{saved.length}</em></h2>
               <button type="button" className="pf-bento-more" onClick={onGoMap}>
                 지도에서 보기 ›
               </button>
