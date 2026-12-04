@@ -1275,8 +1275,8 @@
   top: 50%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: rgba(11, 79, 91, .18);
-  border: 2px solid #0b4f5b;
+  background: rgba(20, 83, 45, .18);
+  border: 2px solid #14532d;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, .55) inset;
   pointer-events: none;
   transition: width .28s cubic-bezier(.22, 1, .36, 1), height .28s cubic-bezier(.22, 1, .36, 1);
@@ -1290,7 +1290,7 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #0b4f5b;
+  background: #14532d;
   border: 2.5px solid #ffffff;
   box-shadow: 0 2px 8px rgba(10, 10, 10, .35);
   pointer-events: none;
