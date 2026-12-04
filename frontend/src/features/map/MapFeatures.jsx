@@ -6,15 +6,52 @@ import * as mapApi from '../../lib/kakao.js';
 import { drawLayer } from './mapLayers.js';
 import { validPoint } from './logic.js';
 
-function Editor({ point, onSave, onClose, member }) {
+function Editor({ point, onSave, onClose, member, savedGroups }) {
+  const pinKey = `pin:${Number(point.lat).toFixed(5)},${Number(point.lng).toFixed(5)}`;
   const [name, setName] = useState(point.name || ''), [memo, setMemo] = useState(point.memo || ''), [error, setError] = useState('');
+  const [groupId, setGroupId] = useState(() => (savedGroups ? savedGroups.groupOf(pinKey) : 'fav'));
+  const [addingGrp, setAddingGrp] = useState(false);
+  const [newGrp, setNewGrp] = useState('');
   const [busy, setBusy] = useState(false);
-  const submit = async (e) => { e.preventDefault(); if (busy) return; setBusy(true); try { setError(await onSave({ ...point, name, memo })); } finally { setBusy(false); } };
+  const addGroup = () => {
+    const created = savedGroups?.createGroup(newGrp);
+    if (!created) return;
+    setGroupId(created.id);
+    setNewGrp('');
+    setAddingGrp(false);
+  };
+  const submit = async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    try {
+      const err = await onSave({ ...point, name, memo });
+      if (!err && savedGroups) savedGroups.assignItem(pinKey, groupId);
+      setError(err);
+    } finally { setBusy(false); }
+  };
   return <Modal title={point.id ? '저장한 위치 수정' : '위치 저장'} className="map-feature-dialog" onClose={onClose}>
     <form className="map-pin-form" onSubmit={submit}>
       <p className="map-feature-note">{member ? '회원 계정에 저장돼 다른 기기에서도 볼 수 있어요.' : '둘러보기 중에는 이 브라우저에만 저장돼요.'}</p>
       <label>이름<input required autoFocus maxLength={50} value={name} onChange={(e) => setName(e.target.value)} placeholder="예: 공원 입구, 주차한 곳" /></label>
       <label>메모<textarea maxLength={200} value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="위치를 기억할 메모 (선택)" /></label>
+      {savedGroups && (
+        <div className="cl-field">
+          <span>저장 그룹</span>
+          <div className="cl-chip-wrap">
+            {savedGroups.groups.map((g) => (
+              <button key={g.id} type="button" className={`cl-pill${groupId === g.id ? ' on' : ''}`} onClick={() => setGroupId(g.id)}>{g.name}</button>
+            ))}
+            <button type="button" className="cl-pill" onClick={() => setAddingGrp((v) => !v)}>+ 새 그룹</button>
+          </div>
+          {addingGrp && (
+            <div className="sg-new-row">
+              <input className="cl-input" value={newGrp} maxLength={20} placeholder="새 그룹 이름" onChange={(e) => setNewGrp(e.target.value)} />
+              <button type="button" className="btn-primary sg-add-btn" disabled={!newGrp.trim()} onClick={addGroup}>추가</button>
+            </div>
+          )}
+        </div>
+      )}
       <p className="map-feature-note">{point.lat.toFixed(5)}, {point.lng.toFixed(5)}</p>
       {error && <p role="alert" className="map-feature-error">{error}</p>}
       <button type="submit" className="btn-primary" disabled={busy}>{busy ? '저장 중…' : '저장하기'}</button>
@@ -22,7 +59,7 @@ function Editor({ point, onSave, onClose, member }) {
   </Modal>;
 }
 
-export default function MapFeatures({ tools, viewer, visible, ready, picking, point, onClearPoint, onCreateGroup, onActivate, base, weather, locating, showResearch, sheetHeight, wide }) {
+export default function MapFeatures({ tools, savedGroups, viewer, visible, ready, picking, point, onClearPoint, onCreateGroup, onActivate, base, weather, locating, showResearch, sheetHeight, wide }) {
   const { pins, panel } = tools;
   const [confirmDelete, setConfirmDelete] = useState(false);
   const listPress = useRef(null);
@@ -84,10 +121,10 @@ export default function MapFeatures({ tools, viewer, visible, ready, picking, po
 )}
     {panel?.kind === 'list' && <Modal title="저장한 위치" className="map-feature-dialog" onClose={tools.close}>
       <p className="map-feature-note">{tools.member ? '회원 계정에 저장한 나의 위치예요.' : '이 브라우저에 저장한 나의 위치예요.'}</p>
-      {!pins.length && <p className="map-feature-empty">지도 빈 곳을 길게 누른 뒤 위치를 저장해 보세요.</p>}
+      {!pins.length && <p className="map-feature-empty">지도 빈 곳을 한 번 누른 뒤 위치를 저장해 보세요.</p>}
       <div className="map-pin-list">{pins.map((pin) => <button type="button" key={pin.id} onClick={() => showPin(pin)}><b>{pin.name}</b><span>{pin.memo || pin.lat.toFixed(5) + ', ' + pin.lng.toFixed(5)}</span></button>)}</div>
     </Modal>}
-    {panel?.kind === 'edit' && <Editor key={panel.point.id || panel.point.lat + ':' + panel.point.lng} point={panel.point} member={tools.member} onSave={async (value) => { const err = await tools.save(value); if (!err) onClearPoint(); return err; }} onClose={tools.close} />}
+    {panel?.kind === 'edit' && <Editor key={panel.point.id || panel.point.lat + ':' + panel.point.lng} point={panel.point} member={tools.member} savedGroups={savedGroups} onSave={async (value) => { const err = await tools.save(value); if (!err) onClearPoint(); return err; }} onClose={tools.close} />}
     {panel?.kind === 'saved' && (
   <PinPreview
     point={panel.point}

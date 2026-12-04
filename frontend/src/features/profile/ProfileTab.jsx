@@ -70,7 +70,7 @@ export default function ProfileTab({
                       {club.coverImage ? (
                         <img src={club.coverImage} alt={club.title} />
                       ) : (
-                        <SportIcon code={club.sport} size={24} color="#0f6e7e" />
+                        <SportIcon code={club.sport} size={24} color="#14532d" />
                       )}
                     </span>
                     <div className="pf-club-info">

@@ -46,7 +46,7 @@ export default function HomeView({ items, counts, loading, error, onReload, onSp
                 const liked = likes.includes(code);
                 return (
                   <button type="button" className={`hm-story${liked ? ' liked' : ''}`} key={code} onClick={() => onSport(code)} aria-label={`${info.name}${liked ? ' (관심 종목)' : ''}`}>
-                    <span className="hm-ring"><span className="hm-circle"><SportIcon code={code} size={28} color="#0b4f5b" /></span></span>
+                    <span className="hm-ring"><span className="hm-circle"><SportIcon code={code} size={28} color="#14532d" /></span></span>
                     <strong>{info.name}</strong>
                   </button>
                 );
@@ -78,7 +78,7 @@ export default function HomeView({ items, counts, loading, error, onReload, onSp
                         {club.coverImage ? (
                           <img src={club.coverImage} alt={club.title} />
                         ) : (
-                          <SportIcon code={club.sport} size={22} color="#0f6e7e" />
+                          <SportIcon code={club.sport} size={22} color="#14532d" />
                         )}
                       </span>
                       <div style={{ minWidth: 0, flex: 1 }}>
@@ -86,7 +86,6 @@ export default function HomeView({ items, counts, loading, error, onReload, onSp
                         <small>{club.regionName}{dist ? ` · ${dist}` : ''}</small>
                       </div>
                     </div>
-                    <p className="cl-home-desc">{club.desc || '함께 꾸준히 운동할 이웃을 모집해요.'}</p>
                     <div className="cl-home-foot">
                       <span>멤버 {club.memberCount}명</span>
                       <b>{club.recruitingSessions > 0 ? '일정 모집 중' : (club.scheduleText || '정기 모임')}</b>

@@ -140,7 +140,7 @@ export default function ClubDetail({
             {club.coverImage ? (
               <img src={club.coverImage} alt={`${club.title} 대표 사진`} />
             ) : (
-              <SportIcon code={club.sport} size={34} color="#0f6e7e" />
+              <SportIcon code={club.sport} size={34} color="#14532d" />
             )}
           </span>
           <div className="cl-hero-info">

@@ -85,3 +85,62 @@
   background: rgba(255, 255, 255, .24);
   color: #ffffff;
 }
+
+/* 가로 스크롤 가능한 슬라이딩 그룹 바 (지도 '저장한 장소' 시트용) */
+.tp-scroll-wrap {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+
+.tp-scroll-wrap .tp-tabs {
+  width: max-content;
+  min-width: 100%;
+}
+
+.sg-new-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.sg-add-btn {
+  flex: none;
+  height: 40px;
+  padding: 0 16px;
+}
+
+.sg-pin-row {
+  width: 100%;
+  border: 1px solid #e5e5e5;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  transition: border-color .15s ease, transform .12s ease;
+}
+
+.sg-pin-row:active { transform: scale(.985); }
+
+.sg-pin-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(20, 83, 45, .10);
+  color: #14532d;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  flex: none;
+}
+
+.sg-pin-main { flex: 1; min-width: 0; }
+.sg-pin-main strong { display: block; font-size: 14px; font-weight: 700; color: #0a0a0a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-pin-main small { display: block; font-size: 12px; color: #5a5a5c; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-pin-badge { flex: none; font-size: 11px; font-weight: 600; color: #14532d; background: rgba(20, 83, 45, .10); padding: 3px 8px; border-radius: 9999px; }

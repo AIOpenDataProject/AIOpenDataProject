@@ -42,7 +42,7 @@ export default function ClubShareSheet({ club, sportName, toast, onClose }) {
               {club.coverImage ? (
                 <img src={club.coverImage} alt={club.title} />
               ) : (
-                <SportIcon code={club.sport} size={32} color="#0f6e7e" />
+                <SportIcon code={club.sport} size={32} color="#14532d" />
               )}
             </span>
             <div>

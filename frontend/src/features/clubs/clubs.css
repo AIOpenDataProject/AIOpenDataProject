@@ -554,11 +554,12 @@
 .cl-fab.wide b { font-size: 14px; font-weight: 700; }
 .cl-fab:active { transform: scale(.93); background: #0b4f5b; }
 
-/* 유형 선택 바텀시트 */
+/* 유형 선택 바텀시트 (하단 여백 넉넉하게 확보) */
 .cl-choose-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
 }
 
 .cl-choose-card {
@@ -645,7 +646,13 @@
 
 .cl-input:focus {
   outline: none;
-  border-color: #0f6e7e;
+  border-color: #14532d;
+}
+
+.cl-desc-spring {
+  resize: none;
+  overflow-y: auto;
+  will-change: height;
 }
 
 .cl-chip-wrap {
