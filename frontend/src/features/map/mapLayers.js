@@ -1,5 +1,6 @@
 import * as mapApi from '../../lib/kakao.js';
 import { validPoint } from './logic.js';
+import { savedIconSvg } from './savedGroups.js';
 
 // 마커 위에서 끌면 지도 이동을 유지하고 짧은 탭·키보드 활성화만 선택으로 처리한다.
 function tap(button, fn) {
@@ -22,7 +23,10 @@ export function drawLayer(points, onSelect, selectedId = null) {
     button.dataset.mapInteractive = 'true';
     button.setAttribute('aria-label', point.name);
     button.title = point.name;
-    button.textContent = point.kind === 'parking' ? 'P' : point.kind === 'toilet' ? 'WC' : point.kind === 'origin' ? '장소' : '★';
+    if (point.kind === 'parking') button.textContent = 'P';
+    else if (point.kind === 'toilet') button.textContent = 'WC';
+    else if (point.kind === 'origin') button.textContent = '장소';
+    else button.innerHTML = savedIconSvg(point.iconId || 'star', 18, '#14532d');
     if (onSelect && point.kind !== 'origin') tap(button, () => onSelect(point));
     const overlay = new window.kakao.maps.CustomOverlay({
       position: new window.kakao.maps.LatLng(point.lat, point.lng), content: button, yAnchor: 1, zIndex: point.kind === 'origin' ? 15 : 30,

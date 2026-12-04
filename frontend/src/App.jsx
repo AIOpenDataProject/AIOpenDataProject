@@ -44,7 +44,7 @@ import ProfileTab from './features/profile/ProfileTab.jsx';
 import { publicGroups } from './features/groups/logic.js';
 import MapFeatures from './features/map/MapFeatures.jsx';
 import useMapTools from './features/map/useMapTools.js';
-import useSavedGroups from './features/map/savedGroups.js';
+import useSavedGroups, { SavedIconGlyph } from './features/map/savedGroups.js';
 import SavedGroupPickerModal from './features/map/SavedGroupPickerModal.jsx';
 import useCurrentLocation from './features/map/useCurrentLocation.js';
 import useLocationRecommendations from './features/map/useLocationRecommendations.js';
@@ -249,6 +249,18 @@ export default function App() {
 
   const savedGroups = useSavedGroups(viewer);
   const [savePickKey, setSavePickKey] = useState(null);
+  const [iconEditTarget, setIconEditTarget] = useState(null); // { key, name }
+  const [addingSheetGroup, setAddingSheetGroup] = useState(false);
+  const [sheetGroupName, setSheetGroupName] = useState('');
+
+  const addSheetGroup = () => {
+    const created = savedGroups.createGroup(sheetGroupName);
+    if (!created) return;
+    savedGroups.setActiveGroup(created.id);
+    setSheetGroupName('');
+    setAddingSheetGroup(false);
+    toast(`'${created.name}' 그룹을 만들었습니다`);
+  };
 
   const toggleSave = async (key) => {
     try {
@@ -262,13 +274,13 @@ export default function App() {
     } catch (e) { toast(e.message); }
   };
 
-  const confirmSaveToGroup = async (groupId) => {
+  const confirmSaveToGroup = async (groupId, iconId) => {
     const key = savePickKey;
     setSavePickKey(null);
     if (!key) return;
     try {
       await personal.toggleSaved(key);
-      savedGroups.assignItem(key, groupId);
+      savedGroups.assignItem(key, groupId, iconId);
       toast('선택한 그룹에 저장했습니다');
     } catch (e) { toast(e.message); }
   };
@@ -493,14 +505,43 @@ export default function App() {
           onDrag={setDragPx} onSnap={(i) => { setSheet(i); setDragPx(null); }}
           head={(
             <div className="sheet-head" style={mapSaved ? { flexDirection: 'column', alignItems: 'stretch', gap: 10 } : undefined}>
-              <div className="sheet-titles">
-                <h2>{mapSaved ? '저장한 장소' : sheetTitle}</h2>
-                <div className="sheet-sub">
-                  {mapSaved
-                    ? `${mapItems.length + savedPinsInSheet.length}곳 · 그룹별로 모아보기`
-                    : `${mapItems.length}개 후보 · ${slotLabel(slot)} 기준 · ${fl.length ? fl.join(' · ') : here.label}`}
+              <div className={mapSaved ? 'sg-sheet-top' : 'sheet-titles'}>
+                <div className="sheet-titles">
+                  <h2>{mapSaved ? '저장한 장소' : sheetTitle}</h2>
+                  <div className="sheet-sub">
+                    {mapSaved
+                      ? `${mapItems.length + savedPinsInSheet.length}곳 · 그룹별로 모아보기`
+                      : `${mapItems.length}개 후보 · ${slotLabel(slot)} 기준 · ${fl.length ? fl.join(' · ') : here.label}`}
+                  </div>
                 </div>
+                {mapSaved && (
+                  <button
+                    type="button"
+                    className="cl-ghost-sm"
+                    onClick={() => setAddingSheetGroup((v) => !v)}
+                  >
+                    + 새 그룹
+                  </button>
+                )}
               </div>
+              {mapSaved && addingSheetGroup && (
+                <div className="sg-new-row">
+                  <input
+                    className="cl-input"
+                    value={sheetGroupName}
+                    maxLength={20}
+                    autoFocus
+                    placeholder="새 그룹 이름 (예: 러닝 코스)"
+                    onChange={(e) => setSheetGroupName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') { e.preventDefault(); addSheetGroup(); }
+                    }}
+                  />
+                  <button type="button" className="btn-primary sg-add-btn" disabled={!sheetGroupName.trim()} onClick={addSheetGroup}>
+                    추가
+                  </button>
+                </div>
+              )}
               {mapSaved ? (
                 <div className="tp-scroll-wrap no-scrollbar">
                   <TabPill
@@ -526,25 +567,34 @@ export default function App() {
               {savedPinsInSheet.map((p) => {
                 const pk = `pin:${Number(p.lat).toFixed(5)},${Number(p.lng).toFixed(5)}`;
                 return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    className="sg-pin-row"
-                    onClick={() => {
-                      clearMapSelection();
-                      setPin(null);
-                      mapTools.select(p);
-                      kakao.flyTo(p.lat, p.lng, 4);
-                      if (sheet > 1) setSheet(1);
-                    }}
-                  >
-                    <span className="sg-pin-dot" aria-hidden="true">📍</span>
-                    <span className="sg-pin-main">
-                      <strong>{p.name}</strong>
-                      <small>{p.memo || `${Number(p.lat).toFixed(4)}, ${Number(p.lng).toFixed(4)}`}</small>
-                    </span>
-                    <span className="sg-pin-badge">{savedGroups.groupNameOf(pk)}</span>
-                  </button>
+                  <div key={p.id} className="sg-pin-row">
+                    <button
+                      type="button"
+                      className="sg-pin-dot"
+                      aria-label={`${p.name} 아이콘 변경`}
+                      title="아이콘 변경"
+                      onClick={() => setIconEditTarget({ key: pk, name: p.name })}
+                    >
+                      <SavedIconGlyph id={savedGroups.iconOf(pk)} size={18} color="#14532d" />
+                    </button>
+                    <button
+                      type="button"
+                      className="sg-pin-hit"
+                      onClick={() => {
+                        clearMapSelection();
+                        setPin(null);
+                        mapTools.select(p);
+                        kakao.flyTo(p.lat, p.lng, 4);
+                        if (sheet > 1) setSheet(1);
+                      }}
+                    >
+                      <span className="sg-pin-main">
+                        <strong>{p.name}</strong>
+                        <small>{p.memo || `${Number(p.lat).toFixed(4)}, ${Number(p.lng).toFixed(4)}`}</small>
+                      </span>
+                      <span className="sg-pin-badge">{savedGroups.groupNameOf(pk)}</span>
+                    </button>
+                  </div>
                 );
               })}
               {mapItems.map((it, i) => (
@@ -719,6 +769,21 @@ export default function App() {
           onCreateGroup={savedGroups.createGroup}
           onConfirm={confirmSaveToGroup}
           onClose={() => setSavePickKey(null)}
+        />
+      )}
+
+      {iconEditTarget && (
+        <SavedGroupPickerModal
+          iconOnly
+          placeName={iconEditTarget.name}
+          groups={savedGroups.groups}
+          initialIconId={savedGroups.iconOf(iconEditTarget.key)}
+          onConfirm={(_, iconId) => {
+            savedGroups.setIcon(iconEditTarget.key, iconId);
+            setIconEditTarget(null);
+            toast('아이콘을 변경했습니다');
+          }}
+          onClose={() => setIconEditTarget(null)}
         />
       )}
 

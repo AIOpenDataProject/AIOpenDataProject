@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import Modal from '../../components/Modal.jsx';
 import SportIcon from '../../components/SportIcon.jsx';
 import TabPill from '../../components/TabPill.jsx';
+import CapacityStepper from '../../components/CapacityStepper.jsx';
+import { isOtherSport, PRIMARY_SPORTS } from '../clubs/sportGroups.js';
 import { CAPACITY, fmtM, joined, MEET_NAME_MAX, placeOptions, suggestTitle, TITLE_MAX, ymd } from './logic.js';
 
 const LIST_LIMIT = 40;
@@ -43,6 +45,7 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
     finally { setSaving(false); }
   };
   const [picking, setPicking] = useState(false);
+  const [showOtherSports, setShowOtherSports] = useState(false);
   const set = (p) => { setF((cur) => withTitle({ ...cur, ...p })); setWarn(''); };
 
   const editing = f.id ? groups.find((g) => g.id === f.id) : null;
@@ -51,6 +54,8 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
   const custom = !!f.place?.custom;
   const place = f.place && !custom && placeOptions(items, '', '').find((p) => p.place_id === f.place.place_id);
   const sports = place ? place.sports : [...new Map(items.map((it) => [it.sport_code, { code: it.sport_code, name: it.sport_name }])).values()];
+  const primarySports = sports.length > 4 ? sports.filter((s) => PRIMARY_SPORTS.includes(s.code)) : sports;
+  const otherSports = sports.length > 4 ? sports.filter((s) => !PRIMARY_SPORTS.includes(s.code)) : [];
 
   const pickPlace = (p) => {
     const keep = p.sports.some((s) => s.code === f.sport);
@@ -152,7 +157,7 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
         <div className="cl-field">
           <span>운동 종목</span>
           <div className="cl-chip-wrap">
-            {sports.map((s) => (
+            {primarySports.map((s) => (
               <button
                 key={s.code}
                 type="button"
@@ -163,17 +168,45 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
                 {s.name}
               </button>
             ))}
+            {otherSports.length > 0 && (
+              <button
+                type="button"
+                className={`cl-pill${showOtherSports || isOtherSport(f.sport) ? ' on' : ''}`}
+                onClick={() => setShowOtherSports((v) => !v)}
+              >
+                기타 종목 {showOtherSports ? '▲' : '▼'}
+              </button>
+            )}
             {!sports.length && <span className="gm-note">장소를 먼저 골라 주세요.</span>}
           </div>
+          {showOtherSports && otherSports.length > 0 && (
+            <div className="cl-other-box">
+              <p>파크골프·정구·국궁 등 기타 종목</p>
+              <div className="cl-chip-wrap">
+                {otherSports.map((s) => (
+                  <button
+                    key={s.code}
+                    type="button"
+                    className={`cl-pill${f.sport === s.code ? ' on' : ''}`}
+                    onClick={() => set({ sport: s.code })}
+                  >
+                    {s.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="cl-field">
-          <span>모집 정원 (나 포함 · {f.max}명)</span>
-          <div className="gm-stepper">
-            <button type="button" className="btn-ghost" aria-label="인원 줄이기" onClick={() => step(-1)}>−</button>
-            <b>{f.max}명</b>
-            <button type="button" className="btn-ghost" aria-label="인원 늘리기" onClick={() => step(1)}>+</button>
-          </div>
+          <span>모집 정원 (나 포함 · 숫자 눌러 직접 입력)</span>
+          <CapacityStepper
+            value={f.max}
+            min={minMax}
+            max={CAPACITY.max}
+            onChange={(max) => set({ max })}
+            onWarn={setWarn}
+          />
         </div>
 
         <label className="cl-field">

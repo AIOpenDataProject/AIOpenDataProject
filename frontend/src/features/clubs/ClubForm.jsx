@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Modal from '../../components/Modal.jsx';
 import SportIcon from '../../components/SportIcon.jsx';
 import TabPill from '../../components/TabPill.jsx';
+import CapacityStepper from '../../components/CapacityStepper.jsx';
 import { requestAiClubDraft } from './clubStore.js';
 import ImageCropModal from './ImageCropModal.jsx';
 import RadiusOsmMap from './RadiusOsmMap.jsx';
@@ -681,12 +682,8 @@ export default function ClubForm({
 
           <div className="cl-row-two">
             <div className="cl-field">
-              <span>최대 정원 ({maxMembers}명)</span>
-              <div className="gm-stepper">
-                <button type="button" className="btn-ghost" onClick={() => setMaxMembers((v) => Math.max(3, v - 5))}>−</button>
-                <b>{maxMembers}명</b>
-                <button type="button" className="btn-ghost" onClick={() => setMaxMembers((v) => Math.min(100, v + 5))}>+</button>
-              </div>
+              <span>최대 정원 (직접 입력 가능)</span>
+              <CapacityStepper value={maxMembers} min={3} max={100} step={5} onChange={setMaxMembers} onWarn={setWarn} />
             </div>
             <div className="cl-field">
               <span>공개 범위</span>
