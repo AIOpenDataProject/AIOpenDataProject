@@ -18,7 +18,6 @@ export default function ProfileTab({
   onGoMap,
   onGoGroups,
   onOpenClub,
-  onSettings,
 }) {
   const [schedTab, setSchedTab] = useState('past'); // past | active
   const [accountOpen, setAccountOpen] = useState(false);
@@ -44,7 +43,6 @@ export default function ProfileTab({
             ) : (
               <button type="button" className="btn-ghost" onClick={() => setAccountOpen(true)}>내 계정</button>
             )}
-            <button type="button" className="btn-ghost" onClick={onSettings}>설정</button>
           </div>
         </div>
 
