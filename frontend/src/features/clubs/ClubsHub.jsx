@@ -97,7 +97,7 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
       lat: s.meet?.lat ?? null,
       lng: s.meet?.lng ?? null,
       region: s.clubRegion,
-      statusLabel: s.status === 'FULL' ? '마감' : '모집중',
+      statusLabel: s.status === 'FULL' ? '참여 마감' : '참여 모집 중',
       statusColor: s.status === 'FULL' ? '#f26b4a' : '#0f6e7e',
     }));
 
@@ -239,7 +239,7 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
                   인기순
                 </button>
                 <button type="button" className={`cl-pill${sortBy === 'recruiting' ? ' on' : ''}`} onClick={() => setSortBy('recruiting')}>
-                  일정 모집 중
+                  참여 모집 중인 일정
                 </button>
               </div>
 

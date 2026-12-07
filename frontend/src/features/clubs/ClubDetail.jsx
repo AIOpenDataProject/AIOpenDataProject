@@ -8,6 +8,7 @@ import GroupMiniMap from '../groups/GroupMiniMap.jsx';
 import ClubForm from './ClubForm.jsx';
 import ClubSessionForm from './ClubSessionForm.jsx';
 import ClubShareSheet from './ClubShareSheet.jsx';
+import { joinModeLabel } from './ClubCard.jsx';
 import { dateBlockParts, formatDistanceKm, haversineKm } from './sportGroups.js';
 
 // 이모지 대신 쓰는 선 아이콘 (24x24, 굵기 1.8). 크기는 CSS(.cl-q-ico, .cl-ln, .cl-cond-summary)가 정한다.
@@ -113,7 +114,7 @@ export default function ClubDetail({
               {s.sessionType === 'LIGHTNING' ? '번개' : '정기'}
             </span>
             <span className={`cl-badge ${isFull ? 'full' : 'open'}`}>
-              {isFull ? '마감' : '모집중'}
+              {isFull ? '참여 마감' : '참여 모집 중'}
             </span>
           </div>
           <strong className="cl-sess-title">
@@ -171,7 +172,7 @@ export default function ClubDetail({
                 {club.ageLabel || '누구나'}
                 {genderBadge ? ` · ${genderBadge}` : ''}
               </span>
-              {club.joinMode === 'APPROVAL' && <span className="cl-pill-teal">승인제</span>}
+              <span className="cl-join">{joinModeLabel(club)}</span>
             </div>
             <h1>{club.title}</h1>
             <p className="cl-hero-sub">
@@ -242,7 +243,7 @@ export default function ClubDetail({
               <p className="cl-text">{club.desc || '등록된 모임 소개가 아직 없어요.'}</p>
               <div className="cl-cond-summary">
                 <span>{LN.target}대상: {club.ageLabel || '누구나'}{genderBadge ? ` (${genderBadge})` : ''}{club.strictCondition ? ' · 조건 제한' : ' · 추천 기준'}</span>
-                <span>{LN.door}가입: {club.joinMode === 'APPROVAL' ? '모임장 승인 후 가입' : '바로 가입'}</span>
+                <span>{LN.door}가입 방식: {joinModeLabel(club)}</span>
               </div>
             </section>
 
@@ -416,13 +417,13 @@ export default function ClubDetail({
         ) : (
           <button type="button" className="btn-primary" disabled={clubModel.busy} onClick={handleJoinClick}>
             {club.joinMode === 'APPROVAL'
-              ? `가입 신청하기 (승인제 · ${club.memberCount}/${club.maxMembers}명)`
+              ? `가입 신청하기 (승인 후 가입 · ${club.memberCount}/${club.maxMembers}명)`
               : `모임 가입하기 · ${club.memberCount}/${club.maxMembers}명`}
           </button>
         )}
       </div>
 
-      {/* 가입 신청 모달 (승인제 / 조건 제한) */}
+      {/* 가입 신청 모달 (승인 후 가입 / 조건 제한) */}
       {joinOpen && (
         <Modal
           title={club.joinMode === 'APPROVAL' ? '모임 가입 신청' : '가입 조건 확인'}
@@ -431,7 +432,7 @@ export default function ClubDetail({
           foot={
             <div className="modal-foot">
               <button type="button" className="btn-primary" disabled={clubModel.busy} onClick={submitJoinSheet}>
-                {club.joinMode === 'APPROVAL' ? '가입 신청 보내기' : '조건 확인 후 바로 가입'}
+                {club.joinMode === 'APPROVAL' ? '가입 신청 보내기' : '조건 확인 후 가입하기'}
               </button>
             </div>
           }

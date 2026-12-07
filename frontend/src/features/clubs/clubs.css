@@ -1321,3 +1321,17 @@
 .cl-ln { display: inline-flex; align-items: center; gap: 4px; }
 .cl-ln svg { width: 14px; height: 14px; flex: none; }
 .cl-sess-title .cl-ln svg { width: 16px; height: 16px; }
+
+/* 정기 모임 카드 정리: 배지·배경 상자 없이 글자와 아이콘으로
+   - 멤버 모집(모임 가입)과 참여 모집(개별 일정)을 줄을 나눠 구분
+   - 가입 방식은 작은 회색 보조 글자 */
+.cl-member-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; color: #5b6470; }
+.cl-member-line .cl-recruiting, .cl-member-line .cl-closed { font-size: 12px; font-weight: 700; }
+.cl-closed { color: #7c8691; font-weight: 700; }
+.cl-join { font-size: 11.5px; font-weight: 500; color: #8a939b; background: none; padding: 0; }
+.cl-member-line .cl-join::before { content: '·'; margin-right: 6px; color: #b3bac0; }
+.cl-info { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin-top: 2px; font-size: 12px; color: #5b6470; }
+.cl-info > span { display: inline-flex; align-items: center; gap: 4px; }
+.cl-info svg, .cl-sess-open svg { flex: none; color: #8a939b; }
+.cl-sess-open { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 12px; font-weight: 600; color: #14532d; }
+.cl-hero-badges .cl-join { align-self: center; margin-left: 2px; }

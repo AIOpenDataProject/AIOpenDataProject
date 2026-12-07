@@ -653,7 +653,7 @@ export default function ClubForm({
                 onChange={() => setJoinMode('DIRECT')}
               />
               <div>
-                <strong>바로 가입</strong>
+                <strong>자유 가입</strong>
                 <small>조건만 맞으면 별도 승인 없이 바로 멤버가 돼요.</small>
               </div>
             </label>
@@ -665,7 +665,7 @@ export default function ClubForm({
                 onChange={() => setJoinMode('APPROVAL')}
               />
               <div>
-                <strong>모임장 승인 후 가입</strong>
+                <strong>승인 후 가입</strong>
                 <small>가입 질문을 받고 모임장이 승인한 이웃만 합류해요.</small>
               </div>
             </label>
