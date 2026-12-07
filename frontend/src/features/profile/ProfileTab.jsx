@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import AccountDialog from '../../components/AccountDialog.jsx';
 import { SavedList } from '../../components/SavedTab.jsx';
 import SportIcon from '../../components/SportIcon.jsx';
+import { requestSettings } from '../settings/openSettings.js';
 import { joined, myActiveGroups, myPastGroups, parseDate, STATUS, statusOf } from '../groups/logic.js';
 import './profile.css';
 
@@ -76,7 +77,7 @@ function EventCard({ g, past, now, sportName, onOpen }) {
 }
 
 export default function ProfileTab({
-  model, clubModel, saved, byKey, ctx, onOpen, onToggle, onGoMap, onGoGroups, onOpenClub, onSettings,
+  model, clubModel, saved, byKey, ctx, onOpen, onToggle, onGoMap, onGoGroups, onOpenClub,
 }) {
   const [tab, setTab] = useState(readTab);
   const [dir, setDir] = useState(0); // 탭이 바뀐 방향(애니메이션): 1 오른쪽, -1 왼쪽
@@ -144,7 +145,8 @@ export default function ProfileTab({
           <div className="pf-wrap">
             <div className="pf-titlebar">
               <h1>마이페이지</h1>
-              <button type="button" className="pf-icon-btn" aria-label="설정" onClick={onSettings}>{IC.gear(22)}</button>
+              {/* 휴대폰에서는 이 화면이 상단 바를 가리므로 설정 입구는 여기 하나 (앱 공용 신호로 설정 화면을 연다) */}
+              <button type="button" className="pf-icon-btn" aria-label="설정" onClick={requestSettings}>{IC.gear(22)}</button>
             </div>
             <div className="pf-me">
               {local

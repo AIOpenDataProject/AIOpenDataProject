@@ -630,11 +630,19 @@ export default function App() {
       {tab === 'rec' && (
         <RecTab results={results} ctx={ctx} loading={loading} error={error} onReload={() => setReload((n) => n + 1)} onSlot={changeSlot} onOpen={openDetail} />
       )}
-      {tab === 'profile' && groupUser && (
-        <ProfileTab model={groupModel} clubModel={clubModel} saved={saved} byKey={byKey} ctx={ctx} onOpen={openDetail} onToggle={toggleSave}
-          onGoMap={() => setTab('map')} onGoGroups={() => setTab('groups')}
+     {tab === 'profile' && groupUser && (
+        <ProfileTab
+          model={groupModel}
+          clubModel={clubModel}
+          saved={saved}
+          byKey={byKey}
+          ctx={ctx}
+          onOpen={openDetail}
+          onToggle={toggleSave}
+          onGoMap={() => setTab('map')}
+          onGoGroups={() => setTab('groups')}
           onOpenClub={(cid) => { setTab('groups'); clubModel.setOpenClubId(cid); }}
-          onSettings={() => setSettingsOpen(true)} />
+        />
       )}
 
       {tab === 'groups' && (groupUser ? (
