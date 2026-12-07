@@ -907,7 +907,7 @@
 }
 
 .cl-quickbar button:active { transform: scale(.94); background: #f1f5f6; }
-.cl-q-ico { font-size: 20px; }
+.cl-q-ico { display: grid; place-items: center; width: 24px; height: 24px; color: #15191e; }
 
 /* 성장 미션 카드 */
 .cl-mission {
@@ -922,7 +922,7 @@
   text-align: left;
 }
 
-.cl-mission-ico { font-size: 22px; }
+.cl-mission-ico { display: grid; place-items: center; color: #15191e; }
 .cl-mission small { display: block; font-size: 11px; font-weight: 700; color: #0f6e7e; }
 .cl-mission strong { display: block; font-size: 14px; color: #0b4f5b; margin-top: 2px; }
 .cl-mission-arrow { margin-left: auto; font-size: 22px; color: #0f6e7e; }
@@ -1314,3 +1314,10 @@
   padding: 2px 6px;
   border-radius: 6px;
 }
+
+/* 이모지 대신 선 아이콘 (상세 조건 요약 · 일정 줄 · 모임장 표시) */
+.cl-cond-summary span { display: flex; align-items: center; gap: 6px; }
+.cl-cond-summary svg { width: 16px; height: 16px; flex: none; color: #15191e; }
+.cl-ln { display: inline-flex; align-items: center; gap: 4px; }
+.cl-ln svg { width: 14px; height: 14px; flex: none; }
+.cl-sess-title .cl-ln svg { width: 16px; height: 16px; }
