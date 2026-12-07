@@ -482,8 +482,23 @@ export default function App() {
         <RecTab results={results} ctx={ctx} loading={loading} error={error} onReload={() => setReload((n) => n + 1)} onSlot={changeSlot} onOpen={openDetail} />
       )}
       {tab === 'profile' && groupUser && (
+<<<<<<< Updated upstream
         <ProfileTab model={groupModel} saved={saved} byKey={byKey} ctx={ctx} onOpen={openDetail} onToggle={toggleSave}
           onGoMap={() => setTab('map')} onGoGroups={() => setTab('groups')} onSettings={() => setSettingsOpen(true)} />
+=======
+        <ProfileTab
+          model={groupModel}
+          clubModel={clubModel}
+          saved={saved}
+          byKey={byKey}
+          ctx={ctx}
+          onOpen={openDetail}
+          onToggle={toggleSave}
+          onGoMap={() => setTab('map')}
+          onGoGroups={() => setTab('groups')}
+          onOpenClub={(cid) => { setTab('groups'); clubModel.setOpenClubId(cid); }}
+        />
+>>>>>>> Stashed changes
       )}
 
       {tab === 'groups' && (groupUser ? <GroupsTab model={groupModel} wide={wide} /> : (

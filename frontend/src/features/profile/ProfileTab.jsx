@@ -10,16 +10,33 @@ import GroupCard from '../groups/GroupCard.jsx';
 import { myActiveGroups, myPastGroups } from '../groups/logic.js';
 import './profile.css';
 
+<<<<<<< Updated upstream
 const INNER = [['saved', '저장한 장소'], ['active', '참여 중'], ['past', '참여했던']];
 
 export default function ProfileTab({ model, saved, byKey, ctx, onOpen, onToggle, onGoMap, onGoGroups, onSettings }) {
   const [inner, setInner] = useState('saved');
+=======
+export default function ProfileTab({
+  model,
+  clubModel,
+  saved,
+  byKey,
+  ctx,
+  onOpen,
+  onToggle,
+  onGoMap,
+  onGoGroups,
+  onOpenClub,
+}) {
+  const [schedTab, setSchedTab] = useState('past'); // past | active
+>>>>>>> Stashed changes
   const [accountOpen, setAccountOpen] = useState(false);
   const { groups, me, now, sportName, openGroup, user, local } = model;
   const active = myActiveGroups(groups, me, now);
   const past = myPastGroups(groups, me, now);
   const counts = { saved: saved.length, active: active.length, past: past.length };
   const name = user?.nickname || '손님';
+<<<<<<< Updated upstream
   const list = inner === 'active' ? active : past;
   return <>
     <section className="tab-screen saved profile">
@@ -28,6 +45,26 @@ export default function ProfileTab({ model, saved, byKey, ctx, onOpen, onToggle,
         <div className="pf-who">
           <h1>{name}{local ? '' : '님'}</h1>
           <p>{local ? '로그인 없이 둘러보는 중이에요' : '내 저장 장소와 모임 기록'}</p>
+=======
+  const schedList = schedTab === 'active' ? active : past;
+
+  return (
+    <>
+      <section className="tab-screen saved profile pf-bento-page">
+        <div className="tab-head pf-head">
+          <span className="pf-avatar" style={{ background: user?.color || '#0f6e7e' }}>{name[0]}</span>
+          <div className="pf-who">
+            <h1>{name}{local ? '' : '님'}</h1>
+            <p>{local ? '둘러보기 체험 모드' : '내 운동 모임과 활동 기록'}</p>
+          </div>
+          <div className="pf-actions">
+            {local ? (
+              <button type="button" className="btn-ghost" onClick={model.logout}>로그인</button>
+            ) : (
+              <button type="button" className="btn-ghost" onClick={() => setAccountOpen(true)}>내 계정</button>
+            )}
+          </div>
+>>>>>>> Stashed changes
         </div>
         <div className="pf-actions">
           {local ? <button type="button" className="btn-ghost" onClick={model.logout}>로그인</button>
