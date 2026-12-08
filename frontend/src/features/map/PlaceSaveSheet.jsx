@@ -116,9 +116,8 @@ export default function PlaceSaveSheet({ point, onSave, onClose, member, savedGr
             <span className="mp-label">지도 아이콘</span>
             <div className="mp-icons" role="radiogroup" aria-label="지도 아이콘">
               {SAVED_ICONS.map((ic) => (
-                <button key={ic.id} type="button" role="radio" aria-checked={iconId === ic.id} className={`mp-icon${iconId === ic.id ? ' on' : ''}`} onClick={() => setIconId(ic.id)}>
+                <button key={ic.id} type="button" role="radio" aria-checked={iconId === ic.id} className={`mp-icon${iconId === ic.id ? ' on' : ''}`} aria-label={ic.label} title={ic.label} onClick={() => setIconId(ic.id)}>
                   <span className="mp-disc"><SavedIconGlyph id={ic.id} size={18} color={iconId === ic.id ? '#ffffff' : '#5b6470'} /></span>
-                  <small>{ic.label}</small>
                 </button>
               ))}
             </div>
