@@ -178,7 +178,9 @@ export default function App() {
 
   /* ───── 바텀시트 높이 (스마트폰) ───── */
   // 가장 낮은 높이(30px)는 손잡이만 남기고 아래 탭바 바로 위까지 접은 상태
-  const snaps = [30, Math.round(height * 0.355), Math.round(height * 0.616), Math.round(height * 0.834)];
+  // 시트 높이 단계: 접힘 · 처음(제목 + 그룹 탭 + 저장한 장소 1개가 보이는 고정 높이) · 중간 · 크게
+  const SHEET_PEEK = 198;
+  const snaps = [30, Math.min(SHEET_PEEK, Math.round(height * 0.5)), Math.round(height * 0.616), Math.round(height * 0.834)];
   const sheetH = dragPx ?? snaps[sheet];
 
   // 초기 위치·마커 설정이 끝난 뒤 요청한 장소로 이동한다.
@@ -660,7 +662,7 @@ export default function App() {
         </section>
       ))}
 
-      <Tabbar wide={wide} tab={tab} onTab={(next) => { groupModel.close(); clubModel.setOpenClubId(null); setTab(next); }} />
+      <Tabbar wide={wide} tab={tab} onTab={(next) => { groupModel.close(); clubModel.setOpenClubId(null); if (next === 'map') setSheet(1); setTab(next); }} />
 
       {detailItem && (
         <Detail
