@@ -8,7 +8,7 @@
 .screen .login-logo svg { stroke: none; }
 
 /* 서비스 이름 FLO: 역동적인 스포츠 이탤릭 워드마크(Fugaz One).
-   색은 다크(#142B30) → 메인 청록(#009B95) → 포인트 빨강(#FF3344) 그라데이션 */
+   색은 로고 시안처럼 다크(#142B30) 단색 (색은 핀 아이콘이 맡는다) */
 .screen .brand-word {
   font-family: 'Fugaz One', 'Inter', sans-serif;
   font-weight: 400;
@@ -16,10 +16,7 @@
   line-height: 1;
   padding-right: 4px;
   display: inline-block;
-  background: linear-gradient(100deg, #142b30 0%, #142b30 22%, #009b95 50%, #009b95 62%, #ff3344 92%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #142b30;
 }
 .screen .v2-mobile-header .brand-word { font-size: 24px; }
 .screen .tab-brand .brand-word { font-size: 25px; }
