@@ -1,6 +1,11 @@
-"""정기 모임(clubs.py) 하이브리드 AI 소개글 생성 및 스키마·검증 테스트."""
+"""정기 모임 API의 소개글 생성, 입력 검증 및 삭제 권한 테스트."""
+from contextlib import closing
+import sqlite3
+from unittest.mock import MagicMock
+
 from fastapi.testclient import TestClient
 
+from server import clubs
 from server.app.main import app
 from server.clubs import AiDraftRequest, ClubForm, ClubSessionForm, build_smart_draft
 
@@ -77,3 +82,36 @@ def test_club_form_and_session_form_validation():
     )
     assert sess.repeatCount == 4
     assert sess.membersOnly is True
+
+
+def test_delete_club_only_allows_the_creator(monkeypatch):
+    with closing(sqlite3.connect(":memory:", check_same_thread=False)) as db:
+        db.execute("CREATE TABLE EXERCISE_CLUB (CLUB_ID TEXT PRIMARY KEY, HOST_USER_ID TEXT)")
+        db.execute("INSERT INTO EXERCISE_CLUB VALUES ('club-1', 'creator')")
+        db.execute("INSERT INTO EXERCISE_CLUB VALUES ('club-2', 'creator')")
+        db.commit()
+
+        with closing(db.cursor()) as cur:
+            conn = MagicMock()
+            conn.cursor.return_value.__enter__.return_value = cur
+            conn.commit.side_effect = db.commit
+            pool = MagicMock()
+            pool.acquire.return_value.__enter__.return_value = conn
+            monkeypatch.setattr(clubs, "get_pool", lambda: pool)
+            monkeypatch.setattr(clubs, "_club_tables_ready", True)
+            monkeypatch.setattr(clubs, "current_id", lambda cur, request: request.headers["x-test-user"])
+
+            path = "/api/clubs/club-1"
+            denied = client.delete(path, headers={"x-test-user": "member"})
+            assert denied.status_code == 403
+            conn.commit.assert_not_called()
+
+            deleted = client.delete(path, headers={"x-test-user": "creator"})
+            assert deleted.status_code == 204
+            assert deleted.content == b""
+            conn.commit.assert_called_once()
+            assert db.execute("SELECT CLUB_ID FROM EXERCISE_CLUB").fetchall() == [("club-2",)]
+
+            missing = client.delete(path, headers={"x-test-user": "creator"})
+            assert missing.status_code == 404
+            conn.commit.assert_called_once()

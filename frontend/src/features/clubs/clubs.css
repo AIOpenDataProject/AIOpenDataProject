@@ -610,6 +610,37 @@
   gap: 15px;
 }
 
+.cl-manage-foot {
+  flex: none;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.cl-manage-foot .modal-foot {
+  padding-bottom: 0;
+}
+
+.cl-delete-btn {
+  display: block;
+  width: calc(100% - 36px);
+  min-height: 44px;
+  margin: 10px 18px 0;
+  border: 1px solid #f7b9cf;
+  border-radius: 14px;
+  background: #ffe4ef;
+  color: #a61b3c;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.cl-delete-btn:hover:enabled {
+  background: #ffd5e5;
+}
+
+.cl-delete-btn:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
 .cl-step-head h2 {
   margin: 0;
   font-size: 19px;

@@ -37,6 +37,7 @@ export default function ClubDetail({
   const [joinWarn, setJoinWarn] = useState('');
 
   const isHost = club.myStatus === 'HOST';
+  const canDelete = isHost && club.hostId === clubModel.me;
   const isJoined = isHost || club.myStatus === 'JOINED';
   const isPending = club.myStatus === 'PENDING';
   const sessions = club.sessions || [];
@@ -51,6 +52,22 @@ export default function ClubDetail({
 
   const genderBadge = club.genderLimit === 'F' ? '여성' : club.genderLimit === 'M' ? '남성' : '';
   const needJoinSheet = club.joinMode === 'APPROVAL' || club.strictCondition;
+
+  const handleDeleteClub = async () => {
+    if (!canDelete || clubModel.busy) return;
+
+    const confirmed = window.confirm(
+      `‘${club.title}’ 모임을 삭제할까요?\n연결된 일정, 멤버 정보, 초대 코드도 함께 삭제돼요.`,
+    );
+    if (!confirmed) return;
+
+    try {
+      await clubModel.deleteClub(club.id);
+      toast?.('모임을 삭제했어요.');
+    } catch (err) {
+      toast?.(err.message);
+    }
+  };
 
   const handleJoinClick = async () => {
     if (needJoinSheet) {
@@ -496,6 +513,7 @@ export default function ClubDetail({
           sportName={sportName}
           busy={clubModel.busy}
           onUpdate={clubModel.updateClub}
+          onDelete={canDelete ? handleDeleteClub : undefined}
           onDone={() => {
             setEditOpen(false);
             toast?.('모임 정보를 저장했어요.');

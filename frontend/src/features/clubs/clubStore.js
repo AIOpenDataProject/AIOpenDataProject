@@ -318,7 +318,7 @@ function writeLocalClubs(list) {
   try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch { /* ignore */ }
 }
 
-export default function useClubManager({ currentUser, local = false, toast }) {
+export default function useClubManager({ currentUser, local = false, toast, refreshGroups }) {
   const me = currentUser?.id || '';
   const [clubs, setClubs] = useState([]);
   const [profiles, setProfiles] = useState(SEED_PROFILES);
@@ -613,6 +613,32 @@ export default function useClubManager({ currentUser, local = false, toast }) {
     [me, mutateLocal, refresh, toast, usingLocal],
   );
 
+  const deleteClub = useCallback(
+    async (clubId) => {
+      setBusy(true);
+      try {
+        if (usingLocal) {
+          mutateLocal((list) => {
+            const club = list.find((item) => item.id === clubId);
+            if (!club) throw new Error('존재하지 않는 정기 모임입니다.');
+            if (club.hostId !== (me || 'guest')) {
+              throw new Error('모임을 만든 사람만 삭제할 수 있어요.');
+            }
+            return list.filter((item) => item.id !== clubId);
+          });
+        } else {
+          await reqJson(`/api/clubs/${encodeURIComponent(clubId)}`, { method: 'DELETE' });
+          setClubs((list) => list.filter((club) => club.id !== clubId));
+          refreshGroups?.().catch(() => {});
+        }
+        setOpenClubId((openId) => (openId === clubId ? null : openId));
+      } finally {
+        setBusy(false);
+      }
+    },
+    [me, mutateLocal, refreshGroups, usingLocal],
+  );
+
   const createClubSessions = useCallback(
     async (clubId, form) => {
       setBusy(true);
@@ -723,6 +749,7 @@ export default function useClubManager({ currentUser, local = false, toast }) {
   const openClub = useMemo(() => clubs.find((c) => c.id === openClubId) || null, [clubs, openClubId]);
 
   return {
+    me,
     clubs,
     allClubSessions,
     loading,
@@ -747,6 +774,7 @@ export default function useClubManager({ currentUser, local = false, toast }) {
     joinClub,
     reviewApplicant,
     leaveClub,
+    deleteClub,
     createClubSessions,
     toggleJoinSession,
     profileOf,

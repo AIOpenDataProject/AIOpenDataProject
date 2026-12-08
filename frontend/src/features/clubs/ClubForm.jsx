@@ -29,6 +29,7 @@ export default function ClubForm({
   busy,
   onCreate,
   onUpdate,
+  onDelete,
   onDone,
   onClose,
 }) {
@@ -276,8 +277,17 @@ export default function ClubForm({
       </div>
     );
 
+  const footer = onDelete ? (
+    <div className="cl-manage-foot">
+      {foot}
+      <button type="button" className="cl-delete-btn" disabled={busy} onClick={onDelete}>
+        모임 삭제
+      </button>
+    </div>
+  ) : foot;
+
   return (
-    <Modal title={modalTitle} onClose={onClose} foot={foot} className="cl-modal">
+    <Modal title={modalTitle} onClose={onClose} foot={footer} className="cl-modal">
       <div className="cl-progress" aria-hidden="true">
         <i style={{ width: `${step === 1 ? 35 : step === 2 ? 70 : 100}%` }} />
       </div>

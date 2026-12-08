@@ -724,6 +724,25 @@ def close_club(club_id: str, request: Request):
         return {"status": "ok"}
 
 
+@router.delete("/{club_id}", status_code=204)
+def delete_club(club_id: str, request: Request):
+    write_guard(request)
+    with get_pool().acquire() as conn, conn.cursor() as cur:
+        require_club_tables(cur)
+        user_id = current_id(cur, request)
+        cur.execute(
+            "DELETE FROM EXERCISE_CLUB WHERE CLUB_ID=:c AND HOST_USER_ID=:u",
+            {"c": club_id, "u": user_id},
+        )
+        if not cur.rowcount:
+            cur.execute("SELECT 1 FROM EXERCISE_CLUB WHERE CLUB_ID=:c", {"c": club_id})
+            if cur.fetchone():
+                raise HTTPException(403, "모임을 만든 사람만 삭제할 수 있어요.")
+            raise HTTPException(404, "존재하지 않는 정기 모임입니다.")
+        conn.commit()
+    return Response(status_code=204)
+
+
 @router.post("/{club_id}/sessions", status_code=201)
 def create_club_sessions(club_id: str, form: ClubSessionForm, request: Request):
     """정기 모임 내부에 단일 또는 반복 일정(최대 6회)을 일괄 생성하여 EXERCISE_GROUP에 저장."""
