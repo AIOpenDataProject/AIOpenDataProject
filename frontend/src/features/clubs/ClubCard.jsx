@@ -1,64 +1,59 @@
-// 정기 모임 목록 카드.
-// - 모임 자체의 멤버 모집(정원 기준)과 개별 운동 일정의 참여 모집을 따로 보여 준다.
-// - 가입 방식('자유 가입' / '승인 후 가입')은 배지 없이 작은 회색 글자로.
-// - 거리와 정기 활동 일정은 배경 상자 없이 아이콘 + 글자로.
+// 정기 모임 카드 (지속적으로 활동하는 커뮤니티)
+// 위: 종목 아이콘 · 모임명 · 지역·종목·연령대
+// 가운데: 멤버 수/최대 · 가입 방식, 거리 · 정기 활동 요일·시간
+// 아래: 멤버 모집 상태(모임 가입) · 모집 중인 일정 N개(개별 일정 참여)
 import SportIcon from '../../components/SportIcon.jsx';
 import { formatDistanceKm, haversineKm } from './sportGroups.js';
-
-const line = (children) => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
-);
-const PIN = line(<><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>);
-const CALENDAR = line(<><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>);
-const CLOCK = line(<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>);
+import { IC } from './HubParts.jsx';
 
 export const joinModeLabel = (club) => (club.joinMode === 'APPROVAL' ? '승인 후 가입' : '자유 가입');
 
+// 멤버 모집 상태는 실제 데이터로: 운영 중이고, 정원이 없거나 정원보다 멤버가 적을 때만 '멤버 모집 중'
+export const memberRecruiting = (club) => {
+  if (club.status && club.status !== 'ACTIVE') return false;
+  const cap = Number(club.maxMembers);
+  return !(Number.isFinite(cap) && cap > 0) || club.memberCount < cap;
+};
+
+export const clubDistanceKm = (club, here) => (
+  here && club.homeSpot && Number.isFinite(club.homeSpot.lat)
+    ? haversineKm(here.lat, here.lng, club.homeSpot.lat, club.homeSpot.lng)
+    : null
+);
+
 export default function ClubCard({ club, here, sportName, onOpen }) {
-  const distKm =
-    here && club.homeSpot
-      ? haversineKm(here.lat, here.lng, club.homeSpot.lat, club.homeSpot.lng)
-      : null;
-  const distText = formatDistanceKm(distKm);
+  const distText = formatDistanceKm(clubDistanceKm(club, here));
   const openSessions = club.recruitingSessions || 0;
-  const hasCap = Number.isFinite(club.maxMembers) && club.maxMembers > 0;
-  const memberOpen = !hasCap || club.memberCount < club.maxMembers;
-  const ageSuffix = club.ageLabel && club.ageLabel !== '누구나' ? ` · ${club.ageLabel}` : '';
+  const cap = Number(club.maxMembers);
+  const hasCap = Number.isFinite(cap) && cap > 0;
+  const recruiting = memberRecruiting(club);
+  const meta = [club.regionName, sportName(club.sport), club.ageLabel && club.ageLabel !== '누구나' ? club.ageLabel : ''].filter(Boolean).join(' · ');
 
   return (
-    <button type="button" className="cl-card" data-club-id={club.id} onClick={onOpen}>
-      <span className={`cl-thumb${club.coverImage ? ' has-img' : ''}`}>
-        {club.coverImage ? (
-          <img src={club.coverImage} alt={`${club.title} 대표 사진`} />
-        ) : (
-          <SportIcon code={club.sport} size={30} color="#009b95" />
-        )}
+    <button type="button" className="hb-card" data-club-id={club.id} onClick={onOpen}>
+      <span className="hb-card-top">
+        <span className={`hb-thumb${club.coverImage ? ' has-img' : ''}`}>
+          {club.coverImage ? <img src={club.coverImage} alt="" /> : <SportIcon code={club.sport} size={28} />}
+        </span>
+        <span className="hb-card-head">
+          <strong className="hb-title">{club.title}</strong>
+          <span className="hb-sub">{meta}</span>
+        </span>
+        <span className="hb-chev">{IC.chevron}</span>
       </span>
-      <span className="cl-card-body">
-        <span className="cl-card-top">
-          <strong className="cl-title">{club.title}</strong>
-        </span>
-        <span className="cl-meta">
-          <span>{club.regionName}</span>
-          <span>·</span>
-          <span>{sportName(club.sport)}{ageSuffix}</span>
-        </span>
-        {/* 모임 멤버 모집: 정원 기준 */}
-        <span className="cl-member-line">
-          <span>멤버 {club.memberCount}{hasCap ? `/${club.maxMembers}` : ''}명</span>
-          <b className={memberOpen ? 'cl-recruiting' : 'cl-closed'}>{memberOpen ? '멤버 모집 중' : '멤버 마감'}</b>
-          <span className="cl-join">{joinModeLabel(club)}</span>
-        </span>
+      <span className="hb-lines">
+        <span className="hb-line">{IC.users}멤버 {club.memberCount}{hasCap ? `/${cap}` : ''}명<i>·</i>{joinModeLabel(club)}</span>
         {(distText || club.scheduleText) && (
-          <span className="cl-info">
-            {distText && <span>{PIN}{distText}</span>}
-            {club.scheduleText && <span>{CALENDAR}{club.scheduleText}</span>}
+          <span className="hb-line">
+            {distText && <>{IC.pin}{distText}</>}
+            {distText && club.scheduleText && <i>·</i>}
+            {club.scheduleText && <>{IC.calendar}{club.scheduleText}</>}
           </span>
         )}
-        {/* 개별 운동 일정의 참여 모집 */}
-        {openSessions > 0 && (
-          <span className="cl-sess-open">{CLOCK}참여 모집 중인 일정 {openSessions}개</span>
-        )}
+      </span>
+      <span className="hb-foot">
+        <span className={recruiting ? 'hb-state on' : 'hb-state'}>{recruiting ? '멤버 모집 중' : '멤버 마감'}</span>
+        {openSessions > 0 && <span className="hb-foot-right">모집 중인 일정 <b>{openSessions}개</b></span>}
       </span>
     </button>
   );

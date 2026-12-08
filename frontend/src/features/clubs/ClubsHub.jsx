@@ -1,405 +1,242 @@
-// 당근 실화면 기반 모바일 우선 모임 허브:
-// 상단 3단 세그먼트(정기 모임 | 일정 | 내 모임) + 원형 종목 레일(기타 묶음) + 우측 하단 + FAB.
+// 운동 모임 화면: 제목·초대 코드 → 밑줄 탭(정기 모임 | 운동 일정 | 내 모임)
+// → 검색·지역 → 종목 레일 → [모집 필터 · 정렬] → 카드 목록. 오른쪽 아래 + 버튼으로 만들기.
+// 탭마다 검색·지역·종목·모집 필터·정렬 상태를 따로 기억하고, 모두 함께 적용된다.
 import { useMemo, useState } from 'react';
 import Modal from '../../components/Modal.jsx';
 import SportIcon from '../../components/SportIcon.jsx';
-import TabPill from '../../components/TabPill.jsx';
 import PickerSelect from '../../components/PickerSelect.jsx';
 import AccountDialog from '../../components/AccountDialog.jsx';
-import { isLastSeat, joined, LAST_SEAT, segmentGroups, statusOf, STATUS } from '../groups/logic.js';
-import ClubCard from './ClubCard.jsx';
-import {
-  dateBlockParts,
-  formatDistanceKm,
-  haversineKm,
-  JEONBUK_REGIONS,
-  matchesSportFilter,
-  OTHER_SPORT_CODE,
-  PRIMARY_SPORTS,
-} from './sportGroups.js';
+import { joined, segmentGroups, statusOf } from '../groups/logic.js';
+import ClubCard, { clubDistanceKm } from './ClubCard.jsx';
+import SessionCard, { deadlineOf, sessionDistanceKm } from './SessionCard.jsx';
+import { FilterToggle, IC, SortMenu, UnderlineTabs } from './HubParts.jsx';
+import { JEONBUK_REGIONS, matchesSportFilter, OTHER_SPORT_CODE, PRIMARY_SPORTS } from './sportGroups.js';
 import './clubs.css';
+import './hub.css';
+
+const CLUB_SORTS = [['rec', '추천순'], ['popular', '인기순'], ['near', '가까운 순'], ['latest', '최신순']];
+const SESSION_SORTS = [...CLUB_SORTS, ['start', '시작일 가까운 순'], ['deadline', '모집 마감 임박순']];
+const EMPTY_FILTER = { query: '', region: '', sport: 'ALL', openOnly: false, sort: 'rec' };
+const time = (s) => { const t = s ? new Date(s).getTime() : NaN; return Number.isFinite(t) ? t : null; };
+// 값이 없는 항목(거리·등록 시각 없음)은 지어내지 않고 맨 뒤로
+const byNullable = (va, vb, dir = 1) => (va == null && vb == null ? 0 : va == null ? 1 : vb == null ? -1 : (va - vb) * dir);
+const startKey = (g) => `${g.date} ${g.start}`;
+const SEARCH = (
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+);
 
 export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide }) {
   const { groups, me, now, sportName, openGroup, createGroup, openCode } = groupModel;
   const [seg, setSeg] = useState('clubs'); // clubs | sessions | mine
-  const [sportFilter, setSportFilter] = useState('ALL');
-  const [regionFilter, setRegionFilter] = useState('');
-  const [sortBy, setSortBy] = useState('rec'); // rec | popular | recruiting
-  const [query, setQuery] = useState('');
+  const [filters, setFilters] = useState({ clubs: EMPTY_FILTER, sessions: EMPTY_FILTER });
   const [fabSheet, setFabSheet] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const f = filters[seg] || EMPTY_FILTER;
+  const patch = (p) => setFilters((all) => ({ ...all, [seg]: { ...all[seg], ...p } }));
+  const createSport = f.sport !== 'ALL' && f.sport !== OTHER_SPORT_CODE ? f.sport : '';
 
-  const onBodyScroll = (e) => {
-    setScrolled(e.currentTarget.scrollTop > 12);
-  };
-
-  // 관심 종목을 원형 레일 맨 앞에 배치
+  // 관심 종목을 레일 맨 앞에 (기존 종목 그대로, 추가·삭제 없음)
   const railSports = useMemo(() => {
-    const ordered = [
-      ...likes.filter((c) => PRIMARY_SPORTS.includes(c)),
-      ...PRIMARY_SPORTS.filter((c) => !likes.includes(c)),
-    ];
+    const ordered = [...likes.filter((c) => PRIMARY_SPORTS.includes(c)), ...PRIMARY_SPORTS.filter((c) => !likes.includes(c))];
     return ['ALL', ...ordered.slice(0, 10), OTHER_SPORT_CODE];
   }, [likes]);
 
-  const filteredClubs = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    let list = clubModel.clubs.filter((c) => {
-      if (!matchesSportFilter(c.sport, sportFilter)) return false;
-      if (regionFilter && !c.regionName.includes(regionFilter)) return false;
-      if (sortBy === 'recruiting' && !(c.recruitingSessions > 0)) return false;
-      if (q) {
-        const hay = `${c.title} ${c.desc} ${c.regionName} ${c.homePlaceName} ${sportName(c.sport)}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
+  /* ── 정기 모임 ── */
+  const clubs = useMemo(() => {
+    const c = filters.clubs;
+    const q = c.query.trim().toLowerCase();
+    const list = clubModel.clubs.filter((club) => {
+      if (!matchesSportFilter(club.sport, c.sport)) return false;
+      if (c.region && !club.regionName.includes(c.region)) return false;
+      if (c.openOnly && !(club.recruitingSessions > 0)) return false; // 참여 모집 중인 일정이 있는 모임만
+      if (q && !`${club.title} ${club.desc} ${club.regionName} ${club.homePlaceName} ${sportName(club.sport)}`.toLowerCase().includes(q)) return false;
       return true;
     });
-    if (sortBy === 'popular') {
-      list = [...list].sort((a, b) => b.memberCount - a.memberCount);
-    } else {
-      // 추천순: 관심 종목 우선 -> 일정 모집 중 우선 -> 거리순
-      list = [...list].sort((a, b) => {
-        const la = likes.includes(a.sport) ? 1 : 0;
-        const lb = likes.includes(b.sport) ? 1 : 0;
-        if (la !== lb) return lb - la;
-        const ra = a.recruitingSessions > 0 ? 1 : 0;
-        const rb = b.recruitingSessions > 0 ? 1 : 0;
-        if (ra !== rb) return rb - ra;
-        const da = here && a.homeSpot ? haversineKm(here.lat, here.lng, a.homeSpot.lat, a.homeSpot.lng) : 999;
-        const db = here && b.homeSpot ? haversineKm(here.lat, here.lng, b.homeSpot.lat, b.homeSpot.lng) : 999;
-        return (da ?? 999) - (db ?? 999);
-      });
-    }
-    return list;
-  }, [clubModel.clubs, here, likes, query, regionFilter, sortBy, sportFilter, sportName]);
+    const dist = (x) => clubDistanceKm(x, here);
+    const sorters = {
+      // 추천순(기존): 관심 종목 → 일정 모집 중 → 거리
+      rec: (a, b) => (likes.includes(b.sport) - likes.includes(a.sport))
+        || ((b.recruitingSessions > 0) - (a.recruitingSessions > 0))
+        || byNullable(dist(a), dist(b)),
+      popular: (a, b) => b.memberCount - a.memberCount,
+      near: (a, b) => byNullable(dist(a), dist(b)),
+      latest: (a, b) => byNullable(time(a.createdAt), time(b.createdAt), -1),
+    };
+    return [...list].sort(sorters[c.sort] || sorters.rec);
+  }, [clubModel.clubs, filters.clubs, here, likes, sportName]);
 
-  // 일정 탭: 1회성 일정(예전 '즉석 모임')만. 정기 모임과 그 일정은 정기 모임 탭·모임 상세에서 본다
-  const instantActive = useMemo(() => segmentGroups(groups, 'all', me, now), [groups, me, now]);
-  const myInstant = useMemo(() => segmentGroups(groups, 'mine', me, now), [groups, me, now]);
-  const pastInstant = useMemo(() => segmentGroups(groups, 'past', me, now), [groups, me, now]);
-
-  const unifiedSessions = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const instantItems = instantActive.map((g) => {
-      const st = statusOf(g, now);
-      const [label, color] = st === 'RECRUITING' && isLastSeat(joined(g).length, g.max) ? LAST_SEAT : STATUS[st];
-      return {
-        kind: 'instant',
-        id: g.id,
-        sourceLabel: g.place.municipality || '전북',
-        badge: '일정',
-        title: g.title,
-        sport: g.sport,
-        date: g.date,
-        start: g.start,
-        count: joined(g).length,
-        max: g.max,
-        placeName: g.place.name,
-        lat: Number.isFinite(g.place.lat) ? g.place.lat : null,
-        lng: Number.isFinite(g.place.lng) ? g.place.lng : null,
-        region: g.place.municipality || '',
-        statusLabel: label,
-        statusColor: color,
-      };
+  /* ── 운동 일정 ── */
+  const upcoming = useMemo(() => segmentGroups(groups, 'all', me, now), [groups, me, now]);
+  const sessions = useMemo(() => {
+    const s = filters.sessions;
+    const q = s.query.trim().toLowerCase();
+    const list = upcoming.filter((g) => {
+      if (!matchesSportFilter(g.sport, s.sport)) return false;
+      if (s.region && !(g.place.municipality || '').includes(s.region)) return false;
+      if (s.openOnly && statusOf(g, now) !== 'RECRUITING') return false; // 지금 참여 신청이 가능한 일정만
+      if (q && !`${g.title} ${g.place.name} ${g.place.municipality || ''} ${sportName(g.sport)}`.toLowerCase().includes(q)) return false;
+      return true;
     });
+    const dist = (g) => sessionDistanceKm(g, here);
+    const byStart = (a, b) => startKey(a).localeCompare(startKey(b));
+    const sorters = {
+      rec: (a, b) => (likes.includes(b.sport) - likes.includes(a.sport)) || byStart(a, b),
+      popular: (a, b) => joined(b).length - joined(a).length || byStart(a, b),
+      near: (a, b) => byNullable(dist(a), dist(b)) || byStart(a, b),
+      latest: (a, b) => byNullable(time(a.createdAt), time(b.createdAt), -1),
+      start: byStart,
+    };
+    if (s.sort === 'deadline') {
+      // 실제 마감 시각이 있고 아직 모집 중인 일정만 정렬 대상. 나머지는 따로 모아 아래에 둔다
+      const nowT = now.getTime();
+      const ranked = list.filter((g) => statusOf(g, now) === 'RECRUITING' && deadlineOf(g) && deadlineOf(g) > nowT)
+        .sort((a, b) => deadlineOf(a) - deadlineOf(b));
+      const rest = list.filter((g) => !ranked.includes(g)).sort(byStart);
+      return { ranked, rest };
+    }
+    return { ranked: [...list].sort(sorters[s.sort] || sorters.rec), rest: [] };
+  }, [upcoming, filters.sessions, here, likes, now, sportName]);
 
-    return instantItems
-      .filter((item) => {
-        if (!matchesSportFilter(item.sport, sportFilter)) return false;
-        if (regionFilter && !item.region.includes(regionFilter)) return false;
-        if (q && !`${item.title} ${item.sourceLabel} ${item.placeName} ${sportName(item.sport)}`.toLowerCase().includes(q)) return false;
-        return true;
-      })
-      .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
-  }, [instantActive, now, query, regionFilter, sportFilter, sportName]);
+  /* ── 내 모임 ── */
+  const myClubs = useMemo(() => clubModel.clubs.filter((c) => ['HOST', 'JOINED', 'PENDING'].includes(c.myStatus)), [clubModel.clubs]);
+  const mySessions = useMemo(() => {
+    const seen = new Set();
+    return [...segmentGroups(groups, 'mine', me, now), ...segmentGroups(groups, 'joined', me, now)]
+      .filter((g) => (seen.has(g.id) ? false : seen.add(g.id))).sort((a, b) => startKey(a).localeCompare(startKey(b)));
+  }, [groups, me, now]);
+  const pastSessions = useMemo(() => segmentGroups(groups, 'past', me, now), [groups, me, now]);
 
-  const myClubs = useMemo(
-    () => clubModel.clubs.filter((c) => ['HOST', 'JOINED', 'PENDING'].includes(c.myStatus)),
-    [clubModel.clubs],
-  );
+  const resetFilters = () => patch(EMPTY_FILTER);
+  const sessionCount = sessions.ranked.length + sessions.rest.length;
 
   return (
     <>
-      <section className="tab-screen cl-hub">
-        <div className={`cl-hub-head${scrolled ? ' scrolled' : ''}`}>
-          <div className="cl-hub-title-row">
+      <section className="tab-screen cl-hub hb">
+        <div className={`cl-hub-head hb-head${scrolled ? ' scrolled' : ''}`}>
+          <div className="hb-title-row">
             <h1>운동 모임</h1>
-            <div className="cl-hub-actions">
-              <button type="button" className="cl-ghost-sm" onClick={openCode}>
-                초대 코드
-              </button>
+            <div className="hb-actions">
+              <button type="button" className="hb-ghost" onClick={openCode}>초대 코드</button>
               {!groupModel.local && groupModel.user && (
-                <button type="button" className="cl-ghost-sm" onClick={() => setAccountOpen(true)}>
-                  {groupModel.hostName}
-                </button>
+                <button type="button" className="hb-ghost" onClick={() => setAccountOpen(true)}>{groupModel.hostName}</button>
               )}
             </div>
           </div>
-
-          {/* Tab Pill 스프링 애니메이션 3단 세그먼트 */}
-          <TabPill
-            ariaLabel="모임 분류"
+          <UnderlineTabs
+            label="모임 분류"
             value={seg}
             onChange={setSeg}
             options={[
               { value: 'clubs', label: '정기 모임' },
-              { value: 'sessions', label: '일정' },
-              { value: 'mine', label: '내 모임', badge: myClubs.length },
+              { value: 'sessions', label: '운동 일정' },
+              { value: 'mine', label: '내 모임', badge: myClubs.length + mySessions.length || null },
             ]}
           />
         </div>
 
-        <div className="tab-body no-scrollbar cl-hub-body" onScroll={onBodyScroll}>
-          {/* 검색 + 지역 선택 */}
-          <div className="cl-search-row">
-            <input
-              type="search"
-              className="cl-search-input"
-              value={query}
-              placeholder={seg === 'clubs' ? '정기 모임, 동네, 운동 검색' : '일정 제목, 장소 검색'}
-              aria-label="모임 검색"
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            {/* 브라우저 기본 드롭다운 대신 앱 모양 선택 목록 (휴대폰: 아래 시트, PC: 작은 목록) */}
-            <PickerSelect
-              className="cl-region-picker"
-              label="지역"
-              value={regionFilter}
-              options={[['', '전북 전체'], ...JEONBUK_REGIONS.map((r) => [r.name, r.name])]}
-              onChange={setRegionFilter}
-            />
-          </div>
-
-          {/* 원형 운동 종목 레일 (인기 종목 + 기타 묶음) */}
-          {seg !== 'mine' && (
-            <div className="cl-sport-rail no-scrollbar" role="group" aria-label="운동 종목 필터">
-              {railSports.map((code) => {
-                const active = sportFilter === code;
-                const liked = likes.includes(code);
-                const label = code === 'ALL' ? '전체' : code === OTHER_SPORT_CODE ? '기타' : sportName(code);
-                return (
-                  <button
-                    key={code}
-                    type="button"
-                    className={`cl-rail-item${active ? ' on' : ''}${liked ? ' liked' : ''}`}
-                    onClick={() => setSportFilter(code)}
-                  >
-                    <span className="cl-rail-circle">
-                      {code === 'ALL' ? (
-                        <span className="cl-rail-all">전체</span>
-                      ) : code === OTHER_SPORT_CODE ? (
-                        <span className="cl-rail-all">···</span>
-                      ) : (
-                        <SportIcon code={code} size={22} color={active ? '#fff' : '#009b95'} />
-                      )}
-                    </span>
-                    <strong>{label}</strong>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {/* 탭 1: 정기 모임 (주력) */}
-          {seg === 'clubs' && (
-            <>
-              <div className="cl-subfilter-row">
-                <button type="button" className={`cl-pill${sortBy === 'rec' ? ' on' : ''}`} onClick={() => setSortBy('rec')}>
-                  추천순
-                </button>
-                <button type="button" className={`cl-pill${sortBy === 'popular' ? ' on' : ''}`} onClick={() => setSortBy('popular')}>
-                  인기순
-                </button>
-                <button type="button" className={`cl-pill${sortBy === 'recruiting' ? ' on' : ''}`} onClick={() => setSortBy('recruiting')}>
-                  참여 모집 중인 일정
-                </button>
+        <div className="tab-body no-scrollbar cl-hub-body hb-body" onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 12)}>
+          <div className="hb-pane" key={seg}>
+            {seg !== 'mine' && <>
+              {/* 검색 + 지역 */}
+              <div className="hb-search-row">
+                <label className="hb-search">
+                  {SEARCH}
+                  <input type="search" value={f.query} onChange={(e) => patch({ query: e.target.value })}
+                    placeholder={seg === 'clubs' ? '정기 모임, 동네, 운동 검색' : '운동 일정, 장소 검색'} aria-label="검색" />
+                </label>
+                <PickerSelect className="hb-region" label="지역" value={f.region}
+                  options={[['', '전북 전체'], ...JEONBUK_REGIONS.map((r) => [r.name, r.name])]} onChange={(v) => patch({ region: v })} />
               </div>
 
-              <div className="cl-list">
-                {filteredClubs.map((club) => (
-                  <ClubCard
-                    key={club.id}
-                    club={club}
-                    here={here}
-                    sportName={sportName}
-                    onOpen={() => clubModel.setOpenClubId(club.id)}
-                  />
-                ))}
-              </div>
-
-              {!filteredClubs.length && (
-                <div className="cl-empty">
-                  <strong>조건에 맞는 정기 모임이 아직 없어요</strong>
-                  <p>필터를 바꾸거나 첫 정기 모임을 직접 만들어 보세요.</p>
-                  <div className="cl-empty-btns">
-                    <button type="button" className="btn-ghost" onClick={() => { setSportFilter('ALL'); setRegionFilter(''); setQuery(''); setSortBy('rec'); }}>
-                      필터 초기화
-                    </button>
-                    <button type="button" className="btn-primary" onClick={() => clubModel.openCreateClub({ sport: sportFilter !== 'ALL' && sportFilter !== OTHER_SPORT_CODE ? sportFilter : 'RUNNING' })}>
-                      + 정기 모임 만들기
-                    </button>
-                  </div>
-                </div>
-              )}
-            </>
-          )}
-
-          {/* 탭 2: 일정 */}
-          {seg === 'sessions' && (
-            <>
-              <div className="cl-sess-feed">
-                {unifiedSessions.map((item) => {
-                  const parts = dateBlockParts(item.date);
-                  const dText = here && item.lat != null ? formatDistanceKm(haversineKm(here.lat, here.lng, item.lat, item.lng)) : '';
+              {/* 종목 레일 (기존 종목 아이콘 그대로) */}
+              <div className="hb-rail no-scrollbar" role="group" aria-label="운동 종목">
+                {railSports.map((code) => {
+                  const active = f.sport === code;
+                  const label = code === 'ALL' ? '전체' : code === OTHER_SPORT_CODE ? '기타' : sportName(code);
                   return (
-                    <button
-                      key={`${item.kind}-${item.id}`}
-                      type="button"
-                      className="cl-feed-card"
-                      onClick={() => openGroup(item.id)}
-                    >
-                      <span className="cl-feed-source">
-                        <span>{item.sourceLabel}</span>
-                        {dText && <b className="cl-feed-dist">{dText}</b>}
+                    <button key={code} type="button" className={`hb-rail-item${active ? ' on' : ''}`} aria-pressed={active} onClick={() => patch({ sport: code })}>
+                      <span className="hb-rail-circle">
+                        {code === 'ALL' ? IC.grid : code === OTHER_SPORT_CODE ? IC.more : <SportIcon code={code} size={24} />}
                       </span>
-                      <div className="cl-feed-main">
-                        <div className="cl-date-box">
-                          <small>{parts.month}</small>
-                          <b>{parts.day}</b>
-                          <span>{parts.weekday}</span>
-                        </div>
-                        <div className="cl-sess-body">
-                          <strong className="cl-sess-title">{item.title}</strong>
-                          <p className="cl-sess-meta">
-                            <b style={{ color: item.statusColor }}>{item.statusLabel}</b>
-                            <span>🕒 {item.start}</span>
-                            <span>👥 {item.count}/{item.max}명</span>
-                          </p>
-                          <p className="cl-sess-place">📍 {item.placeName}</p>
-                        </div>
-                      </div>
+                      <span className="hb-rail-label">{label}</span>
                     </button>
                   );
                 })}
               </div>
 
-              {!unifiedSessions.length && (
-                <div className="cl-empty">
-                  <strong>예정된 일정이 없어요</strong>
-                  <p>지금 바로 일정을 열어 이웃과 함께 운동해 보세요.</p>
-                  <button type="button" className="btn-primary" onClick={() => createGroup(null, sportFilter !== 'ALL' && sportFilter !== OTHER_SPORT_CODE ? sportFilter : '')}>
-                    + 일정 만들기
-                  </button>
-                </div>
-              )}
-            </>
-          )}
-
-          {/* 탭 3: 내 모임 (가입한 정기 모임 + 내 일정 + 지난 모임) */}
-          {seg === 'mine' && (
-            <div className="cl-mine-wrap">
-              <div className="cl-mine-sec">
-                <h2>가입한 정기 모임 ({myClubs.length})</h2>
-                {myClubs.length ? (
-                  <div className="cl-list">
-                    {myClubs.map((c) => (
-                      <ClubCard key={c.id} club={c} here={here} sportName={sportName} onOpen={() => clubModel.setOpenClubId(c.id)} />
-                    ))}
-                  </div>
-                ) : (
-                  <p className="cl-empty-note">아직 가입한 정기 모임이 없어요. 관심 있는 정기 모임에 가입하거나 직접 만들어 보세요.</p>
-                )}
+              {/* 모집 필터(왼쪽) · 정렬(오른쪽) */}
+              <div className="hb-controls">
+                <FilterToggle on={f.openOnly} label={seg === 'clubs' ? '참여 모집 중인 일정' : '모집 중인 일정만'} onToggle={() => patch({ openOnly: !f.openOnly })} />
+                <SortMenu value={f.sort} options={seg === 'clubs' ? CLUB_SORTS : SESSION_SORTS} onChange={(v) => patch({ sort: v })} />
               </div>
+            </>}
 
-              <div className="cl-mine-sec">
-                <h2>참여 중인 일정 ({myInstant.length})</h2>
-                {myInstant.length ? (
-                  <div className="cl-sess-feed">
-                    {myInstant.map((g) => {
-                      const parts = dateBlockParts(g.date);
-                      return (
-                        <button key={g.id} type="button" className="cl-feed-card" onClick={() => openGroup(g.id)}>
-                          <div className="cl-feed-main">
-                            <div className="cl-date-box">
-                              <small>{parts.month}</small>
-                              <b>{parts.day}</b>
-                              <span>{parts.weekday}</span>
-                            </div>
-                            <div className="cl-sess-body">
-                              <strong className="cl-sess-title">{g.title}</strong>
-                              <p className="cl-sess-meta">
-                                <span>🕒 {g.start}</span>
-                                <span>👥 {joined(g).length}/{g.max}명</span>
-                              </p>
-                              <p className="cl-sess-place">📍 {g.place.name}</p>
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <p className="cl-empty-note">참여 중인 일정이 없어요.</p>
-                )}
+            {seg === 'clubs' && (clubs.length ? (
+              <div className="hb-list">
+                {clubs.map((club) => <ClubCard key={club.id} club={club} here={here} sportName={sportName} onOpen={() => clubModel.setOpenClubId(club.id)} />)}
               </div>
+            ) : (
+              <div className="hb-empty">
+                <strong>조건에 맞는 정기 모임이 없어요</strong>
+                <p>검색어나 필터를 바꿔 보세요.</p>
+                <button type="button" className="hb-link" onClick={resetFilters}>필터 초기화</button>
+              </div>
+            ))}
 
-              {pastInstant.length > 0 && (
-                <div className="cl-mine-sec">
-                  <h2>지난 모임 기록 ({pastInstant.length})</h2>
-                  <div className="cl-sess-feed">
-                    {pastInstant.slice(0, 5).map((g) => {
-                      const parts = dateBlockParts(g.date);
-                      return (
-                        <button key={g.id} type="button" className="cl-feed-card cl-past" onClick={() => openGroup(g.id)}>
-                          <div className="cl-feed-main">
-                            <div className="cl-date-box">
-                              <small>{parts.month}</small>
-                              <b>{parts.day}</b>
-                              <span>{parts.weekday}</span>
-                            </div>
-                            <div className="cl-sess-body">
-                              <strong className="cl-sess-title">{g.title}</strong>
-                              <p className="cl-sess-place">📍 {g.place.name} · 종료됨</p>
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
+            {seg === 'sessions' && (sessionCount ? (
+              <div className="hb-list">
+                {sessions.ranked.map((g) => <SessionCard key={g.id} g={g} now={now} here={here} onOpen={() => openGroup(g.id)} />)}
+                {f.sort === 'deadline' && sessions.rest.length > 0 && (
+                  <p className="hb-divider">{sessions.ranked.length ? '마감 시간 정보가 없거나 모집이 끝난 일정' : '마감 시간 정보가 있는 일정이 없어요 · 시작일 순으로 보여요'}</p>
+                )}
+                {sessions.rest.map((g) => <SessionCard key={g.id} g={g} now={now} here={here} onOpen={() => openGroup(g.id)} />)}
+              </div>
+            ) : (
+              <div className="hb-empty">
+                <strong>조건에 맞는 운동 일정이 없어요</strong>
+                <p>검색어나 필터를 바꿔 보세요.</p>
+                <button type="button" className="hb-link" onClick={resetFilters}>필터 초기화</button>
+              </div>
+            ))}
+
+            {seg === 'mine' && (myClubs.length || mySessions.length || pastSessions.length ? (
+              <div className="hb-mine">
+                {myClubs.length > 0 && <section>
+                  <h2>가입한 정기 모임 <em>{myClubs.length}</em></h2>
+                  <div className="hb-list">{myClubs.map((c) => <ClubCard key={c.id} club={c} here={here} sportName={sportName} onOpen={() => clubModel.setOpenClubId(c.id)} />)}</div>
+                </section>}
+                {mySessions.length > 0 && <section>
+                  <h2>참여 중인 운동 일정 <em>{mySessions.length}</em></h2>
+                  <div className="hb-list">{mySessions.map((g) => <SessionCard key={g.id} g={g} now={now} here={here} onOpen={() => openGroup(g.id)} />)}</div>
+                </section>}
+                {pastSessions.length > 0 && <section>
+                  <h2>지난 운동 일정 <em>{pastSessions.length}</em></h2>
+                  <div className="hb-list">{pastSessions.slice(0, 5).map((g) => <SessionCard key={g.id} g={g} now={now} here={here} past onOpen={() => openGroup(g.id)} />)}</div>
+                </section>}
+              </div>
+            ) : (
+              <div className="hb-empty">
+                <strong>아직 가입한 모임이 없어요.</strong>
+                <p>함께 운동할 모임을 찾아보세요.</p>
+                <button type="button" className="hb-link" onClick={() => setSeg('clubs')}>정기 모임 둘러보기</button>
+              </div>
+            ))}
+          </div>
         </div>
 
-        {/* 우측 하단 + FAB */}
-        <button
-          type="button"
-          className={`cl-fab${wide ? ' wide' : ''}`}
-          aria-label="모임 만들기"
-          onClick={() => setFabSheet(true)}
-        >
-          <span aria-hidden="true">+</span>
-          {wide && <b>모임 만들기</b>}
+        <button type="button" className={`hb-fab${wide ? ' wide' : ''}`} aria-label="모임 만들기" onClick={() => setFabSheet(true)}>
+          <span aria-hidden="true">+</span>{wide && <b>모임 만들기</b>}
         </button>
       </section>
 
-      {/* + FAB 클릭 시 유형 선택 바텀시트 */}
       {fabSheet && (
         <Modal title="어떤 모임을 만들까요?" onClose={() => setFabSheet(false)} className="cl-choose-modal">
           <div className="cl-choose-list">
-            <button
-              type="button"
-              className="cl-choose-card primary"
-              onClick={() => {
-                setFabSheet(false);
-                clubModel.openCreateClub({
-                  sport: sportFilter !== 'ALL' && sportFilter !== OTHER_SPORT_CODE ? sportFilter : 'RUNNING',
-                  regionName: regionFilter || undefined,
-                });
-              }}
-            >
+            <button type="button" className="cl-choose-card primary" onClick={() => {
+              setFabSheet(false);
+              clubModel.openCreateClub({ sport: createSport || 'RUNNING', regionName: f.region || undefined });
+            }}>
               <span className="cl-choose-ico">🏅</span>
               <div>
                 <strong>정기 모임 만들기 <em>추천</em></strong>
@@ -407,19 +244,11 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
               </div>
               <span className="cl-choose-arrow">›</span>
             </button>
-
-            <button
-              type="button"
-              className="cl-choose-card"
-              onClick={() => {
-                setFabSheet(false);
-                createGroup(null, sportFilter !== 'ALL' && sportFilter !== OTHER_SPORT_CODE ? sportFilter : '');
-              }}
-            >
+            <button type="button" className="cl-choose-card" onClick={() => { setFabSheet(false); createGroup(null, createSport); }}>
               <span className="cl-choose-ico">⚡</span>
               <div>
-                <strong>일정 만들기</strong>
-                <p>오늘·이번 주 1회성 번개 운동 멤버를 빠르게 모집해요</p>
+                <strong>운동 일정 만들기</strong>
+                <p>오늘·이번 주 1회성 운동 멤버를 빠르게 모집해요</p>
               </div>
               <span className="cl-choose-arrow">›</span>
             </button>
@@ -428,12 +257,7 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
       )}
 
       {accountOpen && groupModel.user && !groupModel.local && (
-        <AccountDialog
-          user={groupModel.user}
-          onSave={groupModel.updateInterests}
-          onLogout={groupModel.logout}
-          onClose={() => setAccountOpen(false)}
-        />
+        <AccountDialog user={groupModel.user} onSave={groupModel.updateInterests} onLogout={groupModel.logout} onClose={() => setAccountOpen(false)} />
       )}
     </>
   );
