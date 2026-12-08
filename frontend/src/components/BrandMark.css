@@ -7,19 +7,15 @@
 }
 .screen .login-logo svg { stroke: none; }
 
-/* 서비스 이름 FLO: 역동적으로 휘날리면서도 선명한 트렌디 스포츠 이탤릭 워드마크 (Fugaz One) */
+/* 서비스 이름 FLO: 새 로고 시안처럼 가로로 넓고 O가 둥근 굵은 고딕체(Montserrat), 다크(#142B30) 단색 */
 .screen .brand-word {
-  font-family: 'Fugaz One', 'Inter', sans-serif;
-  font-weight: 400;
-  letter-spacing: .02em;
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  font-weight: 800;
+  letter-spacing: -.01em;
   line-height: 1;
-  padding-right: 4px;
   display: inline-block;
-  background: linear-gradient(125deg, #142b30 0%, #009b95 62%, #00877f 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #142b30;
 }
-.screen .v2-mobile-header .brand-word { font-size: 24px; }
-.screen .tab-brand .brand-word { font-size: 25px; }
-.screen .login-top .login-word { margin: 10px 0 4px; font-size: 44px; }
+.screen .v2-mobile-header .brand-word { font-size: 23px; }
+.screen .tab-brand .brand-word { font-size: 24px; }
+.screen .login-top .login-word { margin: 10px 0 4px; font-size: 42px; color: inherit; }
