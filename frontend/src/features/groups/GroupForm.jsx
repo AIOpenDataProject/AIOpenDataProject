@@ -31,7 +31,7 @@ function PlacePicker({ items, sport, sportName, onPick, onBack }) {
   );
 }
 
-// 즉석 모임 만들기·수정 창 (ClubSessionForm과 동일한 깔끔한 디자인·배치로 통일)
+// 일정 만들기·수정 창 (ClubSessionForm과 동일한 깔끔한 디자인·배치로 통일)
 export default function GroupForm({ initial, items, sportName, groups, hostName, local, onSave, onClose, onPickMap }) {
   const withTitle = (next) => (next.titleAuto ? { ...next, title: suggestTitle(next, sportName) } : next);
   const [f, setF] = useState(() => withTitle(initial));
@@ -75,13 +75,13 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
   const foot = (
     <div className="modal-foot">
       <button type="button" className="btn-primary" disabled={saving} onClick={submit}>
-        {saving ? '저장 중…' : f.id ? '수정 완료' : priv ? '초대 전용 즉석 모임 만들기' : '즉석 모임 만들기'}
+        {saving ? '저장 중…' : f.id ? '수정 완료' : priv ? '초대 전용 일정 만들기' : '일정 만들기'}
       </button>
     </div>
   );
 
   return (
-    <Modal title={f.id ? '즉석 모임 수정' : '즉석 모임 만들기'} onClose={onClose} foot={foot} className="cl-modal">
+    <Modal title={f.id ? '일정 수정' : '일정 만들기'} onClose={onClose} foot={foot} className="cl-modal">
       <div className="cl-form">
         <TabPill
           ariaLabel="공개 범위"

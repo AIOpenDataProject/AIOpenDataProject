@@ -1,5 +1,5 @@
 // 당근 실화면 기반 모바일 우선 모임 허브:
-// 상단 3단 세그먼트(모임[정기] | 일정[정기+즉석] | 내 모임) + 원형 종목 레일(기타 묶음) + 우측 하단 + FAB.
+// 상단 3단 세그먼트(정기 모임 | 일정 | 내 모임) + 원형 종목 레일(기타 묶음) + 우측 하단 + FAB.
 import { useMemo, useState } from 'react';
 import Modal from '../../components/Modal.jsx';
 import SportIcon from '../../components/SportIcon.jsx';
@@ -24,7 +24,6 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
   const [sportFilter, setSportFilter] = useState('ALL');
   const [regionFilter, setRegionFilter] = useState('');
   const [sortBy, setSortBy] = useState('rec'); // rec | popular | recruiting
-  const [sessionKind, setSessionKind] = useState('all'); // all | regular | instant
   const [query, setQuery] = useState('');
   const [fabSheet, setFabSheet] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -74,42 +73,21 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
     return list;
   }, [clubModel.clubs, here, likes, query, regionFilter, sortBy, sportFilter, sportName]);
 
-  // 일정 탭: 정기 모임 소속 일정 + 기존 즉석 모임 통합 피드
+  // 일정 탭: 1회성 일정(예전 '즉석 모임')만. 정기 모임과 그 일정은 정기 모임 탭·모임 상세에서 본다
   const instantActive = useMemo(() => segmentGroups(groups, 'all', me, now), [groups, me, now]);
   const myInstant = useMemo(() => segmentGroups(groups, 'mine', me, now), [groups, me, now]);
   const pastInstant = useMemo(() => segmentGroups(groups, 'past', me, now), [groups, me, now]);
 
   const unifiedSessions = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const clubItems = clubModel.allClubSessions.map((s) => ({
-      kind: 'club',
-      id: s.id,
-      clubId: s.clubId,
-      sourceLabel: `${s.clubTitle} · ${s.clubRegion}`,
-      badge: s.sessionType === 'LIGHTNING' ? '모임 번개' : '정기 일정',
-      title: s.membersOnly && s.clubMyStatus !== 'HOST' && s.clubMyStatus !== 'JOINED' ? '🔒 모임에만 공개된 일정이에요.' : s.title,
-      sport: s.clubSport,
-      date: s.date,
-      start: s.start,
-      count: s.memberCount,
-      max: s.max,
-      placeName: s.meet?.name || s.clubHomePlaceName || s.clubRegion,
-      lat: s.meet?.lat ?? null,
-      lng: s.meet?.lng ?? null,
-      region: s.clubRegion,
-      // 빨간색은 '1자리 남음'에만 쓰고, 마감은 회색
-      statusLabel: s.status === 'FULL' ? '참여 마감' : isLastSeat(s.memberCount, s.max) ? LAST_SEAT[0] : '참여 모집 중',
-      statusColor: s.status === 'FULL' ? '#7c8691' : isLastSeat(s.memberCount, s.max) ? LAST_SEAT[1] : '#0f6e7e',
-    }));
-
     const instantItems = instantActive.map((g) => {
       const st = statusOf(g, now);
       const [label, color] = st === 'RECRUITING' && isLastSeat(joined(g).length, g.max) ? LAST_SEAT : STATUS[st];
       return {
         kind: 'instant',
         id: g.id,
-        sourceLabel: `즉석 모임 · ${g.place.municipality || '전북'}`,
-        badge: '즉석 모임',
+        sourceLabel: g.place.municipality || '전북',
+        badge: '일정',
         title: g.title,
         sport: g.sport,
         date: g.date,
@@ -125,17 +103,15 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
       };
     });
 
-    return [...clubItems, ...instantItems]
+    return instantItems
       .filter((item) => {
-        if (sessionKind === 'regular' && item.kind !== 'club') return false;
-        if (sessionKind === 'instant' && item.kind !== 'instant') return false;
         if (!matchesSportFilter(item.sport, sportFilter)) return false;
         if (regionFilter && !item.region.includes(regionFilter)) return false;
         if (q && !`${item.title} ${item.sourceLabel} ${item.placeName} ${sportName(item.sport)}`.toLowerCase().includes(q)) return false;
         return true;
       })
       .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
-  }, [clubModel.allClubSessions, instantActive, now, query, regionFilter, sessionKind, sportFilter, sportName]);
+  }, [instantActive, now, query, regionFilter, sportFilter, sportName]);
 
   const myClubs = useMemo(
     () => clubModel.clubs.filter((c) => ['HOST', 'JOINED', 'PENDING'].includes(c.myStatus)),
@@ -167,7 +143,7 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
             onChange={setSeg}
             options={[
               { value: 'clubs', label: '정기 모임' },
-              { value: 'sessions', label: '일정 · 즉석' },
+              { value: 'sessions', label: '일정' },
               { value: 'mine', label: '내 모임', badge: myClubs.length },
             ]}
           />
@@ -273,21 +249,9 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
             </>
           )}
 
-          {/* 탭 2: 일정 · 즉석 모임 통합 피드 */}
+          {/* 탭 2: 일정 */}
           {seg === 'sessions' && (
             <>
-              <div className="cl-subfilter-row">
-                <button type="button" className={`cl-pill${sessionKind === 'all' ? ' on' : ''}`} onClick={() => setSessionKind('all')}>
-                  전체 ({unifiedSessions.length})
-                </button>
-                <button type="button" className={`cl-pill${sessionKind === 'regular' ? ' on' : ''}`} onClick={() => setSessionKind('regular')}>
-                  정기 모임 일정
-                </button>
-                <button type="button" className={`cl-pill${sessionKind === 'instant' ? ' on' : ''}`} onClick={() => setSessionKind('instant')}>
-                  즉석 모임
-                </button>
-              </div>
-
               <div className="cl-sess-feed">
                 {unifiedSessions.map((item) => {
                   const parts = dateBlockParts(item.date);
@@ -297,10 +261,9 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
                       key={`${item.kind}-${item.id}`}
                       type="button"
                       className="cl-feed-card"
-                      onClick={() => (item.kind === 'club' ? clubModel.setOpenClubId(item.clubId) : openGroup(item.id))}
+                      onClick={() => openGroup(item.id)}
                     >
                       <span className="cl-feed-source">
-                        <span className={`cl-badge ${item.kind === 'instant' ? 'light' : 'reg'}`}>{item.badge}</span>
                         <span>{item.sourceLabel}</span>
                         {dText && <b className="cl-feed-dist">{dText}</b>}
                       </span>
@@ -327,17 +290,17 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
 
               {!unifiedSessions.length && (
                 <div className="cl-empty">
-                  <strong>예정된 일정이나 즉석 모임이 없어요</strong>
-                  <p>지금 바로 즉석 모임을 열어 이웃과 함께 운동해 보세요.</p>
+                  <strong>예정된 일정이 없어요</strong>
+                  <p>지금 바로 일정을 열어 이웃과 함께 운동해 보세요.</p>
                   <button type="button" className="btn-primary" onClick={() => createGroup(null, sportFilter !== 'ALL' && sportFilter !== OTHER_SPORT_CODE ? sportFilter : '')}>
-                    + 즉석 모임 만들기
+                    + 일정 만들기
                   </button>
                 </div>
               )}
             </>
           )}
 
-          {/* 탭 3: 내 모임 (가입한 정기 모임 + 내 즉석 모임 + 지난 모임) */}
+          {/* 탭 3: 내 모임 (가입한 정기 모임 + 내 일정 + 지난 모임) */}
           {seg === 'mine' && (
             <div className="cl-mine-wrap">
               <div className="cl-mine-sec">
@@ -354,7 +317,7 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
               </div>
 
               <div className="cl-mine-sec">
-                <h2>참여 중인 즉석 모임 ({myInstant.length})</h2>
+                <h2>참여 중인 일정 ({myInstant.length})</h2>
                 {myInstant.length ? (
                   <div className="cl-sess-feed">
                     {myInstant.map((g) => {
@@ -381,7 +344,7 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
                     })}
                   </div>
                 ) : (
-                  <p className="cl-empty-note">참여 중인 즉석 모임이 없어요.</p>
+                  <p className="cl-empty-note">참여 중인 일정이 없어요.</p>
                 )}
               </div>
 
@@ -459,7 +422,7 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
             >
               <span className="cl-choose-ico">⚡</span>
               <div>
-                <strong>즉석 모임 만들기</strong>
+                <strong>일정 만들기</strong>
                 <p>오늘·이번 주 1회성 번개 운동 멤버를 빠르게 모집해요</p>
               </div>
               <span className="cl-choose-arrow">›</span>

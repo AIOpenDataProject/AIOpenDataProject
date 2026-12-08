@@ -770,7 +770,7 @@ export default function useClubManager({ currentUser, local = false, toast, refr
     [mutateLocal, toast],
   );
 
-  // 모든 정기 모임의 예정 일정 평탄화 (일정 탭에서 즉석 모임과 통합 표시용)
+  // 모든 정기 모임의 예정 일정 평탄화 (정기 모임 일정 모음)
   const allClubSessions = useMemo(
     () =>
       clubs.flatMap((c) =>
