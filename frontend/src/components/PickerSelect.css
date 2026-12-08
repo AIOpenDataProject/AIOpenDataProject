@@ -30,3 +30,8 @@
 /* 모임 필터 창(휴대폰) 안에서는 칸을 꽉 채우는 모양 */
 .gm-filter-fields .ps { width: 100%; }
 .gm-filter-fields .ps-btn { width: 100%; min-height: 48px; justify-content: space-between; border-radius: 12px; padding: 0 14px; font-size: 15px; font-weight: 500; }
+
+/* 모임 탭 검색줄 오른쪽 지역 선택: 검색 칸과 같은 높이·모서리, PC 목록은 오른쪽 맞춤 */
+.cl-region-picker .ps-btn { height: 40px; min-height: 40px; border-radius: 12px; padding: 0 10px 0 12px; font-size: 12.5px; max-width: 132px; }
+.cl-region-picker .ps-btn span { overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 900px) { .cl-region-picker .ps-panel { left: auto; right: 0; } }

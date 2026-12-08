@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Modal from '../../components/Modal.jsx';
 import SportIcon from '../../components/SportIcon.jsx';
 import TabPill from '../../components/TabPill.jsx';
+import PickerSelect from '../../components/PickerSelect.jsx';
 import AccountDialog from '../../components/AccountDialog.jsx';
 import { isLastSeat, joined, LAST_SEAT, segmentGroups, statusOf, STATUS } from '../groups/logic.js';
 import ClubCard from './ClubCard.jsx';
@@ -160,19 +161,14 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
               aria-label="모임 검색"
               onChange={(e) => setQuery(e.target.value)}
             />
-            <select
-              className="cl-region-select"
-              aria-label="지역 필터"
+            {/* 브라우저 기본 드롭다운 대신 앱 모양 선택 목록 (휴대폰: 아래 시트, PC: 작은 목록) */}
+            <PickerSelect
+              className="cl-region-picker"
+              label="지역"
               value={regionFilter}
-              onChange={(e) => setRegionFilter(e.target.value)}
-            >
-              <option value="">전북 전체</option>
-              {JEONBUK_REGIONS.map((r) => (
-                <option key={r.name} value={r.name}>
-                  {r.name}
-                </option>
-              ))}
-            </select>
+              options={[['', '전북 전체'], ...JEONBUK_REGIONS.map((r) => [r.name, r.name])]}
+              onChange={setRegionFilter}
+            />
           </div>
 
           {/* 원형 운동 종목 레일 (인기 종목 + 기타 묶음) */}
