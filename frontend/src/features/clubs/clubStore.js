@@ -580,6 +580,40 @@ export default function useClubManager({ currentUser, local = false, toast, refr
     [mutateLocal, refresh, toast, usingLocal],
   );
 
+  const removeMember = useCallback(
+    async (clubId, targetUserId) => {
+      const removeFromClubs = (list) => list.map((club) => {
+        if (club.id !== clubId) return club;
+        const members = club.members.filter((member) => member.userId !== targetUserId);
+        return { ...club, members, memberCount: members.length };
+      });
+
+      setBusy(true);
+      try {
+        if (usingLocal) {
+          mutateLocal((list) => {
+            const club = list.find((item) => item.id === clubId);
+            if (!club) throw new Error('존재하지 않는 정기 모임입니다.');
+            if (club.hostId !== me) throw new Error('모임장만 멤버를 추방할 수 있어요.');
+            if (targetUserId === me) throw new Error('모임장은 자신을 추방할 수 없어요.');
+            if (!club.members.some((member) => member.userId === targetUserId && member.role !== 'HOST')) {
+              throw new Error('가입된 멤버를 찾을 수 없어요.');
+            }
+            return removeFromClubs(list);
+          });
+        } else {
+          await reqJson(`/api/clubs/${encodeURIComponent(clubId)}/members/${encodeURIComponent(targetUserId)}`, {
+            method: 'DELETE',
+          });
+          setClubs(removeFromClubs);
+        }
+      } finally {
+        setBusy(false);
+      }
+    },
+    [me, mutateLocal, usingLocal],
+  );
+
   const leaveClub = useCallback(
     async (clubId) => {
       setBusy(true);
@@ -773,6 +807,7 @@ export default function useClubManager({ currentUser, local = false, toast, refr
     updateClub,
     joinClub,
     reviewApplicant,
+    removeMember,
     leaveClub,
     deleteClub,
     createClubSessions,

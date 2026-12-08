@@ -684,6 +684,33 @@ def review_member(club_id: str, target_user_id: str, body: ReviewBody, request: 
         return dict(club=club, profiles=club_profiles(cur, uids))
 
 
+@router.delete("/{club_id}/members/{target_user_id}", status_code=204)
+def remove_club_member(club_id: str, target_user_id: str, request: Request):
+    write_guard(request)
+    with get_pool().acquire() as conn, conn.cursor() as cur:
+        require_club_tables(cur)
+        user_id = current_id(cur, request)
+        cur.execute("SELECT HOST_USER_ID FROM EXERCISE_CLUB WHERE CLUB_ID=:c", {"c": club_id})
+        row = cur.fetchone()
+        if not row:
+            raise HTTPException(404, "존재하지 않는 정기 모임입니다.")
+        if row[0] != user_id:
+            raise HTTPException(403, "모임장만 멤버를 추방할 수 있어요.")
+        if target_user_id == user_id:
+            raise HTTPException(409, "모임장은 자신을 추방할 수 없어요.")
+
+        cur.execute(
+            """UPDATE CLUB_MEMBER
+               SET MEMBER_STATUS='LEFT', LEFT_AT=CURRENT_TIMESTAMP
+               WHERE CLUB_ID=:c AND USER_ID=:u AND MEMBER_STATUS='JOINED' AND ROLE <> 'HOST'""",
+            {"c": club_id, "u": target_user_id},
+        )
+        if not cur.rowcount:
+            raise HTTPException(404, "가입된 멤버를 찾을 수 없어요.")
+        conn.commit()
+    return Response(status_code=204)
+
+
 @router.post("/{club_id}/leave")
 def leave_club(club_id: str, request: Request):
     write_guard(request)

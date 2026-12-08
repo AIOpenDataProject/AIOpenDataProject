@@ -37,7 +37,7 @@ export default function ClubDetail({
   const [joinWarn, setJoinWarn] = useState('');
 
   const isHost = club.myStatus === 'HOST';
-  const canDelete = isHost && club.hostId === clubModel.me;
+  const canManageClub = isHost && club.hostId === clubModel.me;
   const isJoined = isHost || club.myStatus === 'JOINED';
   const isPending = club.myStatus === 'PENDING';
   const sessions = club.sessions || [];
@@ -54,7 +54,7 @@ export default function ClubDetail({
   const needJoinSheet = club.joinMode === 'APPROVAL' || club.strictCondition;
 
   const handleDeleteClub = async () => {
-    if (!canDelete || clubModel.busy) return;
+    if (!canManageClub || clubModel.busy) return;
 
     const confirmed = window.confirm(
       `‘${club.title}’ 모임을 삭제할까요?\n연결된 일정, 멤버 정보, 초대 코드도 함께 삭제돼요.`,
@@ -64,6 +64,18 @@ export default function ClubDetail({
     try {
       await clubModel.deleteClub(club.id);
       toast?.('모임을 삭제했어요.');
+    } catch (err) {
+      toast?.(err.message);
+    }
+  };
+
+  const handleRemoveMember = async (userId, name) => {
+    if (!canManageClub || clubModel.busy) return;
+    if (!window.confirm(`‘${name}’ 님을 모임에서 추방할까요?`)) return;
+
+    try {
+      await clubModel.removeMember(club.id, userId);
+      toast?.('멤버를 추방했어요.');
     } catch (err) {
       toast?.(err.message);
     }
@@ -377,6 +389,17 @@ export default function ClubDetail({
                         </strong>
                         {m.bio && <small>{m.bio}</small>}
                       </div>
+                      {canManageClub && m.userId !== club.hostId && m.role !== 'HOST' && (
+                        <button
+                          type="button"
+                          className="cl-member-kick"
+                          aria-label={`${u.name} 님 추방`}
+                          disabled={clubModel.busy}
+                          onClick={() => handleRemoveMember(m.userId, u.name)}
+                        >
+                          추방
+                        </button>
+                      )}
                     </div>
                   );
                 })}
@@ -513,7 +536,7 @@ export default function ClubDetail({
           sportName={sportName}
           busy={clubModel.busy}
           onUpdate={clubModel.updateClub}
-          onDelete={canDelete ? handleDeleteClub : undefined}
+          onDelete={canManageClub ? handleDeleteClub : undefined}
           onDone={() => {
             setEditOpen(false);
             toast?.('모임 정보를 저장했어요.');

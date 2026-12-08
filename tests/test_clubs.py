@@ -1,8 +1,9 @@
-"""정기 모임 API의 소개글 생성, 입력 검증 및 삭제 권한 테스트."""
+"""정기 모임 API의 소개글 생성, 입력 검증 및 관리 권한 테스트."""
 from contextlib import closing
 import sqlite3
 from unittest.mock import MagicMock
 
+import pytest
 from fastapi.testclient import TestClient
 
 from server import clubs
@@ -84,7 +85,8 @@ def test_club_form_and_session_form_validation():
     assert sess.membersOnly is True
 
 
-def test_delete_club_only_allows_the_creator(monkeypatch):
+@pytest.fixture
+def club_db(monkeypatch):
     with closing(sqlite3.connect(":memory:", check_same_thread=False)) as db:
         db.execute("CREATE TABLE EXERCISE_CLUB (CLUB_ID TEXT PRIMARY KEY, HOST_USER_ID TEXT)")
         db.execute("INSERT INTO EXERCISE_CLUB VALUES ('club-1', 'creator')")
@@ -100,18 +102,59 @@ def test_delete_club_only_allows_the_creator(monkeypatch):
             monkeypatch.setattr(clubs, "get_pool", lambda: pool)
             monkeypatch.setattr(clubs, "_club_tables_ready", True)
             monkeypatch.setattr(clubs, "current_id", lambda cur, request: request.headers["x-test-user"])
+            yield db, conn
 
-            path = "/api/clubs/club-1"
-            denied = client.delete(path, headers={"x-test-user": "member"})
-            assert denied.status_code == 403
-            conn.commit.assert_not_called()
 
-            deleted = client.delete(path, headers={"x-test-user": "creator"})
-            assert deleted.status_code == 204
-            assert deleted.content == b""
-            conn.commit.assert_called_once()
-            assert db.execute("SELECT CLUB_ID FROM EXERCISE_CLUB").fetchall() == [("club-2",)]
+def test_delete_club_only_allows_the_creator(club_db):
+    db, conn = club_db
+    path = "/api/clubs/club-1"
+    denied = client.delete(path, headers={"x-test-user": "member"})
+    assert denied.status_code == 403
+    conn.commit.assert_not_called()
 
-            missing = client.delete(path, headers={"x-test-user": "creator"})
-            assert missing.status_code == 404
-            conn.commit.assert_called_once()
+    deleted = client.delete(path, headers={"x-test-user": "creator"})
+    assert deleted.status_code == 204
+    assert deleted.content == b""
+    conn.commit.assert_called_once()
+    assert db.execute("SELECT CLUB_ID FROM EXERCISE_CLUB").fetchall() == [("club-2",)]
+
+    missing = client.delete(path, headers={"x-test-user": "creator"})
+    assert missing.status_code == 404
+    conn.commit.assert_called_once()
+
+
+def test_remove_club_member_only_affects_the_selected_joined_member(club_db):
+    db, conn = club_db
+    db.executescript("""
+        CREATE TABLE CLUB_MEMBER (
+            CLUB_ID TEXT, USER_ID TEXT, ROLE TEXT, MEMBER_STATUS TEXT, LEFT_AT TEXT,
+            PRIMARY KEY (CLUB_ID, USER_ID)
+        );
+        INSERT INTO CLUB_MEMBER VALUES
+            ('club-1', 'creator', 'HOST', 'JOINED', NULL),
+            ('club-1', 'member', 'MEMBER', 'JOINED', NULL),
+            ('club-1', 'applicant', 'MEMBER', 'PENDING', NULL),
+            ('club-2', 'member', 'MEMBER', 'JOINED', NULL);
+    """)
+    path = "/api/clubs/club-1/members"
+    creator = {"x-test-user": "creator"}
+
+    assert client.delete(f"{path}/member", headers={"x-test-user": "member"}).status_code == 403
+    assert client.delete(f"{path}/creator", headers=creator).status_code == 409
+    assert client.delete(f"{path}/applicant", headers=creator).status_code == 404
+    conn.commit.assert_not_called()
+
+    removed = client.delete(f"{path}/member", headers=creator)
+    assert removed.status_code == 204
+    assert removed.content == b""
+    assert client.delete(f"{path}/member", headers=creator).status_code == 404
+    conn.commit.assert_called_once()
+    assert db.execute("""
+        SELECT CLUB_ID, USER_ID, MEMBER_STATUS, LEFT_AT IS NOT NULL
+        FROM CLUB_MEMBER ORDER BY CLUB_ID, USER_ID
+    """).fetchall() == [
+        ("club-1", "applicant", "PENDING", 0),
+        ("club-1", "creator", "JOINED", 0),
+        ("club-1", "member", "LEFT", 1),
+        ("club-2", "member", "JOINED", 0),
+    ]
