@@ -37,8 +37,11 @@ export default function ClubDetail({
   const [joinWarn, setJoinWarn] = useState('');
 
   const isHost = club.myStatus === 'HOST';
+  const canManageClub = isHost && club.hostId === clubModel.me;
   const isJoined = isHost || club.myStatus === 'JOINED';
   const isPending = club.myStatus === 'PENDING';
+  const memberLimitSuffix = club.maxMembers == null ? '' : `/${club.maxMembers}`;
+  const memberCountLabel = `${club.memberCount}${memberLimitSuffix}명`;
   const sessions = club.sessions || [];
   const pendingCount = (club.pendingMembers || []).length;
 
@@ -51,6 +54,34 @@ export default function ClubDetail({
 
   const genderBadge = club.genderLimit === 'F' ? '여성' : club.genderLimit === 'M' ? '남성' : '';
   const needJoinSheet = club.joinMode === 'APPROVAL' || club.strictCondition;
+
+  const handleDeleteClub = async () => {
+    if (!canManageClub || clubModel.busy) return;
+
+    const confirmed = window.confirm(
+      `‘${club.title}’ 모임을 삭제할까요?\n연결된 일정, 멤버 정보, 초대 코드도 함께 삭제돼요.`,
+    );
+    if (!confirmed) return;
+
+    try {
+      await clubModel.deleteClub(club.id);
+      toast?.('모임을 삭제했어요.');
+    } catch (err) {
+      toast?.(err.message);
+    }
+  };
+
+  const handleRemoveMember = async (userId, name) => {
+    if (!canManageClub || clubModel.busy) return;
+    if (!window.confirm(`‘${name}’ 님을 모임에서 추방할까요?`)) return;
+
+    try {
+      await clubModel.removeMember(club.id, userId);
+      toast?.('멤버를 추방했어요.');
+    } catch (err) {
+      toast?.(err.message);
+    }
+  };
 
   const handleJoinClick = async () => {
     if (needJoinSheet) {
@@ -155,7 +186,7 @@ export default function ClubDetail({
             </div>
             <h1>{club.title}</h1>
             <p className="cl-hero-sub">
-              멤버 <b>{club.memberCount}</b>/{club.maxMembers}명
+              멤버 <b>{club.memberCount}</b>{memberLimitSuffix}명
               {club.scheduleText && ` · ${club.scheduleText}`}
               {distText && ` · ${distText}`}
             </p>
@@ -360,6 +391,17 @@ export default function ClubDetail({
                         </strong>
                         {m.bio && <small>{m.bio}</small>}
                       </div>
+                      {canManageClub && m.userId !== club.hostId && m.role !== 'HOST' && (
+                        <button
+                          type="button"
+                          className="cl-member-kick"
+                          aria-label={`${u.name} 님 추방`}
+                          disabled={clubModel.busy}
+                          onClick={() => handleRemoveMember(m.userId, u.name)}
+                        >
+                          추방
+                        </button>
+                      )}
                     </div>
                   );
                 })}
@@ -396,8 +438,8 @@ export default function ClubDetail({
         ) : (
           <button type="button" className="btn-primary" disabled={clubModel.busy} onClick={handleJoinClick}>
             {club.joinMode === 'APPROVAL'
-              ? `가입 신청하기 (승인제 · ${club.memberCount}/${club.maxMembers}명)`
-              : `모임 가입하기 · ${club.memberCount}/${club.maxMembers}명`}
+              ? `가입 신청하기 (승인제 · ${memberCountLabel})`
+              : `모임 가입하기 · ${memberCountLabel}`}
           </button>
         )}
       </div>
@@ -496,6 +538,7 @@ export default function ClubDetail({
           sportName={sportName}
           busy={clubModel.busy}
           onUpdate={clubModel.updateClub}
+          onDelete={canManageClub ? handleDeleteClub : undefined}
           onDone={() => {
             setEditOpen(false);
             toast?.('모임 정보를 저장했어요.');

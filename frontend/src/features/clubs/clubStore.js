@@ -318,7 +318,7 @@ function writeLocalClubs(list) {
   try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch { /* ignore */ }
 }
 
-export default function useClubManager({ currentUser, local = false, toast }) {
+export default function useClubManager({ currentUser, local = false, toast, refreshGroups }) {
   const me = currentUser?.id || '';
   const [clubs, setClubs] = useState([]);
   const [profiles, setProfiles] = useState(SEED_PROFILES);
@@ -428,7 +428,7 @@ export default function useClubManager({ currentUser, local = false, toast }) {
           strictCondition: !!form.strictCondition,
           joinMode: form.joinMode || 'DIRECT',
           joinQuestion: form.joinQuestion || '',
-          maxMembers: form.maxMembers || 30,
+          maxMembers: form.maxMembers === undefined ? 30 : form.maxMembers,
           memberCount: 1,
           recruitingSessions: 0,
           status: 'ACTIVE',
@@ -462,6 +462,9 @@ export default function useClubManager({ currentUser, local = false, toast }) {
         mutateLocal((list) =>
           list.map((c) => {
             if (c.id !== clubId) return c;
+            if (patch.maxMembers != null && patch.maxMembers < c.memberCount) {
+              throw new Error('현재 멤버 수보다 정원을 줄일 수 없습니다.');
+            }
             const code = patch.visibility === 'PRIVATE' ? c.code || String(Math.floor(100000 + Math.random() * 900000)) : '';
             updated = {
               ...c,
@@ -503,7 +506,7 @@ export default function useClubManager({ currentUser, local = false, toast }) {
               if (c.ageMin != null && (!body.age || body.age < c.ageMin)) throw new Error(`이 모임은 ${c.ageLabel} 조건에 맞는 이웃만 가입할 수 있어요.`);
               if (c.ageMax != null && (!body.age || body.age > c.ageMax)) throw new Error(`이 모임은 ${c.ageLabel} 조건에 맞는 이웃만 가입할 수 있어요.`);
             }
-            if (c.memberCount >= c.maxMembers) throw new Error('모임 정원이 가득 찼어요.');
+            if (c.maxMembers != null && c.memberCount >= c.maxMembers) throw new Error('모임 정원이 가득 찼어요.');
             nextStatus = c.joinMode === 'APPROVAL' ? 'PENDING' : 'JOINED';
             if (nextStatus === 'PENDING' && c.joinQuestion && !(body.answer || '').trim()) {
               throw new Error('가입 질문에 답변을 입력해 주세요.');
@@ -559,6 +562,9 @@ export default function useClubManager({ currentUser, local = false, toast }) {
               if (!target) return c;
               const rest = c.pendingMembers.filter((m) => m.userId !== targetUserId);
               if (decision === 'APPROVE') {
+                if (c.maxMembers != null && c.memberCount >= c.maxMembers) {
+                  throw new Error('정원이 가득 차서 더 이상 승인할 수 없습니다.');
+                }
                 return {
                   ...c,
                   pendingMembers: rest,
@@ -578,6 +584,40 @@ export default function useClubManager({ currentUser, local = false, toast }) {
       }
     },
     [mutateLocal, refresh, toast, usingLocal],
+  );
+
+  const removeMember = useCallback(
+    async (clubId, targetUserId) => {
+      const removeFromClubs = (list) => list.map((club) => {
+        if (club.id !== clubId) return club;
+        const members = club.members.filter((member) => member.userId !== targetUserId);
+        return { ...club, members, memberCount: members.length };
+      });
+
+      setBusy(true);
+      try {
+        if (usingLocal) {
+          mutateLocal((list) => {
+            const club = list.find((item) => item.id === clubId);
+            if (!club) throw new Error('존재하지 않는 정기 모임입니다.');
+            if (club.hostId !== me) throw new Error('모임장만 멤버를 추방할 수 있어요.');
+            if (targetUserId === me) throw new Error('모임장은 자신을 추방할 수 없어요.');
+            if (!club.members.some((member) => member.userId === targetUserId && member.role !== 'HOST')) {
+              throw new Error('가입된 멤버를 찾을 수 없어요.');
+            }
+            return removeFromClubs(list);
+          });
+        } else {
+          await reqJson(`/api/clubs/${encodeURIComponent(clubId)}/members/${encodeURIComponent(targetUserId)}`, {
+            method: 'DELETE',
+          });
+          setClubs(removeFromClubs);
+        }
+      } finally {
+        setBusy(false);
+      }
+    },
+    [me, mutateLocal, usingLocal],
   );
 
   const leaveClub = useCallback(
@@ -611,6 +651,32 @@ export default function useClubManager({ currentUser, local = false, toast }) {
       }
     },
     [me, mutateLocal, refresh, toast, usingLocal],
+  );
+
+  const deleteClub = useCallback(
+    async (clubId) => {
+      setBusy(true);
+      try {
+        if (usingLocal) {
+          mutateLocal((list) => {
+            const club = list.find((item) => item.id === clubId);
+            if (!club) throw new Error('존재하지 않는 정기 모임입니다.');
+            if (club.hostId !== (me || 'guest')) {
+              throw new Error('모임을 만든 사람만 삭제할 수 있어요.');
+            }
+            return list.filter((item) => item.id !== clubId);
+          });
+        } else {
+          await reqJson(`/api/clubs/${encodeURIComponent(clubId)}`, { method: 'DELETE' });
+          setClubs((list) => list.filter((club) => club.id !== clubId));
+          refreshGroups?.().catch(() => {});
+        }
+        setOpenClubId((openId) => (openId === clubId ? null : openId));
+      } finally {
+        setBusy(false);
+      }
+    },
+    [me, mutateLocal, refreshGroups, usingLocal],
   );
 
   const createClubSessions = useCallback(
@@ -723,6 +789,7 @@ export default function useClubManager({ currentUser, local = false, toast }) {
   const openClub = useMemo(() => clubs.find((c) => c.id === openClubId) || null, [clubs, openClubId]);
 
   return {
+    me,
     clubs,
     allClubSessions,
     loading,
@@ -746,7 +813,9 @@ export default function useClubManager({ currentUser, local = false, toast }) {
     updateClub,
     joinClub,
     reviewApplicant,
+    removeMember,
     leaveClub,
+    deleteClub,
     createClubSessions,
     toggleJoinSession,
     profileOf,

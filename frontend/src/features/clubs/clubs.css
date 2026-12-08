@@ -610,6 +610,37 @@
   gap: 15px;
 }
 
+.cl-manage-foot {
+  flex: none;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.cl-manage-foot .modal-foot {
+  padding-bottom: 0;
+}
+
+.cl-delete-btn {
+  display: block;
+  width: calc(100% - 36px);
+  min-height: 44px;
+  margin: 10px 18px 0;
+  border: 1px solid #f7b9cf;
+  border-radius: 14px;
+  background: #ffe4ef;
+  color: #a61b3c;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.cl-delete-btn:hover:enabled {
+  background: #ffd5e5;
+}
+
+.cl-delete-btn:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
 .cl-step-head h2 {
   margin: 0;
   font-size: 19px;
@@ -1028,8 +1059,23 @@
 .cl-pending-item { background: #fff9f7; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .cl-pending-top, .cl-member-row { display: flex; align-items: center; gap: 10px; }
 .cl-avatar { width: 38px; height: 38px; border-radius: 50%; color: #fff; font-style: normal; font-weight: 800; font-size: 14px; display: grid; place-items: center; flex: none; }
+.cl-member-row > div { min-width: 0; overflow-wrap: anywhere; }
 .cl-member-row strong { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #15191e; }
 .cl-member-row small { display: block; font-size: 12px; color: #7c8691; margin-top: 2px; }
+.cl-member-kick {
+  flex: none;
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #f7b9cf;
+  border-radius: 10px;
+  background: #ffe4ef;
+  color: #a61b3c;
+  font-size: 13px;
+  font-weight: 700;
+}
+.cl-member-kick:hover:enabled { background: #ffd5e5; }
+.cl-member-kick:disabled { opacity: .6; cursor: default; }
 .cl-role { font-style: normal; font-size: 10.5px; padding: 2px 7px; border-radius: 999px; font-weight: 700; }
 .cl-role.host { background: #fff4d6; color: #9a6400; }
 .cl-role.mgr { background: #e3f1f3; color: #0b4f5b; }

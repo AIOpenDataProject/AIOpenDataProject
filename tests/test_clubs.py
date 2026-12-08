@@ -1,8 +1,16 @@
-"""정기 모임(clubs.py) 하이브리드 AI 소개글 생성 및 스키마·검증 테스트."""
-from fastapi.testclient import TestClient
+"""정기 모임 API의 소개글 생성, 입력 검증 및 관리 권한 테스트."""
+from contextlib import closing
+import sqlite3
+from unittest.mock import MagicMock
 
+import pytest
+from fastapi.testclient import TestClient
+from pydantic import ValidationError
+
+from server import clubs
 from server.app.main import app
 from server.clubs import AiDraftRequest, ClubForm, ClubSessionForm, build_smart_draft
+from server.migrate_features import apply_club_capacity
 
 client = TestClient(app)
 
@@ -77,3 +85,129 @@ def test_club_form_and_session_form_validation():
     )
     assert sess.repeatCount == 4
     assert sess.membersOnly is True
+
+
+def test_club_form_accepts_unlimited_capacity():
+    fields = {"title": "러닝 모임", "sport": "RUNNING", "regionName": "전주시"}
+    form = ClubForm(**fields, maxMembers=None)
+    cur = MagicMock()
+    cur.fetchone.side_effect = [(1,), ("Y",)]
+    assert clubs.validate_club(cur, form)["maxm"] is None
+    assert ClubForm(**fields).maxMembers == 30
+    with pytest.raises(ValidationError):
+        ClubForm(**fields, maxMembers=101)
+
+
+@pytest.mark.parametrize("operation", ["join", "approval"])
+@pytest.mark.parametrize(("capacity", "status"), [(None, 200), (3, 409)])
+def test_club_membership_respects_optional_capacity(club_db, monkeypatch, operation, capacity, status):
+    _, conn = club_db
+    cur = MagicMock(rowcount=1)
+    if operation == "join":
+        path = "/api/clubs/club-1/join"
+        actor, body = "applicant", {}
+        results = [("club-1",), None]
+    else:
+        path = "/api/clubs/club-1/members/applicant/review"
+        actor, body = "creator", {"decision": "APPROVE"}
+        results = [("creator", capacity)]
+    if capacity is not None:
+        results.append((3,))
+    cur.fetchone.side_effect = results
+
+    conn.cursor.return_value.__enter__.return_value = cur
+    monkeypatch.setattr(clubs, "rows", lambda cur: [{
+        "status": "ACTIVE", "invite_code": None, "strict_condition": "N",
+        "max_members": capacity, "join_mode": "DIRECT",
+    }])
+    monkeypatch.setattr(clubs, "serialize_club", lambda *args, **kwargs: {"members": [], "pendingMembers": []})
+    monkeypatch.setattr(clubs, "club_profiles", lambda cur, uids: [])
+
+    response = client.post(path, json=body, headers={"x-test-user": actor})
+    assert response.status_code == status
+    assert conn.commit.call_count == (1 if status == 200 else 0)
+
+
+def test_club_capacity_migration_skips_already_nullable_column():
+    cur = MagicMock()
+    cur.fetchone.side_effect = [("N",), ("Y",), None]
+    statement = apply_club_capacity(cur)
+    assert statement == "ALTER TABLE EXERCISE_CLUB MODIFY (MAX_MEMBERS NULL)"
+    assert apply_club_capacity(cur) is None
+    assert apply_club_capacity(cur) is None
+    assert sum(call.args == (statement,) for call in cur.execute.call_args_list) == 1
+
+
+@pytest.fixture
+def club_db(monkeypatch):
+    with closing(sqlite3.connect(":memory:", check_same_thread=False)) as db:
+        db.execute("CREATE TABLE EXERCISE_CLUB (CLUB_ID TEXT PRIMARY KEY, HOST_USER_ID TEXT)")
+        db.execute("INSERT INTO EXERCISE_CLUB VALUES ('club-1', 'creator')")
+        db.execute("INSERT INTO EXERCISE_CLUB VALUES ('club-2', 'creator')")
+        db.commit()
+
+        with closing(db.cursor()) as cur:
+            conn = MagicMock()
+            conn.cursor.return_value.__enter__.return_value = cur
+            conn.commit.side_effect = db.commit
+            pool = MagicMock()
+            pool.acquire.return_value.__enter__.return_value = conn
+            monkeypatch.setattr(clubs, "get_pool", lambda: pool)
+            monkeypatch.setattr(clubs, "_club_tables_ready", True)
+            monkeypatch.setattr(clubs, "current_id", lambda cur, request: request.headers["x-test-user"])
+            yield db, conn
+
+
+def test_delete_club_only_allows_the_creator(club_db):
+    db, conn = club_db
+    path = "/api/clubs/club-1"
+    denied = client.delete(path, headers={"x-test-user": "member"})
+    assert denied.status_code == 403
+    conn.commit.assert_not_called()
+
+    deleted = client.delete(path, headers={"x-test-user": "creator"})
+    assert deleted.status_code == 204
+    assert deleted.content == b""
+    conn.commit.assert_called_once()
+    assert db.execute("SELECT CLUB_ID FROM EXERCISE_CLUB").fetchall() == [("club-2",)]
+
+    missing = client.delete(path, headers={"x-test-user": "creator"})
+    assert missing.status_code == 404
+    conn.commit.assert_called_once()
+
+
+def test_remove_club_member_only_affects_the_selected_joined_member(club_db):
+    db, conn = club_db
+    db.executescript("""
+        CREATE TABLE CLUB_MEMBER (
+            CLUB_ID TEXT, USER_ID TEXT, ROLE TEXT, MEMBER_STATUS TEXT, LEFT_AT TEXT,
+            PRIMARY KEY (CLUB_ID, USER_ID)
+        );
+        INSERT INTO CLUB_MEMBER VALUES
+            ('club-1', 'creator', 'HOST', 'JOINED', NULL),
+            ('club-1', 'member', 'MEMBER', 'JOINED', NULL),
+            ('club-1', 'applicant', 'MEMBER', 'PENDING', NULL),
+            ('club-2', 'member', 'MEMBER', 'JOINED', NULL);
+    """)
+    path = "/api/clubs/club-1/members"
+    creator = {"x-test-user": "creator"}
+
+    assert client.delete(f"{path}/member", headers={"x-test-user": "member"}).status_code == 403
+    assert client.delete(f"{path}/creator", headers=creator).status_code == 409
+    assert client.delete(f"{path}/applicant", headers=creator).status_code == 404
+    conn.commit.assert_not_called()
+
+    removed = client.delete(f"{path}/member", headers=creator)
+    assert removed.status_code == 204
+    assert removed.content == b""
+    assert client.delete(f"{path}/member", headers=creator).status_code == 404
+    conn.commit.assert_called_once()
+    assert db.execute("""
+        SELECT CLUB_ID, USER_ID, MEMBER_STATUS, LEFT_AT IS NOT NULL
+        FROM CLUB_MEMBER ORDER BY CLUB_ID, USER_ID
+    """).fetchall() == [
+        ("club-1", "applicant", "PENDING", 0),
+        ("club-1", "creator", "JOINED", 0),
+        ("club-1", "member", "LEFT", 1),
+        ("club-2", "member", "JOINED", 0),
+    ]
