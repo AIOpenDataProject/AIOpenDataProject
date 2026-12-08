@@ -15,7 +15,6 @@ export default function MapPickBar({ point, places, onConfirm, onCancel, mode = 
         <div className="pick-info">
           <b>{drop ? '선택한 위치' : '이 위치에서 모여요'}</b>
           <span>{near ? `가장 가까운 시설: ${near.place.name} (${fmtM(near.meters)})` : '근처에 등록된 시설이 없어요'}</span>
-          <span className="mono">{point.lat.toFixed(5)}, {point.lng.toFixed(5)}</span>
         </div>
       ) : <p className="pick-info"><span>아직 고른 위치가 없어요. 지도를 움직여 원하는 곳을 눌러 주세요.</span></p>}
       <div className="pick-actions">

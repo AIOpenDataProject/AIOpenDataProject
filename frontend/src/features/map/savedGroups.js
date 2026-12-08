@@ -2,7 +2,9 @@
 import { createElement, useCallback, useEffect, useState } from 'react';
 
 const KEY_PREFIX = 'flo.savedGroups.v1.';
-const DEFAULT_GROUPS = [{ id: 'fav', name: '자주 가는 곳' }];
+const DEFAULT_GROUPS = [{ id: 'fav', name: '내 장소' }];
+// 예전 기본 그룹 이름('자주 가는 곳')으로 저장된 브라우저도 '내 장소'로 보이게 한다
+const renameOldDefault = (g) => (g.id === 'fav' && g.name === '자주 가는 곳' ? { ...g, name: '내 장소' } : g);
 
 // 원형 안에 깔끔하게 그려지는 짙은 초록 선형(가운데가 빈) 아이콘 8종 — 기본값은 빈 별(star)
 export const SAVED_ICONS = [
@@ -43,7 +45,7 @@ function readStore(viewer) {
     const raw = localStorage.getItem(KEY_PREFIX + viewer);
     if (!raw) return { groups: DEFAULT_GROUPS, map: {}, icons: {} };
     const parsed = JSON.parse(raw);
-    const groups = Array.isArray(parsed.groups) && parsed.groups.length ? parsed.groups : DEFAULT_GROUPS;
+    const groups = Array.isArray(parsed.groups) && parsed.groups.length ? parsed.groups.map(renameOldDefault) : DEFAULT_GROUPS;
     const map = parsed.map && typeof parsed.map === 'object' ? parsed.map : {};
     const icons = parsed.icons && typeof parsed.icons === 'object' ? parsed.icons : {};
     return { groups, map, icons };

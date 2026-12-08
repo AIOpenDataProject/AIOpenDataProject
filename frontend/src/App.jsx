@@ -591,7 +591,7 @@ export default function App() {
                     >
                       <span className="sg-pin-main">
                         <strong>{p.name}</strong>
-                        <small>{p.memo || `${Number(p.lat).toFixed(4)}, ${Number(p.lng).toFixed(4)}`}</small>
+                        {p.memo && <small>{p.memo}</small>}
                       </span>
                       <span className="sg-pin-badge">{savedGroups.groupNameOf(pk)}</span>
                     </button>

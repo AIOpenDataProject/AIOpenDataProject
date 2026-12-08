@@ -62,7 +62,7 @@ export default function MapFeatures({ tools, savedGroups, viewer, visible, ready
     {panel?.kind === 'list' && <Modal title="저장한 위치" className="map-feature-dialog" onClose={tools.close}>
       <p className="map-feature-note">{tools.member ? '회원 계정에 저장한 나의 위치예요.' : '이 브라우저에 저장한 나의 위치예요.'}</p>
       {!pins.length && <p className="map-feature-empty">지도 빈 곳을 한 번 누른 뒤 위치를 저장해 보세요.</p>}
-      <div className="map-pin-list">{pins.map((pin) => <button type="button" key={pin.id} onClick={() => showPin(pin)}><b>{pin.name}</b><span>{pin.memo || pin.lat.toFixed(5) + ', ' + pin.lng.toFixed(5)}</span></button>)}</div>
+      <div className="map-pin-list">{pins.map((pin) => <button type="button" key={pin.id} onClick={() => showPin(pin)}><b>{pin.name}</b>{pin.memo && <span>{pin.memo}</span>}</button>)}</div>
     </Modal>}
     {panel?.kind === 'edit' && <PlaceSaveSheet key={panel.point.id || panel.point.lat + ':' + panel.point.lng} point={panel.point} member={tools.member} savedGroups={savedGroups} onSave={async (value) => { const err = await tools.save(value); if (!err) onClearPoint(); return err; }} onClose={tools.close} />}
     {panel?.kind === 'saved' && (

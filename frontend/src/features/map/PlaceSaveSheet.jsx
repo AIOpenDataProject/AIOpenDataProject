@@ -61,7 +61,6 @@ export default function PlaceSaveSheet({ point, onSave, onClose, member, savedGr
       setError(err);
     } finally { setBusy(false); }
   };
-  const coords = `${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}`;
 
   return (
     <Modal
@@ -127,7 +126,6 @@ export default function PlaceSaveSheet({ point, onSave, onClose, member, savedGr
         <div className="mp-where">
           {PIN}
           <span className="mp-where-main">{address || '선택한 지도 위치'}</span>
-          <span className="mp-where-sub">{coords}</span>
         </div>
       </form>
     </Modal>
