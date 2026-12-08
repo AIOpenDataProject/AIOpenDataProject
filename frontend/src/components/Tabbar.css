@@ -2,7 +2,7 @@
    PC 위쪽 메뉴(900px 이상)는 그대로 둔다. */
 @media (max-width: 899px) {
   .screen .tabbar button { color: #8a939b; font-size: 10.5px; font-weight: 600; gap: 4px; transition: color .2s ease; }
-  .screen .tabbar button.on { color: #0f6e7e; font-weight: 700; }
+  .screen .tabbar button.on { color: #009b95; font-weight: 700; }
   .screen .tabbar .tab-icon, .screen .tabbar .tab-icon svg { width: 24px; height: 24px; }
   .screen .tabbar button:active .tab-icon { transform: scale(.9); }
   .screen .tabbar .tab-icon { transition: transform .12s ease; }

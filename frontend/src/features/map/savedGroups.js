@@ -16,12 +16,12 @@ export const SAVED_ICONS = [
   { id: 'trophy', label: '목표', path: '<path d="M8 21h8m-4-4v4M6 4h12v4a6 6 0 0 1-12 0V4z"/><path d="M6 6H3.5a1.5 1.5 0 0 0 0 3H6m12-3h2.5a1.5 1.5 0 0 1 0 3H18"/>' },
 ];
 
-export function savedIconSvg(iconId = 'star', size = 18, color = '#14532d') {
+export function savedIconSvg(iconId = 'star', size = 18, color = '#009b95') {
   const item = SAVED_ICONS.find((i) => i.id === iconId) || SAVED_ICONS[0];
   return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${item.path}</svg>`;
 }
 
-export function SavedIconGlyph({ id = 'star', size = 18, color = '#14532d' }) {
+export function SavedIconGlyph({ id = 'star', size = 18, color = '#009b95' }) {
   const item = SAVED_ICONS.find((i) => i.id === id) || SAVED_ICONS[0];
   return createElement('svg', {
     viewBox: '0 0 24 24',

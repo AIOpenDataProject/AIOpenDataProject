@@ -52,7 +52,7 @@ export default function HomeView({ items, counts, loading, error, onReload, onSp
                 const liked = likes.includes(code);
                 return (
                   <button type="button" className={`hm-story${liked ? ' liked' : ''}`} key={code} onClick={() => onSport(code)} aria-label={`${info.name}${liked ? ' (관심 종목)' : ''}`}>
-                    <span className="hm-ring"><span className="hm-circle"><SportIcon code={code} size={28} color="#14532d" /></span></span>
+                    <span className="hm-ring"><span className="hm-circle"><SportIcon code={code} size={28} color="#009b95" /></span></span>
                     <strong>{info.name}</strong>
                   </button>
                 );
@@ -77,7 +77,7 @@ export default function HomeView({ items, counts, loading, error, onReload, onSp
                   <button key={club.id} type="button" className="cr-card" onClick={() => { onGoGroups(); clubModel.setOpenClubId(club.id); }}>
                     <span className="cr-main">
                       <span className={`cr-ico${club.coverImage ? ' has-img' : ''}`}>
-                        {club.coverImage ? <img src={club.coverImage} alt="" /> : <SportIcon code={club.sport} size={26} color="#0f6e7e" />}
+                        {club.coverImage ? <img src={club.coverImage} alt="" /> : <SportIcon code={club.sport} size={26} color="#009b95" />}
                       </span>
                       <span className="cr-name">
                         <strong>{club.title}</strong>

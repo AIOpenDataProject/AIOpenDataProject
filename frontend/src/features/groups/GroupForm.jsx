@@ -164,7 +164,7 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
                 className={`cl-pill${f.sport === s.code ? ' on' : ''}`}
                 onClick={() => set({ sport: s.code })}
               >
-                <SportIcon code={s.code} size={14} color={f.sport === s.code ? '#fff' : '#14532d'} />
+                <SportIcon code={s.code} size={14} color={f.sport === s.code ? '#fff' : '#009b95'} />
                 {s.name}
               </button>
             ))}

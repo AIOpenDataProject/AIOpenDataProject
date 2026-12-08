@@ -31,7 +31,7 @@ export default function TabPill({
   onChange,
   ariaLabel = '옵션 선택',
   className = '',
-  tone = 'dark', // 'dark' (#0a0a0a) | 'green' (#0b4f5b)
+  tone = 'dark', // 'dark' (#142b30) | 'green' (#007a75)
   compact = false,
 }) {
   const wrapRef = useRef(null);

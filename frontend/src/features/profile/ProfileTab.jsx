@@ -151,7 +151,7 @@ export default function ProfileTab({
             <div className="pf-me">
               {local
                 ? <span className="pf-avatar guest">{IC.person(38)}</span>
-                : <span className="pf-avatar" style={{ background: user?.color || '#0f6e7e' }}>{name[0]}</span>}
+                : <span className="pf-avatar" style={{ background: user?.color || '#009b95' }}>{name[0]}</span>}
               <div className="pf-who">
                 <strong>{name}{local ? '' : '님'}</strong>
                 <span>{local ? '체험 모드 이용 중' : user?.loginId ? `@${user.loginId}` : '내 운동 기록'}</span>

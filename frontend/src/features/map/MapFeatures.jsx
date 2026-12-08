@@ -60,7 +60,7 @@ function Editor({ point, onSave, onClose, member, savedGroups }) {
               {SAVED_ICONS.map((ic) => (
                 <button key={ic.id} type="button" className={`sg-icon-opt${iconId === ic.id ? ' on' : ''}`} onClick={() => setIconId(ic.id)}>
                   <span className="sg-icon-disc">
-                    <SavedIconGlyph id={ic.id} size={17} color={iconId === ic.id ? '#ffffff' : '#14532d'} />
+                    <SavedIconGlyph id={ic.id} size={17} color={iconId === ic.id ? '#ffffff' : '#009b95'} />
                   </span>
                   <small>{ic.label}</small>
                 </button>

@@ -32,7 +32,7 @@ export default function Row({ it, rank, mode, weather, onOpen, onUnsave }) {
       </div>
       {onUnsave ? (
         <button className="unsave" aria-label="저장 해제" onClick={(e) => { e.stopPropagation(); onUnsave(); }}>
-          <Icon path={ICON.save} size={17} fill="#0f2a22" />
+          <Icon path={ICON.save} size={17} fill="#142b30" />
         </button>
       ) : (
         <div className="score"><b>{it.score.total}</b><span>적합도</span></div>

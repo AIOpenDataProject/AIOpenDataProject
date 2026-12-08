@@ -176,7 +176,7 @@ export default function Detail({ it, out, ctx, base, weights, saved, onSave, onC
       </div>
       <div className="bottom-bar">
         <button className={`btn-save${saved ? ' on' : ''}`} onClick={onSave} aria-label={saved ? '저장됨' : '저장'}>
-          <Icon path={ICON.save} size={19} stroke={saved ? '#fff' : '#0f2a22'} fill={saved ? '#fff' : 'none'} />
+          <Icon path={ICON.save} size={19} stroke={saved ? '#fff' : '#142b30'} fill={saved ? '#fff' : 'none'} />
         </button>
         <button className="btn-ghost btn-with-icon" onClick={onMapView}><Icon path={ICON.map} size={17} />지도에서 보기</button>
         <a className="btn-primary btn-with-icon" href={directionsUrl(it, base)} target="_blank" rel="noopener noreferrer">

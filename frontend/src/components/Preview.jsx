@@ -21,7 +21,7 @@ export default function Preview({ it, mode, base, saved, bottom, onSave, onOpen,
       </div>
       <div className="preview-actions">
         <button className={`save-sq${saved ? ' on' : ''}`} aria-label="저장" onClick={onSave}>
-          <Icon path={ICON.save} stroke={saved ? '#fff' : '#0f2a22'} fill={saved ? '#fff' : 'none'} />
+          <Icon path={ICON.save} stroke={saved ? '#fff' : '#142b30'} fill={saved ? '#fff' : 'none'} />
         </button>
         <a className="save-sq" aria-label="길찾기" title="길찾기" href={directionsUrl(it, base)} target="_blank" rel="noopener noreferrer">
           <Icon path={ICON.nav} size={18} />

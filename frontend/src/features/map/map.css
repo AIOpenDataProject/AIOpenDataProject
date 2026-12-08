@@ -19,12 +19,12 @@
 .map-pin-list button { width: 100%; display: grid; gap: 5px; border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: #fff; text-align: left; font: inherit; }
 .map-pin-list button span { color: var(--muted-2); font-size: 12px; overflow-wrap: anywhere; }
 .map-pin-list button b { overflow-wrap: anywhere; font-size: 14px; }
-.map-tool-marker { min-width: 36px; height: 36px; padding: 0 7px; border: 2px solid #fff; border-radius: 18px 18px 18px 3px; box-shadow: 0 2px 7px #1234; background: #14532d; color: #fff; font: 700 14px sans-serif; cursor: pointer; touch-action: auto; }
-.map-tool-marker.saved { width: 36px; min-width: 36px; height: 36px; padding: 0; border-radius: 50%; background: #ffffff; border: 2px solid #14532d; color: #14532d; display: grid; place-items: center; box-shadow: 0 3px 10px rgba(10, 10, 10, .22); }
+.map-tool-marker { min-width: 36px; height: 36px; padding: 0 7px; border: 2px solid #fff; border-radius: 18px 18px 18px 3px; box-shadow: 0 2px 7px #1234; background: #009b95; color: #fff; font: 700 14px sans-serif; cursor: pointer; touch-action: auto; }
+.map-tool-marker.saved { width: 36px; min-width: 36px; height: 36px; padding: 0; border-radius: 50%; background: #ffffff; border: 2px solid #009b95; color: #009b95; display: grid; place-items: center; box-shadow: 0 3px 10px rgba(20, 43, 48, .22); }
 .map-tool-marker.parking { background: #1464ac; }
 .map-tool-marker.toilet { background: #6b47a4; font-size: 11px; }
-.map-tool-marker.origin { background: #14532d; font-size: 10px; cursor: default; }
-.map-tool-marker.active { outline: 3px solid #14532d; outline-offset: 2px; }
+.map-tool-marker.origin { background: #009b95; font-size: 10px; cursor: default; }
+.map-tool-marker.active { outline: 3px solid #009b95; outline-offset: 2px; }
 .map-amenity-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .map-amenity-actions > .btn-ghost { flex: 1; min-width: 120px; height: 44px; padding: 0 12px; font-size: 12px; }
 .map-amenity-actions > .note { flex-basis: 100%; }

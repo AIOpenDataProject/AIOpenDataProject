@@ -11,15 +11,15 @@
 .v2-home .v2-section-title { align-items: center; }
 .v2-home .v2-section-title h2 { font-size: 17px; }
 .v2-home .v2-section-title p { display: none; }
-.v2-home .v2-section-title button { color: #0f6e7e; font-weight: 600; }
+.v2-home .v2-section-title button { color: #009b95; font-weight: 600; }
 
 /* 운동 종목: 동그라미 한 줄 */
 .hm-stories { display: flex; gap: 14px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 4px; scroll-snap-type: x proximity; scroll-padding: 0 16px; }
 .hm-story { flex: none; width: 68px; padding: 0; border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 6px; scroll-snap-align: start; }
 .hm-ring { width: 68px; height: 68px; border-radius: 50%; padding: 2.5px; background: #e3e7eb; display: grid; }
-.hm-story.liked .hm-ring { background: conic-gradient(from 210deg, #0f6e7e, #39b3a3, #f2b544, #f26b4a, #0f6e7e); }
-.hm-circle { border-radius: 50%; background: #eef4f5; box-shadow: 0 0 0 2.5px #fff inset; border: 2.5px solid #fff; display: grid; place-items: center; }
-.hm-story strong { max-width: 72px; font-size: 12px; font-weight: 600; color: #15191e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-story.liked .hm-ring { background: conic-gradient(from 210deg, #009b95, #39b3a3, #f2b544, #ff3344, #009b95); }
+.hm-circle { border-radius: 50%; background: #e8f5f2; box-shadow: 0 0 0 2.5px #fff inset; border: 2.5px solid #fff; display: grid; place-items: center; }
+.hm-story strong { max-width: 72px; font-size: 12px; font-weight: 600; color: #142b30; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hm-story:active .hm-ring { transform: scale(.94); }
 
 /* 옆으로 넘기는 카드 한 줄 (추천 시설) */
@@ -47,7 +47,7 @@
 @media (prefers-reduced-motion: reduce) { .hm-story:active .hm-ring { transform: none; } }
 
 /* 다가오는 운동 모임(up-) · 우리 동네 운동 크루(cr-) 카드 */
-.v2-home { --mt: #0f6e7e; --mt-tint: #e4f1f3; --mt-line: #e6eaed; }
+.v2-home { --mt: #009b95; --mt-tint: #e3f4f0; --mt-line: #e6eaed; }
 .up-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .up-grid > :nth-child(n+3) { display: none; }
 .up-card { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 0; padding: 14px; text-align: left; font: inherit; color: inherit; background: #fff; border: 1px solid var(--mt-line); border-radius: 12px; cursor: pointer; }
@@ -57,7 +57,7 @@
 .cr-ico { width: 48px; height: 48px; background: var(--mt-tint); }
 .cr-ico.has-img img { width: 100%; height: 100%; object-fit: cover; }
 .up-status, .up-when { font-size: 12px; font-weight: 700; color: var(--mt); }
-.up-title { font-size: 15px; font-weight: 700; letter-spacing: -.02em; color: #15191e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.up-title { font-size: 15px; font-weight: 700; letter-spacing: -.02em; color: #142b30; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .up-place { font-size: 12px; color: #6b747d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .up-foot { display: flex; align-items: center; gap: 5px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #f0f2f4; font-size: 12px; color: #4a535c; }
 .up-foot svg, .cr-foot svg { flex: none; color: #8a939b; }
@@ -66,7 +66,7 @@
 .cr-card { display: flex; flex-direction: column; gap: 14px; padding: 14px 14px 14px 16px; text-align: left; font: inherit; color: inherit; background: #fff; border: 1px solid var(--mt-line); border-radius: 12px; cursor: pointer; }
 .cr-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .cr-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.cr-name strong { font-size: 15px; font-weight: 700; letter-spacing: -.02em; color: #15191e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-name strong { font-size: 15px; font-weight: 700; letter-spacing: -.02em; color: #142b30; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cr-name small { font-size: 12px; color: #6b747d; }
 .cr-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: #4a535c; }
 .cr-foot > span { display: inline-flex; align-items: center; gap: 5px; }

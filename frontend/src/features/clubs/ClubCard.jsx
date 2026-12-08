@@ -31,7 +31,7 @@ export default function ClubCard({ club, here, sportName, onOpen }) {
         {club.coverImage ? (
           <img src={club.coverImage} alt={`${club.title} 대표 사진`} />
         ) : (
-          <SportIcon code={club.sport} size={30} color="#14532d" />
+          <SportIcon code={club.sport} size={30} color="#009b95" />
         )}
       </span>
       <span className="cl-card-body">

@@ -90,7 +90,7 @@ export default function GroupDetail({ g, me, now, items, sportName, codeOk, acti
           <div className="gm-kv"><span>일시</span><b>{when}</b></div>
           <div className="gm-kv">
             <span>인원</span>
-            <span className="gm-bar"><i style={{ width: `${Math.min(100, Math.round((count / g.max) * 100))}%`, background: count >= g.max ? '#f26b4a' : 'var(--green)' }} /></span>
+            <span className="gm-bar"><i style={{ width: `${Math.min(100, Math.round((count / g.max) * 100))}%`, background: count >= g.max ? '#ff3344' : 'var(--green)' }} /></span>
             <b>{count}/{g.max}명</b>
           </div>
           <p className="gm-note">최대 인원에는 모임을 만든 사람도 포함돼요. 시작 시각부터 '지난 모임'에 기록이 남고, 모임장과 시작 시점의 참여자만 볼 수 있어요.</p>

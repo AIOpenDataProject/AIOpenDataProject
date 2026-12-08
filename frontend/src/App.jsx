@@ -576,7 +576,7 @@ export default function App() {
                       title="아이콘 변경"
                       onClick={() => setIconEditTarget({ key: pk, name: p.name })}
                     >
-                      <SavedIconGlyph id={savedGroups.iconOf(pk)} size={18} color="#14532d" />
+                      <SavedIconGlyph id={savedGroups.iconOf(pk)} size={18} color="#009b95" />
                     </button>
                     <button
                       type="button"

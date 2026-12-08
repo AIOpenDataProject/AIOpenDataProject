@@ -2,7 +2,7 @@
 
 /* 위쪽 설정 버튼: 휴대폰은 제목 줄 오른쪽, PC는 위쪽 메뉴 맨 오른쪽 */
 .st-gear { margin-left: auto; width: 40px; height: 40px; border: 0; border-radius: 12px; background: transparent; color: #5b6470; display: grid; place-items: center; flex: none; }
-.st-gear:hover { background: #f1f3f5; color: #15191e; }
+.st-gear:hover { background: #f1f3f5; color: #142b30; }
 .tabbar .st-gear-wide { display: none; }
 @media (min-width: 900px) {
   .tabbar .st-gear-wide { display: flex; margin-left: auto; color: #5b6470; }
@@ -19,8 +19,8 @@
 .st-scrim { position: fixed; inset: 0; z-index: 900; background: rgba(15,20,25,.32); animation: st-fade .2s ease; }
 .st-screen { position: fixed; top: 0; right: 0; bottom: 0; z-index: 901; width: 100%; display: flex; flex-direction: column; background: #f3f5f7; animation: st-slide .28s cubic-bezier(.2,.8,.2,1); }
 .st-top { flex: none; display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; min-height: 56px; padding: env(safe-area-inset-top) 4px 0; background: #fff; border-bottom: 1px solid #eef0f2; }
-.st-top h2 { margin: 0; text-align: center; font-size: 17px; font-weight: 800; color: #15191e; }
-.st-top-btn { width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: #15191e; display: grid; place-items: center; }
+.st-top h2 { margin: 0; text-align: center; font-size: 17px; font-weight: 800; color: #142b30; }
+.st-top-btn { width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: #142b30; display: grid; place-items: center; }
 .st-top-btn:hover { background: #f1f3f5; }
 .st-scroll { flex: 1; overflow-y: auto; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
 .st-page { animation: st-page .22s ease; }
@@ -32,14 +32,14 @@
 @keyframes st-page { from { opacity: 0; transform: translateX(18px); } }
 @media (prefers-reduced-motion: reduce) { .st-screen, .st-scrim, .st-page { animation: none; } }
 .st-body { display: flex; flex-direction: column; gap: 12px; padding: 2px 0 22px; }
-.st-card { background: #fff; border-radius: 18px; box-shadow: 0 1px 2px rgba(21,25,30,.05); }
+.st-card { background: #fff; border-radius: 18px; box-shadow: 0 1px 2px rgba(20, 43, 48,.05); }
 .st-note { margin: 0 2px; font-size: 12px; color: #6b7480; line-height: 1.6; }
 .st-chevron { margin-left: auto; display: grid; color: #a7aeb6; }
 
 /* 첫 화면: 프로필 카드 */
 .st-profile { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; border: 0; text-align: left; }
 .st-profile:hover, .st-menu-item:hover { background: #fafbfc; }
-.st-avatar { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #0f6e7e; color: #fff; font-size: 19px; font-weight: 800; }
+.st-avatar { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #009b95; color: #fff; font-size: 19px; font-weight: 800; }
 .st-avatar-lg { width: 60px; height: 60px; font-size: 24px; }
 .st-profile-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .st-profile-text strong { font-size: 17px; letter-spacing: -.02em; }
@@ -51,8 +51,8 @@
 .st-menu { display: flex; flex-direction: column; overflow: hidden; }
 .st-menu-item { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 16px; border: 0; background: transparent; text-align: left; position: relative; }
 .st-menu-item + .st-menu-item::before { content: ''; position: absolute; top: 0; left: 52px; right: 0; border-top: 1px solid #eef0f2; }
-.st-menu-label { font-size: 15px; font-weight: 500; color: #15191e; }
-.st-icon { width: 24px; height: 24px; display: grid; place-items: center; flex: none; color: #15191e; }
+.st-menu-label { font-size: 15px; font-weight: 500; color: #142b30; }
+.st-icon { width: 24px; height: 24px; display: grid; place-items: center; flex: none; color: #142b30; }
 
 /* 세부 화면 */
 .st-kv { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 13px 16px; font-size: 13.5px; }
@@ -76,7 +76,7 @@
 .st-small { flex: none; height: 38px; padding: 0 14px; border-radius: 12px; font-size: 13px; }
 .st-small:disabled { opacity: .5; cursor: default; }
 .st-danger { border-color: #c0392b; color: #c0392b; font-weight: 700; }
-.st-message { margin: 0; padding: 11px 14px; border-radius: 14px; background: #e3f1f3; color: #0b4f5b; font-size: 13px; }
+.st-message { margin: 0; padding: 11px 14px; border-radius: 14px; background: #e3f4f0; color: #007a75; font-size: 13px; }
 
 
 /* 화면 모드: 오른쪽 동그라미 선택 표시 */
@@ -85,10 +85,10 @@
 .st-option-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .st-option-text .st-note { margin: 0; }
 .st-radio { margin-left: auto; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.6px solid #b3bac2; }
-.st-radio.on { border: 7px solid #15191e; }
+.st-radio.on { border: 7px solid #142b30; }
 
 /* 여러 개 고르는 항목(관심 운동): 오른쪽 동그라미 체크 */
 .st-check { margin-left: auto; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.6px solid #b3bac2; display: grid; place-items: center; }
-.st-check.on { background: #15191e; border-color: #15191e; }
+.st-check.on { background: #142b30; border-color: #142b30; }
 .st-check.on::after { content: ''; width: 6px; height: 11px; margin-top: -2px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .st-option:disabled { opacity: 1; cursor: default; }

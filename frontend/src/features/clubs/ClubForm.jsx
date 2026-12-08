@@ -307,7 +307,7 @@ export default function ClubForm({
                 {coverImage ? (
                   <img src={coverImage} alt="모임 대표 사진" />
                 ) : (
-                  <SportIcon code={sport} size={32} color="#14532d" />
+                  <SportIcon code={sport} size={32} color="#009b95" />
                 )}
               </div>
               <div className="cl-photo-btns">
@@ -360,7 +360,7 @@ export default function ClubForm({
                   className={`cl-pill${sport === code ? ' on' : ''}`}
                   onClick={() => setSport(code)}
                 >
-                  <SportIcon code={code} size={14} color={sport === code ? '#fff' : '#14532d'} />
+                  <SportIcon code={code} size={14} color={sport === code ? '#fff' : '#009b95'} />
                   {sName(code)}
                 </button>
               ))}

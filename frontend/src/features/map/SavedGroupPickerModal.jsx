@@ -105,7 +105,7 @@ export default function SavedGroupPickerModal({
                 onClick={() => setIconId(ic.id)}
               >
                 <span className="sg-icon-disc">
-                  <SavedIconGlyph id={ic.id} size={18} color={iconId === ic.id ? '#ffffff' : '#14532d'} />
+                  <SavedIconGlyph id={ic.id} size={18} color={iconId === ic.id ? '#ffffff' : '#009b95'} />
                 </span>
                 <small>{ic.label}</small>
               </button>

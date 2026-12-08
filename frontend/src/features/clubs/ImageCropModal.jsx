@@ -72,7 +72,7 @@ export default function ImageCropModal({ fileUrl, onConfirm, onClose }) {
     const drawH = dispH * ratio;
     const drawX = (OUT_SIZE - drawW) / 2 + offset.x * ratio;
     const drawY = (OUT_SIZE - drawH) / 2 + offset.y * ratio;
-    ctx.fillStyle = '#e3f1f3';
+    ctx.fillStyle = '#e3f4f0';
     ctx.fillRect(0, 0, OUT_SIZE, OUT_SIZE);
     ctx.drawImage(imgRef.current, drawX, drawY, drawW, drawH);
     const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
