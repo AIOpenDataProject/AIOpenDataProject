@@ -5,10 +5,12 @@ from unittest.mock import MagicMock
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
 from server import clubs
 from server.app.main import app
 from server.clubs import AiDraftRequest, ClubForm, ClubSessionForm, build_smart_draft
+from server.migrate_features import apply_club_capacity
 
 client = TestClient(app)
 
@@ -83,6 +85,57 @@ def test_club_form_and_session_form_validation():
     )
     assert sess.repeatCount == 4
     assert sess.membersOnly is True
+
+
+def test_club_form_accepts_unlimited_capacity():
+    fields = {"title": "러닝 모임", "sport": "RUNNING", "regionName": "전주시"}
+    form = ClubForm(**fields, maxMembers=None)
+    cur = MagicMock()
+    cur.fetchone.side_effect = [(1,), ("Y",)]
+    assert clubs.validate_club(cur, form)["maxm"] is None
+    assert ClubForm(**fields).maxMembers == 30
+    with pytest.raises(ValidationError):
+        ClubForm(**fields, maxMembers=101)
+
+
+@pytest.mark.parametrize("operation", ["join", "approval"])
+@pytest.mark.parametrize(("capacity", "status"), [(None, 200), (3, 409)])
+def test_club_membership_respects_optional_capacity(club_db, monkeypatch, operation, capacity, status):
+    _, conn = club_db
+    cur = MagicMock(rowcount=1)
+    if operation == "join":
+        path = "/api/clubs/club-1/join"
+        actor, body = "applicant", {}
+        results = [("club-1",), None]
+    else:
+        path = "/api/clubs/club-1/members/applicant/review"
+        actor, body = "creator", {"decision": "APPROVE"}
+        results = [("creator", capacity)]
+    if capacity is not None:
+        results.append((3,))
+    cur.fetchone.side_effect = results
+
+    conn.cursor.return_value.__enter__.return_value = cur
+    monkeypatch.setattr(clubs, "rows", lambda cur: [{
+        "status": "ACTIVE", "invite_code": None, "strict_condition": "N",
+        "max_members": capacity, "join_mode": "DIRECT",
+    }])
+    monkeypatch.setattr(clubs, "serialize_club", lambda *args, **kwargs: {"members": [], "pendingMembers": []})
+    monkeypatch.setattr(clubs, "club_profiles", lambda cur, uids: [])
+
+    response = client.post(path, json=body, headers={"x-test-user": actor})
+    assert response.status_code == status
+    assert conn.commit.call_count == (1 if status == 200 else 0)
+
+
+def test_club_capacity_migration_skips_already_nullable_column():
+    cur = MagicMock()
+    cur.fetchone.side_effect = [("N",), ("Y",), None]
+    statement = apply_club_capacity(cur)
+    assert statement == "ALTER TABLE EXERCISE_CLUB MODIFY (MAX_MEMBERS NULL)"
+    assert apply_club_capacity(cur) is None
+    assert apply_club_capacity(cur) is None
+    assert sum(call.args == (statement,) for call in cur.execute.call_args_list) == 1
 
 
 @pytest.fixture

@@ -40,6 +40,8 @@ export default function ClubDetail({
   const canManageClub = isHost && club.hostId === clubModel.me;
   const isJoined = isHost || club.myStatus === 'JOINED';
   const isPending = club.myStatus === 'PENDING';
+  const memberLimitSuffix = club.maxMembers == null ? '' : `/${club.maxMembers}`;
+  const memberCountLabel = `${club.memberCount}${memberLimitSuffix}명`;
   const sessions = club.sessions || [];
   const pendingCount = (club.pendingMembers || []).length;
 
@@ -184,7 +186,7 @@ export default function ClubDetail({
             </div>
             <h1>{club.title}</h1>
             <p className="cl-hero-sub">
-              멤버 <b>{club.memberCount}</b>/{club.maxMembers}명
+              멤버 <b>{club.memberCount}</b>{memberLimitSuffix}명
               {club.scheduleText && ` · ${club.scheduleText}`}
               {distText && ` · ${distText}`}
             </p>
@@ -436,8 +438,8 @@ export default function ClubDetail({
         ) : (
           <button type="button" className="btn-primary" disabled={clubModel.busy} onClick={handleJoinClick}>
             {club.joinMode === 'APPROVAL'
-              ? `가입 신청하기 (승인제 · ${club.memberCount}/${club.maxMembers}명)`
-              : `모임 가입하기 · ${club.memberCount}/${club.maxMembers}명`}
+              ? `가입 신청하기 (승인제 · ${memberCountLabel})`
+              : `모임 가입하기 · ${memberCountLabel}`}
           </button>
         )}
       </div>

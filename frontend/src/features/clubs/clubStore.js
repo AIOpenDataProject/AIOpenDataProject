@@ -428,7 +428,7 @@ export default function useClubManager({ currentUser, local = false, toast, refr
           strictCondition: !!form.strictCondition,
           joinMode: form.joinMode || 'DIRECT',
           joinQuestion: form.joinQuestion || '',
-          maxMembers: form.maxMembers || 30,
+          maxMembers: form.maxMembers === undefined ? 30 : form.maxMembers,
           memberCount: 1,
           recruitingSessions: 0,
           status: 'ACTIVE',
@@ -462,6 +462,9 @@ export default function useClubManager({ currentUser, local = false, toast, refr
         mutateLocal((list) =>
           list.map((c) => {
             if (c.id !== clubId) return c;
+            if (patch.maxMembers != null && patch.maxMembers < c.memberCount) {
+              throw new Error('현재 멤버 수보다 정원을 줄일 수 없습니다.');
+            }
             const code = patch.visibility === 'PRIVATE' ? c.code || String(Math.floor(100000 + Math.random() * 900000)) : '';
             updated = {
               ...c,
@@ -503,7 +506,7 @@ export default function useClubManager({ currentUser, local = false, toast, refr
               if (c.ageMin != null && (!body.age || body.age < c.ageMin)) throw new Error(`이 모임은 ${c.ageLabel} 조건에 맞는 이웃만 가입할 수 있어요.`);
               if (c.ageMax != null && (!body.age || body.age > c.ageMax)) throw new Error(`이 모임은 ${c.ageLabel} 조건에 맞는 이웃만 가입할 수 있어요.`);
             }
-            if (c.memberCount >= c.maxMembers) throw new Error('모임 정원이 가득 찼어요.');
+            if (c.maxMembers != null && c.memberCount >= c.maxMembers) throw new Error('모임 정원이 가득 찼어요.');
             nextStatus = c.joinMode === 'APPROVAL' ? 'PENDING' : 'JOINED';
             if (nextStatus === 'PENDING' && c.joinQuestion && !(body.answer || '').trim()) {
               throw new Error('가입 질문에 답변을 입력해 주세요.');
@@ -559,6 +562,9 @@ export default function useClubManager({ currentUser, local = false, toast, refr
               if (!target) return c;
               const rest = c.pendingMembers.filter((m) => m.userId !== targetUserId);
               if (decision === 'APPROVE') {
+                if (c.maxMembers != null && c.memberCount >= c.maxMembers) {
+                  throw new Error('정원이 가득 차서 더 이상 승인할 수 없습니다.');
+                }
                 return {
                   ...c,
                   pendingMembers: rest,

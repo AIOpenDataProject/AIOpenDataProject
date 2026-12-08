@@ -62,7 +62,7 @@ class ClubForm(BaseModel):
     strictCondition: bool = False
     joinMode: Literal["DIRECT", "APPROVAL"] = "DIRECT"
     joinQuestion: str = Field(default="", max_length=200)
-    maxMembers: int = Field(default=30, ge=3, le=100)
+    maxMembers: Optional[int] = Field(default=30, ge=3, le=100)
     visibility: Literal["PUBLIC", "PRIVATE"] = "PUBLIC"
 
 
@@ -255,6 +255,13 @@ def validate_club(cur, form: ClubForm):
     cover = (form.coverImage or "").strip() or None
     if cover and not cover.startswith("data:image/"):
         raise HTTPException(400, "대표 사진 형식이 올바르지 않습니다.")
+    if form.maxMembers is None:
+        cur.execute(
+            "SELECT NULLABLE FROM USER_TAB_COLUMNS WHERE TABLE_NAME='EXERCISE_CLUB' AND COLUMN_NAME='MAX_MEMBERS'"
+        )
+        column = cur.fetchone()
+        if not column or column[0] != "Y":
+            raise HTTPException(503, "정원 제한 없음 기능을 사용하려면 DB 마이그레이션을 먼저 실행해 주세요.")
     return dict(
         s=form.sport,
         t=title,
@@ -276,6 +283,13 @@ def validate_club(cur, form: ClubForm):
         jq=form.joinQuestion.strip() or None,
         maxm=form.maxMembers,
     )
+
+
+def joined_members_fit(cur, club_id, max_members, *, additional=0):
+    if max_members is None:
+        return True
+    cur.execute("SELECT COUNT(*) FROM CLUB_MEMBER WHERE CLUB_ID=:c AND MEMBER_STATUS='JOINED'", c=club_id)
+    return cur.fetchone()[0] + additional <= max_members
 
 
 def club_profiles(cur, user_ids):
@@ -510,19 +524,15 @@ def update_club(club_id: str, form: ClubForm, request: Request):
     with get_pool().acquire() as conn, conn.cursor() as cur:
         require_club_tables(cur)
         user_id = current_id(cur, request)
-        cur.execute(CLUB_SELECT + " WHERE c.CLUB_ID=:c", c=club_id)
-        data = rows(cur)
-        if not data:
+        cur.execute("SELECT CLUB_ID FROM EXERCISE_CLUB WHERE CLUB_ID=:c FOR UPDATE WAIT 5", c=club_id)
+        if not cur.fetchone():
             raise HTTPException(404, "존재하지 않는 정기 모임입니다.")
-        rec = data[0]
+        cur.execute(CLUB_SELECT + " WHERE c.CLUB_ID=:c", c=club_id)
+        rec = rows(cur)[0]
         if rec["host_user_id"] != user_id:
             raise HTTPException(403, "모임장만 수정할 수 있습니다.")
         v = validate_club(cur, form)
-        cur.execute(
-            "SELECT COUNT(*) FROM CLUB_MEMBER WHERE CLUB_ID=:c AND MEMBER_STATUS='JOINED'",
-            c=club_id,
-        )
-        if v["maxm"] < cur.fetchone()[0]:
+        if not joined_members_fit(cur, club_id, v["maxm"]):
             raise HTTPException(409, "현재 멤버 수보다 정원을 줄일 수 없습니다.")
         cur.execute(
             """UPDATE EXERCISE_CLUB
@@ -603,8 +613,7 @@ def join_club(club_id: str, body: ClubJoinBody, request: Request):
                 ):
                     raise HTTPException(403, f"이 모임은 {rec['age_label']} 조건에 맞는 이웃만 가입할 수 있어요.")
 
-        cur.execute("SELECT COUNT(*) FROM CLUB_MEMBER WHERE CLUB_ID=:c AND MEMBER_STATUS='JOINED'", c=club_id)
-        if cur.fetchone()[0] >= rec["max_members"]:
+        if not joined_members_fit(cur, club_id, rec["max_members"], additional=1):
             raise HTTPException(409, "모임 정원이 가득 찼습니다.")
 
         next_status = "PENDING" if rec["join_mode"] == "APPROVAL" else "JOINED"
@@ -660,8 +669,7 @@ def review_member(club_id: str, target_user_id: str, body: ReviewBody, request: 
             raise HTTPException(403, "모임장만 가입 신청을 승인·거절할 수 있습니다.")
 
         if body.decision == "APPROVE":
-            cur.execute("SELECT COUNT(*) FROM CLUB_MEMBER WHERE CLUB_ID=:c AND MEMBER_STATUS='JOINED'", c=club_id)
-            if cur.fetchone()[0] >= max_members:
+            if not joined_members_fit(cur, club_id, max_members, additional=1):
                 raise HTTPException(409, "정원이 가득 차서 더 이상 승인할 수 없습니다.")
             cur.execute(
                 "UPDATE CLUB_MEMBER SET MEMBER_STATUS='JOINED', JOINED_AT=SYSTIMESTAMP WHERE CLUB_ID=:c AND USER_ID=:u AND MEMBER_STATUS='PENDING'",
