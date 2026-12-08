@@ -1,7 +1,7 @@
 // 홈의 '다가오는 운동 모임': 모집 중인 공개 모임을 작은 카드로 보여 준다(휴대폰 2개, PC 4개).
 // 설정한 관심 종목(model.preferSports) 모임을 먼저, 같은 쪽끼리는 시작 시간 순.
 import SportIcon from '../../components/SportIcon.jsx';
-import { dayWord, joined, publicGroups } from './logic.js';
+import { dayWord, isLastSeat, joined, LAST_SEAT, publicGroups } from './logic.js';
 
 const line = (children) => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
@@ -10,11 +10,12 @@ const USERS = line(<><circle cx="9" cy="8" r="3.4" /><path d="M2.8 20a6.2 6.2 0 
 const CHEVRON = line(<path d="m9 6 6 6-6 6" />);
 
 function UpcomingCard({ g, now, onOpen }) {
+  const last = isLastSeat(joined(g).length, g.max);
   return (
     <button type="button" className="up-card" data-group-id={g.id} onClick={onOpen}>
       <span className="up-top">
         <span className="up-ico"><SportIcon code={g.sport} size={26} /></span>
-        <span className="up-status">모집 중</span>
+        <span className="up-status" style={last ? { color: LAST_SEAT[1] } : undefined}>{last ? LAST_SEAT[0] : '모집 중'}</span>
       </span>
       <span className="up-when">{dayWord(g.date, now)} · {g.start}</span>
       <strong className="up-title">{g.title}</strong>

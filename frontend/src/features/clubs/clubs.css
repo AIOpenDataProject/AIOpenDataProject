@@ -1381,3 +1381,6 @@
 .cl-info svg, .cl-sess-open svg { flex: none; color: #8a939b; }
 .cl-sess-open { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 12px; font-weight: 600; color: #14532d; }
 .cl-hero-badges .cl-join { align-self: center; margin-left: 2px; }
+
+/* 남은 자리 1명: 빨간 글자 (빨간색은 이 경우에만 쓴다) */
+.cl-badge.last { background: #fdecec; color: #e5484d; }

@@ -12,7 +12,7 @@ export const TITLE_MAX = 40;
 // [화면 문구, 글자색, 배경색]
 export const STATUS = {
   RECRUITING: ['모집 중', '#0f6e7e', '#e3f1f3'],
-  FULL: ['모집 완료', '#a93f1c', '#fdece6'],
+  FULL: ['모집 완료', '#7c8691', '#f2f4f6'], // 빨간색은 '1자리 남음'(LAST_SEAT)에만 쓰므로 마감은 회색
   IN_PROGRESS: ['진행 중', '#4b3a86', '#ece8f5'],
   COMPLETED: ['종료', '#7b9389', '#edf7f2'],
   CANCELLED: ['취소됨', '#7b9389', '#edf7f2'],
@@ -56,6 +56,9 @@ export function dayWord(s, now) {
 
 /* ───────── 모임 상태 ───────── */
 export const joined = (g) => g.members.filter((m) => m.status === 'JOINED');
+// 모집 마감 임박: 모집 중이고 남은 자리가 딱 1명일 때만 빨간 글자로 알린다
+export const LAST_SEAT = ['1자리 남음', '#e5484d'];
+export const isLastSeat = (count, max) => Number.isFinite(max) && max - count === 1;
 export const isIn = (g, uid) => g.members.some((m) => m.userId === uid && m.status === 'JOINED');
 // 시작 시점까지 참여를 유지한 회원과 모임장만 지난 모임을 조회한다.
 export const isParticipant = (g, uid) => !!uid && (g.hostId === uid || isIn(g, uid));

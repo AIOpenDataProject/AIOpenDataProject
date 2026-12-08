@@ -5,7 +5,7 @@ import Modal from '../../components/Modal.jsx';
 import SportIcon from '../../components/SportIcon.jsx';
 import TabPill from '../../components/TabPill.jsx';
 import AccountDialog from '../../components/AccountDialog.jsx';
-import { joined, segmentGroups, statusOf, STATUS } from '../groups/logic.js';
+import { isLastSeat, joined, LAST_SEAT, segmentGroups, statusOf, STATUS } from '../groups/logic.js';
 import ClubCard from './ClubCard.jsx';
 import {
   dateBlockParts,
@@ -97,13 +97,14 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
       lat: s.meet?.lat ?? null,
       lng: s.meet?.lng ?? null,
       region: s.clubRegion,
-      statusLabel: s.status === 'FULL' ? '참여 마감' : '참여 모집 중',
-      statusColor: s.status === 'FULL' ? '#f26b4a' : '#0f6e7e',
+      // 빨간색은 '1자리 남음'에만 쓰고, 마감은 회색
+      statusLabel: s.status === 'FULL' ? '참여 마감' : isLastSeat(s.memberCount, s.max) ? LAST_SEAT[0] : '참여 모집 중',
+      statusColor: s.status === 'FULL' ? '#7c8691' : isLastSeat(s.memberCount, s.max) ? LAST_SEAT[1] : '#0f6e7e',
     }));
 
     const instantItems = instantActive.map((g) => {
       const st = statusOf(g, now);
-      const [label, color] = STATUS[st];
+      const [label, color] = st === 'RECRUITING' && isLastSeat(joined(g).length, g.max) ? LAST_SEAT : STATUS[st];
       return {
         kind: 'instant',
         id: g.id,

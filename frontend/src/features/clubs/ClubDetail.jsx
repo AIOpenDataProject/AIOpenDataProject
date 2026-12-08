@@ -9,6 +9,7 @@ import ClubForm from './ClubForm.jsx';
 import ClubSessionForm from './ClubSessionForm.jsx';
 import ClubShareSheet from './ClubShareSheet.jsx';
 import { joinModeLabel } from './ClubCard.jsx';
+import { isLastSeat, LAST_SEAT } from '../groups/logic.js';
 import { dateBlockParts, formatDistanceKm, haversineKm } from './sportGroups.js';
 
 // 이모지 대신 쓰는 선 아이콘 (24x24, 굵기 1.8). 크기는 CSS(.cl-q-ico, .cl-ln, .cl-cond-summary)가 정한다.
@@ -132,6 +133,7 @@ export default function ClubDetail({
     const parts = dateBlockParts(s.date);
     const masked = s.membersOnly && !isJoined;
     const isFull = s.status === 'FULL' || s.memberCount >= s.max;
+    const lastSeat = !isFull && isLastSeat(s.memberCount, s.max);
     return (
       <div key={s.id} className="cl-sess-card">
         <div className="cl-date-box">
@@ -144,8 +146,8 @@ export default function ClubDetail({
             <span className={`cl-badge ${s.sessionType === 'LIGHTNING' ? 'light' : 'reg'}`}>
               {s.sessionType === 'LIGHTNING' ? '번개' : '정기'}
             </span>
-            <span className={`cl-badge ${isFull ? 'full' : 'open'}`}>
-              {isFull ? '참여 마감' : '참여 모집 중'}
+            <span className={`cl-badge ${isFull ? 'full' : lastSeat ? 'last' : 'open'}`}>
+              {isFull ? '참여 마감' : lastSeat ? LAST_SEAT[0] : '참여 모집 중'}
             </span>
           </div>
           <strong className="cl-sess-title">
