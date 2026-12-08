@@ -91,9 +91,7 @@ export const AGE_PRESETS = [
 ];
 
 export const SCHEDULE_PRESETS = [
-  '매주 평일 저녁',
   '매주 주말 오전',
-  '매주 수·금 저녁',
   '주 1~2회 자유',
   '격주 주말',
 ];

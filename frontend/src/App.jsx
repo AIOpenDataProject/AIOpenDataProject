@@ -156,6 +156,7 @@ export default function App() {
   });
   const clubModel = useClubManager({
     currentUser: groupUser, local: !auth.user && auth.guest, toast,
+    refreshGroups: groupsState.refresh,
   });
   const needLogin = () => toast('모임 기능은 로그인 후 이용할 수 있어요');
   const groupModel = {

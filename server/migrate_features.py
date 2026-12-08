@@ -1,4 +1,4 @@
-"""Apply additive feature SQL 07, 08 and 10 without dropping data: python -m server.migrate_features --apply."""
+"""Apply feature SQL 07, 08, 10 and the optional club capacity migration."""
 import argparse
 import json
 from pathlib import Path
@@ -15,6 +15,18 @@ REQUIRED = {
     'USER_SAVED_PLACE': {'USER_ID'},
     'USER_SAVED_ROUTE': {'USER_ID'},
 }
+
+
+def apply_club_capacity(cur):
+    cur.execute(
+        "SELECT NULLABLE FROM USER_TAB_COLUMNS WHERE TABLE_NAME='EXERCISE_CLUB' AND COLUMN_NAME='MAX_MEMBERS'"
+    )
+    column = cur.fetchone()
+    if column and column[0] == "N":
+        statement = "ALTER TABLE EXERCISE_CLUB MODIFY (MAX_MEMBERS NULL)"
+        cur.execute(statement)
+        return statement
+    return None
 
 
 def apply(conn):
@@ -40,6 +52,9 @@ def apply(conn):
             columns = {r[0] for r in cur}
             if not required <= columns:
                 raise RuntimeError(f'Missing columns in {table}: {sorted(required - columns)}')
+        capacity_change = apply_club_capacity(cur)
+        if capacity_change:
+            applied.append(capacity_change)
     return {'applied': applied, 'already_present': skipped}
 
 

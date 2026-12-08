@@ -29,6 +29,7 @@ export default function ClubForm({
   busy,
   onCreate,
   onUpdate,
+  onDelete,
   onDone,
   onClose,
 }) {
@@ -127,7 +128,8 @@ export default function ClubForm({
   const [joinQuestion, setJoinQuestion] = useState(
     initial?.joinQuestion || '간단한 자기소개와 활동 가능한 요일을 알려주세요.',
   );
-  const [maxMembers, setMaxMembers] = useState(initial?.maxMembers || 30);
+  const [memberLimit, setMemberLimit] = useState(initial?.maxMembers == null ? 'UNLIMITED' : 'LIMITED');
+  const [maxMembers, setMaxMembers] = useState(initial?.maxMembers ?? 30);
   const [visibility, setVisibility] = useState(initial?.visibility || 'PUBLIC');
 
   const [warn, setWarn] = useState('');
@@ -192,7 +194,7 @@ export default function ClubForm({
     strictCondition,
     joinMode,
     joinQuestion: joinMode === 'APPROVAL' ? joinQuestion.trim() : '',
-    maxMembers,
+    maxMembers: memberLimit === 'LIMITED' ? maxMembers : null,
     visibility,
   });
 
@@ -276,8 +278,17 @@ export default function ClubForm({
       </div>
     );
 
+  const footer = onDelete ? (
+    <div className="cl-manage-foot">
+      {foot}
+      <button type="button" className="cl-delete-btn" disabled={busy} onClick={onDelete}>
+        모임 삭제
+      </button>
+    </div>
+  ) : foot;
+
   return (
-    <Modal title={modalTitle} onClose={onClose} foot={foot} className="cl-modal">
+    <Modal title={modalTitle} onClose={onClose} foot={footer} className="cl-modal">
       <div className="cl-progress" aria-hidden="true">
         <i style={{ width: `${step === 1 ? 35 : step === 2 ? 70 : 100}%` }} />
       </div>
@@ -680,24 +691,34 @@ export default function ClubForm({
             )}
           </div>
 
-          <div className="cl-row-two">
-            <div className="cl-field">
-              <span>최대 정원 (직접 입력 가능)</span>
+          <div className="cl-field">
+            <span>최대 정원 (선택)</span>
+            <TabPill
+              ariaLabel="최대 정원"
+              tone="green"
+              value={memberLimit}
+              onChange={setMemberLimit}
+              options={[
+                { value: 'UNLIMITED', label: '제한 없음' },
+                { value: 'LIMITED', label: '직접 설정' },
+              ]}
+            />
+            {memberLimit === 'LIMITED' && (
               <CapacityStepper value={maxMembers} min={3} max={100} step={5} onChange={setMaxMembers} onWarn={setWarn} />
-            </div>
-            <div className="cl-field">
-              <span>공개 범위</span>
-              <TabPill
-                ariaLabel="공개 범위"
-                tone="green"
-                value={visibility}
-                onChange={setVisibility}
-                options={[
-                  { value: 'PUBLIC', label: '공개' },
-                  { value: 'PRIVATE', label: '초대 전용' },
-                ]}
-              />
-            </div>
+            )}
+          </div>
+          <div className="cl-field">
+            <span>공개 범위</span>
+            <TabPill
+              ariaLabel="공개 범위"
+              tone="green"
+              value={visibility}
+              onChange={setVisibility}
+              options={[
+                { value: 'PUBLIC', label: '공개' },
+                { value: 'PRIVATE', label: '초대 전용' },
+              ]}
+            />
           </div>
 
           {warn && <p className="gm-warn" role="alert">{warn}</p>}
