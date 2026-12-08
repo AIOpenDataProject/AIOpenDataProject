@@ -23,4 +23,8 @@
 }
 .screen .v2-mobile-header .brand-word { font-size: 24px; }
 .screen .tab-brand .brand-word { font-size: 25px; }
-.screen .login-top .login-word { margin: 10px 0 4px; font-size: 44px; }
+.screen .login-top .login-word { margin: 0; font-size: 44px; }
+
+/* 로그인 화면: 로고 아이콘과 FLO 글자를 한 줄로 */
+.screen .login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.screen .login-brand .login-logo { margin: 0; }

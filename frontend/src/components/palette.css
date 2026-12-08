@@ -46,3 +46,9 @@
 /* 아이콘 칸 바탕은 중립 회색으로 통일 (청록 바탕 줄이기) */
 .screen .cr-ico, .screen .pf-v3 .pf-avatar.guest { background: #f1f3f5; }
 .screen .pf-btn.small { border-color: #d5dadf; color: #142b30; }
+
+/* PC 로그인 왼쪽 판: 청록 대신 연한 회색 (로고·FLO 글자가 묻히지 않게) */
+@media (min-width: 900px) {
+  .screen .login-top { background: #f3f6f6; color: #142b30; }
+  .screen .login-top p:not(.login-word) { color: #5b6470; }
+}
