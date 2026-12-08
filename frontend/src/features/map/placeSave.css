@@ -76,3 +76,6 @@
   .modal.mp-save { border-radius: 22px; box-shadow: 0 20px 50px rgba(20, 43, 48, .18); }
   .modal.mp-save::before { display: none; }
 }
+
+/* 그룹 고르기 시트 맨 위의 장소 이름 줄 (구분선 없이) */
+.mp-where.mp-where-top { padding-top: 0; border-top: 0; }

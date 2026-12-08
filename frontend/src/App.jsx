@@ -282,7 +282,7 @@ export default function App() {
     try {
       await personal.toggleSaved(key);
       savedGroups.assignItem(key, groupId, iconId);
-      toast('선택한 그룹에 저장했습니다');
+      toast('장소를 저장했어요.');
     } catch (e) { toast(e.message); }
   };
 
@@ -790,7 +790,7 @@ export default function App() {
           onConfirm={(_, iconId) => {
             savedGroups.setIcon(iconEditTarget.key, iconId);
             setIconEditTarget(null);
-            toast('아이콘을 변경했습니다');
+            toast('아이콘을 바꿨어요.');
           }}
           onClose={() => setIconEditTarget(null)}
         />
