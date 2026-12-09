@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, cachedBikeRoute } from '../lib/api.js';
-import { AIR_CLASS, airBad, airDetail, airOk, airText, directionsUrl, feeLabel, placeWeather, keyOf, MODES, PARTS, rank, slotAt, slotLabel, whyText } from '../lib/logic.js';
+import { AIR_CLASS, airBad, airDetail, airOk, airText, directionsUrl, feeLabel, placeWeather, keyOf, MODES, PARTS, rank, slotAt, slotLabel, whyReasons } from '../lib/logic.js';
 import { sportInfo } from '../lib/sports.js';
 import Icon, { ICON } from './Icon.jsx';
 import SportIcon from './SportIcon.jsx';
@@ -92,10 +92,22 @@ export default function Detail({ it, out, ctx, base, weights, saved, onSave, onC
         </div>
 
         <div className="why">
-          <div className="why-kicker"><i />AI 추천 이유</div>
-          <p>{whyText(it, ctx)}</p>
+          <div className="why-head">
+            <b>추천 이유</b>
+            <span className="why-tag">점수 규칙으로 계산</span>
+          </div>
+          <div className="why-sub">{it.sport_name} 후보 중 {rank(items, it)}순위 · {sl} 기준</div>
+          <ul className="why-list">
+            {whyReasons(it, ctx).map((r) => (
+              <li key={r.k} className={`why-item ${r.tone}`}>
+                <span className="why-k">{r.k}</span>
+                <span className="why-v">{r.v}</span>
+              </li>
+            ))}
+          </ul>
           <div className="src">
-            근거 · 전북 공공데이터({isRoute ? '군산시 자전거 추천코스' : '체육시설·도시공원'}, 주차장·공중화장실) / 기상청 단기예보({issued}){airOk(it.air) ? ' / 에어코리아 실시간 대기질' : ''} — 정해진 규칙으로 계산하며, 확인되지 않은 정보는 만들어내지 않습니다
+            <b>데이터 출처</b> 전북 공공데이터({isRoute ? '군산시 자전거 추천코스' : '체육시설·도시공원'}, 주차장·공중화장실) · 기상청 단기예보({issued}){airOk(it.air) ? ' · 에어코리아 대기질' : ''}
+            <br />같은 조건이면 늘 같은 결과가 나오고, 확인되지 않은 정보는 넣지 않아요.
           </div>
         </div>
 
