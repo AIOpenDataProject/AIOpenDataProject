@@ -1,11 +1,13 @@
 """FastAPI 서버. 실행: 레포 맨 위 폴더에서  uvicorn server.app.main:app --reload
 브라우저에서 http://localhost:8000 (화면), http://localhost:8000/docs (API 명세 자동 페이지)
 """
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from typing import Literal, Optional
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -17,13 +19,29 @@ from .db import DatabaseUnavailable
 from .geo import distance_km, travel_min_est
 from .hours import hours_dict, open_status
 from .repository import get_dataset
-from .weather import get_regional_weather, get_weather
+from .weather import get_regional_weather, get_weather, start_weather_warmer
 from .air import air_for, get_air_by_muni
 
 KST = timezone(timedelta(hours=9))
 Mode = Literal["WALK", "BIKE", "CAR"]
 
-app = FastAPI(title="FLO API", version="0.1.0")
+# 기본 기준 위치(전북특별자치도청, 화면의 DOCHEONG과 같은 좌표)
+DEFAULT_BASE_POINT = (35.8203, 127.1088)
+
+
+@asynccontextmanager
+async def lifespan(app):
+    """서버가 켜지면 시·군 날씨·대기질을 백그라운드에서 미리 받아 둔다 (첫 목록이 날씨를 기다리지 않게)."""
+    start_weather_warmer(
+        lambda: list(get_dataset().places.values()), [DEFAULT_BASE_POINT],
+        also=lambda: get_air_by_muni(datetime.now(KST), datetime.now(KST)),  # 대기질도 같이 미리 받기
+    )
+    yield
+
+
+app = FastAPI(title="FLO API", version="0.1.0", lifespan=lifespan)
+# 추천 목록 JSON(약 350KB)을 압축해서 보낸다. 외부접속(폰)에서 특히 빨라진다.
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 from ..auth import router as auth_router
 from ..v2_data import router as v2_router
 from ..activity import router as activity_router
