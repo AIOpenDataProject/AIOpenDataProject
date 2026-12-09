@@ -18,9 +18,10 @@ export const SAVED_ICONS = [
   { id: 'trophy', label: '목표', path: '<path d="M8 21h8m-4-4v4M6 4h12v4a6 6 0 0 1-12 0V4z"/><path d="M6 6H3.5a1.5 1.5 0 0 0 0 3H6m12-3h2.5a1.5 1.5 0 0 1 0 3H18"/>' },
 ];
 
-export function savedIconSvg(iconId = 'star', size = 18, color = '#009b95') {
+// fill 을 주면 아이콘 안쪽을 칠한다 (지도 마커용). 목록·고르기 화면은 기본값(빈 아이콘) 그대로.
+export function savedIconSvg(iconId = 'star', size = 18, color = '#009b95', fill = 'none') {
   const item = SAVED_ICONS.find((i) => i.id === iconId) || SAVED_ICONS[0];
-  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${item.path}</svg>`;
+  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="${fill}" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${item.path}</svg>`;
 }
 
 export function SavedIconGlyph({ id = 'star', size = 18, color = '#009b95' }) {

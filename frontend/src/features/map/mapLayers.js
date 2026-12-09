@@ -26,7 +26,7 @@ export function drawLayer(points, onSelect, selectedId = null) {
     if (point.kind === 'parking') button.textContent = 'P';
     else if (point.kind === 'toilet') button.textContent = 'WC';
     else if (point.kind === 'origin') button.textContent = '장소';
-    else button.innerHTML = savedIconSvg(point.iconId || 'star', 18, '#009b95');
+    else button.innerHTML = savedIconSvg(point.iconId || 'star', 16, '#009b95', '#009b95');
     if (onSelect && point.kind !== 'origin') tap(button, () => onSelect(point));
     const overlay = new window.kakao.maps.CustomOverlay({
       position: new window.kakao.maps.LatLng(point.lat, point.lng), content: button, yAnchor: 1, zIndex: point.kind === 'origin' ? 15 : 30,
