@@ -6,6 +6,8 @@ export function watchBackgroundTap(el, onTap, onLongPress) {
   let multi = false;
   let lastUp = 0;
   let lastTransform = 0;
+  // 두 번 탭 판정 간격. 카카오맵 더블탭 확대와 맞춰, 느린 더블탭의 첫 탭이 핀을 꽂지 않게 한다.
+  const DOUBLE_TAP_MS = 320;
 
   const stopHold = () => {
     clearTimeout(holdTimer);
@@ -92,7 +94,7 @@ export function watchBackgroundTap(el, onTap, onLongPress) {
     if (Date.now() - lastTransform < 320) return;
 
     const now = Date.now();
-    const doubleTap = now - lastUp < 240;
+    const doubleTap = now - lastUp < DOUBLE_TAP_MS;
     lastUp = now;
     if (doubleTap) {
       lastTransform = now;
@@ -106,7 +108,7 @@ export function watchBackgroundTap(el, onTap, onLongPress) {
       tapTimer = null;
       if (Date.now() - lastTransform < 320) return;
       onTap(...xy({ x: tapX, y: tapY }));
-    }, 240);
+    }, DOUBLE_TAP_MS);
   };
 
   el.addEventListener('pointerup', (event) => end(event, false), true);
