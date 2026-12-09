@@ -129,6 +129,32 @@ export function tagsFor(it, baseWeather) {
 }
 
 // 추천 이유 (서버 점수 + 예보로 만든 규칙 문장)
+// 상세 화면용: 추천 이유를 항목별로 짧게 나눈다. 점수 규칙(scoring)과 같은 값만 쓰고 새로 지어내지 않는다.
+// tone: good(점수에 유리) · warn(불리하거나 확인 필요) · info(참고)
+export function whyReasons(it, { weather: baseW, slot, mode }) {
+  const w = placeWeather(it, baseW);
+  const sl = slotLabel(slot), r = [];
+  r.push({ k: '거리', tone: 'info', v: `약 ${it.distance_km}km · ${MODES[mode]} ${it.travel_min_est}분` });
+  if (!w?.available) r.push({ k: '날씨', tone: 'warn', v: '예보를 받지 못해 날씨 점수는 빼고 계산했어요' });
+  else if (it.is_indoor) r.push({ k: '날씨', tone: 'good', v: `실내라 비 영향이 적어요 (${sl} 강수확률 ${w.pop}%)` });
+  else if (w.pop <= 20) r.push({ k: '날씨', tone: 'good', v: `${sl} 강수확률 ${w.pop}% · 기온 ${w.temp_c}°C` });
+  else r.push({ k: '날씨', tone: 'warn', v: `${sl} 강수확률 ${w.pop}%로 높아 야외 활동엔 불리해요` });
+  if (airOk(it.air)) {
+    const where = it.air.scope === 'PROVINCE' ? '전북 평균' : it.air.municipality;
+    if (it.is_indoor && airBad(it.air)) r.push({ k: '대기질', tone: 'good', v: `${where} 미세먼지 '${it.air.label}' · 실내라 감점 없음` });
+    else if (airBad(it.air)) r.push({ k: '대기질', tone: 'warn', v: `${where} 미세먼지 '${it.air.label}' · 날씨 점수 감점` });
+    else r.push({ k: '대기질', tone: 'good', v: `${where} '${it.air.label}'` });
+  }
+  if (it.kind === 'ROUTE' && w?.available) r.push({ k: '코스', tone: 'info', v: `코스 ${it.course_km}km · ${sl} 풍속 ${w.wind_ms}m/s` });
+  if (it.open_status === 'CLOSED') r.push({ k: '운영', tone: 'warn', v: '고른 시간대에는 운영시간이 아니에요' });
+  else if (it.open_status === 'UNKNOWN' && it.kind !== 'ROUTE') r.push({ k: '운영', tone: 'warn', v: '운영시간 정보가 없어 방문 전 확인이 필요해요' });
+  else if (it.open_status === 'OPEN') r.push({ k: '운영', tone: 'good', v: `${sl}에 운영 중이에요` });
+  const missing = [!it.has_parking && '주차장', !it.has_toilet && '화장실'].filter(Boolean);
+  if (missing.length) r.push({ k: '편의시설', tone: 'warn', v: `반경 500m 안에 ${missing.join('·')} 확인 안 됨` });
+  else r.push({ k: '편의시설', tone: 'good', v: '반경 500m 안에 주차장·화장실 있음' });
+  return r;
+}
+
 export function whyText(it, { items, weather: baseW, slot, mode }) {
   const w = placeWeather(it, baseW);
   const sl = slotLabel(slot), s = [];

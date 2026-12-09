@@ -212,11 +212,21 @@ input, textarea { font-family: inherit; }
 .bar .track { height: 7px; border-radius: 4px; background: #e9e6e1; overflow: hidden; display: block; }
 .bar .track i { display: block; height: 100%; border-radius: 4px; background: var(--ink); }
 .bar .num { font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-align: right; color: var(--ink); }
-.why { margin: 20px 18px 0; background: var(--dark-card); color: #eef8f5; border-radius: 20px; padding: 17px 18px; }
-.why-kicker { display: flex; align-items: center; gap: 7px; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; font-weight: 500; letter-spacing: .11em; color: var(--muted); }
-.why-kicker i { width: 6px; height: 6px; border-radius: 50%; background: #7de0a8; display: block; }
-.why p { margin: 12px 0 0; font-size: 13px; line-height: 1.78; letter-spacing: -.012em; color: #eaf7f1; }
-.why .src { margin-top: 13px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.12); font-size: 10.5px; line-height: 1.65; color: #8db0a3; }
+.why { margin: 20px 18px 0; background: #fff; color: #142b30; border: 1px solid #e6e9ed; border-radius: 20px; padding: 18px; }
+.why-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.why-head b { font-size: 16px; font-weight: 700; letter-spacing: -.02em; color: #142b30; }
+.why-tag { flex: none; font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 999px; background: #f1f3f5; color: #5b6470; }
+.why-sub { margin-top: 4px; font-size: 12.5px; color: #7c8691; }
+.why-list { list-style: none; margin: 14px 0 0; padding: 0; }
+.why-item { display: flex; align-items: flex-start; gap: 10px; padding: 11px 0; border-top: 1px solid #f1f3f5; }
+.why-item:first-child { border-top: 0; padding-top: 2px; }
+.why-item::before { content: ''; flex: none; width: 7px; height: 7px; margin-top: 8px; border-radius: 50%; background: #c4cad1; }
+.why-item.good::before { background: #2bb673; }
+.why-item.warn::before { background: #f5a524; }
+.why-k { flex: none; width: 56px; font-size: 13px; font-weight: 600; color: #7c8691; line-height: 1.6; }
+.why-v { flex: 1; min-width: 0; font-size: 14px; line-height: 1.55; color: #142b30; letter-spacing: -.01em; word-break: keep-all; }
+.why .src { margin-top: 12px; padding: 11px 12px; border-radius: 12px; background: #f5f6f8; font-size: 11.5px; line-height: 1.65; color: #7c8691; word-break: keep-all; }
+.why .src b { color: #5b6470; font-weight: 600; margin-right: 4px; }
 .wx-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .wx { background: #eaf6f0; border-radius: 14px; padding: 12px 8px; text-align: center; }
 .wx div { font-size: 9.5px; color: var(--muted); }
