@@ -12,6 +12,7 @@ from server.app import config  # noqa: E402
 
 config.DATA_SOURCE = "csv"
 config.KMA_SERVICE_KEY = ""
+config.AIRKOREA_SERVICE_KEY = ""
 
 from server.app.hours import open_status  # noqa: E402
 from server.app.main import app  # noqa: E402

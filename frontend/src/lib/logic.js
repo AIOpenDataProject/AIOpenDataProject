@@ -96,11 +96,32 @@ export function summary(it) {
   return `${it.is_indoor ? '실내' : '야외'} · ${it.municipality} · ${it.address || '주소 정보 없음'}`;
 }
 
-export function tagsFor(it, weather) {
+/* ───────── 대기질 (에어코리아) ───────── */
+// grade 1 좋음 2 보통 3 나쁨 4 매우나쁨. 미세먼지·초미세먼지 중 나쁜 쪽 등급
+export const AIR_CLASS = { 1: 'good', 2: 'normal', 3: 'bad', 4: 'worst' };
+export const airOk = (air) => Boolean(air?.available ?? air?.label);
+export const airBad = (air) => airOk(air) && air.grade >= 3;
+export function airText(air) {
+  if (!airOk(air)) return null;
+  return `미세먼지 ${air.pm10_label || '-'} · 초미세먼지 ${air.pm25_label || '-'}`;
+}
+export function airDetail(air) {
+  if (!airOk(air)) return null;
+  const v = (x) => (x === null || x === undefined ? '-' : x);
+  return `PM10 ${v(air.pm10)}㎍/㎥ · PM2.5 ${v(air.pm25)}㎍/㎥`;
+}
+
+// 점수에 쓴 그 장소 시·군 예보. 없으면 기준 위치 예보
+export const placeWeather = (it, weather) => (it?.region_weather?.available ? it.region_weather : weather);
+
+export function tagsFor(it, baseWeather) {
+  const weather = placeWeather(it, baseWeather);
   const out = [];
   out.push(['', it.kind === 'ROUTE' ? `${it.course_km}km 코스` : it.is_indoor ? '실내' : '야외']);
   out.push([it.fee_type === 'UNKNOWN' ? 'soft' : '', feeLabel(it)]);
   if (it.is_indoor && weather?.available && weather.pop >= 40) out.push(['good', '악천후 대안']);
+  else if (it.is_indoor && airBad(it.air)) out.push(['good', '미세먼지 대안']);
+  else if (!it.is_indoor && airBad(it.air)) out.push(['warn', `미세먼지 ${it.air.label}`]);
   if (it.open_status === 'CLOSED') out.push(['warn', '운영시간 아님']);
   if (it.has_parking) out.push(['', '주차']);
   if (!it.has_toilet) out.push(['soft', '화장실 미확인']);
@@ -108,13 +129,20 @@ export function tagsFor(it, weather) {
 }
 
 // 추천 이유 (서버 점수 + 예보로 만든 규칙 문장)
-export function whyText(it, { items, weather: w, slot, mode }) {
+export function whyText(it, { items, weather: baseW, slot, mode }) {
+  const w = placeWeather(it, baseW);
   const sl = slotLabel(slot), s = [];
   s.push(`기준 위치에서 약 ${it.distance_km}km, ${MODES[mode]}로 ${it.travel_min_est}분 정도입니다.`);
   if (!w?.available) s.push('기상청 예보를 받지 못해 날씨 점수 없이 계산했습니다.');
   else if (it.is_indoor) s.push(`실내 시설이라 ${sl} 강수확률 ${w.pop}%의 영향을 거의 받지 않습니다.`);
   else if (w.pop <= 20) s.push(`${sl} 강수확률이 ${w.pop}%로 낮고 기온은 ${w.temp_c}°C입니다.`);
   else s.push(`다만 ${sl} 강수확률이 ${w.pop}%로 높아 야외 활동에는 불리할 수 있습니다.`);
+  if (airOk(it.air)) {
+    const where = it.air.scope === 'PROVINCE' ? '전북 평균' : `${it.air.municipality} 측정소 평균`;
+    if (it.is_indoor && airBad(it.air)) s.push(`지금 ${where} 미세먼지가 '${it.air.label}'이라 실내 시설이 유리합니다.`);
+    else if (airBad(it.air)) s.push(`지금 ${where} 미세먼지가 '${it.air.label}'이라 날씨 점수를 깎았습니다.`);
+    else s.push(`지금 ${where} 대기질은 '${it.air.label}'입니다.`);
+  }
   if (it.kind === 'ROUTE' && w?.available) s.push(`코스 거리는 ${it.course_km}km이고 ${sl} 풍속은 ${w.wind_ms}m/s입니다.`);
   if (it.open_status === 'CLOSED') s.push('고른 시간대에는 운영시간이 아닙니다.');
   else if (it.open_status === 'UNKNOWN' && it.kind !== 'ROUTE') s.push('운영시간 정보가 없어 방문 전에 확인이 필요합니다.');
