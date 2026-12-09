@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, cachedBikeRoute } from '../lib/api.js';
-import { AIR_CLASS, airBad, airDetail, airOk, airText, directionsUrl, feeLabel, keyOf, MODES, PARTS, rank, slotAt, slotLabel, whyText } from '../lib/logic.js';
+import { AIR_CLASS, airBad, airDetail, airOk, airText, directionsUrl, feeLabel, placeWeather, keyOf, MODES, PARTS, rank, slotAt, slotLabel, whyText } from '../lib/logic.js';
 import { sportInfo } from '../lib/sports.js';
 import Icon, { ICON } from './Icon.jsx';
 import SportIcon from './SportIcon.jsx';
@@ -25,7 +25,9 @@ export default function Detail({ it, out, ctx, base, weights, saved, onSave, onC
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const isRoute = it.kind === 'ROUTE';
-  const { slot, mode, weather: w, items } = ctx;
+  const { slot, mode, items } = ctx;
+  const w = placeWeather(it, ctx.weather); // 점수에 쓴 장소 시·군 예보와 같은 값
+  const regional = w !== ctx.weather;
 
   useEffect(() => {
     let alive = true;
@@ -98,7 +100,7 @@ export default function Detail({ it, out, ctx, base, weights, saved, onSave, onC
         </div>
 
         <div className="d-sec" style={{ borderTop: 0 }}>
-          <h3>{sl} 날씨 · 기상청 단기예보</h3>
+          <h3>{sl} 날씨 · {regional ? `${w.municipality} · ` : ''}기상청 단기예보</h3>
           {w?.available && (
             <div className="wx-grid">
               {[['기온', `${w.temp_c}°`], ['강수', `${w.pop}%`], ['풍속', `${w.wind_ms}`], ['습도', `${w.humidity}%`]].map(([k, v]) => (
@@ -112,7 +114,7 @@ export default function Detail({ it, out, ctx, base, weights, saved, onSave, onC
             <div className="note"><b>실내 시설</b>이라 날씨 점수를 만점으로 계산했습니다.</div>
           ) : (
             <div className="note">
-              {w.sky}{w.precip_type && w.precip_type !== '없음' ? ` · ${w.precip_type}` : ''} · 기준 위치 격자({w.nx}, {w.ny}) 예보를 모든 장소에 같이 씁니다.
+              {w.sky}{w.precip_type && w.precip_type !== '없음' ? ` · ${w.precip_type}` : ''} · {regional ? `${w.municipality}청 격자(${w.nx}, ${w.ny}) 예보로 점수를 계산했습니다.` : `기준 위치 격자(${w.nx}, ${w.ny}) 예보입니다.`}
             </div>
           )}
           {airOk(it.air) && (

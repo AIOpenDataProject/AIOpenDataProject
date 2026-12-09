@@ -276,6 +276,14 @@ def with_air(weather, by_muni, air_all, municipality):
     return {**(weather or {}), "air": air}
 
 
+def weather_brief(w, municipality):
+    """항목에 붙이는 그 시·군 예보 (상세 화면이 점수에 쓴 것과 같은 값을 보여 주도록)."""
+    if not w or not w.get("available"):
+        return None
+    keys = ("issued_at", "forecast_at", "nx", "ny", "temp_c", "pop", "wind_ms", "humidity", "sky", "precip_type")
+    return {"available": True, "municipality": municipality, **{k: w.get(k) for k in keys}}
+
+
 def air_brief(air):
     if not air or not air.get("available"):
         return None
@@ -347,12 +355,7 @@ def recommendations(
             item["reasons"] = scoring.reasons(item, pw)
             item["air"] = air_brief((pw or {}).get("air"))
             if pw_raw:
-                item["region_weather"] = {
-                    "municipality": p["municipality"],
-                    "temp_c": pw_raw.get("temp_c"),
-                    "sky": pw_raw.get("sky"),
-                    "precip_type": pw_raw.get("precip_type"),
-                }
+                item["region_weather"] = weather_brief(pw_raw, p["municipality"])
             items.append(item)
 
     # 자전거 추천코스: 코스 시작점(첫 경유지)을 하나의 후보로 넣는다
@@ -364,13 +367,16 @@ def recommendations(
             if max_km is not None and item["distance_km"] > max_km:
                 continue
             item["open_status"] = "OPEN"  # 도로라서 상시 이용
-            rw = with_air(regional_w.get(r["municipality"]) or w_used, by_muni, air_all, r["municipality"])
+            rw_raw = regional_w.get(r["municipality"]) or w_used
+            rw = with_air(rw_raw, by_muni, air_all, r["municipality"])
             item["score"] = scoring.score(
                 "SOURCE_DECLARED", item["travel_min_est"], item["has_parking"],
                 item["has_toilet"], False, rw,
             )
             item["reasons"] = scoring.reasons(item, rw)
             item["air"] = air_brief((rw or {}).get("air"))
+            if rw_raw:
+                item["region_weather"] = weather_brief(rw_raw, r["municipality"])
             items.append(item)
 
     items.sort(key=lambda x: (-x["score"]["total"], x["distance_km"]))

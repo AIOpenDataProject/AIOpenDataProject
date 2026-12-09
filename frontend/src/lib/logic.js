@@ -111,7 +111,11 @@ export function airDetail(air) {
   return `PM10 ${v(air.pm10)}㎍/㎥ · PM2.5 ${v(air.pm25)}㎍/㎥`;
 }
 
-export function tagsFor(it, weather) {
+// 점수에 쓴 그 장소 시·군 예보. 없으면 기준 위치 예보
+export const placeWeather = (it, weather) => (it?.region_weather?.available ? it.region_weather : weather);
+
+export function tagsFor(it, baseWeather) {
+  const weather = placeWeather(it, baseWeather);
   const out = [];
   out.push(['', it.kind === 'ROUTE' ? `${it.course_km}km 코스` : it.is_indoor ? '실내' : '야외']);
   out.push([it.fee_type === 'UNKNOWN' ? 'soft' : '', feeLabel(it)]);
@@ -125,7 +129,8 @@ export function tagsFor(it, weather) {
 }
 
 // 추천 이유 (서버 점수 + 예보로 만든 규칙 문장)
-export function whyText(it, { items, weather: w, slot, mode }) {
+export function whyText(it, { items, weather: baseW, slot, mode }) {
+  const w = placeWeather(it, baseW);
   const sl = slotLabel(slot), s = [];
   s.push(`기준 위치에서 약 ${it.distance_km}km, ${MODES[mode]}로 ${it.travel_min_est}분 정도입니다.`);
   if (!w?.available) s.push('기상청 예보를 받지 못해 날씨 점수 없이 계산했습니다.');

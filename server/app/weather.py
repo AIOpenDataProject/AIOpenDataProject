@@ -25,6 +25,24 @@ PTY = {"0": "없음", "1": "비", "2": "비/눈", "3": "눈", "4": "소나기"}
 
 _cache = {}
 
+# 시·군 대표 지점 = 시청·군청 (위도, 경도). 시·군별 예보는 이 지점이 속한 5km 격자로 조회한다.
+MUNI_POINTS = {
+    "전주시": (35.8242, 127.1480),
+    "군산시": (35.9676, 126.7369),
+    "익산시": (35.9483, 126.9577),
+    "정읍시": (35.5699, 126.8560),
+    "남원시": (35.4164, 127.3905),
+    "김제시": (35.8036, 126.8809),
+    "완주군": (35.9047, 127.1622),
+    "진안군": (35.7917, 127.4248),
+    "무주군": (36.0068, 127.6608),
+    "장수군": (35.6474, 127.5212),
+    "임실군": (35.6178, 127.2890),
+    "순창군": (35.3744, 127.1374),
+    "고창군": (35.4358, 126.7020),
+    "부안군": (35.7318, 126.7334),
+}
+
 
 def to_grid(lat, lng):
     """위경도 -> 기상청 격자 (기상청 제공 LCC 변환식)."""
@@ -162,7 +180,8 @@ def get_weather(lat, lng, at, now=None):
 
 
 def get_regional_weather(places, at, base_weather=None, fetcher=None):
-    """시·군별 대표 좌표로 기상청 단기예보를 병렬 조회한다(격자당 30분 캐시 재사용).
+    """시·군별 대표 좌표(시청·군청, MUNI_POINTS)로 기상청 단기예보를 병렬 조회한다(격자당 30분 캐시 재사용).
+    표에 없는 시·군만 그 시·군의 첫 시설 좌표를 쓴다.
 
     전북 14개 시·군 기준 30분 주기 호출 시 일 최대 ~672회(공공데이터 무료 한도 10,000회의 6.7%).
     API 키가 없거나 비활성화 상태면 빈 딕셔너리를 즉시 반환한다.
@@ -174,7 +193,11 @@ def get_regional_weather(places, at, base_weather=None, fetcher=None):
     reps = {}
     for p in places:
         muni = p.get("municipality")
-        if muni and muni not in reps and p.get("latitude") is not None and p.get("longitude") is not None:
+        if not muni or muni in reps:
+            continue
+        if muni in MUNI_POINTS:
+            reps[muni] = MUNI_POINTS[muni]
+        elif p.get("latitude") is not None and p.get("longitude") is not None:
             reps[muni] = (p["latitude"], p["longitude"])
     if not reps:
         return {}
