@@ -5,7 +5,9 @@ import { validPoint } from './logic.js';
 
 // 목록을 다시 계산할 때 스켈레톤을 최소 이만큼(ms) 보여 준다
 export const MIN_SKELETON_MS = 350;
-const empty = () => ({ items: [], weights: {}, loading: true, error: null });
+// 매번 새 배열을 만들면 목록을 쓰는 화면이 '바뀌었다'고 보고 끝없이 다시 그린다(흰 화면). 같은 값을 돌려준다.
+const EMPTY = Object.freeze({ items: Object.freeze([]), weights: Object.freeze({}), loading: true, error: null });
+const empty = () => EMPTY;
 export async function weatherAt(base, client = api) {
   const list = await Promise.all(SLOTS.map((slot) => client.weather({ lat: base.lat, lng: base.lng, at: slotAt(slot.id) })
     .catch((e) => ({ available: false, reason: e.message }))));
