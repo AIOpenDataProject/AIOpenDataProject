@@ -449,3 +449,20 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px;
 .pg-sheet-empty span { width: 52px; height: 52px; border-radius: 16px; background: #e3f1f3; display: grid; place-items: center; margin-bottom: 4px; }
 .pg-sheet-empty b { font-size: 15px; }
 .pg-sheet-empty p { margin: 0; font-size: 13px; color: var(--muted); }
+
+/* 대기질 (에어코리아) — 등급색: 좋음 파랑, 보통 초록, 나쁨 주황, 매우나쁨 빨강 */
+.air-card { display: block; width: 100%; border: 1px solid var(--line-2); background: #fff; border-radius: 16px; padding: 13px 16px; margin: 0 0 12px; }
+.d-sec .air-card { margin-top: 10px; }
+.air-card > span { display: flex; justify-content: space-between; align-items: center; }
+.air-card b { font-size: 14px; font-weight: 600; letter-spacing: -.02em; }
+.air-card em { display: block; font-style: normal; color: var(--muted); font-size: 11px; margin-top: 6px; }
+.air-badge { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; color: #fff; background: #9aa5a0; }
+.air-card.good .air-badge { background: #2f7fd8; }
+.air-card.normal .air-badge { background: #2f9a5c; }
+.air-card.bad .air-badge { background: #e0831a; }
+.air-card.worst .air-badge { background: #d6403a; }
+.map-weather-fab small.air-text { font-weight: 700; white-space: nowrap; }
+.map-weather-fab small.air-text.good { color: #2f7fd8; }
+.map-weather-fab small.air-text.normal { color: #2f9a5c; }
+.map-weather-fab small.air-text.bad { color: #e0831a; }
+.map-weather-fab small.air-text.worst { color: #d6403a; }

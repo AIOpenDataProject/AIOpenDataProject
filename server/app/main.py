@@ -18,6 +18,7 @@ from .geo import distance_km, travel_min_est
 from .hours import hours_dict, open_status
 from .repository import get_dataset
 from .weather import get_regional_weather, get_weather
+from .air import air_for, get_air_by_muni
 
 KST = timezone(timedelta(hours=9))
 Mode = Literal["WALK", "BIKE", "CAR"]
@@ -246,7 +247,40 @@ def weather(
     lng: float = Query(..., ge=-180, le=180, allow_inf_nan=False),
     at: Optional[str] = None,
 ):
-    return get_weather(lat, lng, parse_at(at))
+    when = parse_at(at)
+    result = get_weather(lat, lng, when)
+    by_muni, air_all = get_air_by_muni(when, datetime.now(KST))
+    result["air"] = air_for(by_muni, air_all, nearest_municipality(lat, lng)) if air_all.get("available") else air_all
+    return result
+
+
+def nearest_municipality(lat, lng):
+    """기준 좌표에서 가장 가까운 시설의 시·군 (대기질 시·군 평균을 고르는 용도)."""
+    best, best_d = None, None
+    for p in get_dataset().places.values():
+        if p.get("latitude") is None or p.get("longitude") is None or not p.get("municipality"):
+            continue
+        d = distance_km(lat, lng, p["latitude"], p["longitude"])
+        if best_d is None or d < best_d:
+            best, best_d = p["municipality"], d
+    return best
+
+
+def with_air(weather, by_muni, air_all, municipality):
+    """날씨 dict 에 그 시·군 대기질을 붙인다. 날씨가 없어도 대기질만으로 날씨 점수를 계산한다."""
+    if not air_all.get("available"):
+        return weather
+    air = air_for(by_muni, air_all, municipality)
+    if not air.get("available"):
+        return weather
+    return {**(weather or {}), "air": air}
+
+
+def air_brief(air):
+    if not air or not air.get("available"):
+        return None
+    keys = ("municipality", "scope", "pm10", "pm25", "pm10_label", "pm25_label", "grade", "label", "data_time")
+    return {k: air.get(k) for k in keys}
 
 
 @app.get("/api/recommendations")
@@ -270,6 +304,7 @@ def recommendations(
     w = get_weather(lat, lng, when)
     w_used = w if w["available"] else None
     regional_w = get_regional_weather(ds.places.values(), when, base_weather=w, fetcher=get_weather) if w_used else {}
+    by_muni, air_all = get_air_by_muni(when, datetime.now(KST))
 
     items = []
     for p in ds.places.values():
@@ -303,18 +338,20 @@ def recommendations(
                 "has_parking": bool(near["parking"]),
                 "has_toilet": bool(near["toilets"]),
             }
-            pw = regional_w.get(p["municipality"]) or w_used
+            pw_raw = regional_w.get(p["municipality"]) or w_used
+            pw = with_air(pw_raw, by_muni, air_all, p["municipality"])
             item["score"] = scoring.score(
                 ps["evidence_level"], item["travel_min_est"], item["has_parking"],
                 item["has_toilet"], item["is_indoor"], pw,
             )
             item["reasons"] = scoring.reasons(item, pw)
-            if pw:
+            item["air"] = air_brief((pw or {}).get("air"))
+            if pw_raw:
                 item["region_weather"] = {
                     "municipality": p["municipality"],
-                    "temp_c": pw.get("temp_c"),
-                    "sky": pw.get("sky"),
-                    "precip_type": pw.get("precip_type"),
+                    "temp_c": pw_raw.get("temp_c"),
+                    "sky": pw_raw.get("sky"),
+                    "precip_type": pw_raw.get("precip_type"),
                 }
             items.append(item)
 
@@ -327,18 +364,20 @@ def recommendations(
             if max_km is not None and item["distance_km"] > max_km:
                 continue
             item["open_status"] = "OPEN"  # 도로라서 상시 이용
-            rw = regional_w.get(r["municipality"]) or w_used
+            rw = with_air(regional_w.get(r["municipality"]) or w_used, by_muni, air_all, r["municipality"])
             item["score"] = scoring.score(
                 "SOURCE_DECLARED", item["travel_min_est"], item["has_parking"],
                 item["has_toilet"], False, rw,
             )
             item["reasons"] = scoring.reasons(item, rw)
+            item["air"] = air_brief((rw or {}).get("air"))
             items.append(item)
 
     items.sort(key=lambda x: (-x["score"]["total"], x["distance_km"]))
     return {
         "base": {"lat": lat, "lng": lng, "at": when.isoformat(), "mode": mode},
         "weather_used": w_used is not None,
+        "air_used": bool(air_all.get("available")),
         "score_weights": scoring.WEIGHTS,
         "count": len(items),
         "items": items[:limit],

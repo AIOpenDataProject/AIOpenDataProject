@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, cachedBikeRoute } from '../lib/api.js';
-import { directionsUrl, feeLabel, keyOf, MODES, PARTS, rank, slotAt, slotLabel, whyText } from '../lib/logic.js';
+import { AIR_CLASS, airBad, airDetail, airOk, airText, directionsUrl, feeLabel, keyOf, MODES, PARTS, rank, slotAt, slotLabel, whyText } from '../lib/logic.js';
 import { sportInfo } from '../lib/sports.js';
 import Icon, { ICON } from './Icon.jsx';
 import SportIcon from './SportIcon.jsx';
@@ -93,7 +93,7 @@ export default function Detail({ it, out, ctx, base, weights, saved, onSave, onC
           <div className="why-kicker"><i />AI 추천 이유</div>
           <p>{whyText(it, ctx)}</p>
           <div className="src">
-            근거 · 전북 공공데이터({isRoute ? '군산시 자전거 추천코스' : '체육시설·도시공원'}, 주차장·공중화장실) / 기상청 단기예보({issued}) — 정해진 규칙으로 계산하며, 확인되지 않은 정보는 만들어내지 않습니다
+            근거 · 전북 공공데이터({isRoute ? '군산시 자전거 추천코스' : '체육시설·도시공원'}, 주차장·공중화장실) / 기상청 단기예보({issued}){airOk(it.air) ? ' / 에어코리아 실시간 대기질' : ''} — 정해진 규칙으로 계산하며, 확인되지 않은 정보는 만들어내지 않습니다
           </div>
         </div>
 
@@ -113,6 +113,15 @@ export default function Detail({ it, out, ctx, base, weights, saved, onSave, onC
           ) : (
             <div className="note">
               {w.sky}{w.precip_type && w.precip_type !== '없음' ? ` · ${w.precip_type}` : ''} · 기준 위치 격자({w.nx}, {w.ny}) 예보를 모든 장소에 같이 씁니다.
+            </div>
+          )}
+          {airOk(it.air) && (
+            <div className={`air-card ${AIR_CLASS[it.air.grade]}`}>
+              <span><b>대기질 · {it.air.scope === 'PROVINCE' ? '전북 평균' : it.air.municipality}</b><span className="air-badge">{it.air.label}</span></span>
+              <em>{airText(it.air)} · {airDetail(it.air)}</em>
+              {airBad(it.air) && (
+                <em>{it.is_indoor ? '실내 시설이라 미세먼지 감점이 없습니다.' : `야외라 날씨 점수에서 ${it.air.grade >= 4 ? '60' : '30'}%를 깎았습니다.`}</em>
+              )}
             </div>
           )}
         </div>

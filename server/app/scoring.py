@@ -24,11 +24,19 @@ def sport_ratio(evidence_level):
     return EVIDENCE_RATIO.get(evidence_level, 0.7)
 
 
+# 대기질 등급(미세먼지·초미세먼지 중 나쁜 쪽)별 야외 감점. 1 좋음 2 보통은 감점 없음
+AIR_PENALTY = {3: 0.3, 4: 0.6}
+
+
 def weather_ratio(weather, is_indoor):
-    """0~1. 실내는 날씨 영향이 없다고 보고 만점."""
+    """0~1. 실내는 날씨·대기질 영향이 없다고 보고 만점.
+    weather["air"] 에 에어코리아 요약이 있으면 나쁨 -0.3, 매우나쁨 -0.6."""
     if is_indoor:
         return 1.0
     ratio = 1.0
+    air = weather.get("air") or {}
+    if air.get("available"):
+        ratio -= AIR_PENALTY.get(air.get("grade"), 0.0)
     pop = weather.get("pop") or 0
     ratio -= min(pop, 100) / 100 * 0.6  # 강수확률 100%면 -0.6
     if weather.get("precip_type") not in (None, "없음"):
@@ -75,9 +83,16 @@ def score(evidence_level, travel_min, has_parking, has_toilet, is_indoor, weathe
 def reasons(item, weather):
     """추천 이유 문장 1~3개 (규칙으로 만듦, AI 설명은 보류)."""
     out = []
-    if item["is_indoor"] and weather and (weather.get("pop") or 0) >= 50:
+    air = (weather or {}).get("air") or {}
+    bad_air = air.get("available") and (air.get("grade") or 0) >= 3
+    pop = (weather or {}).get("pop")
+    if item["is_indoor"] and bad_air:
+        out.append(f"미세먼지 {air['label']}이라 실내 운동 추천")
+    elif not item["is_indoor"] and bad_air:
+        out.append(f"미세먼지 {air['label']}, 야외 운동은 주의")
+    elif item["is_indoor"] and pop is not None and pop >= 50:
         out.append("실내 시설이라 비 영향 없음")
-    elif not item["is_indoor"] and weather and (weather.get("pop") or 0) < 30:
+    elif not item["is_indoor"] and pop is not None and pop < 30:
         out.append("강수확률이 낮아 야외 운동하기 좋음")
     out.append(f"기준 위치에서 {item['distance_km']}km (약 {item['travel_min_est']}분)")
     if item["has_parking"] and item["has_toilet"]:

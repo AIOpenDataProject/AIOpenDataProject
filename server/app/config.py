@@ -17,6 +17,7 @@ ORACLE_PASSWORD = os.getenv("ORACLE_PASSWORD", "")
 ORACLE_DSN = os.getenv("ORACLE_DSN", "localhost:1521/XEPDB1")
 
 KMA_SERVICE_KEY = os.getenv("KMA_SERVICE_KEY", "").strip()
+AIRKOREA_SERVICE_KEY = os.getenv("AIRKOREA_SERVICE_KEY", "").strip()  # 비면 KMA_SERVICE_KEY 사용
 KAKAO_JS_KEY = os.getenv("KAKAO_JS_KEY", "").strip()
 KAKAO_REST_API_KEY = os.getenv("KAKAO_REST_API_KEY", "").strip()
 EXTERNAL_APIS_ENABLED = os.getenv("EXTERNAL_APIS_ENABLED", "false").strip().lower() in {"1", "true", "yes"}
