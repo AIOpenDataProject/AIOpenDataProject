@@ -1,6 +1,25 @@
 // 목록이 비었거나 불러오는 중일 때 보여 줄 문구. 보여 줄 게 없으면 null
+export function ListSkeleton({ rows = 5 }) {
+  return (
+    <div className="sk-list" role="status" aria-live="polite" aria-busy="true">
+      <span className="sr-only">추천 목록을 계산하는 중이에요…</span>
+      {Array.from({ length: rows }, (_, i) => (
+        <div className="row sk-row" key={i} aria-hidden="true">
+          <div className="sk sk-rank" />
+          <div className="sk-main">
+            <div className="sk sk-meta" />
+            <div className="sk sk-name" style={{ width: `${62 - (i % 3) * 12}%` }} />
+            <div className="sk sk-sum" />
+            <div className="sk-tags"><div className="sk sk-tag" /><div className="sk sk-tag" /></div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function ListState({ loading, error, count, onReload }) {
-  if (loading) return <div className="empty">추천 목록을 계산하는 중이에요…</div>;
+  if (loading) return <ListSkeleton />;
   if (error) {
     return (
       <div className="empty">

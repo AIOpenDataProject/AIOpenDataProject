@@ -3,10 +3,12 @@ import SportIcon from './SportIcon.jsx';
 import ListState from './ListState.jsx';
 import Row from './Row.jsx';
 import SlotSeg from './SlotSeg.jsx';
+import useProgressive from '../lib/useProgressive.js';
 
 // 추천 탭: 1위는 크게(hero), 나머지는 목록
 export default function RecTab({ results, ctx, loading, error, onReload, onSlot, onOpen }) {
   const top = results[0];
+  const rest = useProgressive(Math.max(0, results.length - 1), results);
   const empty = <ListState loading={loading} error={error} count={results.length} onReload={onReload} />;
   return (
     <section className="tab-screen rec">
@@ -32,9 +34,10 @@ export default function RecTab({ results, ctx, loading, error, onReload, onSlot,
               <p>{whyText(top, ctx)}</p>
             </div>
             <div className="rest-label">그 외 후보 {results.length - 1}개 · 같은 입력이면 같은 점수가 재현됩니다</div>
-            {results.slice(1).map((it, i) => (
+            {results.slice(1, 1 + rest.shown).map((it, i) => (
               <Row key={keyOf(it)} it={it} rank={i + 2} mode={ctx.mode} weather={ctx.weather} onOpen={() => onOpen(keyOf(it))} />
             ))}
+            {rest.more && <div ref={rest.sentinel} className="list-sentinel" aria-hidden="true" />}
           </>
         )}
       </div>

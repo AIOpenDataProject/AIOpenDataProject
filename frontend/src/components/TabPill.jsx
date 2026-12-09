@@ -1,14 +1,15 @@
-// Tab Pill 스프링 애니메이션 세그먼트 컴포넌트 (designbookmark.com/motion/tab-pill 물리 그대로 재구현)
-// - 앞쪽 엣지(진행 방향): stiffness 620, damping 40
-// - 뒤쪽 엣지(따라오는 꼬리): stiffness 170, damping 19 -> 이동 시 탄성 있게 늘어났다 수축
+// Tab Pill 스프링 애니메이션 세그먼트 컴포넌트 (designbookmark.com/motion/tab-pill 물리를 바탕으로 더 빠르게 조정)
+// - 앞쪽 엣지(진행 방향): stiffness 1100, damping 62
+// - 뒤쪽 엣지(따라오는 꼬리): stiffness 480, damping 34 -> 살짝 늘어났다 수축, 약 0.2초 안에 멈춤
+// - 누르면 알약을 먼저 움직이고, 무거운 화면 갱신(onChange)은 다음 프레임 뒤로 미룬다.
 // - 하단 내비게이션 바에는 사용하지 않고, 화면 내 옵션·분류 선택에만 사용한다.
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import './TabPill.css';
 
-const LEAD_K = 620;
-const LEAD_C = 40;
-const TRAIL_K = 170;
-const TRAIL_C = 19;
+const LEAD_K = 1100;
+const LEAD_C = 62;
+const TRAIL_K = 480;
+const TRAIL_C = 34;
 
 function makeSpring(x) {
   return { x, v: 0, t: x, k: LEAD_K, c: LEAD_C };
@@ -49,6 +50,8 @@ export default function TabPill({
     0,
     options.findIndex((o) => o.value === value),
   );
+  const activeRef = useRef(activeIdx);
+  activeRef.current = activeIdx;
 
   const renderPill = () => {
     const pill = pillRef.current;
@@ -63,9 +66,9 @@ export default function TabPill({
     if (st.raf) return;
     st.last = performance.now();
     const tick = (now) => {
-      const dt = Math.min((now - st.last) / 1000, 1 / 30);
+      const dt = Math.min((now - st.last) / 1000, 1 / 20); // 프레임이 밀려도 느려지지 않게
       st.last = now;
-      const sub = 4;
+      const sub = 6;
       for (let i = 0; i < sub; i += 1) {
         stepSpring(st.A, dt / sub);
         stepSpring(st.B, dt / sub);
@@ -155,7 +158,18 @@ export default function TabPill({
             role="tab"
             aria-selected={active}
             className={active ? 'on' : ''}
-            onClick={() => onChange(opt.value)}
+            onClick={() => {
+              if (opt.value === value) { onChange(opt.value); return; }
+              moveTo(idx); // 알약은 바로 출발
+              // 목록 다시 그리기는 알약이 첫 프레임을 그린 다음에 시작한다
+              requestAnimationFrame(() => setTimeout(() => {
+                onChange(opt.value);
+                // 부모가 값을 바꾸지 않았으면(막힌 선택) 알약을 원래 자리로 돌려놓는다
+                requestAnimationFrame(() => {
+                  if (stateRef.current.cur !== activeRef.current) moveTo(activeRef.current);
+                });
+              }, 0));
+            }}
           >
             <span>{opt.label}</span>
             {opt.badge > 0 && <em className="tp-badge">{opt.badge}</em>}

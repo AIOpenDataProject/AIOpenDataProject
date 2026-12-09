@@ -17,6 +17,7 @@ import FilterModal from './components/FilterModal.jsx';
 import Icon, { ICON } from './components/Icon.jsx';
 import KakaoMap from './components/KakaoMap.jsx';
 import ListState from './components/ListState.jsx';
+import useProgressive from './lib/useProgressive.js';
 import Login from './components/Login.jsx';
 import MapTop from './components/MapTop.jsx';
 import PermDialog from './components/PermDialog.jsx';
@@ -293,7 +294,7 @@ export default function App() {
     if (modal === 'weather') closeModal();
     if (id === slot) return;
     setSlot(id);
-    toast(`${slotLabel(id)} 기준으로 다시 계산했습니다`);
+    toast(`${slotLabel(id)} 기준으로 다시 계산해요`);
   };
 
   const pickAct = (code) => {
@@ -399,6 +400,8 @@ export default function App() {
         && (savedGroups.activeGroup === 'ALL' || savedGroups.groupOf(keyOf(it)) === savedGroups.activeGroup)
         && passes(it, { act: 'ALL', filters, bounds }))
     : results;
+  // 전체 목록(수백 줄)은 나눠 그린다. 저장 목록은 짧아서 그대로.
+  const mapList = useProgressive(mapItems.length, mapSaved ? 'saved' : results);
 
   const savedPinsInSheet = mapSaved
     ? mapTools.pins.filter((p) => {
@@ -601,9 +604,10 @@ export default function App() {
                   </div>
                 );
               })}
-              {mapItems.map((it, i) => (
+              {mapItems.slice(0, mapList.shown).map((it, i) => (
                 <Row key={keyOf(it)} it={it} rank={i + 1} mode={mode} weather={curWeather} onOpen={() => openDetail(keyOf(it))} />
               ))}
+              {mapList.more && <div ref={mapList.sentinel} className="list-sentinel" aria-hidden="true" />}
             </>}
         </Sheet>}
       </section>

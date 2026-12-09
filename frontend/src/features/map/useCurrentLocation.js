@@ -9,9 +9,9 @@ export function getCurrentPoint(geolocation) {
       const point = { lat: position.coords.latitude, lng: position.coords.longitude, label: '현재 위치' };
       validPoint(point) ? resolve(point) : reject(new Error('올바른 위치 정보를 받지 못했어요.'));
     }, (error) => reject(new Error(error?.code === 1 ? '위치 권한이 허용되지 않았어요.' : error?.code === 3 ? '현재 위치 확인 시간이 초과됐어요.' : '현재 위치를 가져오지 못했어요.')),
-    // 정밀 위치(GPS)는 PC에서 몇 초씩 걸려서 끈다. 운동시설 거리 계산에는 수백 m 오차여도 괜찮고,
-    // 10분 안에 확인한 위치는 다시 쓴다.
-    { enableHighAccuracy: false, timeout: 5000, maximumAge: 10 * 60 * 1000 });
+    // 정밀 위치(GPS)는 PC에서 몇 초씩 걸려서 끈다. 운동시설 거리 계산에는 수백 m 오차여도 괜찮다.
+    // '내 위치'를 누르면 옮긴 위치가 바로 반영돼야 해서 예전 위치는 다시 쓰지 않는다(maximumAge 0).
+    { enableHighAccuracy: false, timeout: 5000, maximumAge: 0 });
   });
 }
 export default function useCurrentLocation({ viewer, base, onLocation }) {
