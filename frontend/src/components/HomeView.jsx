@@ -6,6 +6,12 @@ import GroupHighlights from '../features/groups/GroupHighlights.jsx';
 import { formatDistanceKm, haversineKm } from '../features/clubs/sportGroups.js';
 import './HomeView.css';
 
+const line = (children) => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+);
+const USERS = line(<><circle cx="9" cy="8" r="3.4" /><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0M15.5 4.9a3.4 3.4 0 0 1 0 6.2M17.6 14.4a6.2 6.2 0 0 1 3.6 5.6" /></>);
+const CHEVRON = line(<path d="m9 6 6 6-6 6" />);
+
 function uniquePlaces(items, limit = Infinity) {
   const seen = new Set();
   return items.filter((it) => {
@@ -17,12 +23,12 @@ function uniquePlaces(items, limit = Infinity) {
 }
 
 // 홈 화면을 추천 API와 연동한 React 구현.
-// 섹션마다 흰 블록(사이는 회색 띠), 종목은 스토리처럼 동그라미 한 줄, 시설·모임은 옆으로 넘기는 카드.
+// 섹션마다 흰 블록(사이는 회색 띠). 순서: 검색 → 종목(동그라미 한 줄) → 다가오는 운동 모임 → 동네 운동 크루 → 추천 시설.
 export default function HomeView({ items, counts, loading, error, onReload, onSport, onGoPlaces, onGoRec,
   onSearch, onOpen, saved, onSave, groupModel, clubModel, here, onGoGroups, likes = [] }) {
   const featured = uniquePlaces(items, 8);
   const sports = counts.slice(0, 12);
-  const featuredClubs = (clubModel?.clubs || []).slice(0, 6);
+  const featuredClubs = (clubModel?.clubs || []).slice(0, 3);
   return (
     <main className="v2-scroll-page v2-home">
       <div className="v2-container">
@@ -46,7 +52,7 @@ export default function HomeView({ items, counts, loading, error, onReload, onSp
                 const liked = likes.includes(code);
                 return (
                   <button type="button" className={`hm-story${liked ? ' liked' : ''}`} key={code} onClick={() => onSport(code)} aria-label={`${info.name}${liked ? ' (관심 종목)' : ''}`}>
-                    <span className="hm-ring"><span className="hm-circle"><SportIcon code={code} size={28} color="#14532d" /></span></span>
+                    <span className="hm-ring"><span className="hm-circle"><SportIcon code={code} size={28} color="#009b95" /></span></span>
                     <strong>{info.name}</strong>
                   </button>
                 );
@@ -55,41 +61,34 @@ export default function HomeView({ items, counts, loading, error, onReload, onSp
             </div>
           )}
         </section>
+        <div className="hm-block hm-groups"><GroupHighlights model={groupModel} onViewAll={onGoGroups} /></div>
         {featuredClubs.length > 0 && (
-          <section className="v2-section hm-block" aria-label="추천 정기 모임">
+          <section className="v2-section hm-block cr-section" aria-label="우리 동네 운동 크루">
             <div className="v2-section-title">
-              <h2>우리 동네 정기 모임</h2>
+              <div><h2>우리 동네 운동 크루</h2><p>꾸준히 함께하는 정기 모임</p></div>
               <button type="button" onClick={onGoGroups}>전체보기 <span aria-hidden="true">›</span></button>
             </div>
-            <div className="cl-home-rail no-scrollbar">
+            <div className="cr-list">
               {featuredClubs.map((club) => {
                 const dist = here && club.homeSpot
                   ? formatDistanceKm(haversineKm(here.lat, here.lng, club.homeSpot.lat, club.homeSpot.lng))
                   : '';
                 return (
-                  <button
-                    key={club.id}
-                    type="button"
-                    className="cl-home-card"
-                    onClick={() => { onGoGroups(); clubModel.setOpenClubId(club.id); }}
-                  >
-                    <div className="cl-home-top">
-                      <span className={`cl-home-ico${club.coverImage ? ' has-img' : ''}`}>
-                        {club.coverImage ? (
-                          <img src={club.coverImage} alt={club.title} />
-                        ) : (
-                          <SportIcon code={club.sport} size={22} color="#14532d" />
-                        )}
+                  <button key={club.id} type="button" className="cr-card" onClick={() => { onGoGroups(); clubModel.setOpenClubId(club.id); }}>
+                    <span className="cr-main">
+                      <span className={`cr-ico${club.coverImage ? ' has-img' : ''}`}>
+                        {club.coverImage ? <img src={club.coverImage} alt="" /> : <SportIcon code={club.sport} size={26} color="#009b95" />}
                       </span>
-                      <div style={{ minWidth: 0, flex: 1 }}>
+                      <span className="cr-name">
                         <strong>{club.title}</strong>
                         <small>{club.regionName}{dist ? ` · ${dist}` : ''}</small>
-                      </div>
-                    </div>
-                    <div className="cl-home-foot">
-                      <span>멤버 {club.memberCount}명</span>
-                      <b>{club.recruitingSessions > 0 ? '일정 모집 중' : (club.scheduleText || '정기 모임')}</b>
-                    </div>
+                      </span>
+                      <span className="cr-chev">{CHEVRON}</span>
+                    </span>
+                    <span className="cr-foot">
+                      <span>{USERS}멤버 {club.memberCount}명</span>
+                      <b>{club.scheduleText || '정기 모임'}</b>
+                    </span>
                   </button>
                 );
               })}
@@ -107,7 +106,6 @@ export default function HomeView({ items, counts, loading, error, onReload, onSp
             ))}</div>
           )}
         </section>
-        <div className="hm-block hm-groups"><GroupHighlights model={groupModel} onViewAll={onGoGroups} /></div>
       </div>
     </main>
   );

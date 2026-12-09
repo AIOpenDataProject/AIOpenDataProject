@@ -252,12 +252,12 @@ function seedClubs() {
 }
 
 const SEED_PROFILES = {
-  seed_u1: { id: 'seed_u1', nickname: '덕진러너', color: '#0f6e7e' },
+  seed_u1: { id: 'seed_u1', nickname: '덕진러너', color: '#009b95' },
   seed_u2: { id: 'seed_u2', nickname: '전주페이스', color: '#2b7a78' },
   seed_u3: { id: 'seed_u3', nickname: '달려라지민', color: '#1c658c' },
-  seed_u4: { id: 'seed_u4', nickname: '수송스매시', color: '#0b4f5b' },
+  seed_u4: { id: 'seed_u4', nickname: '수송스매시', color: '#007a75' },
   seed_u5: { id: 'seed_u5', nickname: '군산민턴지기', color: '#398ab9' },
-  seed_u6: { id: 'seed_u6', nickname: '익산캡틴', color: '#0f6e7e' },
+  seed_u6: { id: 'seed_u6', nickname: '익산캡틴', color: '#009b95' },
   seed_u7: { id: 'seed_u7', nickname: '혁신테니스', color: '#2b7a78' },
 };
 
@@ -333,10 +333,10 @@ export default function useClubManager({ currentUser, local = false, toast, refr
   const profileOf = useCallback(
     (uid) => {
       if (currentUser && uid === currentUser.id) {
-        return { name: currentUser.nickname || '나', color: '#0f6e7e' };
+        return { name: currentUser.nickname || '나', color: '#009b95' };
       }
       const p = profiles[uid];
-      return p ? { name: p.nickname || p.name || '회원', color: p.color || '#0f6e7e' } : { name: '이웃 회원', color: '#5b6470' };
+      return p ? { name: p.nickname || p.name || '회원', color: p.color || '#009b95' } : { name: '이웃 회원', color: '#5b6470' };
     },
     [currentUser, profiles],
   );
@@ -770,7 +770,7 @@ export default function useClubManager({ currentUser, local = false, toast, refr
     [mutateLocal, toast],
   );
 
-  // 모든 정기 모임의 예정 일정 평탄화 (일정 탭에서 즉석 모임과 통합 표시용)
+  // 모든 정기 모임의 예정 일정 평탄화 (정기 모임 일정 모음)
   const allClubSessions = useMemo(
     () =>
       clubs.flatMap((c) =>

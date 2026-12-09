@@ -8,7 +8,29 @@ import GroupMiniMap from '../groups/GroupMiniMap.jsx';
 import ClubForm from './ClubForm.jsx';
 import ClubSessionForm from './ClubSessionForm.jsx';
 import ClubShareSheet from './ClubShareSheet.jsx';
+import { joinModeLabel } from './ClubCard.jsx';
+import { isLastSeat, LAST_SEAT } from '../groups/logic.js';
 import { dateBlockParts, formatDistanceKm, haversineKm } from './sportGroups.js';
+
+// 이모지 대신 쓰는 선 아이콘 (24x24, 굵기 1.8). 크기는 CSS(.cl-q-ico, .cl-ln, .cl-cond-summary)가 정한다.
+const line = (children) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+);
+const LN = {
+  calendar: line(<><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01" strokeWidth="2.4" /></>),
+  calendarPlus: line(<><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /><path d="M12 12.5v5M9.5 15h5" /></>),
+  pin: line(<><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>),
+  place: line(<><path d="M9 18.5 3.5 21V6.5L9 4l6 2.5L20.5 4v6M9 4v14.5M15 6.5v3.5" /><path d="M17.5 21.5s-3.5-3-3.5-5.6a3.5 3.5 0 0 1 7 0c0 2.6-3.5 5.6-3.5 5.6z" /><circle cx="17.5" cy="15.9" r="1" /></>),
+  link: line(<><circle cx="9" cy="8" r="3.4" /><path d="M2.8 20a6.2 6.2 0 0 1 10.4-4.5M18 13.5v6M15 16.5h6" /></>),
+  users: line(<><circle cx="9" cy="8" r="3.4" /><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0M15.5 4.9a3.4 3.4 0 0 1 0 6.2M17.6 14.4a6.2 6.2 0 0 1 3.6 5.6" /></>),
+  target: line(<><circle cx="9" cy="8" r="3.4" /><path d="M2.8 20a6.2 6.2 0 0 1 10.4-4.5M14.5 17l2 2 4-4" /></>),
+  door: line(<path d="M14 3.5h4a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5h-4M4 12h10M10.5 8.5 14 12l-3.5 3.5" />),
+  clock: line(<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>),
+  lock: line(<><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" /></>),
+  sparkle: line(<><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /><path d="m19 16 .7 1.8L21.5 18l-1.8.7L19 20.5l-.7-1.8L16.5 18l1.8-.2z" /></>),
+  crown: line(<path d="M4 18.5h16M4.5 15.5 3.5 7l5 4L12 5l3.5 6 5-4-1 8.5z" />),
+  gear: line(<><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></>),
+};
 
 export default function ClubDetail({
   club,
@@ -111,6 +133,7 @@ export default function ClubDetail({
     const parts = dateBlockParts(s.date);
     const masked = s.membersOnly && !isJoined;
     const isFull = s.status === 'FULL' || s.memberCount >= s.max;
+    const lastSeat = !isFull && isLastSeat(s.memberCount, s.max);
     return (
       <div key={s.id} className="cl-sess-card">
         <div className="cl-date-box">
@@ -123,18 +146,18 @@ export default function ClubDetail({
             <span className={`cl-badge ${s.sessionType === 'LIGHTNING' ? 'light' : 'reg'}`}>
               {s.sessionType === 'LIGHTNING' ? '번개' : '정기'}
             </span>
-            <span className={`cl-badge ${isFull ? 'full' : 'open'}`}>
-              {isFull ? '마감' : '모집중'}
+            <span className={`cl-badge ${isFull ? 'full' : lastSeat ? 'last' : 'open'}`}>
+              {isFull ? '참여 마감' : lastSeat ? LAST_SEAT[0] : '참여 모집 중'}
             </span>
           </div>
           <strong className="cl-sess-title">
-            {masked ? '🔒 모임에만 공개된 일정이에요.' : s.title}
+            {masked ? <span className="cl-ln">{LN.lock}모임에만 공개된 일정이에요.</span> : s.title}
           </strong>
           <p className="cl-sess-meta">
-            <span>🕒 {s.start}</span>
-            <span>👥 {s.memberCount}/{s.max}명</span>
+            <span className="cl-ln">{LN.clock}{s.start}</span>
+            <span className="cl-ln">{LN.users}{s.memberCount}/{s.max}명</span>
             {!masked && (s.meet?.name || club.homePlaceName) && (
-              <span>📍 {s.meet?.name || club.homePlaceName}</span>
+              <span className="cl-ln">{LN.pin}{s.meet?.name || club.homePlaceName}</span>
             )}
           </p>
         </div>
@@ -171,7 +194,7 @@ export default function ClubDetail({
             {club.coverImage ? (
               <img src={club.coverImage} alt={`${club.title} 대표 사진`} />
             ) : (
-              <SportIcon code={club.sport} size={34} color="#14532d" />
+              <SportIcon code={club.sport} size={34} color="#009b95" />
             )}
           </span>
           <div className="cl-hero-info">
@@ -182,7 +205,7 @@ export default function ClubDetail({
                 {club.ageLabel || '누구나'}
                 {genderBadge ? ` · ${genderBadge}` : ''}
               </span>
-              {club.joinMode === 'APPROVAL' && <span className="cl-pill-teal">승인제</span>}
+              <span className="cl-join">{joinModeLabel(club)}</span>
             </div>
             <h1>{club.title}</h1>
             <p className="cl-hero-sub">
@@ -196,7 +219,7 @@ export default function ClubDetail({
         {/* 당근식 4단 퀵액션 바 */}
         <div className="cl-quickbar">
           <button type="button" onClick={() => (isJoined ? setSessionFormOpen(true) : setTab('sessions'))}>
-            <span className="cl-q-ico">📅</span>
+            <span className="cl-q-ico">{isJoined ? LN.calendarPlus : LN.calendar}</span>
             <span>{isJoined ? '일정 열기' : '일정 보기'}</span>
           </button>
           <button
@@ -207,15 +230,15 @@ export default function ClubDetail({
               else toast?.('등록된 자주 가는 장소가 없어요');
             }}
           >
-            <span className="cl-q-ico">📍</span>
+            <span className="cl-q-ico">{LN.place}</span>
             <span>장소·편의</span>
           </button>
           <button type="button" onClick={() => setShareOpen(true)}>
-            <span className="cl-q-ico">🔗</span>
+            <span className="cl-q-ico">{LN.link}</span>
             <span>초대·공유</span>
           </button>
           <button type="button" onClick={() => (isHost ? setEditOpen(true) : setTab('members'))}>
-            <span className="cl-q-ico">{isHost ? '⚙️' : '👥'}</span>
+            <span className="cl-q-ico">{isHost ? LN.gear : LN.users}</span>
             <span>{isHost ? '모임 관리' : '멤버'}</span>
           </button>
         </div>
@@ -223,7 +246,7 @@ export default function ClubDetail({
         {/* 모임장 성장 미션 카드 (생성 직후 일정 없을 때) */}
         {isHost && sessions.length === 0 && (
           <button type="button" className="cl-mission" onClick={() => setSessionFormOpen(true)}>
-            <span className="cl-mission-ico">✨</span>
+            <span className="cl-mission-ico">{LN.sparkle}</span>
             <div>
               <small>모임 시작 미션</small>
               <strong>첫 정기 일정을 등록해 보세요</strong>
@@ -252,8 +275,8 @@ export default function ClubDetail({
               <h2>모임 소개</h2>
               <p className="cl-text">{club.desc || '등록된 모임 소개가 아직 없어요.'}</p>
               <div className="cl-cond-summary">
-                <span>🎯 대상: {club.ageLabel || '누구나'}{genderBadge ? ` (${genderBadge})` : ''}{club.strictCondition ? ' · 조건 제한' : ' · 추천 기준'}</span>
-                <span>🚪 가입: {club.joinMode === 'APPROVAL' ? '모임장 승인 후 가입' : '바로 가입'}</span>
+                <span>{LN.target}대상: {club.ageLabel || '누구나'}{genderBadge ? ` (${genderBadge})` : ''}{club.strictCondition ? ' · 조건 제한' : ' · 추천 기준'}</span>
+                <span>{LN.door}가입 방식: {joinModeLabel(club)}</span>
               </div>
             </section>
 
@@ -386,7 +409,7 @@ export default function ClubDetail({
                       <div>
                         <strong>
                           {u.name}
-                          {m.role === 'HOST' && <em className="cl-role host">👑 모임장</em>}
+                          {m.role === 'HOST' && <em className="cl-role host cl-ln">{LN.crown}모임장</em>}
                           {m.role === 'MANAGER' && <em className="cl-role mgr">운영진</em>}
                         </strong>
                         {m.bio && <small>{m.bio}</small>}
@@ -438,13 +461,13 @@ export default function ClubDetail({
         ) : (
           <button type="button" className="btn-primary" disabled={clubModel.busy} onClick={handleJoinClick}>
             {club.joinMode === 'APPROVAL'
-              ? `가입 신청하기 (승인제 · ${memberCountLabel})`
+              ? `가입 신청하기 (승인 후 가입 · ${memberCountLabel})`
               : `모임 가입하기 · ${memberCountLabel}`}
           </button>
         )}
       </div>
 
-      {/* 가입 신청 모달 (승인제 / 조건 제한) */}
+      {/* 가입 신청 모달 (승인 후 가입 / 조건 제한) */}
       {joinOpen && (
         <Modal
           title={club.joinMode === 'APPROVAL' ? '모임 가입 신청' : '가입 조건 확인'}
@@ -453,7 +476,7 @@ export default function ClubDetail({
           foot={
             <div className="modal-foot">
               <button type="button" className="btn-primary" disabled={clubModel.busy} onClick={submitJoinSheet}>
-                {club.joinMode === 'APPROVAL' ? '가입 신청 보내기' : '조건 확인 후 바로 가입'}
+                {club.joinMode === 'APPROVAL' ? '가입 신청 보내기' : '조건 확인 후 가입하기'}
               </button>
             </div>
           }

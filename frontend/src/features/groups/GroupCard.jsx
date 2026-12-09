@@ -1,8 +1,9 @@
 import SportIcon from '../../components/SportIcon.jsx';
-import { dayWord, joined, statusOf, STATUS } from './logic.js';
+import { dayWord, isLastSeat, joined, LAST_SEAT, statusOf, STATUS } from './logic.js';
 
 export default function GroupCard({ g, now, sportName, onOpen }) {
-  const [label, color] = STATUS[statusOf(g, now)];
+  const st = statusOf(g, now);
+  const [label, color] = st === 'RECRUITING' && isLastSeat(joined(g).length, g.max) ? LAST_SEAT : STATUS[st];
   return (
     <button type="button" className="gm-card" data-group-id={g.id} onClick={onOpen}>
       <span className="gm-thumb"><SportIcon code={g.sport} size={30} /></span>

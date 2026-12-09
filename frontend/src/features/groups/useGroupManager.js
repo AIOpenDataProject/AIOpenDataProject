@@ -35,9 +35,9 @@ export default function useGroupManager({ items, toast, currentUser, local = fal
   };
   const groups = source.groups.map(adapt);
   if (preview?.owner === me && !groups.some((g) => g.id === preview.group.id)) groups.push(adapt(preview.group));
-  const profileMap = new Map(source.profiles.map((p) => [p.id, { name: p.nickname, color: p.color || '#0f6e7e' }]));
-  if (preview?.owner === me) for (const p of preview.profiles || []) profileMap.set(p.id, { name: p.nickname, color: p.color || '#0f6e7e' });
-  if (currentUser) profileMap.set(me, { name: currentUser.nickname, color: currentUser.color || '#0f6e7e' });
+  const profileMap = new Map(source.profiles.map((p) => [p.id, { name: p.nickname, color: p.color || '#009b95' }]));
+  if (preview?.owner === me) for (const p of preview.profiles || []) profileMap.set(p.id, { name: p.nickname, color: p.color || '#009b95' });
+  if (currentUser) profileMap.set(me, { name: currentUser.nickname, color: currentUser.color || '#009b95' });
   const profile = (id) => profileMap.get(id) || { name: '회원', color: '#7b9389' };
   useEffect(() => {
     viewVersion.current += 1;

@@ -12,7 +12,7 @@ export default function PlaceGroupsSheet({ place, groups, now, sportName, onOpen
   );
   return (
     <Modal title="운동 모임" onClose={onClose} foot={foot} className="pg-sheet">
-      <p className="pg-sheet-place"><Icon path={ICON.pin} size={15} stroke="#0f6e7e" />{place.name}</p>
+      <p className="pg-sheet-place"><Icon path={ICON.pin} size={15} stroke="#009b95" />{place.name}</p>
       {groups.length ? (
         <>
           <p className="gm-note">예정된 공개 모임 {groups.length}개 · 누르면 자세히 볼 수 있어요</p>
@@ -22,7 +22,7 @@ export default function PlaceGroupsSheet({ place, groups, now, sportName, onOpen
         </>
       ) : (
         <div className="pg-sheet-empty">
-          <span><Icon path={ICON.group} size={24} stroke="#0f6e7e" /></span>
+          <span><Icon path={ICON.group} size={24} stroke="#009b95" /></span>
           <b>예정된 모임 없음</b>
           <p>이 장소에서 첫 모임을 만들어 보세요.</p>
         </div>

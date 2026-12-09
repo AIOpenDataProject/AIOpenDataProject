@@ -1,4 +1,4 @@
-/* 정기 모임 & 모바일 우선 인터랙티브 UI/UX (FLO 포인트 컬러 #0f6e7e / #0b4f5b 유지) */
+/* 정기 모임 & 모바일 우선 인터랙티브 UI/UX (FLO 포인트 컬러 #009b95 / #007a75 유지) */
 
 .cl-hub {
   display: flex;
@@ -18,7 +18,7 @@
 }
 
 .cl-hub-head.scrolled {
-  box-shadow: 0 6px 16px -10px rgba(15, 42, 34, .18);
+  box-shadow: 0 6px 16px -10px rgba(20, 43, 48, .18);
 }
 
 .cl-hub-title-row {
@@ -33,7 +33,7 @@
   font-size: 18px;
   font-weight: 800;
   letter-spacing: -.035em;
-  color: var(--ink, #15191e);
+  color: var(--ink, #142b30);
 }
 
 .cl-hub-actions {
@@ -83,8 +83,8 @@
 
 .cl-seg3 button.on {
   background: #fff;
-  color: #0b4f5b;
-  box-shadow: 0 2px 6px rgba(15, 110, 126, .12);
+  color: #007a75;
+  box-shadow: 0 2px 6px rgba(0, 155, 149, .12);
 }
 
 .cl-seg3 button:active { transform: scale(.97); }
@@ -94,7 +94,7 @@
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background: #0f6e7e;
+  background: #009b95;
   color: #fff;
   font-size: 10.5px;
   line-height: 18px;
@@ -127,7 +127,7 @@
   border: 1px solid var(--line, #e6e9ed);
   background: #fff;
   font-size: 13px;
-  color: var(--ink, #15191e);
+  color: var(--ink, #142b30);
 }
 
 .cl-region-select {
@@ -138,7 +138,7 @@
   background: #fff;
   font-size: 12px;
   font-weight: 600;
-  color: var(--ink, #15191e);
+  color: var(--ink, #142b30);
   max-width: 118px;
 }
 
@@ -178,26 +178,26 @@
   border: 1.5px solid #e6e9ed;
   display: grid;
   place-items: center;
-  box-shadow: 0 2px 8px rgba(15, 42, 34, .05);
+  box-shadow: 0 2px 8px rgba(20, 43, 48, .05);
   transition: background .16s ease, border-color .16s ease, box-shadow .16s ease;
 }
 
 .cl-rail-item.liked .cl-rail-circle {
-  border-color: rgba(15, 110, 126, .45);
+  border-color: rgba(0, 155, 149, .45);
 }
 
 .cl-rail-item.on .cl-rail-circle {
-  background: #0f6e7e;
-  border-color: #0f6e7e;
+  background: #009b95;
+  border-color: #009b95;
   color: #fff;
-  box-shadow: 0 6px 14px -6px rgba(15, 110, 126, .6);
+  box-shadow: 0 6px 14px -6px rgba(0, 155, 149, .6);
 }
 
 .cl-rail-all {
   font-size: 12px;
   font-weight: 800;
   letter-spacing: -.02em;
-  color: #0f6e7e;
+  color: #009b95;
 }
 
 .cl-rail-item.on .cl-rail-all { color: #fff; }
@@ -212,7 +212,7 @@
   max-width: 100%;
 }
 
-.cl-rail-item.on strong { color: #0b4f5b; font-weight: 800; }
+.cl-rail-item.on strong { color: #007a75; font-weight: 800; }
 
 /* 정렬·필터 칩 */
 .cl-subfilter-row {
@@ -241,8 +241,8 @@
 }
 
 .cl-pill.on {
-  background: #0b4f5b;
-  border-color: #0b4f5b;
+  background: #007a75;
+  border-color: #007a75;
   color: #fff;
 }
 
@@ -265,13 +265,13 @@
   align-items: flex-start;
   gap: 13px;
   text-align: left;
-  box-shadow: 0 2px 8px rgba(21, 25, 30, .03);
+  box-shadow: 0 2px 8px rgba(20, 43, 48, .03);
   transition: transform .14s ease, box-shadow .16s ease;
 }
 
 .cl-card:active {
   transform: scale(.985);
-  box-shadow: 0 1px 3px rgba(21, 25, 30, .06);
+  box-shadow: 0 1px 3px rgba(20, 43, 48, .06);
 }
 
 .cl-thumb {
@@ -279,12 +279,12 @@
   height: 66px;
   aspect-ratio: 1;
   border-radius: 18px;
-  background: #e3f1f3;
+  background: #e3f4f0;
   display: grid;
   place-items: center;
   flex: none;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(15, 110, 126, .08);
+  box-shadow: 0 2px 8px rgba(0, 155, 149, .08);
 }
 
 .cl-thumb.has-img img,
@@ -320,7 +320,7 @@
 .cl-title {
   font-size: 15px;
   font-weight: 800;
-  color: #15191e;
+  color: #142b30;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -332,8 +332,8 @@
   font-weight: 700;
   padding: 2px 6px;
   border-radius: 6px;
-  background: #e3f1f3;
-  color: #0b4f5b;
+  background: #e3f4f0;
+  color: #007a75;
 }
 
 .cl-desc {
@@ -354,7 +354,7 @@
 }
 
 .cl-recruiting {
-  color: #0f6e7e;
+  color: #009b95;
   font-weight: 800;
 }
 
@@ -375,8 +375,8 @@
 }
 
 .cl-mini-teal {
-  background: #e3f1f3;
-  color: #0b4f5b;
+  background: #e3f4f0;
+  color: #007a75;
 }
 
 /* 일정 · 즉석 피드 카드 (당근식 3단 날짜 블록) */
@@ -413,7 +413,7 @@
 
 .cl-feed-dist {
   margin-left: auto;
-  color: #0f6e7e;
+  color: #009b95;
   font-size: 11.5px;
 }
 
@@ -436,7 +436,7 @@
 }
 
 .cl-date-box small { font-size: 10px; color: #5b6470; font-weight: 600; }
-.cl-date-box b { font-size: 17px; color: #0b4f5b; font-weight: 800; }
+.cl-date-box b { font-size: 17px; color: #007a75; font-weight: 800; }
 .cl-date-box span { font-size: 10px; color: #7c8691; font-weight: 600; }
 
 .cl-sess-card {
@@ -466,15 +466,15 @@
   border-radius: 6px;
 }
 
-.cl-badge.reg { background: #e3f1f3; color: #0b4f5b; }
-.cl-badge.light { background: #fff0eb; color: #c94c2c; }
-.cl-badge.open { background: #e8f7f0; color: #0f6e7e; }
+.cl-badge.reg { background: #e3f4f0; color: #007a75; }
+.cl-badge.light { background: #ffe8ea; color: #e0283a; }
+.cl-badge.open { background: #e3f4f0; color: #009b95; }
 .cl-badge.full { background: #f2f4f6; color: #7c8691; }
 
 .cl-sess-title {
   font-size: 14.5px;
   font-weight: 800;
-  color: #15191e;
+  color: #142b30;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -504,15 +504,15 @@
   padding: 0 13px;
   border-radius: 10px;
   border: 0;
-  background: #0f6e7e;
+  background: #009b95;
   color: #fff;
   font-size: 12px;
   font-weight: 700;
 }
 
 .cl-sess-btn.joined {
-  background: #e3f1f3;
-  color: #0b4f5b;
+  background: #e3f4f0;
+  color: #007a75;
 }
 
 .cl-sess-btn:disabled {
@@ -530,7 +530,7 @@
   height: 56px;
   border-radius: 50%;
   border: 0;
-  background: #0f6e7e;
+  background: #009b95;
   color: #fff;
   font-size: 28px;
   font-weight: 500;
@@ -538,7 +538,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  box-shadow: 0 10px 24px -6px rgba(15, 110, 126, .65);
+  box-shadow: 0 10px 24px -6px rgba(0, 155, 149, .65);
   transition: transform .15s ease, background .15s ease;
 }
 
@@ -552,7 +552,7 @@
 }
 
 .cl-fab.wide b { font-size: 14px; font-weight: 700; }
-.cl-fab:active { transform: scale(.93); background: #0b4f5b; }
+.cl-fab:active { transform: scale(.93); background: #007a75; }
 
 /* 유형 선택 바텀시트 (하단 여백 넉넉하게 확보) */
 .cl-choose-list {
@@ -576,14 +576,14 @@
 }
 
 .cl-choose-card.primary {
-  border-color: #0f6e7e;
-  background: #f4fafb;
+  border-color: #009b95;
+  background: #f3faf8;
 }
 
 .cl-choose-card:active { transform: scale(.98); }
 .cl-choose-ico { font-size: 24px; flex: none; }
-.cl-choose-card strong { display: flex; align-items: center; gap: 6px; font-size: 15px; color: #15191e; }
-.cl-choose-card strong em { font-style: normal; font-size: 10.5px; background: #0f6e7e; color: #fff; padding: 2px 7px; border-radius: 999px; }
+.cl-choose-card strong { display: flex; align-items: center; gap: 6px; font-size: 15px; color: #142b30; }
+.cl-choose-card strong em { font-style: normal; font-size: 10.5px; background: #009b95; color: #fff; padding: 2px 7px; border-radius: 999px; }
 .cl-choose-card p { margin: 4px 0 0; font-size: 12.5px; color: #5b6470; line-height: 1.45; }
 .cl-choose-arrow { margin-left: auto; font-size: 22px; color: #7c8691; }
 
@@ -599,7 +599,7 @@
 .cl-progress i {
   display: block;
   height: 100%;
-  background: #0f6e7e;
+  background: #009b95;
   border-radius: 999px;
   transition: width .25s ease;
 }
@@ -647,7 +647,7 @@
   font-weight: 800;
   line-height: 1.35;
   white-space: pre-line;
-  color: #15191e;
+  color: #142b30;
 }
 
 .cl-step-head p {
@@ -662,7 +662,7 @@
   gap: 7px;
   font-size: 13px;
   font-weight: 700;
-  color: #15191e;
+  color: #142b30;
 }
 
 .cl-input {
@@ -672,12 +672,12 @@
   border: 1.5px solid #e2e7eb;
   background: #fff;
   font-size: 14px;
-  color: #15191e;
+  color: #142b30;
 }
 
 .cl-input:focus {
   outline: none;
-  border-color: #14532d;
+  border-color: #009b95;
 }
 
 .cl-desc-spring {
@@ -709,11 +709,11 @@
   justify-content: space-between;
 }
 
-.cl-range-head b { color: #0f6e7e; font-size: 13px; }
+.cl-range-head b { color: #009b95; font-size: 13px; }
 
 .cl-range {
   width: 100%;
-  accent-color: #0f6e7e;
+  accent-color: #009b95;
 }
 
 .cl-range-labels {
@@ -736,7 +736,7 @@
   top: 10px;
   left: 10px;
   z-index: 5;
-  background: rgba(11, 79, 91, .9);
+  background: rgba(0, 122, 117, .9);
   color: #fff;
   font-size: 11px;
   font-weight: 700;
@@ -745,8 +745,8 @@
 }
 
 .cl-ai-box {
-  background: #f0f8f9;
-  border: 1px solid #cce4e8;
+  background: #eef8f5;
+  border: 1px solid #c0e6de;
   border-radius: 14px;
   padding: 12px;
   display: flex;
@@ -760,14 +760,14 @@
   justify-content: space-between;
   font-size: 13.5px;
   font-weight: 800;
-  color: #0b4f5b;
+  color: #007a75;
   cursor: pointer;
 }
 
 .cl-ai-toggle input {
   width: 20px;
   height: 20px;
-  accent-color: #0f6e7e;
+  accent-color: #009b95;
 }
 
 .cl-ai-controls {
@@ -778,8 +778,8 @@
 
 .cl-ai-btn {
   align-self: flex-end;
-  color: #0b4f5b;
-  border-color: #0f6e7e;
+  color: #007a75;
+  border-color: #009b95;
 }
 
 .cl-tip-box {
@@ -790,7 +790,7 @@
   color: #5b6470;
 }
 
-.cl-tip-box strong { display: block; color: #0b4f5b; margin-bottom: 6px; font-size: 12.5px; }
+.cl-tip-box strong { display: block; color: #007a75; margin-bottom: 6px; font-size: 12.5px; }
 .cl-tip-box ul { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 4px; line-height: 1.45; }
 .cl-tip-box p { margin: 0; }
 
@@ -812,8 +812,8 @@
   cursor: pointer;
 }
 
-.cl-radio-item input { margin-top: 3px; accent-color: #0f6e7e; }
-.cl-radio-item strong { display: block; font-size: 13.5px; color: #15191e; }
+.cl-radio-item input { margin-top: 3px; accent-color: #009b95; }
+.cl-radio-item strong { display: block; font-size: 13.5px; color: #142b30; }
 .cl-radio-item small { display: block; font-size: 12px; color: #7c8691; margin-top: 2px; }
 
 .cl-row-two {
@@ -843,7 +843,7 @@
 
 .cl-seg-two button.on {
   background: #fff;
-  color: #0b4f5b;
+  color: #007a75;
   box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
 }
 
@@ -857,9 +857,9 @@
   border-radius: 12px;
 }
 
-.cl-toggle-row strong { display: block; font-size: 13px; color: #15191e; }
+.cl-toggle-row strong { display: block; font-size: 13px; color: #142b30; }
 .cl-toggle-row small { display: block; font-size: 11.5px; color: #7c8691; margin-top: 2px; }
-.cl-toggle-row input { width: 20px; height: 20px; accent-color: #0f6e7e; }
+.cl-toggle-row input { width: 20px; height: 20px; accent-color: #009b95; }
 
 .cl-foot-split {
   display: grid;
@@ -873,9 +873,9 @@
   height: 34px;
   padding: 0 12px;
   border-radius: 10px;
-  border: 1px solid #d5e5e8;
-  background: #eef7f8;
-  color: #0b4f5b;
+  border: 1px solid #c0e6de;
+  background: #eef8f5;
+  color: #007a75;
   font-size: 12.5px;
   font-weight: 700;
 }
@@ -900,7 +900,7 @@
   width: 64px;
   height: 64px;
   border-radius: 18px;
-  background: #e3f1f3;
+  background: #e3f4f0;
   display: grid;
   place-items: center;
   flex: none;
@@ -909,8 +909,8 @@
 .cl-hero-info { flex: 1; min-width: 0; }
 .cl-hero-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
 .cl-pill-static { font-size: 11px; font-weight: 600; background: #f2f4f6; color: #5b6470; padding: 3px 8px; border-radius: 8px; }
-.cl-pill-teal { font-size: 11px; font-weight: 700; background: #e3f1f3; color: #0b4f5b; padding: 3px 8px; border-radius: 8px; }
-.cl-hero-info h1 { margin: 0; font-size: 19px; font-weight: 800; color: #15191e; line-height: 1.3; }
+.cl-pill-teal { font-size: 11px; font-weight: 700; background: #e3f4f0; color: #007a75; padding: 3px 8px; border-radius: 8px; }
+.cl-hero-info h1 { margin: 0; font-size: 19px; font-weight: 800; color: #142b30; line-height: 1.3; }
 .cl-hero-sub { margin: 6px 0 0; font-size: 12.5px; color: #5b6470; }
 
 /* 4단 퀵액션 바 */
@@ -938,13 +938,13 @@
 }
 
 .cl-quickbar button:active { transform: scale(.94); background: #f1f5f6; }
-.cl-q-ico { font-size: 20px; }
+.cl-q-ico { display: grid; place-items: center; width: 24px; height: 24px; color: #142b30; }
 
 /* 성장 미션 카드 */
 .cl-mission {
   width: 100%;
-  border: 1.5px solid #0f6e7e;
-  background: linear-gradient(135deg, #eef7f8, #ffffff);
+  border: 1.5px solid #009b95;
+  background: linear-gradient(135deg, #eef8f5, #ffffff);
   border-radius: 16px;
   padding: 13px 15px;
   display: flex;
@@ -953,10 +953,10 @@
   text-align: left;
 }
 
-.cl-mission-ico { font-size: 22px; }
-.cl-mission small { display: block; font-size: 11px; font-weight: 700; color: #0f6e7e; }
-.cl-mission strong { display: block; font-size: 14px; color: #0b4f5b; margin-top: 2px; }
-.cl-mission-arrow { margin-left: auto; font-size: 22px; color: #0f6e7e; }
+.cl-mission-ico { display: grid; place-items: center; color: #142b30; }
+.cl-mission small { display: block; font-size: 11px; font-weight: 700; color: #009b95; }
+.cl-mission strong { display: block; font-size: 14px; color: #007a75; margin-top: 2px; }
+.cl-mission-arrow { margin-left: auto; font-size: 22px; color: #009b95; }
 
 /* 모임 내 탭 */
 .cl-tabs {
@@ -982,7 +982,7 @@
 }
 
 .cl-tabs button.on {
-  color: #0b4f5b;
+  color: #007a75;
 }
 
 .cl-tabs button.on::after {
@@ -992,7 +992,7 @@
   right: 16px;
   bottom: -1.5px;
   height: 2.5px;
-  background: #0f6e7e;
+  background: #009b95;
   border-radius: 999px;
 }
 
@@ -1003,7 +1003,7 @@
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background: #f26b4a;
+  background: #ff3344;
   color: #fff;
   font-size: 10.5px;
   line-height: 18px;
@@ -1024,7 +1024,7 @@
   gap: 10px;
 }
 
-.cl-box h2 { margin: 0; font-size: 15.5px; font-weight: 800; color: #15191e; }
+.cl-box h2 { margin: 0; font-size: 15.5px; font-weight: 800; color: #142b30; }
 .cl-box-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cl-text { margin: 0; font-size: 13.5px; line-height: 1.65; color: #36414c; white-space: pre-line; }
 
@@ -1041,26 +1041,26 @@
 .cl-weather-pill {
   font-size: 11.5px;
   font-weight: 700;
-  color: #0b4f5b;
-  background: #e3f1f3;
+  color: #007a75;
+  background: #e3f4f0;
   padding: 4px 9px;
   border-radius: 999px;
 }
 
-.cl-place-name { margin: 0; font-size: 14px; font-weight: 700; color: #15191e; }
-.cl-place-name em { font-style: normal; font-size: 12px; font-weight: 600; color: #0f6e7e; }
+.cl-place-name { margin: 0; font-size: 14px; font-weight: 700; color: #142b30; }
+.cl-place-name em { font-style: normal; font-size: 12px; font-weight: 600; color: #009b95; }
 .cl-place-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.cl-more-link { border: 0; background: transparent; color: #0f6e7e; font-size: 12.5px; font-weight: 700; }
+.cl-more-link { border: 0; background: transparent; color: #009b95; font-size: 12.5px; font-weight: 700; }
 .cl-full-btn { width: 100%; height: 46px; border-radius: 14px; font-weight: 700; }
 
 /* 멤버 & 승인 대기 */
-.cl-pending-box { border: 1.5px solid #f26b4a; }
+.cl-pending-box { border: 1.5px solid #ff3344; }
 .cl-pending-list, .cl-member-list { display: flex; flex-direction: column; gap: 10px; }
 .cl-pending-item { background: #fff9f7; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .cl-pending-top, .cl-member-row { display: flex; align-items: center; gap: 10px; }
 .cl-avatar { width: 38px; height: 38px; border-radius: 50%; color: #fff; font-style: normal; font-weight: 800; font-size: 14px; display: grid; place-items: center; flex: none; }
 .cl-member-row > div { min-width: 0; overflow-wrap: anywhere; }
-.cl-member-row strong { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #15191e; }
+.cl-member-row strong { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #142b30; }
 .cl-member-row small { display: block; font-size: 12px; color: #7c8691; margin-top: 2px; }
 .cl-member-kick {
   flex: none;
@@ -1078,21 +1078,21 @@
 .cl-member-kick:disabled { opacity: .6; cursor: default; }
 .cl-role { font-style: normal; font-size: 10.5px; padding: 2px 7px; border-radius: 999px; font-weight: 700; }
 .cl-role.host { background: #fff4d6; color: #9a6400; }
-.cl-role.mgr { background: #e3f1f3; color: #0b4f5b; }
+.cl-role.mgr { background: #e3f4f0; color: #007a75; }
 .cl-pending-answer { margin: 0; font-size: 13px; color: #36414c; background: #fff; padding: 9px 11px; border-radius: 10px; }
 .cl-pending-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
 /* 공유 카드 디자인 */
 .cl-share-wrap { display: flex; flex-direction: column; gap: 14px; }
 .cl-share-card {
-  background: linear-gradient(145deg, #0b4f5b 0%, #0f6e7e 65%, #16879a 100%);
+  background: linear-gradient(145deg, #007a75 0%, #009b95 65%, #00877f 100%);
   color: #fff;
   border-radius: 20px;
   padding: 18px;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  box-shadow: 0 12px 28px -12px rgba(11, 79, 91, .65);
+  box-shadow: 0 12px 28px -12px rgba(0, 122, 117, .65);
 }
 .cl-share-brand { display: flex; align-items: center; justify-content: space-between; font-size: 12px; opacity: .9; }
 .cl-share-brand span { font-weight: 900; letter-spacing: .04em; font-size: 15px; }
@@ -1119,13 +1119,13 @@
   gap: 8px;
 }
 
-.cl-empty strong { font-size: 15px; color: #15191e; }
+.cl-empty strong { font-size: 15px; color: #142b30; }
 .cl-empty p { margin: 0; font-size: 12.5px; color: #7c8691; }
 .cl-empty-btns { display: flex; gap: 8px; margin-top: 6px; }
 .cl-empty-note { margin: 0; font-size: 13px; color: #7c8691; padding: 12px 2px; }
 
 .cl-mine-wrap { display: flex; flex-direction: column; gap: 18px; }
-.cl-mine-sec h2 { margin: 0 0 10px; font-size: 15.5px; font-weight: 800; color: #15191e; }
+.cl-mine-sec h2 { margin: 0 0 10px; font-size: 15.5px; font-weight: 800; color: #142b30; }
 
 /* 홈 화면 정기 모임 하이라이트 */
 .cl-home-rail {
@@ -1146,18 +1146,18 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  box-shadow: 0 2px 8px rgba(21, 25, 30, .03);
+  box-shadow: 0 2px 8px rgba(20, 43, 48, .03);
   transition: transform .14s ease;
 }
 
 .cl-home-card:active { transform: scale(.97); }
 .cl-home-top { display: flex; align-items: center; gap: 10px; }
-.cl-home-ico { width: 42px; height: 42px; border-radius: 13px; background: #e3f1f3; display: grid; place-items: center; flex: none; }
-.cl-home-card strong { font-size: 14.5px; font-weight: 800; color: #15191e; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-home-ico { width: 42px; height: 42px; border-radius: 13px; background: #e3f4f0; display: grid; place-items: center; flex: none; }
+.cl-home-card strong { font-size: 14.5px; font-weight: 800; color: #142b30; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cl-home-card small { font-size: 11.5px; color: #7c8691; display: block; }
 .cl-home-desc { margin: 0; font-size: 12px; color: #5b6470; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.45; }
 .cl-home-foot { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: #5b6470; padding-top: 6px; border-top: 1px solid #f2f4f6; }
-.cl-home-foot b { color: #0f6e7e; }
+.cl-home-foot b { color: #009b95; }
 
 /* 대표 사진 업로더 & 1:1 크롭 모달 */
 .cl-photo-picker {
@@ -1175,12 +1175,12 @@
   height: 72px;
   aspect-ratio: 1;
   border-radius: 18px;
-  background: #e3f1f3;
+  background: #e3f4f0;
   display: grid;
   place-items: center;
   overflow: hidden;
   flex: none;
-  box-shadow: 0 3px 10px rgba(15, 110, 126, .12);
+  box-shadow: 0 3px 10px rgba(0, 155, 149, .12);
 }
 
 .cl-photo-preview img {
@@ -1248,7 +1248,7 @@
   touch-action: none;
   cursor: grab;
   user-select: none;
-  box-shadow: 0 10px 26px -10px rgba(11, 79, 91, .45);
+  box-shadow: 0 10px 26px -10px rgba(0, 122, 117, .45);
 }
 
 .cl-crop-stage:active { cursor: grabbing; }
@@ -1264,7 +1264,7 @@
   pointer-events: none;
   border-radius: 24px;
   border: 2px solid rgba(255, 255, 255, .85);
-  box-shadow: inset 0 0 0 1px rgba(15, 110, 126, .3);
+  box-shadow: inset 0 0 0 1px rgba(0, 155, 149, .3);
   background-image:
     linear-gradient(to right, rgba(255,255,255,.22) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255,255,255,.22) 1px, transparent 1px);
@@ -1287,7 +1287,7 @@
 
 .cl-crop-zoom-val {
   font-size: 12px;
-  color: #0b4f5b;
+  color: #007a75;
   font-weight: 700;
 }
 
@@ -1328,8 +1328,8 @@
   top: 50%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: rgba(20, 83, 45, .18);
-  border: 2px solid #14532d;
+  background: rgba(0, 155, 149, .18);
+  border: 2px solid #009b95;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, .55) inset;
   pointer-events: none;
   transition: width .28s cubic-bezier(.22, 1, .36, 1), height .28s cubic-bezier(.22, 1, .36, 1);
@@ -1343,9 +1343,9 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #14532d;
+  background: #009b95;
   border: 2.5px solid #ffffff;
-  box-shadow: 0 2px 8px rgba(10, 10, 10, .35);
+  box-shadow: 0 2px 8px rgba(20, 43, 48, .35);
   pointer-events: none;
 }
 
@@ -1360,3 +1360,27 @@
   padding: 2px 6px;
   border-radius: 6px;
 }
+
+/* 이모지 대신 선 아이콘 (상세 조건 요약 · 일정 줄 · 모임장 표시) */
+.cl-cond-summary span { display: flex; align-items: center; gap: 6px; }
+.cl-cond-summary svg { width: 16px; height: 16px; flex: none; color: #142b30; }
+.cl-ln { display: inline-flex; align-items: center; gap: 4px; }
+.cl-ln svg { width: 14px; height: 14px; flex: none; }
+.cl-sess-title .cl-ln svg { width: 16px; height: 16px; }
+
+/* 정기 모임 카드 정리: 배지·배경 상자 없이 글자와 아이콘으로
+   - 멤버 모집(모임 가입)과 참여 모집(개별 일정)을 줄을 나눠 구분
+   - 가입 방식은 작은 회색 보조 글자 */
+.cl-member-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; color: #5b6470; }
+.cl-member-line .cl-recruiting, .cl-member-line .cl-closed { font-size: 12px; font-weight: 700; }
+.cl-closed { color: #7c8691; font-weight: 700; }
+.cl-join { font-size: 11.5px; font-weight: 500; color: #8a939b; background: none; padding: 0; }
+.cl-member-line .cl-join::before { content: '·'; margin-right: 6px; color: #b3bac0; }
+.cl-info { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin-top: 2px; font-size: 12px; color: #5b6470; }
+.cl-info > span { display: inline-flex; align-items: center; gap: 4px; }
+.cl-info svg, .cl-sess-open svg { flex: none; color: #8a939b; }
+.cl-sess-open { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 12px; font-weight: 600; color: #009b95; }
+.cl-hero-badges .cl-join { align-self: center; margin-left: 2px; }
+
+/* 남은 자리 1명: 빨간 글자 (빨간색은 이 경우에만 쓴다) */
+.cl-badge.last { background: #ffe8ea; color: #ff3344; }

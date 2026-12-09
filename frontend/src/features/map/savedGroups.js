@@ -2,7 +2,9 @@
 import { createElement, useCallback, useEffect, useState } from 'react';
 
 const KEY_PREFIX = 'flo.savedGroups.v1.';
-const DEFAULT_GROUPS = [{ id: 'fav', name: '자주 가는 곳' }];
+const DEFAULT_GROUPS = [{ id: 'fav', name: '내 장소' }];
+// 예전 기본 그룹 이름('자주 가는 곳')으로 저장된 브라우저도 '내 장소'로 보이게 한다
+const renameOldDefault = (g) => (g.id === 'fav' && g.name === '자주 가는 곳' ? { ...g, name: '내 장소' } : g);
 
 // 원형 안에 깔끔하게 그려지는 짙은 초록 선형(가운데가 빈) 아이콘 8종 — 기본값은 빈 별(star)
 export const SAVED_ICONS = [
@@ -16,12 +18,12 @@ export const SAVED_ICONS = [
   { id: 'trophy', label: '목표', path: '<path d="M8 21h8m-4-4v4M6 4h12v4a6 6 0 0 1-12 0V4z"/><path d="M6 6H3.5a1.5 1.5 0 0 0 0 3H6m12-3h2.5a1.5 1.5 0 0 1 0 3H18"/>' },
 ];
 
-export function savedIconSvg(iconId = 'star', size = 18, color = '#14532d') {
+export function savedIconSvg(iconId = 'star', size = 18, color = '#009b95') {
   const item = SAVED_ICONS.find((i) => i.id === iconId) || SAVED_ICONS[0];
   return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${item.path}</svg>`;
 }
 
-export function SavedIconGlyph({ id = 'star', size = 18, color = '#14532d' }) {
+export function SavedIconGlyph({ id = 'star', size = 18, color = '#009b95' }) {
   const item = SAVED_ICONS.find((i) => i.id === id) || SAVED_ICONS[0];
   return createElement('svg', {
     viewBox: '0 0 24 24',
@@ -43,7 +45,7 @@ function readStore(viewer) {
     const raw = localStorage.getItem(KEY_PREFIX + viewer);
     if (!raw) return { groups: DEFAULT_GROUPS, map: {}, icons: {} };
     const parsed = JSON.parse(raw);
-    const groups = Array.isArray(parsed.groups) && parsed.groups.length ? parsed.groups : DEFAULT_GROUPS;
+    const groups = Array.isArray(parsed.groups) && parsed.groups.length ? parsed.groups.map(renameOldDefault) : DEFAULT_GROUPS;
     const map = parsed.map && typeof parsed.map === 'object' ? parsed.map : {};
     const icons = parsed.icons && typeof parsed.icons === 'object' ? parsed.icons : {};
     return { groups, map, icons };

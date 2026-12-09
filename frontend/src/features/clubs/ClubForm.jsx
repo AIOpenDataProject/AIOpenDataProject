@@ -307,7 +307,7 @@ export default function ClubForm({
                 {coverImage ? (
                   <img src={coverImage} alt="모임 대표 사진" />
                 ) : (
-                  <SportIcon code={sport} size={32} color="#14532d" />
+                  <SportIcon code={sport} size={32} color="#009b95" />
                 )}
               </div>
               <div className="cl-photo-btns">
@@ -360,7 +360,7 @@ export default function ClubForm({
                   className={`cl-pill${sport === code ? ' on' : ''}`}
                   onClick={() => setSport(code)}
                 >
-                  <SportIcon code={code} size={14} color={sport === code ? '#fff' : '#14532d'} />
+                  <SportIcon code={code} size={14} color={sport === code ? '#fff' : '#009b95'} />
                   {sName(code)}
                 </button>
               ))}
@@ -664,7 +664,7 @@ export default function ClubForm({
                 onChange={() => setJoinMode('DIRECT')}
               />
               <div>
-                <strong>바로 가입</strong>
+                <strong>자유 가입</strong>
                 <small>조건만 맞으면 별도 승인 없이 바로 멤버가 돼요.</small>
               </div>
             </label>
@@ -676,7 +676,7 @@ export default function ClubForm({
                 onChange={() => setJoinMode('APPROVAL')}
               />
               <div>
-                <strong>모임장 승인 후 가입</strong>
+                <strong>승인 후 가입</strong>
                 <small>가입 질문을 받고 모임장이 승인한 이웃만 합류해요.</small>
               </div>
             </label>

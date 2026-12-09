@@ -44,7 +44,7 @@ export default function useMapTools({ viewer, member = false, visible, picking, 
         const { marker } = await api.me.saveMarker({ name: candidate.name, lat: candidate.lat, lng: candidate.lng, memo: candidate.memo }, previous?.id);
         next = [marker, ...pins.filter((p) => p.id !== marker.id)];
       } else next = createPinRepository(window.localStorage).save(viewer, value);
-      if (generation.current === version) { setStored({ owner: viewer, pins: next }); close(); toast(member ? '회원 계정에 위치를 저장했어요.' : '이 브라우저에 위치를 저장했어요.'); }
+      if (generation.current === version) { setStored({ owner: viewer, pins: next }); close(); toast('장소를 저장했어요.'); }
       return '';
     } catch (e) { return e.message; }
     finally { if (generation.current === version) pending.current = false; }

@@ -87,7 +87,7 @@ export default function GroupsTab({ model, wide }) {
         <p className="gm-note" aria-live="polite">모임 {list.length}개</p>
         <div className="gm-list">{list.map((g) => <GroupCard key={g.id} g={g} now={now} sportName={sportName} onOpen={() => openGroup(g.id)} />)}</div>
         {!list.length && <div className="empty">
-          <div className="empty-icon"><Icon path={GROUP_ICON} size={24} stroke="#0b4f5b" /></div>
+          <div className="empty-icon"><Icon path={GROUP_ICON} size={24} stroke="#007a75" /></div>
           {past ? <>조건에 맞는 지난 모임이 없어요.<br />참여한 모임의 시작 시각이 되면 여기에 표시돼요. 검색어나 필터도 확인해 주세요.</> : <>조건에 맞는 모임이 없어요.<br />필터를 바꾸거나 직접 모임을 만들어 보세요.</>}<br />
           <button type="button" className="btn-ghost gm-reset" onClick={() => setFilter(EMPTY_FILTER)}>필터 초기화</button>
         </div>}

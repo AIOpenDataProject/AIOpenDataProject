@@ -54,6 +54,7 @@ import { useSettingsRequest } from './features/settings/openSettings.js';
 import usePersonalization from './features/settings/usePersonalization.js';
 import MapSavedEmpty from './features/settings/MapSavedEmpty.jsx';
 import { likedItemsFirst, likesFirst } from './features/settings/personalize.js';
+import './components/palette.css'; // 색 균형(검정·빨강·청록 역할 나눔) — 다른 CSS 뒤에 불러온다
 
 
 function readStorage(store, key, fallback) {
@@ -178,7 +179,9 @@ export default function App() {
 
   /* ───── 바텀시트 높이 (스마트폰) ───── */
   // 가장 낮은 높이(30px)는 손잡이만 남기고 아래 탭바 바로 위까지 접은 상태
-  const snaps = [30, Math.round(height * 0.355), Math.round(height * 0.616), Math.round(height * 0.834)];
+  // 시트 높이 단계: 접힘 · 처음(제목 + 그룹 탭 + 저장한 장소 1개가 보이는 고정 높이) · 중간 · 크게
+  const SHEET_PEEK = 198;
+  const snaps = [30, Math.min(SHEET_PEEK, Math.round(height * 0.5)), Math.round(height * 0.616), Math.round(height * 0.834)];
   const sheetH = dragPx ?? snaps[sheet];
 
   // 초기 위치·마커 설정이 끝난 뒤 요청한 장소로 이동한다.
@@ -282,7 +285,7 @@ export default function App() {
     try {
       await personal.toggleSaved(key);
       savedGroups.assignItem(key, groupId, iconId);
-      toast('선택한 그룹에 저장했습니다');
+      toast('장소를 저장했어요.');
     } catch (e) { toast(e.message); }
   };
 
@@ -576,7 +579,7 @@ export default function App() {
                       title="아이콘 변경"
                       onClick={() => setIconEditTarget({ key: pk, name: p.name })}
                     >
-                      <SavedIconGlyph id={savedGroups.iconOf(pk)} size={18} color="#14532d" />
+                      <SavedIconGlyph id={savedGroups.iconOf(pk)} size={18} color="#009b95" />
                     </button>
                     <button
                       type="button"
@@ -591,7 +594,7 @@ export default function App() {
                     >
                       <span className="sg-pin-main">
                         <strong>{p.name}</strong>
-                        <small>{p.memo || `${Number(p.lat).toFixed(4)}, ${Number(p.lng).toFixed(4)}`}</small>
+                        {p.memo && <small>{p.memo}</small>}
                       </span>
                       <span className="sg-pin-badge">{savedGroups.groupNameOf(pk)}</span>
                     </button>
@@ -660,7 +663,7 @@ export default function App() {
         </section>
       ))}
 
-      <Tabbar wide={wide} tab={tab} onTab={(next) => { groupModel.close(); clubModel.setOpenClubId(null); setTab(next); }} />
+      <Tabbar wide={wide} tab={tab} onTab={(next) => { groupModel.close(); clubModel.setOpenClubId(null); if (next === 'map') setSheet(1); setTab(next); }} />
 
       {detailItem && (
         <Detail
@@ -790,7 +793,7 @@ export default function App() {
           onConfirm={(_, iconId) => {
             savedGroups.setIcon(iconEditTarget.key, iconId);
             setIconEditTarget(null);
-            toast('아이콘을 변경했습니다');
+            toast('아이콘을 바꿨어요.');
           }}
           onClose={() => setIconEditTarget(null)}
         />

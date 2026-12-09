@@ -142,7 +142,7 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
         <div className="st-card st-menu" role="group" aria-label="관심 운동 종목">
           {sports.map((s) => (
             <Choice key={s.sport_code} multi on={likes.includes(s.sport_code)} label={s.sport_name} disabled={busy}
-              icon={<SportIcon code={s.sport_code} size={22} color="#15191e" />} onPick={() => toggleLike(s.sport_code)} />
+              icon={<SportIcon code={s.sport_code} size={22} color="#142b30" />} onPick={() => toggleLike(s.sport_code)} />
           ))}
         </div>
       </>
