@@ -152,6 +152,9 @@
   transition: transform .12s ease, background .15s ease;
 }
 
+/* 지도 마커처럼 안쪽을 채운 아이콘: '위치' 아이콘의 작은 원은 흰색으로 */
+.sg-pin-dot svg circle { fill: #fff; }
+
 .sg-pin-dot:active { transform: scale(.92); background: rgba(0, 155, 149, .08); }
 
 .sg-pin-hit {

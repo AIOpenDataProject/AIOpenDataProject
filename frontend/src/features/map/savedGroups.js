@@ -24,13 +24,13 @@ export function savedIconSvg(iconId = 'star', size = 18, color = '#009b95', fill
   return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="${fill}" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${item.path}</svg>`;
 }
 
-export function SavedIconGlyph({ id = 'star', size = 18, color = '#009b95' }) {
+export function SavedIconGlyph({ id = 'star', size = 18, color = '#009b95', fill = 'none' }) {
   const item = SAVED_ICONS.find((i) => i.id === id) || SAVED_ICONS[0];
   return createElement('svg', {
     viewBox: '0 0 24 24',
     width: size,
     height: size,
-    fill: 'none',
+    fill,
     stroke: color,
     strokeWidth: '2',
     strokeLinecap: 'round',
