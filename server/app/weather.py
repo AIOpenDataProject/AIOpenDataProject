@@ -7,12 +7,14 @@
 """
 from concurrent.futures import ThreadPoolExecutor
 import json
+import logging
 import math
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from . import config
 
@@ -24,6 +26,9 @@ SKY = {"1": "맑음", "3": "구름많음", "4": "흐림"}
 PTY = {"0": "없음", "1": "비", "2": "비/눈", "3": "눈", "4": "소나기"}
 
 _cache = {}
+_fetch_locks = {}  # 같은 격자·발표시각을 여러 요청이 동시에 부르지 않도록
+_fetch_locks_guard = threading.Lock()
+log = logging.getLogger("playlist.weather")
 
 # 시·군 대표 지점 = 시청·군청 (위도, 경도). 시·군별 예보는 이 지점이 속한 5km 격자로 조회한다.
 MUNI_POINTS = {
@@ -121,9 +126,15 @@ def _forecasts(nx, ny, base):
     hit = _cache.get(key)
     if hit and time.time() - hit[0] < CACHE_SECONDS:
         return hit[1]
-    data = _fetch(nx, ny, base)
-    _cache[key] = (time.time(), data)
-    return data
+    with _fetch_locks_guard:
+        lock = _fetch_locks.setdefault(key, threading.Lock())
+    with lock:  # 먼저 부른 요청이 받아 오면 나머지는 그 결과를 같이 쓴다
+        hit = _cache.get(key)
+        if hit and time.time() - hit[0] < CACHE_SECONDS:
+            return hit[1]
+        data = _fetch(nx, ny, base)
+        _cache[key] = (time.time(), data)
+        return data
 
 
 def get_weather(lat, lng, at, now=None):
@@ -224,3 +235,45 @@ def get_regional_weather(places, at, base_weather=None, fetcher=None):
             except Exception:
                 continue
     return result
+
+
+# ---------- 미리 받아 두기 ----------
+# 추천 목록은 시·군 14곳 예보가 다 있어야 점수를 계산한다(순서가 바뀌지 않도록 기다림).
+# 기상청 한 번에 약 1초라 처음 요청이 몇 초 걸리므로, 서버가 켜질 때와 그 뒤 주기적으로 미리 받아 둔다.
+WARM_INTERVAL_SECONDS = 10 * 60
+_KST = timezone(timedelta(hours=9))
+_warm_started = False
+
+
+def warm_weather(places, points=()):
+    """시·군별 예보와 자주 쓰는 지점(points) 예보를 캐시에 채운다. 실패해도 조용히 넘어간다."""
+    if not config.KMA_SERVICE_KEY or not config.EXTERNAL_APIS_ENABLED:
+        return
+    now = datetime.now(_KST)
+    for lat, lng in points:
+        get_weather(lat, lng, now)
+    get_regional_weather(places, now)
+
+
+def start_weather_warmer(get_places, points=(), also=None):
+    """백그라운드에서 WARM_INTERVAL_SECONDS 마다 warm_weather 를 돈다 (서버당 한 번만 시작).
+    also: 같이 미리 불러 둘 함수 (예: 대기질). 실패해도 날씨 미리 받기는 계속한다."""
+    global _warm_started
+    if _warm_started or not config.KMA_SERVICE_KEY or not config.EXTERNAL_APIS_ENABLED:
+        return
+    _warm_started = True
+
+    def loop():
+        while True:
+            try:
+                warm_weather(get_places(), points)
+            except Exception as exc:  # 날씨 미리 받기가 실패해도 서버는 계속 동작
+                log.warning("날씨 미리 받기 실패: %s", exc)
+            if also:
+                try:
+                    also()
+                except Exception as exc:
+                    log.warning("대기질 미리 받기 실패: %s", exc)
+            time.sleep(WARM_INTERVAL_SECONDS)
+
+    threading.Thread(target=loop, name="weather-warmer", daemon=True).start()
