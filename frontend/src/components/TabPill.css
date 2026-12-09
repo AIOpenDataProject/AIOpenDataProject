@@ -24,8 +24,18 @@
   bottom: 4px;
   border-radius: 9999px;
   background: var(--ml-primary, #142b30);
-  will-change: transform, width;
+  will-change: transform;
   pointer-events: none;
+  /* transform 전환은 합성 스레드에서 돌아서 목록을 그리는 동안에도 끊기지 않는다 */
+  transition: transform .24s cubic-bezier(.2, .9, .25, 1), width .24s cubic-bezier(.2, .9, .25, 1);
+}
+
+.tp-pill.tp-instant {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-pill { transition: none; }
 }
 
 .tp-tabs.compact .tp-pill {
@@ -54,7 +64,7 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  transition: color .22s ease;
+  transition: color .16s ease;
 }
 
 .tp-tabs.compact button {
@@ -64,7 +74,7 @@
   font-size: 12px;
 }
 
-.tp-tabs button[aria-selected="true"] {
+.tp-tabs button.on {
   color: #ffffff;
 }
 
@@ -81,7 +91,7 @@
   line-height: 17px;
 }
 
-.tp-tabs button[aria-selected="true"] .tp-badge {
+.tp-tabs button.on .tp-badge {
   background: rgba(255, 255, 255, .24);
   color: #ffffff;
 }
