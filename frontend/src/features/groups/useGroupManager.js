@@ -59,7 +59,7 @@ export default function useGroupManager({ items, toast, currentUser, local = fal
     if (!g) return;
     viewVersion.current += 1; setForm(null);
     if (!visibleTo(g, me, now)) {
-      if (isHistory(g, now)) { toast('지난 모임은 참여자만 볼 수 있어요'); return; }
+      if (isHistory(g, now)) { toast('지난 번개 모임은 참여자만 볼 수 있어요'); return; }
       if (!codeOk[id]) { setCodeOpen(true); return; }
     }
     setOpenId(id); setCodeOpen(false);
@@ -94,10 +94,10 @@ export default function useGroupManager({ items, toast, currentUser, local = fal
     catch (e) { if (owner.current === me) toast(e.message); }
   };
   const actions = {
-    join: () => action(() => backend.join(open.id, codeOk[open.id] || ''), '모임에 참여했어요'),
+    join: () => action(() => backend.join(open.id, codeOk[open.id] || ''), '번개 모임에 참여했어요'),
     leave: () => action(() => backend.leave(open.id), '참여를 취소했어요', () => { setPreview(null); setCodeOk({}); close(); }),
-    cancel: () => action(() => backend.cancel(open.id), '모임을 취소했어요'),
-    end: () => action(() => backend.end(open.id), "모임을 끝냈어요 · '지난 모임'에서 다시 볼 수 있어요"),
+    cancel: () => action(() => backend.cancel(open.id), '번개 모임을 취소했어요'),
+    end: () => action(() => backend.end(open.id), "번개 모임을 끝냈어요 · '지난 번개 모임'에서 다시 볼 수 있어요"),
     regen: () => action(() => backend.regenerate(open.id), '새 참여 코드를 만들었어요. 이전 코드는 사용할 수 없어요.', () => setCodeOk({})),
     edit: () => { if (!open) return; viewVersion.current += 1; setForm(editForm(open)); },
     code: () => setCodeOpen(true),
@@ -111,7 +111,7 @@ export default function useGroupManager({ items, toast, currentUser, local = fal
     const meet = custom ? { meetLat: f.place.lat, meetLng: f.place.lng, meetName: f.place.name.trim() } : {};
     const body = { placeId: custom ? null : f.place.place_id, ...meet, sport: f.sport, title: f.title, desc: f.desc, date: f.date, start: f.start, max: f.max, visibility: f.visibility };
     try {
-      const result = await execute(() => f.id ? backend.edit(f.id, body) : backend.create(body), f.id ? '모임을 수정했어요' : '모임을 만들었어요');
+      const result = await execute(() => f.id ? backend.edit(f.id, body) : backend.create(body), f.id ? '번개 모임을 수정했어요' : '번개 모임을 만들었어요');
       if (result && version === viewVersion.current) { setForm(null); setOpenId(result.group.id); setPreview(null); }
       return '';
     } catch (e) { return e.message; }

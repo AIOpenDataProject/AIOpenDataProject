@@ -106,11 +106,11 @@ const member = (userId, role, at) => ({ userId, role, status: 'JOINED', joinedAt
 
 export function joinGroup(groups, id, uid, code, now) {
   const g = groups.find((x) => x.id === id);
-  if (!g) return { msg: '존재하지 않는 모임이에요' };
-  if (g.cancelledAt) return { msg: '취소된 모임이에요' };
-  if (dateTime(g.date, g.start) <= now) return { msg: '이미 시작했거나 끝난 모임이에요' };
-  if (isIn(g, uid)) return { msg: '이미 참여한 모임이에요' };
-  if (g.visibility === 'PRIVATE' && normCode(code) !== g.code) return { msg: '초대 전용 모임이에요 · 참여 코드가 필요해요' };
+  if (!g) return { msg: '존재하지 않는 번개 모임이에요' };
+  if (g.cancelledAt) return { msg: '취소된 번개 모임이에요' };
+  if (dateTime(g.date, g.start) <= now) return { msg: '이미 시작했거나 끝난 번개 모임이에요' };
+  if (isIn(g, uid)) return { msg: '이미 참여한 번개 모임이에요' };
+  if (g.visibility === 'PRIVATE' && normCode(code) !== g.code) return { msg: '초대 전용 번개 모임이에요 · 참여 코드가 필요해요' };
   const count = joined(g).length;
   if (count >= g.max) return { msg: '정원이 가득 찼어요' };
   const at = now.toISOString();
@@ -120,37 +120,37 @@ export function joinGroup(groups, id, uid, code, now) {
     : [...g.members, member(uid, 'MEMBER', at)];
   return {
     groups: replace(groups, { ...g, members }),
-    msg: count + 1 >= g.max ? '참여했어요 · 정원이 다 차서 모집 완료됐어요' : '모임에 참여했어요',
+    msg: count + 1 >= g.max ? '참여했어요 · 정원이 다 차서 모집 완료됐어요' : '번개 모임에 참여했어요',
   };
 }
 
 export function leaveGroup(groups, id, uid, now) {
   const g = groups.find((x) => x.id === id);
-  if (!g) return { msg: '존재하지 않는 모임이에요' };
-  if (dateTime(g.date, g.start) <= now) return { msg: '시작한 모임은 참여를 취소할 수 없어요' };
-  if (!isIn(g, uid)) return { msg: '참여 중인 모임이 아니에요' };
-  if (g.hostId === uid) return { msg: '모임을 만든 사람은 참여 취소 대신 모임 취소를 해야 해요' };
+  if (!g) return { msg: '존재하지 않는 번개 모임이에요' };
+  if (dateTime(g.date, g.start) <= now) return { msg: '시작한 번개 모임은 참여를 취소할 수 없어요' };
+  if (!isIn(g, uid)) return { msg: '참여 중인 번개 모임이 아니에요' };
+  if (g.hostId === uid) return { msg: '번개 모임을 만든 사람은 참여 취소 대신 번개 모임 취소를 해야 해요' };
   const members = g.members.map((m) => (m.userId === uid ? { ...m, status: 'LEFT', leftAt: now.toISOString() } : m));
   return { groups: replace(groups, { ...g, members }), msg: '참여를 취소했어요' };
 }
 
 export function cancelGroup(groups, id, uid, now) {
   const g = groups.find((x) => x.id === id);
-  if (!g) return { msg: '존재하지 않는 모임이에요' };
-  if (g.hostId !== uid) return { msg: '모임을 만든 사람만 취소할 수 있어요' };
-  if (g.cancelledAt) return { msg: '이미 취소된 모임이에요' };
-  return { groups: replace(groups, { ...g, cancelledAt: now.toISOString() }), msg: '모임을 취소했어요 · 참여자 기록은 남아요' };
+  if (!g) return { msg: '존재하지 않는 번개 모임이에요' };
+  if (g.hostId !== uid) return { msg: '번개 모임을 만든 사람만 취소할 수 있어요' };
+  if (g.cancelledAt) return { msg: '이미 취소된 번개 모임이에요' };
+  return { groups: replace(groups, { ...g, cancelledAt: now.toISOString() }), msg: '번개 모임을 취소했어요 · 참여자 기록은 남아요' };
 }
 
-// 모임장이 시작 이후 모임을 바로 끝낸다. 끝난 모임은 '지난 모임'으로 옮겨진다.
+// 모임장이 시작 이후 모임을 바로 끝낸다. 끝난 모임은 '지난 번개 모임'으로 옮겨진다.
 export function endGroup(groups, id, uid, now) {
   const g = groups.find((x) => x.id === id);
-  if (!g) return { msg: '존재하지 않는 모임이에요' };
-  if (g.hostId !== uid) return { msg: '모임을 만든 사람만 끝낼 수 있어요' };
-  if (g.cancelledAt) return { msg: '취소된 모임이에요' };
+  if (!g) return { msg: '존재하지 않는 번개 모임이에요' };
+  if (g.hostId !== uid) return { msg: '번개 모임을 만든 사람만 끝낼 수 있어요' };
+  if (g.cancelledAt) return { msg: '취소된 번개 모임이에요' };
   if (!hasStarted(g, now)) return { msg: '시작 시간 이후에 끝낼 수 있어요' };
-  if (hasEnded(g, now)) return { msg: '이미 끝난 모임이에요' };
-  return { groups: replace(groups, { ...g, endedAt: now.toISOString() }), msg: '모임을 끝냈어요 · 지난 모임에서 다시 볼 수 있어요' };
+  if (hasEnded(g, now)) return { msg: '이미 끝난 번개 모임이에요' };
+  return { groups: replace(groups, { ...g, endedAt: now.toISOString() }), msg: '번개 모임을 끝냈어요 · 지난 번개 모임에서 다시 볼 수 있어요' };
 }
 
 export function regenCode(groups, id, uid, random) {
@@ -197,17 +197,17 @@ export function suggestTitle(f, sportName = (c) => c) {
 
 export function validateForm(f, groups, uid, now) {
   if (!f.place) return '운동 장소를 골라 주세요.';
-  if (f.place.custom && !Number.isFinite(f.place.lat)) return '지도에서 모임 위치를 눌러 주세요.';
+  if (f.place.custom && !Number.isFinite(f.place.lat)) return '지도에서 번개 모임 위치를 눌러 주세요.';
   if (f.place.custom && !f.place.name.trim()) return '지도에서 고른 위치의 이름을 적어 주세요. 예: 은파호수 물빛다리 앞';
   if (!f.sport) return '운동 종목을 골라 주세요.';
-  if (f.title.trim().length < 2) return '모임 제목을 2자 이상 적어 주세요.';
+  if (f.title.trim().length < 2) return '번개 모임 제목을 2자 이상 적어 주세요.';
   if (!f.date || !f.start) return '날짜와 시작 시간을 입력해 주세요.';
   if (dateTime(f.date, f.start) <= now) return '시작 시간은 지금 이후여야 해요.';
   if (f.max < CAPACITY.min || f.max > CAPACITY.max) return `최대 인원은 ${CAPACITY.min}~${CAPACITY.max}명이에요.`;
   if (f.id) {
     const g = groups.find((x) => x.id === f.id);
-    if (!g) return '존재하지 않는 모임이에요.';
-    if (g.hostId !== uid) return '모임을 만든 사람만 수정할 수 있어요.';
+    if (!g) return '존재하지 않는 번개 모임이에요.';
+    if (g.hostId !== uid) return '번개 모임을 만든 사람만 수정할 수 있어요.';
     const count = joined(g).length;
     if (f.max < count) return `최대 인원을 현재 참여 인원(${count}명)보다 적게 줄일 수 없어요.`;
   }
@@ -224,26 +224,26 @@ export function saveGroup(groups, f, uid, now, random) {
     place: f.place, sport: f.sport, title: f.title.trim(), desc: f.desc.trim(),
     date: f.date, start: f.start, max: f.max, visibility: f.visibility,
   };
-  const privateMsg = (code) => `초대 전용 모임이에요 · 참여 코드 ${code} 를 단톡방에 공유하세요`;
+  const privateMsg = (code) => `초대 전용 번개 모임이에요 · 참여 코드 ${code} 를 단톡방에 공유하세요`;
   if (f.id) {
     const g = groups.find((x) => x.id === f.id);
     const code = priv ? g.code || genCode(groups, random) : '';
     return {
       groups: replace(groups, { ...g, ...fields, code, updatedAt: at }),
       id: f.id,
-      msg: priv ? privateMsg(code) : '모임을 수정했어요',
+      msg: priv ? privateMsg(code) : '번개 모임을 수정했어요',
     };
   }
   const id = `g${now.getTime()}`;
   const code = priv ? genCode(groups, random) : '';
   const group = { id, hostId: uid, ...fields, code, createdAt: at, cancelledAt: null, members: [member(uid, 'HOST', at)] };
-  return { groups: [...groups, group], id, msg: priv ? privateMsg(code) : '모임을 만들었어요 · 나도 참여 인원 1명으로 들어가요' };
+  return { groups: [...groups, group], id, msg: priv ? privateMsg(code) : '번개 모임을 만들었어요 · 나도 참여 인원 1명으로 들어가요' };
 }
 
 /* ───────── 목록 ───────── */
 export const EMPTY_FILTER = { q: '', sport: '', region: '', date: 'all', openOnly: false };
 export const DATE_OPTIONS = [['all', '전체 날짜'], ['today', '오늘'], ['tomorrow', '내일'], ['week', '7일 안'], ['weekend', '이번 주말']];
-export const SEGMENTS = [['all', '전체 모임'], ['mine', '내가 만든'], ['joined', '참여 중'], ['past', '지난 모임']];
+export const SEGMENTS = [['all', '전체 번개 모임'], ['mine', '내가 만든'], ['joined', '참여 중'], ['past', '지난 번개 모임']];
 
 function inDateRange(date, range, now) {
   if (range === 'all') return true;

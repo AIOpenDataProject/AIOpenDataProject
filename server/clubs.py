@@ -380,6 +380,7 @@ def serialize_club(cur, rec, user_id, include_sessions=False):
                         max=s["capacity"],
                         memberCount=s["member_count"],
                         joinedByMe=bool(s["joined_by_me"]),
+                        hostedByMe=bool(user_id and s["host_user_id"] == user_id),
                         status="COMPLETED" if s["ended"] else ("FULL" if s["member_count"] >= s["capacity"] else "RECRUITING"),
                     )
                 )
