@@ -58,7 +58,7 @@ button.v2-searchbox { width: 100%; text-align: left; }
 .v2-place-card:nth-child(4n+2) .v2-place-visual { background: var(--card-tint-2); }
 .v2-place-card:nth-child(4n+3) .v2-place-visual { background: var(--card-tint-3); }
 .v2-place-card:nth-child(4n+4) .v2-place-visual { background: var(--card-tint-4); }
-.v2-sport-icon { width: 68px; height: 68px; display: grid; place-items: center; background: rgba(255,255,255,.42); border-radius: 21px; }
+.v2-sport-icon { width: 68px; height: 68px; display: grid; place-items: center; background: var(--surface-glass); border-radius: 21px; }
 .v2-place-score { position: absolute; bottom: 9px; left: 12px; background: var(--surface-glass); border-radius: 9px; padding: 5px 8px; font-size: 10px; font-weight: 700; color: var(--brand-text); }
 .v2-place-content { display: flex; flex-direction: column; gap: 5px; padding: 14px 15px 18px; }
 .v2-place-content strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 700; font-size: 15px; }
@@ -234,9 +234,20 @@ button.v2-searchbox { width: 100%; text-align: left; }
   .map-top { left: calc(var(--panel-right) + 12px); }
 }
 
-/* 운동시설 카드: 아이콘 뒤 종목 대표 사진 */
+/* 운동시설 카드: 종목 대표 사진 (종목 아이콘은 사진이 없을 때만 표시) */
 .v2-place-visual.has-photo { overflow: hidden; }
 .v2-place-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.v2-place-visual.has-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.28)); }
-.v2-place-visual.has-photo .v2-sport-icon { position: relative; z-index: 1; background: rgba(255,255,255,.9); box-shadow: 0 6px 16px -8px rgba(0,0,0,.45); }
+.v2-place-visual.has-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.04), rgba(0,0,0,.28)); }
 .v2-place-visual.has-photo .v2-place-score { z-index: 1; }
+
+/* 시설 카드 제목 줄: 종목 색 원형 배지 + 제목(긴 이름은 말줄임 유지) */
+.v2-place-title { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.v2-place-title strong { flex: 1; min-width: 0; color: var(--ink); line-height: 1.35; }
+.v2-place-sport-badge {
+  flex: none; width: 20px; height: 20px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+@media (max-width: 899px) {
+  .v2-place-title { align-items: flex-start; }
+  .v2-place-sport-badge { margin-top: 1px; }
+}

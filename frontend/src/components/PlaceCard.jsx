@@ -1,4 +1,5 @@
 import { keyOf, feeLabel } from '../lib/logic.js';
+import { sportInfo } from '../lib/sports.js';
 import SportIcon from './SportIcon.jsx';
 import { placePhoto } from '../lib/placePhotos.js';
 import usePopOnTurnOn from '../lib/usePopOnTurnOn.js';
@@ -9,17 +10,24 @@ import Odometer from './Odometer.jsx';
 export default function PlaceCard({ it, saved, onOpen, onSave }) {
   const pop = usePopOnTurnOn(saved);
   const photo = placePhoto(it);
+  const sport = sportInfo(it.sport_code);
   const indoor = it.kind === 'ROUTE' ? '자전거 코스' : it.is_indoor ? '실내 시설' : '야외 시설';
   return (
     <article className="v2-place-card">
       <button className="v2-place-open" type="button" onClick={() => onOpen(keyOf(it))}>
         <div className={`v2-place-visual${photo ? ' has-photo' : ''}`} aria-hidden="true">
-          {photo && <img className="v2-place-bg" src={photo.src} alt="" loading="lazy" decoding="async" />}
-          <div className="v2-sport-icon"><SportIcon code={it.sport_code} size={42} color="#007a75" /></div>
+          {photo
+            ? <img className="v2-place-bg" src={photo.src} alt="" loading="lazy" decoding="async" />
+            : <div className="v2-sport-icon"><SportIcon code={it.sport_code} size={42} color="var(--brand-text)" /></div>}
           <span className="v2-place-score">추천 점수 <Odometer id={`card:${keyOf(it)}`} value={it.score?.total} />점</span>
         </div>
         <div className="v2-place-content">
-          <strong title={it.name}>{it.name}</strong>
+          <div className="v2-place-title">
+            <span className="v2-place-sport-badge" style={{ backgroundColor: sport.color }} aria-hidden="true">
+              <SportIcon code={it.sport_code} size={12} color="#fff" />
+            </span>
+            <strong title={it.name}>{it.name}</strong>
+          </div>
           <p>{it.municipality || '지역 확인 필요'} · {it.sport_name}</p>
           <span>{indoor} · {feeLabel(it)} · {it.distance_km}km</span>
         </div>
