@@ -1,5 +1,5 @@
 import PinPreview from './PinPreview.jsx';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import Modal from '../../components/Modal.jsx';
 import Icon, { ICON } from '../../components/Icon.jsx';
 import * as mapApi from '../../lib/kakao.js';
@@ -9,8 +9,6 @@ import PlaceSaveSheet from './PlaceSaveSheet.jsx';
 
 export default function MapFeatures({ tools, savedGroups, viewer, visible, ready, picking, point, onClearPoint, onCreateGroup, onActivate, base, weather, locating, showResearch, sheetHeight, wide }) {
   const { pins, panel } = tools;
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  useEffect(() => { setConfirmDelete(false); }, [panel?.kind, panel?.point?.id, viewer]);
   const pinsWithIcons = pins.map((p) => {
     const pk = `pin:${Number(p.lat).toFixed(5)},${Number(p.lng).toFixed(5)}`;
     return { ...p, iconId: savedGroups ? savedGroups.iconOf(pk) : 'star' };
@@ -53,9 +51,9 @@ export default function MapFeatures({ tools, savedGroups, viewer, visible, ready
     <button
       type="button"
       className="btn-primary"
-      onClick={onCreateGroup}
+      onClick={() => onCreateGroup(point)}
     >
-      여기서 번개 모임 만들기
+      모임 만들기
     </button>
   </PinPreview>
 )}
@@ -64,7 +62,17 @@ export default function MapFeatures({ tools, savedGroups, viewer, visible, ready
       {!pins.length && <p className="map-feature-empty">지도 빈 곳을 한 번 누른 뒤 위치를 저장해 보세요.</p>}
       <div className="map-pin-list">{pins.map((pin) => <button type="button" key={pin.id} onClick={() => showPin(pin)}><b>{pin.name}</b>{pin.memo && <span>{pin.memo}</span>}</button>)}</div>
     </Modal>}
-    {panel?.kind === 'edit' && <PlaceSaveSheet key={panel.point.id || panel.point.lat + ':' + panel.point.lng} point={panel.point} member={tools.member} savedGroups={savedGroups} onSave={async (value) => { const err = await tools.save(value); if (!err) onClearPoint(); return err; }} onClose={tools.close} />}
+    {panel?.kind === 'edit' && (
+      <PlaceSaveSheet
+        key={panel.point.id || panel.point.lat + ':' + panel.point.lng}
+        point={panel.point}
+        member={tools.member}
+        savedGroups={savedGroups}
+        onSave={async (value) => { const err = await tools.save(value); if (!err) onClearPoint(); return err; }}
+        onDelete={panel.point.id ? () => tools.remove(panel.point.id) : undefined}
+        onClose={tools.close}
+      />
+    )}
     {panel?.kind === 'saved' && (
   <PinPreview
     point={panel.point}
@@ -73,37 +81,20 @@ export default function MapFeatures({ tools, savedGroups, viewer, visible, ready
     ready={ready}
     onClose={tools.close}
   >
-    {confirmDelete ? <>
-      <button
-        type="button"
-        className="btn-ghost"
-        onClick={() => setConfirmDelete(false)}
-      >
-        유지하기
-      </button>
-      <button
-        type="button"
-        className="btn-primary"
-        onClick={() => tools.remove(panel.point.id)}
-      >
-        삭제 확인
-      </button>
-    </> : <>
-      <button
-        type="button"
-        className="btn-ghost"
-        onClick={() => tools.edit(panel.point)}
-      >
-        수정
-      </button>
-      <button
-        type="button"
-        className="btn-ghost"
-        onClick={() => setConfirmDelete(true)}
-      >
-        삭제
-      </button>
-    </>}
+    <button
+      type="button"
+      className="btn-ghost"
+      onClick={() => tools.edit(panel.point)}
+    >
+      수정
+    </button>
+    <button
+      type="button"
+      className="btn-primary"
+      onClick={() => onCreateGroup(panel.point)}
+    >
+      모임 만들기
+    </button>
   </PinPreview>
 )}
     {request && <section className="map-feature-card map-amenity-card" style={{ bottom: wide ? 24 : 116 }} aria-label="주변 편의시설 지도">

@@ -581,11 +581,81 @@
 }
 
 .cl-choose-card:active { transform: scale(.98); }
+.cl-choose-card:disabled {
+  opacity: .56;
+  cursor: default;
+  background: var(--surface-2);
+  border-color: var(--line);
+}
+.cl-choose-card:disabled:active { transform: none; }
 .cl-choose-ico { font-size: 24px; flex: none; }
+.cl-choose-card > div { min-width: 0; }
 .cl-choose-card strong { display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--ink); }
 .cl-choose-card strong em { font-style: normal; font-size: 10.5px; background: var(--brand-strong); color: var(--on-brand); padding: 2px 7px; border-radius: 999px; }
 .cl-choose-card p { margin: 4px 0 0; font-size: 12.5px; color: var(--ink-sub); line-height: 1.45; }
-.cl-choose-arrow { margin-left: auto; font-size: 22px; color: var(--muted); }
+.cl-choose-arrow { margin-left: auto; font-size: 22px; color: var(--muted); transition: transform .18s ease; }
+.cl-choose-arrow.open { transform: rotate(90deg); }
+
+.cl-choose-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cl-choose-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 0 2px 12px;
+  margin-left: 16px;
+  border-left: 2px solid var(--brand-border);
+}
+
+.cl-choose-sub-item {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 11px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  transition: background .14s ease, border-color .14s ease, transform .12s ease;
+}
+
+.cl-choose-sub-item:hover {
+  background: var(--surface-hover);
+  border-color: var(--brand-border);
+}
+
+.cl-choose-sub-item:active { transform: scale(.985); }
+
+.cl-choose-sub-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cl-choose-sub-sport {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--brand-soft);
+  color: var(--brand-text);
+}
+
+.cl-choose-sub-item .cl-choose-arrow {
+  margin-left: 0;
+  font-size: 18px;
+}
 
 /* 2단계 위자드 & 폼 */
 .cl-progress {

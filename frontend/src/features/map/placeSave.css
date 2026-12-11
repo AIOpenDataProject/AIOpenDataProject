@@ -68,6 +68,59 @@
 .mp-submit:disabled { background: var(--surface-3); color: var(--muted); cursor: default; }
 .mp-error { margin: 0 0 8px; font-size: 12.5px; color: var(--accent); }
 
+/* 수정 시트 하단: 작은 삭제 링크 + 한 번 확인 */
+.mp-del-link {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mp-del-link:hover:not(:disabled) { color: var(--danger); }
+.mp-del-link:disabled { opacity: .5; cursor: default; }
+
+.mp-del-confirm {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--danger-border);
+  border-radius: 12px;
+  background: var(--danger-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--danger-ink);
+}
+.mp-del-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+.mp-del-cancel,
+.mp-del-go {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.mp-del-cancel {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-sub);
+}
+.mp-del-go {
+  border: 0;
+  background: var(--danger);
+  color: var(--on-brand);
+}
+.mp-del-cancel:disabled,
+.mp-del-go:disabled { opacity: .55; cursor: default; }
+
 @keyframes mp-open { from { opacity: 0; transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .mp-newgrp, .mp-disc { animation: none; transition: none; } }
 @media (min-width: 900px) {

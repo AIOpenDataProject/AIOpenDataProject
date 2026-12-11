@@ -50,14 +50,15 @@ export default function useMapTools({ viewer, member = false, visible, picking, 
     finally { if (generation.current === version) pending.current = false; }
   };
   const remove = async (id) => {
-    if (pending.current || !ready) return;
+    if (pending.current || !ready) return false;
     pending.current = true;
     const version = generation.current;
     try {
       if (member) await api.me.deleteMarker(id);
       const next = member ? pins.filter((p) => p.id !== id) : createPinRepository(window.localStorage).remove(viewer, id);
-      if (generation.current === version) { setStored({ owner: viewer, pins: next }); close(); toast('저장한 위치를 삭제했어요.'); }
-    } catch (e) { if (generation.current === version) toast(e.message); }
+      if (generation.current === version) { setStored({ owner: viewer, pins: next }); close(); toast('저장한 위치를 삭제했어요.'); return true; }
+      return false;
+    } catch (e) { if (generation.current === version) toast(e.message); return false; }
     finally { if (generation.current === version) pending.current = false; }
   };
   return {

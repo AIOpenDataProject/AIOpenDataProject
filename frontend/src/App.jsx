@@ -33,7 +33,7 @@ import './features/clubs/clubs.css';
 import './features/clubs/hub.css';
 import { GUEST_USER } from './features/groups/localActivity.js';
 import './features/profile/profile.css';
-import { publicGroups } from './features/groups/logic.js';
+import { meetPlace, publicGroups } from './features/groups/logic.js';
 import MapFeatures from './features/map/MapFeatures.jsx';
 import useMapTools from './features/map/useMapTools.js';
 import useSavedGroups, { SavedIconGlyph } from './features/map/savedGroups.js';
@@ -59,7 +59,9 @@ const GroupDialogs = lazy(() => import('./features/groups/GroupDialogs.jsx'));
 const ClubsHub = lazy(() => import('./features/clubs/ClubsHub.jsx'));
 const ClubDetail = lazy(() => import('./features/clubs/ClubDetail.jsx'));
 const ClubForm = lazy(() => import('./features/clubs/ClubForm.jsx'));
+const ClubSessionForm = lazy(() => import('./features/clubs/ClubSessionForm.jsx'));
 const MapPickBar = lazy(() => import('./features/groups/MapPickBar.jsx'));
+const MeetupCreateChooser = lazy(() => import('./features/groups/MeetupCreateChooser.jsx'));
 const PlaceGroupsSheet = lazy(() => import('./features/groups/PlaceGroupsSheet.jsx'));
 const ProfileTab = lazy(() => import('./features/profile/ProfileTab.jsx'));
 const SavedGroupPickerModal = lazy(() => import('./features/map/SavedGroupPickerModal.jsx'));
@@ -176,6 +178,15 @@ export default function App() {
     currentUser: groupUser, local: !auth.user && auth.guest, toast,
     refreshGroups: groupsState.refresh,
   });
+  const myJoinedClubs = useMemo(
+    () => (groupUser ? clubModel.clubs.filter((c) => (c.myStatus === 'HOST' || c.myStatus === 'JOINED') && c.status !== 'CLOSED') : []),
+    [groupUser, clubModel.clubs],
+  );
+  const [meetupChooser, setMeetupChooser] = useState(null); // { lat, lng, name }
+  const [clubSessionDraft, setClubSessionDraft] = useState(null); // { club, place }
+  useBackClose(Boolean(meetupChooser), () => setMeetupChooser(null));
+  useBackClose(Boolean(clubSessionDraft), () => setClubSessionDraft(null));
+  useEffect(() => { setMeetupChooser(null); setClubSessionDraft(null); }, [viewer]);
   const needLogin = () => toast('로그인 후 이용할 수 있어요');
   const groupModel = {
     ...groupsState,
@@ -501,7 +512,12 @@ export default function App() {
           point={pin?.dropped ? pin : null} base={here} weather={curWeather} locating={location.loading}
           showResearch={showResearch} sheetHeight={sheetH} wide={wide} onClearPoint={() => setPin(null)}
           onActivate={() => { clearMapSelection(); setPin(null); }}
-          onCreateGroup={() => { const point = pin; setPin(null); groupModel.createGroupAt(point); }} />
+          onCreateGroup={(target) => {
+            if (!target) return;
+            setPin(null);
+            mapTools.close();
+            setMeetupChooser({ lat: target.lat, lng: target.lng, name: target.name || '' });
+          }} />
         {picking && <Suspense fallback={null}><MapPickBar point={pickPoint} places={groupModel.places} onConfirm={() => finishPick(pickPoint)} onCancel={cancelPick} /></Suspense>}
         {!picking && <MapTop
           weather={curWeather}
@@ -813,6 +829,40 @@ export default function App() {
               clearMapSelection(); setTab('map');
               setPin({ lat: place.lat, lng: place.lng, label: place.name });
             }}
+          />
+        </Suspense>
+      )}
+
+      {meetupChooser && (
+        <Suspense fallback={null}>
+          <MeetupCreateChooser
+            clubs={myJoinedClubs}
+            sportName={groupModel.sportName}
+            onSelectClub={(club) => {
+              const target = meetupChooser;
+              const name = target.name || meetPlace(groupModel.places, target).name;
+              setMeetupChooser(null);
+              setClubSessionDraft({ club, place: { lat: target.lat, lng: target.lng, name } });
+            }}
+            onCreateLightning={() => {
+              const target = meetupChooser;
+              setMeetupChooser(null);
+              groupModel.createGroupAt(target);
+            }}
+            onClose={() => setMeetupChooser(null)}
+          />
+        </Suspense>
+      )}
+
+      {clubSessionDraft && (
+        <Suspense fallback={null}>
+          <ClubSessionForm
+            key={`${clubSessionDraft.club.id}:${clubSessionDraft.place.lat}:${clubSessionDraft.place.lng}`}
+            club={clubSessionDraft.club}
+            initialPlace={clubSessionDraft.place}
+            busy={clubModel.busy}
+            onSave={(form) => clubModel.createClubSessions(clubSessionDraft.club.id, form)}
+            onClose={() => setClubSessionDraft(null)}
           />
         </Suspense>
       )}

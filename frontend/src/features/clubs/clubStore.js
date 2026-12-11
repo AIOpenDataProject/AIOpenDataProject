@@ -785,19 +785,21 @@ export default function useClubManager({ currentUser, local = false, toast, refr
           const res = await reqJson(`/api/clubs/${clubId}/sessions`, { method: 'POST', body: JSON.stringify(form) });
           rememberDetail(res.club, res.profiles);
           await refresh();
+          refreshGroups?.().catch(() => {});
           toast?.(`${sessionKind}을 등록했어요`);
           return res;
         }
         mutateLocal((list) =>
           list.map((c) => {
             if (c.id !== clubId) return c;
+            const hasCoords = Number.isFinite(form.meetLat) && Number.isFinite(form.meetLng);
             const added = [{
               id: 'CS_' + Math.random().toString(36).slice(2, 9).toUpperCase(),
               clubId,
               hostId: me || 'guest',
               hostedByMe: true,
-              placeId: form.placeId || c.homePlaceId || '',
-              meet: form.meetLat
+              placeId: form.placeId || (hasCoords ? '' : c.homePlaceId) || '',
+              meet: hasCoords
                 ? { lat: form.meetLat, lng: form.meetLng, name: form.meetName || c.homePlaceName || c.regionName }
                 : c.homeSpot,
               sport: c.sport,
