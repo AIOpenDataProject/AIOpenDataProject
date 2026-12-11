@@ -1,4 +1,4 @@
-// 운동 모임 화면: 제목·초대 코드 → 밑줄 탭(정기 모임 | 운동 일정 | 내 모임)
+// 운동 모임 화면: 제목·초대 코드 → 밑줄 탭(정기 모임 | 번개 모임)
 // → 검색·지역 → 종목 레일 → [모집 필터 · 정렬] → 카드 목록. 오른쪽 아래 + 버튼으로 만들기.
 // 탭마다 검색·지역·종목·모집 필터·정렬 상태를 따로 기억하고, 모두 함께 적용된다.
 import { useMemo, useRef, useState } from 'react';
@@ -14,7 +14,7 @@ import { JEONBUK_REGIONS, matchesSportFilter, OTHER_SPORT_CODE, PRIMARY_SPORTS }
 import './clubs.css';
 import './hub.css';
 
-const SEGS = ['clubs', 'sessions', 'mine'];
+const SEGS = ['clubs', 'sessions']; // 내 모임은 프로필(마이페이지)의 '내 모임' 탭에서 본다
 const CLUB_SORTS =[['rec', '추천순'], ['popular', '인기순'], ['near', '가까운 순'], ['latest', '최신순']];
 const SESSION_SORTS = [...CLUB_SORTS, ['start', '시작일 가까운 순'], ['deadline', '모집 마감 임박순']];
 const EMPTY_FILTER = { query: '', region: '', sport: 'ALL', openOnly: false, sort: 'rec' };
@@ -28,7 +28,7 @@ const SEARCH = (
 
 export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide }) {
   const { groups, me, now, sportName, openGroup, createGroup, openCode } = groupModel;
-  const [seg, setSeg] = useState('clubs'); // clubs | sessions | mine
+  const [seg, setSeg] = useState('clubs'); // clubs | sessions
   // 탭 이동: 누르거나 목록을 옆으로 밀면 바뀌고, 새 내용은 이동한 쪽에서 들어온다
   const [paneFrom, setPaneFrom] = useState(null);
   const goSeg = (next) => {
@@ -120,15 +120,6 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
     return { ranked: [...list].sort(sorters[s.sort] || sorters.rec), rest: [] };
   }, [upcoming, filters.sessions, here, likes, now, sportName]);
 
-  /* ── 내 모임 ── */
-  const myClubs = useMemo(() => clubModel.clubs.filter((c) => ['HOST', 'JOINED', 'PENDING'].includes(c.myStatus)), [clubModel.clubs]);
-  const mySessions = useMemo(() => {
-    const seen = new Set();
-    return [...segmentGroups(groups, 'mine', me, now), ...segmentGroups(groups, 'joined', me, now)]
-      .filter((g) => (seen.has(g.id) ? false : seen.add(g.id))).sort((a, b) => startKey(a).localeCompare(startKey(b)));
-  }, [groups, me, now]);
-  const pastSessions = useMemo(() => segmentGroups(groups, 'past', me, now), [groups, me, now]);
-
   const resetFilters = () => patch(EMPTY_FILTER);
   const sessionCount = sessions.ranked.length + sessions.rest.length;
 
@@ -152,7 +143,6 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
             options={[
               { value: 'clubs', label: '정기 모임' },
               { value: 'sessions', label: '번개 모임' },
-              { value: 'mine', label: '내 모임', badge: myClubs.length + mySessions.length || null },
             ]}
           />
         </div>
@@ -160,7 +150,7 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
         <div className="tab-body no-scrollbar cl-hub-body hb-body" onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 12)}
           onTouchStart={swipeStart} onTouchEnd={swipeEnd}>
           <div className={`hb-pane${paneFrom ? ` from-${paneFrom}` : ''}`} key={seg}>
-            {seg !== 'mine' && <>
+            <>
               {/* 검색 + 지역 */}
               <div className="hb-search-row">
                 <label className="hb-search">
@@ -193,7 +183,7 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
                 <FilterToggle on={f.openOnly} label={seg === 'clubs' ? '모집 중인 정기 일정' : '모집 중인 번개 모임만'} onToggle={() => patch({ openOnly: !f.openOnly })} />
                 <SortMenu value={f.sort} options={seg === 'clubs' ? CLUB_SORTS : SESSION_SORTS} onChange={(v) => patch({ sort: v })} />
               </div>
-            </>}
+            </>
 
             {seg === 'clubs' && (clubs.length ? (
               <div className="hb-list">
@@ -223,28 +213,6 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
               </div>
             ))}
 
-            {seg === 'mine' && (myClubs.length || mySessions.length || pastSessions.length ? (
-              <div className="hb-mine">
-                {myClubs.length > 0 && <section>
-                  <h2>가입한 정기 모임 <em>{myClubs.length}</em></h2>
-                  <div className="hb-list">{myClubs.map((c) => <ClubCard key={c.id} club={c} here={here} sportName={sportName} onOpen={() => clubModel.setOpenClubId(c.id)} />)}</div>
-                </section>}
-                {mySessions.length > 0 && <section>
-                  <h2>참여 중인 번개 모임 <em>{mySessions.length}</em></h2>
-                  <div className="hb-list">{mySessions.map((g) => <SessionCard key={g.id} g={g} now={now} here={here} onOpen={() => openGroup(g.id)} />)}</div>
-                </section>}
-                {pastSessions.length > 0 && <section>
-                  <h2>지난 번개 모임 <em>{pastSessions.length}</em></h2>
-                  <div className="hb-list">{pastSessions.slice(0, 5).map((g) => <SessionCard key={g.id} g={g} now={now} here={here} past onOpen={() => openGroup(g.id)} />)}</div>
-                </section>}
-              </div>
-            ) : (
-              <div className="hb-empty">
-                <strong>아직 참여한 운동 모임이 없어요.</strong>
-                <p>함께 운동할 정기 모임이나 번개 모임을 찾아보세요.</p>
-                <button type="button" className="hb-link" onClick={() => setSeg('clubs')}>정기 모임 둘러보기</button>
-              </div>
-            ))}
           </div>
         </div>
 
