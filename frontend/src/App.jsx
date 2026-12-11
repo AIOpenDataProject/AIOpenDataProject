@@ -22,6 +22,7 @@ import MapTop from './components/MapTop.jsx';
 import PermDialog from './components/PermDialog.jsx';
 import Preview from './components/Preview.jsx';
 import Row from './components/Row.jsx';
+import EditableList, { EditToggleButton } from './components/EditableList.jsx';
 import Sheet from './components/Sheet.jsx';
 import SlotSeg from './components/SlotSeg.jsx';
 import TabPill from './components/TabPill.jsx';
@@ -156,12 +157,13 @@ export default function App() {
   const [toastMsg, setToastMsg] = useState(null);
   const toastTimer = useRef(null);
 
-  const toast = useCallback((msg) => {
+  const toast = useCallback((msg, action = null) => {
     clearTimeout(toastTimer.current);
     const text = String(msg ?? '');
-    setToastMsg({ msg: text, id: Date.now() });
+    setToastMsg({ msg: text, action, id: Date.now() });
     // 문구 길이에 따라 2~6초 사이로 유지해 긴 오류 안내도 읽을 수 있게 한다
-    const ms = Math.min(6000, Math.max(2000, text.length * 80));
+    const baseMs = Math.min(6000, Math.max(2000, text.length * 80));
+    const ms = action ? Math.max(4500, baseMs) : baseMs;
     toastTimer.current = setTimeout(() => setToastMsg(null), ms);
   }, []);
 
@@ -288,6 +290,7 @@ export default function App() {
   useBackClose(Boolean(iconEditTarget), () => setIconEditTarget(null));
   const [addingSheetGroup, setAddingSheetGroup] = useState(false);
   const [sheetGroupName, setSheetGroupName] = useState('');
+  const [sheetEditing, setSheetEditing] = useState(false);
 
   const addSheetGroup = () => {
     const created = savedGroups.createGroup(sheetGroupName);
@@ -318,6 +321,26 @@ export default function App() {
       await personal.toggleSaved(key);
       savedGroups.assignItem(key, groupId, iconId);
       toast('장소를 저장했어요.');
+    } catch (e) { toast(e.message); }
+  };
+
+  const deleteSavedPlace = async (key) => {
+    const prevIndex = saved.indexOf(key);
+    if (prevIndex < 0) return;
+    const prevGroup = savedGroups.groupOf(key);
+    const prevIcon = savedGroups.iconOf(key);
+    try {
+      await personal.removeSaved(key);
+      savedGroups.removeItem(key);
+      toast('삭제했어요', {
+        label: '되돌리기',
+        onClick: async () => {
+          try {
+            await personal.restoreSaved(key, prevIndex);
+            savedGroups.assignItem(key, prevGroup, prevIcon);
+          } catch (e) { toast(e.message); }
+        },
+      });
     } catch (e) { toast(e.message); }
   };
 
@@ -430,12 +453,13 @@ export default function App() {
 
   const mapItems = useMemo(
     () => (mapSaved
-      ? items.filter((it) =>
-          saved.includes(keyOf(it))
-          && (savedGroups.activeGroup === 'ALL' || savedGroups.groupOf(keyOf(it)) === savedGroups.activeGroup)
-          && passes(it, { act: 'ALL', filters, bounds }))
+      ? saved
+          .map((k) => byKey.get(k))
+          .filter((it) => it
+            && (savedGroups.activeGroup === 'ALL' || savedGroups.groupOf(keyOf(it)) === savedGroups.activeGroup)
+            && passes(it, { act: 'ALL', filters, bounds }))
       : results),
-    [mapSaved, items, saved, savedGroups.activeGroup, savedGroups.groupOf, filters, bounds, results],
+    [mapSaved, saved, byKey, savedGroups.activeGroup, savedGroups.groupOf, filters, bounds, results],
   );
   // 바텀시트를 끌 때(dragPx 갱신) 배열 참조가 바뀌어 카카오맵 마커를 매번 다시 그리지 않도록 고정한다.
   const kakaoItems = useMemo(
@@ -451,6 +475,22 @@ export default function App() {
         return savedGroups.activeGroup === 'ALL' || savedGroups.groupOf(pk) === savedGroups.activeGroup;
       })
     : [];
+  const savedTotalInSheet = mapSaved ? (mapItems.length + savedPinsInSheet.length) : 0;
+  useEffect(() => {
+    if (!mapVisible || !mapSaved || savedTotalInSheet === 0) setSheetEditing(false);
+  }, [mapVisible, mapSaved, savedTotalInSheet]);
+
+  const deleteSavedPin = async (pinItem) => {
+    const prevIndex = mapTools.pins.findIndex((item) => item.id === pinItem.id);
+    if (prevIndex < 0) return;
+    const ok = await mapTools.remove(pinItem.id, { silent: true });
+    if (ok) {
+      toast('삭제했어요', {
+        label: '되돌리기',
+        onClick: () => { mapTools.restore(pinItem, prevIndex); },
+      });
+    }
+  };
 
   const likes = auth.user ? auth.user.likes || [] : guestLikes;
 
@@ -569,13 +609,26 @@ export default function App() {
                   </div>
                 </div>
                 {mapSaved && (
-                  <button
-                    type="button"
-                    className="cl-ghost-sm"
-                    onClick={() => setAddingSheetGroup((v) => !v)}
-                  >
-                    + 새 그룹
-                  </button>
+                  <div className="sg-sheet-actions">
+                    {savedTotalInSheet > 0 && (
+                      <EditToggleButton
+                        editing={sheetEditing}
+                        onToggle={() => {
+                          setSheetEditing((v) => !v);
+                          setAddingSheetGroup(false);
+                        }}
+                      />
+                    )}
+                    {!sheetEditing && (
+                      <button
+                        type="button"
+                        className="cl-ghost-sm"
+                        onClick={() => setAddingSheetGroup((v) => !v)}
+                      >
+                        + 새 그룹
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
               {mapSaved && addingSheetGroup && (
@@ -617,40 +670,63 @@ export default function App() {
           )}
         >
           {mapSaved && !loading && !error && !mapItems.length && !savedPinsInSheet.length ? <MapSavedEmpty onAll={() => setMapSaved(false)} />
-            : loading || error || (!mapItems.length && !savedPinsInSheet.length) ? listState : <>
-              {savedPinsInSheet.map((p) => {
-                const pk = `pin:${Number(p.lat).toFixed(5)},${Number(p.lng).toFixed(5)}`;
-                return (
-                  <div key={p.id} className="sg-pin-row">
-                    <button
-                      type="button"
-                      className="sg-pin-dot"
-                      aria-label={`${p.name} 아이콘 변경`}
-                      title="아이콘 변경"
-                      onClick={() => setIconEditTarget({ key: pk, name: p.name })}
-                    >
-                      <SavedIconGlyph id={savedGroups.iconOf(pk)} size={18} color="#009b95" fill="#009b95" />
-                    </button>
-                    <button
-                      type="button"
-                      className="sg-pin-hit"
-                      onClick={() => {
-                        clearMapSelection();
-                        setPin(null);
-                        mapTools.select(p);
-                        kakao.flyTo(p.lat, p.lng, 4);
-                        if (sheet > 1) setSheet(1);
-                      }}
-                    >
-                      <span className="sg-pin-main">
-                        <strong>{p.name}</strong>
-                        {p.memo && <small>{p.memo}</small>}
-                      </span>
-                      <span className="sg-pin-badge">{savedGroups.groupNameOf(pk)}</span>
-                    </button>
-                  </div>
-                );
-              })}
+            : loading || error || (!mapItems.length && !savedPinsInSheet.length) ? listState : mapSaved ? <>
+              <EditableList
+                className="ed-card-list"
+                ariaLabel="저장한 위치 목록"
+                items={savedPinsInSheet}
+                getKey={(p) => p.id}
+                getLabel={(p) => p.name}
+                editing={sheetEditing}
+                onReorder={mapTools.reorder}
+                onDelete={deleteSavedPin}
+                renderItem={(p) => {
+                  const pk = `pin:${Number(p.lat).toFixed(5)},${Number(p.lng).toFixed(5)}`;
+                  return (
+                    <div className="sg-pin-row">
+                      <button
+                        type="button"
+                        className="sg-pin-dot"
+                        aria-label={`${p.name} 아이콘 변경`}
+                        title="아이콘 변경"
+                        onClick={() => setIconEditTarget({ key: pk, name: p.name })}
+                      >
+                        <SavedIconGlyph id={savedGroups.iconOf(pk)} size={18} color="#009b95" fill="#009b95" />
+                      </button>
+                      <button
+                        type="button"
+                        className="sg-pin-hit"
+                        onClick={() => {
+                          clearMapSelection();
+                          setPin(null);
+                          mapTools.select(p);
+                          kakao.flyTo(p.lat, p.lng, 4);
+                          if (sheet > 1) setSheet(1);
+                        }}
+                      >
+                        <span className="sg-pin-main">
+                          <strong>{p.name}</strong>
+                          {p.memo && <small>{p.memo}</small>}
+                        </span>
+                        <span className="sg-pin-badge">{savedGroups.groupNameOf(pk)}</span>
+                      </button>
+                    </div>
+                  );
+                }}
+              />
+              <EditableList
+                ariaLabel="저장한 시설 목록"
+                items={mapItems}
+                getKey={keyOf}
+                getLabel={(it) => it.name}
+                editing={sheetEditing}
+                onReorder={personal.reorderSaved}
+                onDelete={(it) => deleteSavedPlace(keyOf(it))}
+                renderItem={(it, i) => (
+                  <Row it={it} rank={i + 1} mode={mode} weather={curWeather} onOpen={() => openDetail(keyOf(it))} />
+                )}
+              />
+            </> : <>
               {mapItems.slice(0, mapList.shown).map((it, i) => (
                 <Row key={keyOf(it)} it={it} rank={i + 1} mode={mode} weather={curWeather} onOpen={() => openDetail(keyOf(it))} />
               ))}
@@ -702,6 +778,8 @@ export default function App() {
             onReload={() => setReload((n) => n + 1)}
             onOpen={openDetail}
             onToggle={toggleSave}
+            onDeleteSaved={deleteSavedPlace}
+            onReorderSaved={personal.reorderSaved}
             onGoMap={() => setTab('map')}
             onGoGroups={() => setTab('groups')}
             onOpenClub={(cid) => { setTab('groups'); clubModel.setOpenClubId(cid); }}
@@ -920,7 +998,25 @@ export default function App() {
         </Suspense>
       )}
 
-      {toastMsg && <div className="toast" role="status" aria-live="polite" key={toastMsg.id}>{toastMsg.msg}</div>}
+      {toastMsg && (
+        <div className={`toast${toastMsg.action ? ' toast-has-action' : ''}`} role="status" aria-live="polite" key={toastMsg.id}>
+          <span>{toastMsg.msg}</span>
+          {toastMsg.action && (
+            <button
+              type="button"
+              className="toast-action"
+              onClick={() => {
+                const fn = toastMsg.action.onClick;
+                clearTimeout(toastTimer.current);
+                setToastMsg(null);
+                fn?.();
+              }}
+            >
+              {toastMsg.action.label}
+            </button>
+          )}
+        </div>
+      )}
 
       {!viewer && <Login onLogin={auth.login} onSignup={auth.signup} onGuest={auth.enterGuest} dbDown={auth.dbDown} loading={auth.loading} error={auth.error} onRetry={auth.refresh} />}
       {viewer && !base && (

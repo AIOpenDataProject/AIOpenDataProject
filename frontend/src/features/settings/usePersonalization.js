@@ -1,14 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../lib/api.js';
+import { applySavedOrder, insertAt, mergeReorderedSubset } from '../../lib/listOrder.js';
 import { homeFromServer, homeToServer, setSaved as writeSaved } from '../../lib/personalization.js';
 import { clearPrefs, readHome, writeHome } from './homeLocation.js';
 
 const keyFor = (viewer) => 'playlist.saved.v3.' + viewer;
+const orderKeyFor = (viewer) => 'playlist.saved.order.v1.' + viewer;
 function localSaved(viewer) {
   try { const value = JSON.parse(localStorage.getItem(keyFor(viewer)) || '[]'); return Array.isArray(value) ? value.filter((v) => typeof v === 'string') : []; }
   catch { return []; }
 }
 function putLocalSaved(viewer, values) { try { localStorage.setItem(keyFor(viewer), JSON.stringify(values)); } catch { /* guest storage may be disabled */ } }
+function readSavedOrder(viewer) {
+  try { const value = JSON.parse(localStorage.getItem(orderKeyFor(viewer)) || '[]'); return Array.isArray(value) ? value.filter((v) => typeof v === 'string') : []; }
+  catch { return []; }
+}
+function writeSavedOrder(viewer, values) { try { localStorage.setItem(orderKeyFor(viewer), JSON.stringify(values)); } catch { /* ignore */ } }
 
 export default function usePersonalization({ viewer, member }) {
   const [state, setState] = useState({ owner: null, ready: false, home: null, saved: [], error: '' });
@@ -26,7 +33,8 @@ export default function usePersonalization({ viewer, member }) {
     update({ ready: false, home: null, saved: [] });
     let timer;
     Promise.all([api.me.home(), api.me.saved()]).then(([home, saved]) => {
-      update({ ready: true, home: homeFromServer(home.location), saved: saved.items.map((it) => it.key) });
+      const serverKeys = saved.items.map((it) => it.key);
+      update({ ready: true, home: homeFromServer(home.location), saved: applySavedOrder(serverKeys, readSavedOrder(viewer)) });
     }).catch((e) => {
       if (version !== generation.current) return;
       if (autoTries.current < 2) {
@@ -55,10 +63,54 @@ export default function usePersonalization({ viewer, member }) {
     ...active,
     toggleSaved: (key) => {
       const on = !active.saved.includes(key), saved = on ? [...active.saved, key] : active.saved.filter((k) => k !== key);
-      return run(() => member ? writeSaved(key, on) : putLocalSaved(viewer, saved), { saved });
+      return run(async () => {
+        if (member) {
+          await writeSaved(key, on);
+          writeSavedOrder(viewer, saved);
+        } else {
+          putLocalSaved(viewer, saved);
+        }
+      }, { saved });
+    },
+    removeSaved: (key) => {
+      if (!active.saved.includes(key)) return Promise.resolve();
+      const saved = active.saved.filter((k) => k !== key);
+      return run(async () => {
+        if (member) {
+          await writeSaved(key, false);
+          writeSavedOrder(viewer, saved);
+        } else {
+          putLocalSaved(viewer, saved);
+        }
+      }, { saved });
+    },
+    restoreSaved: (key, index) => {
+      const saved = insertAt(active.saved, key, index);
+      return run(async () => {
+        if (member) {
+          await writeSaved(key, true);
+          writeSavedOrder(viewer, saved);
+        } else {
+          putLocalSaved(viewer, saved);
+        }
+      }, { saved });
+    },
+    reorderSaved: (orderedKeys) => {
+      if (!active.ready || !viewer) return;
+      const saved = mergeReorderedSubset(active.saved, orderedKeys);
+      if (member) writeSavedOrder(viewer, saved);
+      else putLocalSaved(viewer, saved);
+      setState((s) => (s.owner === viewer ? { ...s, saved } : s));
     },
     saveHome: (home) => run(() => member ? api.me.saveHome(homeToServer(home)) : writeHome(viewer, home), { home }),
-    clearSaved: () => run(() => member ? api.me.clearSaved() : putLocalSaved(viewer, []), { saved: [] }),
+    clearSaved: () => run(async () => {
+      if (member) {
+        await api.me.clearSaved();
+        writeSavedOrder(viewer, []);
+      } else {
+        putLocalSaved(viewer, []);
+      }
+    }, { saved: [] }),
     reset: () => run(() => member ? api.me.clearHome() : clearPrefs(viewer, true), { home: null }),
   };
 }
