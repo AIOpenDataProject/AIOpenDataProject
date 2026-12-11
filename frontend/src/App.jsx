@@ -246,10 +246,10 @@ export default function App() {
   useEffect(() => {
     if (!mapReady) return;
     if (!shownPin) { kakao.clearPin(); return; }
-    kakao.setPin(shownPin.lat, shownPin.lng, shownPin.label, { drop: !picking && !!shownPin.dropped });
+    kakao.setPin(shownPin.lat, shownPin.lng, shownPin.label);
     if (!picking && !shownPin.dropped) { kakao.relayout(); kakao.flyTo(shownPin.lat, shownPin.lng, 4); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mapReady, shownPin?.lat, shownPin?.lng, shownPin?.label, shownPin?.dropped]);
+  }, [mapReady, shownPin?.lat, shownPin?.lng, shownPin?.label]);
   const finishPick = (point) => { groupModel.finishMapPick(point); setTab(pickReturnTab.current); };
   const cancelPick = () => { groupModel.cancelMapPick(); setTab(pickReturnTab.current); };
   useBackClose(picking, cancelPick);
