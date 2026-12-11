@@ -12,7 +12,7 @@ function PlacePicker({ items, sport, sportName, onPick, onBack }) {
   const [q, setQ] = useState('');
   const list = useMemo(() => placeOptions(items, sport, q), [items, sport, q]);
   return (
-    <Modal title="모임 장소 선택" onClose={onBack} className="cl-modal">
+    <Modal title="번개 모임 장소 선택" onClose={onBack} className="cl-modal">
       <div className="cl-form">
         <input
           className="cl-input" type="search" value={q} autoFocus aria-label="장소 검색"
@@ -75,13 +75,13 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
   const foot = (
     <div className="modal-foot">
       <button type="button" className="btn-primary" disabled={saving} onClick={submit}>
-        {saving ? '저장 중…' : f.id ? '수정 완료' : priv ? '초대 전용 일정 만들기' : '일정 만들기'}
+        {saving ? '저장 중…' : f.id ? '수정 완료' : priv ? '초대 전용 번개 모임 만들기' : '번개 모임 만들기'}
       </button>
     </div>
   );
 
   return (
-    <Modal title={f.id ? '일정 수정' : '일정 만들기'} onClose={onClose} foot={foot} className="cl-modal">
+    <Modal title={f.id ? '번개 모임 수정' : '번개 모임 만들기'} onClose={onClose} foot={foot} className="cl-modal">
       <div className="cl-form">
         <TabPill
           ariaLabel="공개 범위"
@@ -89,7 +89,7 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
           value={f.visibility}
           onChange={(v) => set({ visibility: v })}
           options={[
-            { value: 'PUBLIC', label: '공개 모임' },
+            { value: 'PUBLIC', label: '공개 번개 모임' },
             { value: 'PRIVATE', label: '초대 전용' },
           ]}
         />
@@ -100,7 +100,7 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
         )}
 
         <label className="cl-field">
-          <span>모임 제목</span>
+          <span>번개 모임 제목</span>
           <input
             className="cl-input"
             value={f.title}
@@ -112,7 +112,7 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
 
         <div className="cl-row-two">
           <label className="cl-field">
-            <span>모임 날짜</span>
+            <span>운동 날짜</span>
             <input className="cl-input" type="date" value={f.date} min={ymd(new Date())} onChange={(e) => set({ date: e.target.value })} />
           </label>
           <label className="cl-field">
@@ -138,7 +138,7 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
                 className="cl-input"
                 value={f.place.name}
                 maxLength={MEET_NAME_MAX}
-                aria-label="모임 위치 이름"
+                aria-label="번개 모임 위치 이름"
                 placeholder="위치 이름 (예: 은파호수 물빛다리 앞)"
                 onChange={(e) => set({ place: { ...f.place, name: e.target.value } })}
               />

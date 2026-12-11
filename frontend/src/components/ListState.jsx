@@ -1,8 +1,8 @@
 // 목록이 비었거나 불러오는 중일 때 보여 줄 문구. 보여 줄 게 없으면 null
-export function ListSkeleton({ rows = 5 }) {
+export function ListSkeleton({ rows = 5, label = '추천 목록을 계산하는 중이에요…' }) {
   return (
     <div className="sk-list" role="status" aria-live="polite" aria-busy="true">
-      <span className="sr-only">추천 목록을 계산하는 중이에요…</span>
+      <span className="sr-only">{label}</span>
       {Array.from({ length: rows }, (_, i) => (
         <div className="row sk-row" key={i} aria-hidden="true">
           <div className="sk sk-rank" />
@@ -22,9 +22,9 @@ export default function ListState({ loading, error, count, onReload }) {
   if (loading) return <ListSkeleton />;
   if (error) {
     return (
-      <div className="empty">
+      <div className="empty" role="alert">
         목록을 불러오지 못했어요.<br />{error}
-        <button className="more-btn" onClick={onReload}>다시 시도</button>
+        <button type="button" className="more-btn" onClick={onReload}>다시 시도</button>
       </div>
     );
   }

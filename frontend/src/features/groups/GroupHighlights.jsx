@@ -33,11 +33,11 @@ export default function GroupHighlights({ model, onViewAll }) {
   const prefer = model.preferSports || [];
   const list = publicGroups(model.groups, model.now, { recruitingOnly: true })
     .sort((a, b) => prefer.includes(b.sport) - prefer.includes(a.sport)).slice(0, 4);
-  return <section className="v2-section gm-highlights rc-section" aria-label="다가오는 운동 모임">
-    <div className="v2-section-title"><div><h2>다가오는 운동 모임</h2><p>가볍게 참여하는 번개 운동</p></div>
+  return <section className="v2-section gm-highlights rc-section" aria-label="다가오는 번개 모임">
+    <div className="v2-section-title"><div><h2>다가오는 번개 모임</h2><p>가볍게 참여하는 번개 운동</p></div>
       <button type="button" onClick={onViewAll}>전체보기 <span aria-hidden="true">›</span></button>
     </div>
     {list.length ? <div className="up-grid">{list.map((g) => <UpcomingCard key={g.id} g={g} now={model.now} onOpen={() => model.openGroup(g.id)} />)}</div>
-      : <div className="gm-empty-card"><p>지금 모집 중인 공개 모임이 없어요.</p><button type="button" className="btn-ghost" onClick={onViewAll}>모임 둘러보기</button></div>}
+      : <div className="gm-empty-card"><p>지금 모집 중인 공개 번개 모임이 없어요.</p><button type="button" className="btn-ghost" onClick={onViewAll}>번개 모임 둘러보기</button></div>}
   </section>;
 }
