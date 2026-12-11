@@ -559,7 +559,7 @@ export default function useClubManager({ currentUser, local = false, toast, refr
           const code = body.code || clubCodes.current[clubId] || '';
           const res = await reqJson(`/api/clubs/${clubId}/join`, { method: 'POST', body: JSON.stringify({ ...body, code }) });
           await refresh();
-          toast?.(res.joinedStatus === 'PENDING' ? '가입 신청을 보냈어요. 모임장 승인을 기다려 주세요!' : '정기 모임에 가입했어요!');
+          toast?.(res.joinedStatus === 'PENDING' ? '가입 신청을 보냈어요' : '정기 모임에 가입했어요!');
           return res.club;
         }
         let nextStatus = 'JOINED';
@@ -599,7 +599,7 @@ export default function useClubManager({ currentUser, local = false, toast, refr
             };
           }),
         );
-        toast?.(nextStatus === 'PENDING' ? '가입 신청을 보냈어요. 모임장 승인을 기다려 주세요!' : '정기 모임에 가입했어요!');
+        toast?.(nextStatus === 'PENDING' ? '가입 신청을 보냈어요' : '정기 모임에 가입했어요!');
       } catch (err) {
         toast?.(err.message);
         throw err;
@@ -753,42 +753,33 @@ export default function useClubManager({ currentUser, local = false, toast, refr
           const res = await reqJson(`/api/clubs/${clubId}/sessions`, { method: 'POST', body: JSON.stringify(form) });
           rememberDetail(res.club, res.profiles);
           await refresh();
-          toast?.(form.repeatCount > 1 ? `반복 일정 ${form.repeatCount}건을 한 번에 등록했어요!` : '새 모임 일정을 등록했어요!');
+          toast?.('일정을 등록했어요');
           return res;
         }
-        const repeat = Math.max(1, Math.min(6, form.repeatCount || 1));
-        const interval = form.repeatIntervalDays === 14 ? 14 : 7;
-        const [y, m, d] = form.date.split('-').map(Number);
-        const baseDate = new Date(y, m - 1, d);
         mutateLocal((list) =>
           list.map((c) => {
             if (c.id !== clubId) return c;
-            const added = [];
-            for (let i = 0; i < repeat; i += 1) {
-              const dt = new Date(baseDate.getTime() + i * interval * 86400000);
-              const ymd = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-              added.push({
-                id: 'CS_' + Math.random().toString(36).slice(2, 9).toUpperCase(),
-                clubId,
-                hostId: me || 'guest',
-                placeId: form.placeId || c.homePlaceId || '',
-                meet: form.meetLat
-                  ? { lat: form.meetLat, lng: form.meetLng, name: form.meetName || c.homePlaceName || c.regionName }
-                  : c.homeSpot,
-                sport: c.sport,
-                title: form.title.trim(),
-                desc: (form.desc || '').trim(),
-                sessionType: form.sessionType || 'REGULAR',
-                membersOnly: !!form.membersOnly,
-                masked: false,
-                date: ymd,
-                start: form.start,
-                max: form.max || 12,
-                memberCount: 1,
-                joinedByMe: true,
-                status: 'RECRUITING',
-              });
-            }
+            const added = [{
+              id: 'CS_' + Math.random().toString(36).slice(2, 9).toUpperCase(),
+              clubId,
+              hostId: me || 'guest',
+              placeId: form.placeId || c.homePlaceId || '',
+              meet: form.meetLat
+                ? { lat: form.meetLat, lng: form.meetLng, name: form.meetName || c.homePlaceName || c.regionName }
+                : c.homeSpot,
+              sport: c.sport,
+              title: form.title.trim(),
+              desc: (form.desc || '').trim(),
+              sessionType: form.sessionType || 'REGULAR',
+              membersOnly: !!form.membersOnly,
+              masked: false,
+              date: form.date,
+              start: form.start,
+              max: form.max || 12,
+              memberCount: 1,
+              joinedByMe: true,
+              status: 'RECRUITING',
+            }];
             const nextSessions = [...(c.sessions || []), ...added].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
             return {
               ...c,
@@ -797,7 +788,7 @@ export default function useClubManager({ currentUser, local = false, toast, refr
             };
           }),
         );
-        toast?.(repeat > 1 ? `반복 일정 ${repeat}건을 한 번에 등록했어요!` : '새 모임 일정을 등록했어요!');
+        toast?.('일정을 등록했어요');
       } catch (err) {
         toast?.(err.message);
         throw err;
@@ -850,7 +841,7 @@ export default function useClubManager({ currentUser, local = false, toast, refr
           };
         }),
       );
-      toast?.('일정 참여 상태를 변경했어요.');
+      toast?.('참여 상태를 바꿨어요');
     },
     [clubs, details, loadDetail, mutateLocal, refreshGroups, toast, usingLocal],
   );

@@ -1,7 +1,7 @@
 import { allComments } from './personalization.js';
 
-const NETWORK_ERROR_MESSAGE = '인터넷 연결이 불안정해요. 잠시 후 다시 시도해 주세요.';
-const SERVER_UNAVAILABLE_MESSAGE = '서버가 잠시 응답하지 않아요. 잠시 후 다시 시도해 주세요.';
+const NETWORK_ERROR_MESSAGE = '인터넷 연결을 확인해 주세요';
+const SERVER_UNAVAILABLE_MESSAGE = '서버가 잠시 응답하지 않아요';
 
 // All application requests use the current site's FastAPI server and cookie session.
 async function request(path, { method = 'GET', data, params } = {}) {

@@ -21,7 +21,7 @@ export default function WeatherModal({ out, onClose, weather, slot, baseLabel, o
           : `${slotTime(s.id)} · 예보 없음 (${w?.reason || '불러오는 중'})`;
         return (
           <button key={s.id} className={`wx-card${slot === s.id ? ' on' : ''}`} onClick={() => onSlot(s.id)}>
-            <span><b>{s.label}</b><span className="mono">{w?.available ? `${w.temp_c}°` : '--°'}</span></span>
+            <span><b>{s.label}</b><span className="wx-temp">{w?.available ? `${w.temp_c}°` : '--°'}</span></span>
             <em>{detail}</em>
           </button>
         );
