@@ -161,7 +161,7 @@ export default function App() {
     currentUser: groupUser, local: !auth.user && auth.guest, toast,
     refreshGroups: groupsState.refresh,
   });
-  const needLogin = () => toast('모임 기능은 로그인 후 이용할 수 있어요');
+  const needLogin = () => toast('운동 모임 기능은 로그인 후 이용할 수 있어요');
   const groupModel = {
     ...groupsState,
     openGroup: (id) => { if (!groupUser) return needLogin(); setGroupPlaceView(false); groupsState.openGroup(id); },
@@ -426,7 +426,7 @@ export default function App() {
           onSelect={(it) => {
             if (picking) {
               // 고르는 중에 시설 아이콘을 누르면 그 시설을 모임 장소로 정한다
-              if (it.kind === 'ROUTE') toast('자전거 코스는 모임 장소로 고를 수 없어요. 출발 지점 근처 빈 곳을 눌러 주세요.');
+              if (it.kind === 'ROUTE') toast('자전거 코스는 번개 모임 장소로 고를 수 없어요. 출발 지점 근처 빈 곳을 눌러 주세요.');
               else finishPick({ placeId: it.place_id });
               return;
             }
@@ -661,8 +661,8 @@ export default function App() {
         <section className="tab-screen gm">
           <div className="tab-head gm-head"><h1>운동 모임</h1></div>
           <div className="guest-gate">
-            <h2>로그인하면 모임을 볼 수 있어요</h2>
-            <p>지금은 로그인 없이 둘러보는 중이에요.<br />모임 만들기·참여는 회원 계정이 필요해요.</p>
+            <h2>로그인하면 운동 모임을 볼 수 있어요</h2>
+            <p>지금은 로그인 없이 둘러보는 중이에요.<br />정기 모임·번개 모임 만들기와 참여는 회원 계정이 필요해요.</p>
             {auth.dbDown && <p className="member-hint">현재 서버가 데이터베이스 없이 실행 중이라 로그인할 수 없어요.</p>}
             <button type="button" className="btn-primary" onClick={auth.leaveGuest}>로그인 · 회원가입 하러 가기</button>
           </div>

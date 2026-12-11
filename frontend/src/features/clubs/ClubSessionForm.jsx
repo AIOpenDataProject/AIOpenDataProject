@@ -18,7 +18,7 @@ const REPEAT_OPTIONS = [
 
 export default function ClubSessionForm({ club, busy, onSave, onClose }) {
   const [sessionType, setSessionType] = useState('REGULAR');
-  const [title, setTitle] = useState(`${club.title.slice(0, 20)} 정기 운동`);
+  const [title, setTitle] = useState(`${club.title.slice(0, 20)} 정기 일정`);
   const [date, setDate] = useState(tomorrowYmd);
   const [start, setStart] = useState('19:00');
   const [max, setMax] = useState(12);
@@ -56,15 +56,23 @@ export default function ClubSessionForm({ club, busy, onSave, onClose }) {
     }
   };
 
+  const isLightning = sessionType === 'LIGHTNING';
+
   return (
     <Modal
-      title="모임 일정 만들기"
+      title={isLightning ? '모임 내 번개 일정 만들기' : '정기 일정 만들기'}
       onClose={onClose}
       className="cl-modal"
       foot={
         <div className="modal-foot">
           <button type="button" className="btn-primary" disabled={busy} onClick={submit}>
-            {busy ? '등록 중…' : rep.count > 1 ? `반복 일정 ${rep.count}건 한 번에 등록` : '일정 등록하기'}
+            {busy
+              ? '등록 중…'
+              : rep.count > 1
+                ? `${isLightning ? '번개 일정' : '정기 일정'} ${rep.count}건 한 번에 등록`
+                : isLightning
+                  ? '번개 일정 등록하기'
+                  : '정기 일정 등록하기'}
           </button>
         </div>
       }
@@ -76,11 +84,11 @@ export default function ClubSessionForm({ club, busy, onSave, onClose }) {
           value={sessionType}
           onChange={(next) => {
             setSessionType(next);
-            setTitle(`${club.title.slice(0, 20)} ${next === 'LIGHTNING' ? '번개' : '정기'} 운동`);
+            setTitle(`${club.title.slice(0, 20)} ${next === 'LIGHTNING' ? '번개 일정' : '정기 일정'}`);
           }}
           options={[
             { value: 'REGULAR', label: '정기 일정' },
-            { value: 'LIGHTNING', label: '번개 일정' },
+            { value: 'LIGHTNING', label: '모임 내 번개 일정' },
           ]}
         />
 
@@ -107,7 +115,7 @@ export default function ClubSessionForm({ club, busy, onSave, onClose }) {
         </div>
 
         <div className="cl-field">
-          <span>반복 일정 (정기 모임용 · 최대 6회)</span>
+          <span>반복 일정 (정기 일정용 · 최대 6회)</span>
           <div className="cl-chip-wrap">
             {REPEAT_OPTIONS.map((opt, idx) => (
               <button

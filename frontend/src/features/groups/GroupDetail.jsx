@@ -7,10 +7,10 @@ import GroupMiniMap from './GroupMiniMap.jsx';
 import { dateLabel, fmtM, isIn, joined, statusOf, STATUS } from './logic.js';
 
 const CONFIRM = {
-  cancel: ['모임을 취소할까요? 참여자에게는 취소됨으로 보여요.', '모임 취소'],
-  leave: ['이 모임 참여를 취소할까요?', '참여 취소'],
+  cancel: ['번개 모임을 취소할까요? 참여자에게는 취소됨으로 보여요.', '번개 모임 취소'],
+  leave: ['이 번개 모임 참여를 취소할까요?', '참여 취소'],
   regen: ['참여 코드를 새로 만들까요? 지금 코드로는 더 이상 참여할 수 없어요.', '새 코드 만들기'],
-  end: ["모임을 끝낼까요? '지난 모임'으로 옮겨지고 다시 열 수 없어요.", '모임 끝내기'],
+  end: ["번개 모임을 끝낼까요? '지난 번개 모임'으로 옮겨지고 다시 열 수 없어요.", '번개 모임 끝내기'],
 };
 
 function copy(text, okMsg, toast) {
@@ -21,9 +21,9 @@ function copy(text, okMsg, toast) {
 
 // 아래 고정 버튼: 내 처지(모임장/참여자/손님)와 모임 상태에 따라 달라진다
 function guestAction(g, st, mine, codeOk, ask, actions) {
-  if (st === 'CANCELLED') return { label: '취소된 모임이에요' };
-  if (st === 'COMPLETED') return { label: '종료된 모임이에요' };
-  if (st === 'IN_PROGRESS') return { label: '진행 중인 모임이에요' };
+  if (st === 'CANCELLED') return { label: '취소된 번개 모임이에요' };
+  if (st === 'COMPLETED') return { label: '종료된 번개 모임이에요' };
+  if (st === 'IN_PROGRESS') return { label: '진행 중인 번개 모임이에요' };
   if (mine) return { label: '참여 취소', run: () => ask('leave'), ghost: true };
   if (st === 'FULL') return { label: `모집 완료 (정원 ${g.max}명)` };
   if (g.visibility === 'PRIVATE' && !codeOk) return { label: '참여 코드 입력하기', run: actions.code };
@@ -54,10 +54,10 @@ export default function GroupDetail({ g, me, now, items, sportName, codeOk, acti
   };
 
   return (
-    <div className="overlay detail gm-detail" role="dialog" aria-label="운동 모임 상세">
+    <div className="overlay detail gm-detail" role="dialog" aria-label="번개 모임 상세">
       <div className="topbar">
         <button className="icon-btn" aria-label="뒤로" onClick={onClose}><Icon path={ICON.back} size={21} /></button>
-        <div className="topbar-title">운동 모임</div>
+        <div className="topbar-title">번개 모임</div>
       </div>
       <div className="detail-body no-scrollbar">
         <div className="gm-hero">
@@ -65,7 +65,7 @@ export default function GroupDetail({ g, me, now, items, sportName, codeOk, acti
           <div>
             <p style={{ color: fg }}>{label}{priv && ' · 초대 전용'}{g.demo && ' · 예시'}</p>
             <h1>{g.title}</h1>
-            <p>{sportName(g.sport)} · {profile(g.hostId).name}님이 만든 모임</p>
+            <p>{sportName(g.sport)} · {profile(g.hostId).name}님이 만든 번개 모임</p>
           </div>
         </div>
 
@@ -83,7 +83,7 @@ export default function GroupDetail({ g, me, now, items, sportName, codeOk, acti
             </div>
           </div>
         )}
-        {priv && mine && !isHost && st !== 'COMPLETED' && <p className="gm-box gm-text">초대 전용 모임이에요. 다른 사람을 부르려면 모임장에게 참여 코드를 받아 주세요.</p>}
+        {priv && mine && !isHost && st !== 'COMPLETED' && <p className="gm-box gm-text">초대 전용 번개 모임이에요. 다른 사람을 부르려면 모임장에게 참여 코드를 받아 주세요.</p>}
         {priv && !mine && codeOk && <p className="gm-ok">참여 코드가 확인됐어요. 아래에서 참여할 수 있어요.</p>}
 
         <div className="gm-box">
@@ -93,7 +93,7 @@ export default function GroupDetail({ g, me, now, items, sportName, codeOk, acti
             <span className="gm-bar"><i style={{ width: `${Math.min(100, Math.round((count / g.max) * 100))}%`, background: count >= g.max ? '#ff3344' : 'var(--green)' }} /></span>
             <b>{count}/{g.max}명</b>
           </div>
-          <p className="gm-note">최대 인원에는 모임을 만든 사람도 포함돼요. 시작 시각부터 '지난 모임'에 기록이 남고, 모임장과 시작 시점의 참여자만 볼 수 있어요.</p>
+          <p className="gm-note">최대 인원에는 번개 모임을 만든 사람도 포함돼요. 시작 시각부터 '지난 번개 모임'에 기록이 남고, 모임장과 시작 시점의 참여자만 볼 수 있어요.</p>
         </div>
 
         <div className="gm-box">
@@ -114,11 +114,11 @@ export default function GroupDetail({ g, me, now, items, sportName, codeOk, acti
               <button className="btn-ghost" onClick={() => { onClose(); onShowMap(keyOf(item)); }}>큰 지도에서 보기</button>
             </div>
           )}
-          <p className="gm-note">모임 참여는 시설 예약이 아니에요. 시설 이용 방법은 각자 확인해 주세요.</p>
+          <p className="gm-note">번개 모임 참여는 시설 예약이 아니에요. 시설 이용 방법은 각자 확인해 주세요.</p>
         </div>
 
         <div className="gm-box">
-          <h2>모임 소개</h2>
+          <h2>번개 모임 소개</h2>
           <p className="gm-text">{g.desc || '설명이 없어요.'}</p>
         </div>
 
@@ -150,15 +150,15 @@ export default function GroupDetail({ g, me, now, items, sportName, codeOk, acti
             </div>
           </>
         ) : st === 'COMPLETED' ? (
-          <button className="btn-primary" disabled>종료된 모임이에요</button>
+          <button className="btn-primary" disabled>종료된 번개 모임이에요</button>
         ) : isHost && st === 'IN_PROGRESS' ? (
           <div className="gm-row">
-            <button className="btn-primary" disabled={busy} onClick={() => setConfirm('end')}>모임 끝내기</button>
+            <button className="btn-primary" disabled={busy} onClick={() => setConfirm('end')}>번개 모임 끝내기</button>
           </div>
         ) : isHost ? (
           <div className="gm-row">
-            <button className="btn-ghost" disabled={locked || busy} onClick={() => setConfirm('cancel')}>모임 취소</button>
-            <button className="btn-primary" disabled={locked || busy} onClick={actions.edit}>모임 수정</button>
+            <button className="btn-ghost" disabled={locked || busy} onClick={() => setConfirm('cancel')}>번개 모임 취소</button>
+            <button className="btn-primary" disabled={locked || busy} onClick={actions.edit}>번개 모임 수정</button>
           </div>
         ) : action.run ? (
           <button className={action.ghost ? 'btn-ghost' : 'btn-primary'} disabled={busy} onClick={action.run}>{action.label}</button>
