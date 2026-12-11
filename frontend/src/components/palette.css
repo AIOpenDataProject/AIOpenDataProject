@@ -1,54 +1,54 @@
 /* FLO 색 균형: 청록만 쓰지 않고 역할에 따라 나눈다.
-   - 검정(다크 #142B30): 고른 표시·이동(탭, 칩, 체크, 정렬, PC 메뉴), 글자 링크, 날짜
-   - 빨강(#FF3344): 만들기 버튼, 개수 강조, 임박·하트
-   - 청록(#009B95): 로고, '모집 중' 같은 긍정 상태, 주요 실행 버튼, 지도
+   - 잉크(var(--ink)): 고른 표시·이동(탭, 칩, 체크, 정렬, PC 메뉴), 글자 링크, 날짜
+   - 빨강(var(--accent)): 만들기 버튼, 개수 강조, 임박·하트
+   - 청록(var(--brand)): 로고, '모집 중' 같은 긍정 상태, 주요 실행 버튼, 지도
    다른 화면 CSS 를 고치지 않고 이 파일(마지막에 불러옴)에서만 덮어쓴다. */
 
-/* ── 검정: 고른 표시·이동 ── */
-.screen .hb-tabs button.on { color: #142b30; }
-.screen .hb-tabs-ind { background: #142b30; }
-.screen .hb-rail-item.on .hb-rail-circle { background: #fff; border: 1.5px solid #142b30; color: #142b30; }
-.screen .hb-rail-item.on .hb-rail-label { color: #142b30; }
-.screen .hb-toggle.on { color: #142b30; }
-.screen .hb-toggle.on .hb-check { background: #142b30; border-color: #142b30; }
-.screen .hb-sort-menu button.on { color: #142b30; }
-.screen .hb-when, .screen .up-when { color: #142b30; }
-.screen .hb-link { background: #f1f3f5; color: #142b30; }
-.screen .hb-search:focus-within { border-color: #142b30; }
+/* ── 잉크: 고른 표시·이동 ── */
+.screen .hb-tabs button.on { color: var(--ink); }
+.screen .hb-tabs-ind { background: var(--ink); }
+.screen .hb-rail-item.on .hb-rail-circle { background: var(--surface); border: 1.5px solid var(--ink); color: var(--ink); }
+.screen .hb-rail-item.on .hb-rail-label { color: var(--ink); }
+.screen .hb-toggle.on { color: var(--ink); }
+.screen .hb-toggle.on .hb-check { background: var(--primary-bg); border-color: var(--primary-bg); color: var(--primary-fg); }
+.screen .hb-sort-menu button.on { color: var(--ink); }
+.screen .hb-when, .screen .up-when { color: var(--ink); }
+.screen .hb-link { background: var(--surface-3); color: var(--ink); }
+.screen .hb-search:focus-within { border-color: var(--ink); }
 
 .screen .v2-section-title button,
-.screen .cl-more-link { color: #142b30; }
-.screen .cr-foot b { color: #142b30; }
-.screen .hm-story.liked .hm-ring { background: conic-gradient(from 210deg, #142b30, #009b95, #ff3344, #142b30); }
+.screen .cl-more-link { color: var(--ink); }
+.screen .cr-foot b { color: var(--ink); }
+.screen .hm-story.liked .hm-ring { background: conic-gradient(from 210deg, var(--ink), var(--brand), var(--accent), var(--ink)); }
 
 /* 저장 시트 · 선택 목록 */
-.screen .mp-chip.on { background: #142b30; color: #fff; }
-.screen .mp-icon.on .mp-disc { background: #142b30; }
-.screen .mp-input:focus { border-color: #142b30; box-shadow: 0 0 0 3px rgba(20, 43, 48, .08); }
-.screen .ps-btn.on { border-color: #142b30; }
+.screen .mp-chip.on { background: var(--primary-bg); color: var(--primary-fg); }
+.screen .mp-icon.on .mp-disc { background: var(--brand-strong); }
+.screen .mp-input:focus { border-color: var(--ink); box-shadow: 0 0 0 3px var(--brand-tint); }
+.screen .ps-btn.on { border-color: var(--ink); }
 
 /* 마이페이지 탭 · 설정 */
-.screen .pf-v3 { --pf-brand: #142b30; }
-.screen .pf-tabs button.on .pf-tab-label { color: #142b30; }
+.screen .pf-v3 { --pf-brand: var(--ink); }
+.screen .pf-tabs button.on .pf-tab-label { color: var(--ink); }
 
-/* PC 위쪽 메뉴: 고른 메뉴는 연한 회색 바탕 + 검정 글자 */
+/* PC 위쪽 메뉴: 고른 메뉴는 연한 회색 바탕 + 잉크 글자 */
 @media (min-width: 900px) {
-  .screen .tabbar button.on { background: #f1f3f5; color: #142b30; }
+  .screen .tabbar button.on { background: var(--surface-3); color: var(--ink); }
 }
 
 /* ── 빨강: 만들기 · 개수 강조 ── */
-.screen .hb-fab { background: #ff3344; box-shadow: 0 6px 16px rgba(255, 51, 68, .28); }
-.screen .hb-fab:active { background: #e0283a; }
-.screen .hb-tabs button em { color: #ff3344; }
-.screen .hb-foot-right b { color: #ff3344; }
-.screen .hb-mine h2 em { color: #ff3344; }
+.screen .hb-fab { background: var(--accent); box-shadow: 0 6px 16px rgba(255, 51, 68, .28); }
+.screen .hb-fab:active { background: var(--accent-strong); }
+.screen .hb-tabs button em { color: var(--accent); }
+.screen .hb-foot-right b { color: var(--accent); }
+.screen .hb-mine h2 em { color: var(--accent); }
 
 /* 아이콘 칸 바탕은 중립 회색으로 통일 (청록 바탕 줄이기) */
-.screen .cr-ico, .screen .pf-v3 .pf-avatar.guest { background: #f1f3f5; }
-.screen .pf-btn.small { border-color: #d5dadf; color: #142b30; }
+.screen .cr-ico, .screen .pf-v3 .pf-avatar.guest { background: var(--surface-3); }
+.screen .pf-btn.small { border-color: var(--line-strong); color: var(--ink); }
 
-/* PC 로그인 왼쪽 판: 청록 대신 연한 회색 (로고·FLO 글자가 묻히지 않게) */
+/* PC 로그인 왼쪽 판: 청록 대신 연한 중립 서피스 (로고·FLO 글자가 묻히지 않게) */
 @media (min-width: 900px) {
-  .screen .login-top { background: #f3f6f6; color: #142b30; }
-  .screen .login-top p:not(.login-word) { color: #5b6470; }
+  .screen .login-top { background: var(--surface-3); color: var(--ink); }
+  .screen .login-top p:not(.login-word) { color: var(--ink-sub); }
 }

@@ -1,0 +1,149 @@
+/*
+ * FLO 통합 디자인 토큰 (단일 진실 원천)
+ * - 모든 역할 기반 색상·표면·선·그림자·반경·레이어 토큰을 여기 한 곳에서만 정의한다.
+ * - 다크 모드 값 덮어쓰기는 features/settings/theme.css 의 html[data-theme="dark"] 에서 처리한다.
+ * - 기존 변수명(--ink-2, --muted-2, --green, --dark-card, --line-2/3, --chip-bg, --ml-*)은
+ *   하위 호환 별칭으로 여기서 단 한 번만 정의한다.
+ */
+:root {
+  /* ── 텍스트 ── */
+  --ink: #142b30;            /* 기본 본문·제목 */
+  --ink-slate: #3a3a3c;      /* 진한 보조 본문 */
+  --ink-sub: #5a5a5c;        /* 보조 텍스트 (흰 배경 대비 6.88:1) */
+  --muted: #69727c;          /* 흐린 설명·메타 (흰 배경 대비 4.89:1, #fafafa 대비 4.68:1) */
+  --faint: #a8a8aa;          /* 구분점·화살표·비활성 장식 */
+
+  /* ── 브랜드 (FLO 청록) ── */
+  --brand: #009b95;          /* 아이콘·테두리·강조 그래픽 */
+  --brand-strong: #007a75;   /* 흰 글자가 올라가는 청록 배경 (대비 5.20:1) */
+  --brand-text: #007a75;     /* 밝은 배경 위 청록 글자 (흰 배경 대비 5.20:1) */
+  --brand-mid: #00877f;      /* 중간 청록 그라데이션 */
+  --brand-soft: #e3f4f0;     /* 연한 청록 배지·칩 바탕 */
+  --brand-tint: rgba(0, 155, 149, .10);
+  --brand-border: #c0e6de;   /* 청록 계열 테두리 */
+  --on-brand: #ffffff;       /* 브랜드 배경 위 글자 */
+
+  /* ── 액센트 · 상태색 ── */
+  --accent: #ff3344;         /* 포인트 빨강 (FAB·하트·임박·개수) */
+  --accent-strong: #e0283a;  /* 빨강 눌림·진한 강조 */
+  --accent-soft: #ffe8ea;    /* 연한 빨강 배지 바탕 */
+  --danger: #c0392b;         /* 삭제·로그아웃 등 위험 텍스트/테두리 */
+  --danger-soft: #ffe4ef;    /* 위험 버튼 바탕 */
+  --danger-soft-hover: #ffd5e5;
+  --danger-border: #f7b9cf;
+  --danger-ink: #a61b3c;
+  --warn: #a93f1c;           /* 주의·경고 텍스트 */
+  --warn-soft: #fdece6;      /* 주의·경고 바탕 */
+  --notice-bg: #fff6e5;      /* 안내 배너 바탕 */
+  --notice-ink: #7a5200;     /* 안내 배너 글자 */
+  --host-bg: #fff4d6;        /* 모임장 배지 바탕 */
+  --host-ink: #9a6400;       /* 모임장 배지 글자 */
+  --guest-bg: #f4effa;       /* 둘러보기 안내 바탕 */
+  --guest-ink: #4b3a86;      /* 둘러보기 안내 글자 */
+  --good-dot: #2bb673;       /* 추천 이유 긍정 점 */
+  --warn-dot: #f5a524;       /* 추천 이유 주의 점 */
+
+  /* ── 표면 ── */
+  --bg: #ffffff;             /* 최상위 문서 배경 */
+  --surface: #ffffff;        /* 카드·헤더·탭바·입력창 */
+  --surface-soft: #fafafa;   /* 페이지 캔버스 */
+  --surface-2: #f7f7f7;      /* 세그먼트 트랙·칩·보조 박스 */
+  --surface-3: #f1f3f5;      /* 중립 아이콘 칸·호버·선택 탭 */
+  --surface-hover: #f5f7f8;  /* 항목 호버/눌림 */
+  --surface-elevated: #ffffff; /* 모달·드롭다운·팝오버 */
+  --surface-dark: #142b30;   /* 어두운 강조 카드·토스트 */
+  --surface-glass: rgba(255, 255, 255, .94);
+  --primary-bg: #142b30;     /* 주요 실행 버튼(CTA)·선택 필 */
+  --primary-bg-hover: #1f363b;
+  --primary-fg: #ffffff;
+  --hero-gradient: linear-gradient(135deg, #142b30 0%, #009b95 100%);
+  --on-hero-sub: #bbf7d0;
+  --scrim: rgba(20, 43, 48, .45);
+  --scrim-soft: rgba(15, 20, 25, .32);
+  --map-bg: #e9f0f2;
+  --card-tint-1: #e3f4f0;
+  --card-tint-2: #f1eae3;
+  --card-tint-3: #eaf0e5;
+  --card-tint-4: #ece9f3;
+
+  /* ── 테두리 · 구분선 ── */
+  --line: #e5e5e5;           /* 기본 1px 헤어라인 */
+  --line-soft: #ededed;      /* 약한 내부 구분선 */
+  --line-strong: #d4d4d4;    /* 호버·강조 테두리 */
+
+  /* ── 그림자 ── */
+  --shadow-card: 0 1px 2px rgba(20, 43, 48, .04);
+  --shadow-sm: 0 2px 8px rgba(20, 43, 48, .06);
+  --shadow-md: 0 10px 30px rgba(20, 43, 48, .14);
+  --shadow-lg: 0 16px 44px rgba(20, 43, 48, .20);
+  --shadow-sheet: 0 -4px 24px rgba(20, 43, 48, .12);
+  --shadow-brand: 0 8px 24px rgba(0, 155, 149, .09);
+
+  /* ── 모서리 반경 ── */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 9999px;
+
+  /* ── 레이어(z-index) ── */
+  --z-map: 1;
+  --z-map-ui: 40;
+  --z-sheet: 50;
+  --z-fab: 60;
+  --z-header: 68;
+  --z-tabbar: 70;
+  --z-overlay: 80;
+  --z-modal: 90;
+  --z-toast: 95;
+  --z-login: 120;
+  --z-picker: 880;
+  --z-settings: 900;
+
+  /* ── 레이아웃 · 모션 ── */
+  --top: env(safe-area-inset-top, 0px);
+  --side: 394px;
+  --ease: cubic-bezier(.32, .72, 0, 1);
+
+  /* ── 하위 호환 별칭 (기존 변수명 — 여기서 단 한 번만 정의) ── */
+  --ink-2: var(--ink-sub);
+  --muted-2: var(--ink-sub);
+  --green: var(--brand);
+  --dark-card: var(--surface-dark);
+  --line-2: var(--line);
+  --line-3: var(--line);
+  --chip-bg: var(--surface-2);
+
+  /* Mintlify 별칭 (--ml-*) */
+  --ml-primary: var(--primary-bg);
+  --ml-on-primary: var(--primary-fg);
+  --ml-green: var(--brand);
+  --ml-green-deep: var(--brand-strong);
+  --ml-green-mid: var(--brand-mid);
+  --ml-green-tint: var(--brand-tint);
+  --ml-canvas: var(--surface);
+  --ml-surface: var(--surface-2);
+  --ml-surface-soft: var(--surface-soft);
+  --ml-hairline: var(--line);
+  --ml-hairline-soft: var(--line-soft);
+  --ml-ink: var(--ink);
+  --ml-charcoal: var(--primary-bg-hover);
+  --ml-slate: var(--ink-slate);
+  --ml-steel: var(--ink-sub);
+  --ml-stone: var(--muted);
+  --ml-muted: var(--faint);
+  --ml-error: var(--accent);
+  --ml-hero-dark: var(--hero-gradient);
+}
+
+/* 넓은 화면 레이아웃 토큰 (900px 이상) */
+@media (min-width: 900px) {
+  :root {
+    --top: 0px;
+    --panel-left: 20px;
+    --panel-right: calc(var(--panel-left) + var(--side));
+    --float-left: calc(var(--panel-right) + 16px);
+    --float-w: min(400px, calc(100vw - var(--panel-right) - 106px));
+  }
+}

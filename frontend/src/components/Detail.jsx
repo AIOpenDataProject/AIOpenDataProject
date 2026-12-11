@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, cachedBikeRoute } from '../lib/api.js';
+import { placePhoto } from '../lib/placePhotos.js';
 import { AIR_CLASS, airBad, airDetail, airOk, airText, directionsUrl, feeLabel, placeWeather, keyOf, MODES, PARTS, rank, slotAt, slotLabel, whyReasons } from '../lib/logic.js';
 import { sportInfo } from '../lib/sports.js';
 import Icon, { ICON } from './Icon.jsx';
@@ -44,6 +45,7 @@ export default function Detail({ it, out, ctx, base, weights, saved, onSave, onC
   }, [dataKey, it.place_id, it.route_id, isRoute, base, slot, mode]);
 
   const info = sportInfo(it.sport_code), sl = slotLabel(slot);
+  const photo = placePhoto(it);
   const siblings = isRoute ? [] : items.filter((x) => x.place_id === it.place_id);
   const issued = w?.available ? `${w.issued_at.slice(11, 13)}시 발표` : '예보 없음';
 
@@ -54,7 +56,16 @@ export default function Detail({ it, out, ctx, base, weights, saved, onSave, onC
         <div className="topbar-title">{it.name}</div>
       </div>
       <div className="detail-body no-scrollbar">
-        <div className="photo"><span>{isRoute ? '코스 대표 지점 사진 준비 중' : '장소 사진 준비 중'}</span></div>
+        {photo ? (
+          <figure className="photo has-img">
+            <img src={photo.src} alt="" />
+            <figcaption>
+              <a href={photo.page} target="_blank" rel="noopener noreferrer">{isRoute ? '자전거 코스' : '종목'} 대표 사진 · {photo.by} · {photo.license}</a>
+            </figcaption>
+          </figure>
+        ) : (
+          <div className="photo"><span>{isRoute ? '코스 대표 지점 사진 준비 중' : '장소 사진 준비 중'}</span></div>
+        )}
         <div className="d-head">
           <div className="d-act" style={{ color: info.color }}><SportIcon code={it.sport_code} size={16} />{it.sport_name}{isRoute && ' · 자전거 추천코스'}</div>
           <h1>{it.name}</h1>

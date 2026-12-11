@@ -3,6 +3,10 @@
 import './theme.css';
 
 const KEY = 'playlist.theme';
+// 상태바(<meta name="theme-color">)는 상단 헤더(--surface) 색과 맞춘다.
+const THEME_COLOR_LIGHT = '#ffffff';
+const THEME_COLOR_DARK = '#182027';
+
 export const THEMES = [
   ['system', '시스템 설정 따르기', '기기의 라이트·다크 설정을 그대로 따라가요'],
   ['light', '라이트', '밝은 화면'],
@@ -16,6 +20,8 @@ export function readTheme() {
 export function applyTheme(mode = readTheme()) {
   const dark = mode === 'dark' || (mode === 'system' && !!mq?.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', dark ? THEME_COLOR_DARK : THEME_COLOR_LIGHT);
 }
 export function writeTheme(mode) {
   try { localStorage.setItem(KEY, mode); } catch { /* 저장 못 하면 이번 화면에만 적용 */ }
