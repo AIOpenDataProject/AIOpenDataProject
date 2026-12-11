@@ -33,6 +33,11 @@ export function EditToggleButton({ editing, onToggle, disabled = false }) {
 
 export function DeleteActionSheet({ item, onConfirm, onClose }) {
   useBackClose(Boolean(item), onClose);
+  // 길게 누른 손가락을 떼는 순간 따라오는 click 이 방금 뜬 시트의 버튼·배경에 떨어지지 않게,
+  // 열린 직후 잠깐은 누름을 무시한다.
+  const openedAt = useRef(0);
+  useEffect(() => { if (item) openedAt.current = Date.now(); }, [item]);
+  const settled = () => Date.now() - openedAt.current > 450;
 
   useEffect(() => {
     if (!item) return undefined;
@@ -52,7 +57,7 @@ export function DeleteActionSheet({ item, onConfirm, onClose }) {
     <div
       className="ed-sheet-backdrop"
       role="presentation"
-      onClick={onClose}
+      onClick={() => { if (settled()) onClose(); }}
       onContextMenu={(e) => e.preventDefault()}
     >
       <div
@@ -66,8 +71,8 @@ export function DeleteActionSheet({ item, onConfirm, onClose }) {
         <button
           type="button"
           className="ed-sheet-btn danger"
-          autoFocus
           onClick={() => {
+            if (!settled()) return;
             onConfirm();
             onClose();
           }}
@@ -77,7 +82,7 @@ export function DeleteActionSheet({ item, onConfirm, onClose }) {
           </svg>
           삭제
         </button>
-        <button type="button" className="ed-sheet-btn" onClick={onClose}>
+        <button type="button" className="ed-sheet-btn" autoFocus onClick={() => { if (settled()) onClose(); }}>
           취소
         </button>
       </div>

@@ -107,6 +107,12 @@
   margin-bottom: 0;
 }
 
+/* 편집 중에는 행을 한 줄 높이로 줄여 순서를 옮기기 쉽게: 태그·점수·순위 숨김 */
+.ed-list.is-editing .ed-item.is-editing .row .tags,
+.ed-list.is-editing .ed-item.is-editing .row .score,
+.ed-list.is-editing .ed-item.is-editing .row .rank { display: none; }
+.ed-item.is-editing .row .row-summary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 /* 왼쪽 빨간 원형 삭제(−) 버튼 */
 .ed-del {
   flex: none;
@@ -210,10 +216,10 @@
 .ed-sheet-btn + .ed-sheet-btn {
   border-top: 1px solid var(--line-soft);
 }
-.ed-sheet-btn:hover { background: var(--surface-hover); }
+@media (hover: hover) { .ed-sheet-btn:hover { background: var(--surface-hover); } }
 .ed-sheet-btn:active { background: var(--surface-3); }
 .ed-sheet-btn.danger { color: var(--danger); font-weight: 700; }
-.ed-sheet-btn.danger:hover { background: var(--danger-soft); }
+@media (hover: hover) { .ed-sheet-btn.danger:hover { background: var(--danger-soft); } }
 .ed-sheet-btn.danger:active { background: var(--danger-soft-hover); }
 .ed-sheet-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
 
