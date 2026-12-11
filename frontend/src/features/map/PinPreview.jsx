@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Icon, { ICON } from '../../components/Icon.jsx';
 
 export default function PinPreview({
-  point, title, image, bottom, ready, onClose, children,
+  point, title, image, bottom, ready, onClose, children, className = '', icon = null,
 }) {
   const { lat, lng } = point;
   const key = lat + ':' + lng;
@@ -57,7 +57,7 @@ export default function PinPreview({
 
   return (
     <section
-      className="preview map-pin-preview"
+      className={`preview map-pin-preview${className ? ` ${className}` : ''}`}
       style={{ bottom }}
       aria-label={title}
     >
@@ -65,7 +65,7 @@ export default function PinPreview({
         {image && <img className="preview-thumb" src={image} alt="" />}
         <div className="row-main">
           <div className="row-name" style={{ fontSize: 16 }}>
-            {title}
+            {icon}{title}
           </div>
           <div className="row-summary" aria-live="polite">
             {text}

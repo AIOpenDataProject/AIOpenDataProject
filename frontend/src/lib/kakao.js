@@ -217,21 +217,47 @@ export function hideRoute() {
 }
 
 // 모임 위치 핀: 지도에서 고른 지점이나 모임 장소를 표시한다. 한 번에 하나만 보인다.
-export function setPin(lat, lng, label) {
+// drop: 사용자가 길게 눌러(우클릭) 고른 임시 위치. 말풍선 없이 흰 물방울 + 청록 테두리 + 플러스,
+//       뾰족한 끝이 고른 좌표를 가리킨다. 위에서 살짝 떨어지며 나타나고, 지울 때는 작아지며 사라진다.
+const DROP_PIN_SVG = '<svg width="40" height="48" viewBox="0 0 40 48" aria-hidden="true">'
+  + '<path d="M20 47C20 47 4.5 31.2 4.5 19.5a15.5 15.5 0 0 1 31 0C35.5 31.2 20 47 20 47z" fill="#fff" stroke="#009b95" stroke-width="2.6" stroke-linejoin="round"/>'
+  + '<path d="M20 12.5v14M13 19.5h14" stroke="#009b95" stroke-width="2.8" stroke-linecap="round"/></svg>';
+export function setPin(lat, lng, label, { drop = false } = {}) {
   clearPin();
   if (!map) return;
   const el = document.createElement('div');
-  el.className = 'meet-pin';
-  const tag = document.createElement('span');
-  tag.textContent = label || '모임 위치';
-  el.appendChild(tag);
-  const dot = document.createElement('i');
-  el.appendChild(dot);
+  if (drop) {
+    el.className = 'drop-pin';
+    el.setAttribute('role', 'img');
+    el.setAttribute('aria-label', '선택한 위치');
+    el.innerHTML = DROP_PIN_SVG;
+  } else {
+    el.className = 'meet-pin';
+    const tag = document.createElement('span');
+    tag.textContent = label || '모임 위치';
+    el.appendChild(tag);
+    const dot = document.createElement('i');
+    el.appendChild(dot);
+  }
   pinOverlay = new window.kakao.maps.CustomOverlay({ position: latLng(lat, lng), content: el, yAnchor: 1, zIndex: 20 });
   pinOverlay.setMap(map);
 }
 
 export function clearPin() {
-  if (pinOverlay) pinOverlay.setMap(null);
+  const overlay = pinOverlay;
   pinOverlay = null;
+  if (!overlay) return;
+  const el = overlay.getContent?.();
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (el?.classList?.contains('drop-pin') && !reduce) {
+    el.classList.add('out'); // 작아지며 사라진 뒤 지도에서 뗀다
+    setTimeout(() => overlay.setMap(null), 180);
+  } else overlay.setMap(null);
+}
+
+// 지도 가운데 좌표 (길게 누르기가 어려울 때 '지도 가운데를 위치로 선택')
+export function centerPoint() {
+  if (!map) return null;
+  const c = map.getCenter();
+  return { lat: c.getLat(), lng: c.getLng() };
 }
