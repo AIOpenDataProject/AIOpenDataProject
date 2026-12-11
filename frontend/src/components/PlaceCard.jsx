@@ -1,16 +1,13 @@
 import { keyOf, feeLabel } from '../lib/logic.js';
 import SportIcon from './SportIcon.jsx';
-import { placePhoto } from '../lib/placePhotos.js';
 
 // v2 시안의 시설 카드. 이미 가져온 추천 데이터를 보여 주며 API 호출이나 점수 계산을 중복하지 않는다.
 export default function PlaceCard({ it, saved, onOpen, onSave }) {
-  const photo = placePhoto(it);
   const indoor = it.kind === 'ROUTE' ? '자전거 코스' : it.is_indoor ? '실내 시설' : '야외 시설';
   return (
     <article className="v2-place-card">
       <button className="v2-place-open" type="button" onClick={() => onOpen(keyOf(it))}>
-        <div className={`v2-place-visual${photo ? ' has-photo' : ''}`} aria-hidden="true">
-          {photo && <img className="v2-place-bg" src={photo.src} alt="" loading="lazy" decoding="async" />}
+        <div className="v2-place-visual" aria-hidden="true">
           <div className="v2-sport-icon"><SportIcon code={it.sport_code} size={42} color="#007a75" /></div>
           <span className="v2-place-score">적합도 {it.score?.total ?? '-'}점</span>
         </div>
