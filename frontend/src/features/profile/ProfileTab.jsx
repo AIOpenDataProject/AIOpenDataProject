@@ -1,5 +1,5 @@
-// 프로필 탭 '마이페이지': 큰 아바타 + 3칸 탭(운동 일정 · 나의 모임 · 저장한 장소).
-// 운동 일정은 참여 예정/참여 완료, 나의 모임은 가입한 모임/승인 대기으로 실제 상태에 따라 나눈다(분류는 myStatus.js).
+// 프로필 탭 '마이페이지': 큰 아바타 + 3칸 탭(운동 일정 · 내 모임 · 저장한 장소).
+// 운동 일정은 참여 예정/참여 완료, 내 모임은 가입한 모임/승인 대기으로 실제 상태에 따라 나눈다(분류는 myStatus.js).
 // 탭 밑줄은 고른 탭 글자 아래로 미끄러지고, 휴대폰에서는 좌우로 밀어서 탭을 바꾼다. 고른 탭은 이 브라우저 탭 동안 기억한다.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import AccountDialog from '../../components/AccountDialog.jsx';
@@ -35,7 +35,7 @@ const IC = {
 
 const TABS = [
   { id: 'sched', label: '운동 일정' },
-  { id: 'clubs', label: '나의 모임' },
+  { id: 'clubs', label: '내 모임' },
   { id: 'saved', label: '저장한 장소' },
 ];
 const TAB_KEY = 'flo.profile.tab';
