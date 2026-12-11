@@ -73,7 +73,7 @@ export default function Detail({ it, out, ctx, base, weights, saved, onSave, onC
 
         <div className="d-score">
           <b>{it.score.total}</b>
-          <div>{it.sport_name} 적합도 · {sl} 기준<br /><span>{it.sport_name} 후보 중 {rank(items, it)}순위 · 장소의 절대 품질 점수가 아닙니다</span></div>
+          <div>{it.sport_name} 추천 점수 · {sl} 기준<br /><span>{it.sport_name} 후보 중 {rank(items, it)}순위 · 장소의 절대 품질 점수가 아닙니다</span></div>
         </div>
         <div className="d-sec first">
           <div className="bars-list">

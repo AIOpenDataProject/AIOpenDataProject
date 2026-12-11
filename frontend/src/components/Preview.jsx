@@ -14,7 +14,7 @@ export default function Preview({ it, mode, base, saved, bottom, onSave, onOpen,
           <div className="row-name" style={{ fontSize: 16 }}>{it.name}</div>
           <div className="row-summary">{summary(it)}</div>
         </div>
-        <div className="score"><b>{it.score.total}</b><span>적합도</span></div>
+        <div className="score"><b>{it.score.total}</b><span>추천 점수</span></div>
         <button type="button" className="preview-close" aria-label="스팟 정보 닫기" onClick={onClose}>
           <Icon path={ICON.close} size={20} />
         </button>

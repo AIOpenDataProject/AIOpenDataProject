@@ -35,7 +35,7 @@ export default function Row({ it, rank, mode, weather, onOpen, onUnsave }) {
           <Icon path={ICON.save} size={17} fill="#142b30" />
         </button>
       ) : (
-        <div className="score"><b>{it.score.total}</b><span>적합도</span></div>
+        <div className="score"><b>{it.score.total}</b><span>추천 점수</span></div>
       )}
     </div>
   );

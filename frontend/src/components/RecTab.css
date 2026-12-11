@@ -1,0 +1,74 @@
+/* 추천 운동 장소 화면. 흰 카드 + 글자·여백 위주, 그림자·그라데이션 없음.
+   브랜드 청록(#009b95)은 1위 표시·점수·상세 보기 버튼에만. */
+.screen .tab-screen.rec { background: #f3f6f6; }
+.screen .rec .tab-head h1 { font-size: 26px; font-weight: 800; letter-spacing: -.03em; color: #142b30; }
+.screen .rec .tab-head p { margin-top: 6px; font-size: 13px; color: #6b7a7f; }
+.screen .rec .tab-body { padding-bottom: 24px; }
+
+/* 1위 카드 */
+.rc-top { background: #fff; border-radius: 18px; padding: 18px 18px 16px; margin-top: 4px; box-shadow: none; border: 1px solid #e7eded; }
+.rc-top-head { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; }
+.rc-kicker { display: inline-flex; align-items: center; gap: 5px; color: #009b95; font-weight: 700; }
+.rc-kicker svg { width: 16px; height: 16px; }
+.rc-rank1 { color: #6b7a7f; font-weight: 600; }
+.rc-top-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.rc-top-title { min-width: 0; }
+.rc-top-title h2 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -.03em; color: #142b30; line-height: 1.3; word-break: keep-all; }
+.rc-top-title p { margin: 4px 0 0; font-size: 13px; color: #6b7a7f; }
+.rc-top-score { flex: none; text-align: right; }
+.rc-top-score b { display: block; font-size: 38px; font-weight: 800; line-height: 1; letter-spacing: -.04em; color: #009b95; }
+.rc-top-score small { font-size: 14px; font-weight: 700; margin-left: 1px; }
+.rc-top-score span { display: block; margin-top: 5px; font-size: 11.5px; color: #6b7a7f; }
+
+/* 주요 추천 요인: 칸 장식 없이 같은 줄에 정렬 */
+.rc-factors { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); margin-top: 16px; padding-top: 14px; border-top: 1px solid #edf1f1; }
+.rc-factor { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; min-width: 0; }
+.rc-factor + .rc-factor { border-left: 1px solid #edf1f1; }
+.rc-f-icon { color: #009b95; height: 24px; display: flex; align-items: center; }
+.rc-factor b { font-size: 14px; font-weight: 700; color: #142b30; margin-top: 2px; white-space: nowrap; }
+.rc-factor > span:last-child { font-size: 11.5px; color: #8a979b; }
+.rc-factor.warn .rc-f-icon, .rc-factor.warn b { color: #d6402f; }
+
+/* 짧은 추천 이유 + 펼치기 */
+.rc-why { margin-top: 14px; background: #f5f8f8; border-radius: 12px; padding: 12px 14px; }
+.rc-why p { margin: 0; font-size: 13.5px; line-height: 1.6; color: #33444a; word-break: keep-all; }
+.rc-why-toggle { display: inline-flex; align-items: center; gap: 3px; margin-top: 8px; padding: 0; border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 700; color: #142b30; cursor: pointer; }
+.rc-why-toggle svg { transition: transform .2s ease; }
+.rc-why-toggle.open svg { transform: rotate(180deg); }
+.rc-why-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.rc-why-list li { position: relative; padding-left: 13px; font-size: 12.5px; line-height: 1.5; color: #33444a; }
+.rc-why-list li::before { content: ''; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: #8a979b; }
+.rc-why-list li.good::before { background: #009b95; }
+.rc-why-list li.warn::before { background: #ff3344; }
+.rc-why-list li span { font-weight: 700; color: #142b30; margin-right: 6px; }
+
+.rc-detail-btn { width: 100%; margin-top: 14px; height: 48px; border: 0; border-radius: 12px; background: #009b95; color: #fff; font: inherit; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+.rc-detail-btn:active { transform: scale(.985); }
+
+/* 다른 추천 장소 */
+.rc-rest-head { display: flex; align-items: baseline; justify-content: space-between; padding: 24px 2px 10px; }
+.rc-rest-head h3 { margin: 0; font-size: 18px; font-weight: 800; color: #142b30; letter-spacing: -.02em; }
+.rc-rest-head span { font-size: 12.5px; color: #8a979b; }
+.rc-list { display: flex; flex-direction: column; gap: 8px; }
+.rc-card { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: #fff; border: 1px solid #e7eded; border-radius: 14px; padding: 13px 15px; cursor: pointer; }
+.rc-card:active { background: #fafcfc; }
+.rc-card-head { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.rc-card-rank { color: #8a979b; font-weight: 700; }
+.rc-card-sport { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+.rc-card-dist { margin-left: auto; color: #8a979b; white-space: nowrap; }
+.rc-card-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.rc-card-title { min-width: 0; }
+.rc-card-title b { display: block; font-size: 15.5px; font-weight: 700; color: #142b30; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rc-card-title span { display: block; margin-top: 3px; font-size: 12.5px; color: #6b7a7f; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rc-card-score { flex: none; text-align: right; }
+.rc-card-score b { display: block; font-size: 24px; font-weight: 800; color: #142b30; line-height: 1; letter-spacing: -.03em; }
+.rc-card-score span { display: block; margin-top: 4px; font-size: 11px; color: #8a979b; }
+.rc-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.rc-chips span { font-size: 11.5px; font-weight: 600; color: #4a5a5f; background: #f1f4f4; border-radius: 6px; padding: 4px 8px; }
+
+@media (min-width: 900px) {
+  .rc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rc-why-toggle svg { transition: none; }
+}

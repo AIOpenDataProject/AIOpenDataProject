@@ -9,7 +9,7 @@ export default function PlaceCard({ it, saved, onOpen, onSave }) {
       <button className="v2-place-open" type="button" onClick={() => onOpen(keyOf(it))}>
         <div className="v2-place-visual" aria-hidden="true">
           <div className="v2-sport-icon"><SportIcon code={it.sport_code} size={42} color="#007a75" /></div>
-          <span className="v2-place-score">적합도 {it.score?.total ?? '-'}점</span>
+          <span className="v2-place-score">추천 점수 {it.score?.total ?? '-'}점</span>
         </div>
         <div className="v2-place-content">
           <strong title={it.name}>{it.name}</strong>

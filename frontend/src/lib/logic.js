@@ -45,6 +45,8 @@ export function slotTime(id) {
   return `${String(kstNow().getUTCHours()).padStart(2, '0')}:00`;
 }
 export const slotLabel = (id) => SLOTS.find((s) => s.id === id).label;
+// '지금' / '저녁에' / '내일 오전에'
+const slotWhen = (id) => (id === 'now' ? '지금' : `${slotLabel(id)}에`);
 
 /* ───────── 필터 ───────── */
 export function passes(it, { act, filters: f, bounds }) {
@@ -148,12 +150,49 @@ export function whyReasons(it, { weather: baseW, slot, mode }) {
   if (it.kind === 'ROUTE' && w?.available) r.push({ k: '코스', tone: 'info', v: `코스 ${it.course_km}km · ${sl} 풍속 ${w.wind_ms}m/s` });
   if (it.open_status === 'CLOSED') r.push({ k: '운영', tone: 'warn', v: '고른 시간대에는 운영시간이 아니에요' });
   else if (it.open_status === 'UNKNOWN' && it.kind !== 'ROUTE') r.push({ k: '운영', tone: 'warn', v: '운영시간 정보가 없어 방문 전 확인이 필요해요' });
-  else if (it.open_status === 'OPEN') r.push({ k: '운영', tone: 'good', v: `${sl}에 운영 중이에요` });
+  else if (it.open_status === 'OPEN') r.push({ k: '운영', tone: 'good', v: `${slotWhen(slot)} 운영 중이에요` });
   const missing = [!it.has_parking && '주차장', !it.has_toilet && '화장실'].filter(Boolean);
   if (missing.length) r.push({ k: '편의시설', tone: 'warn', v: `반경 500m 안에 ${missing.join('·')} 확인 안 됨` });
   else r.push({ k: '편의시설', tone: 'good', v: '반경 500m 안에 주차장·화장실 있음' });
   return r;
 }
+
+// 추천 카드용 한두 문장 요약. whyReasons 와 같은 규칙·값만 쓰고, 주의 사항(비·미세먼지·운영 등)은 빼지 않는다.
+// [이어 쓰는 꼴, 끝맺는 꼴]
+function goodClause(r, it, slot) {
+  if (r.k === '날씨') return it.is_indoor ? ['실내라 날씨 영향이 적고', '실내라 날씨 영향이 적어요'] : ['비 올 확률이 낮고', '비 올 확률이 낮아요'];
+  if (r.k === '대기질') {
+    if (airBad(it.air)) return ['미세먼지가 나빠도 실내라 괜찮고', '미세먼지가 나빠도 실내라 괜찮아요'];
+    return it.air.grade <= 1 ? ['대기질이 좋고', '대기질이 좋아요'] : [`대기질이 ${it.air.label}이고`, `대기질이 ${it.air.label}이에요`];
+  }
+  if (r.k === '운영') return [`${slotWhen(slot)} 운영 중이고`, `${slotWhen(slot)} 운영 중이에요`];
+  if (r.k === '편의시설') return ['가까이에 주차장·화장실이 있고', '가까이에 주차장·화장실이 있어요'];
+  return null;
+}
+function warnClause(r, it, w) {
+  if (r.k === '날씨') return w?.available ? '비가 올 가능성이 있어요' : '날씨 예보를 받지 못해 날씨는 빼고 계산했어요';
+  if (r.k === '대기질') return `미세먼지가 '${it.air.label}'이에요`;
+  if (r.k === '운영') return it.open_status === 'CLOSED' ? '이 시간대에는 운영시간이 아니에요' : '운영시간은 방문 전에 확인해 주세요';
+  if (r.k === '편의시설') return `주변에 ${[!it.has_parking && '주차장', !it.has_toilet && '화장실'].filter(Boolean).join('·')} 확인이 안 돼요`;
+  return null;
+}
+const WARN_ORDER = ['날씨', '대기질', '운영', '편의시설'];
+export function shortWhy(it, ctx) {
+  const reasons = whyReasons(it, ctx);
+  const goods = reasons.filter((r) => r.tone === 'good').map((r) => goodClause(r, it, ctx.slot)).filter(Boolean).slice(0, 2);
+  const warns = reasons.filter((r) => r.tone === 'warn').sort((a, b) => WARN_ORDER.indexOf(a.k) - WARN_ORDER.indexOf(b.k));
+  const out = [];
+  if (goods.length === 2) out.push(`${goods[0][0]} ${goods[1][1]}.`);
+  else if (goods.length === 1) out.push(`${goods[0][1]}.`);
+  if (warns.length) {
+    const c = warnClause(warns[0], it, placeWeather(it, ctx.weather));
+    if (c) out.push(`${out.length ? '다만 ' : ''}${c}.`);
+  }
+  return out.join(' ');
+}
+
+// 목록용 짧은 주소: 앞의 '전북특별자치도'·'전라북도'만 뺀다 (전체 주소는 상세 화면에 그대로)
+export const shortAddr = (addr) => (addr ? addr.replace(/^(전북특별자치도|전라북도)\s*/, '') : '');
 
 export function whyText(it, { items, weather: baseW, slot, mode }) {
   const w = placeWeather(it, baseW);
