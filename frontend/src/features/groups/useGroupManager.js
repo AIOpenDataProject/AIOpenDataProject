@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sportInfo } from '../../lib/sports.js';
+import useBackClose from '../../lib/useBackClose.js';
 import { editForm, formAtPlace, isHistory, groupRefreshDelay, meetPlace, newForm, placeOptions, validateForm, visibleTo } from './logic.js';
 import useGroups from './useGroups.js';
 
@@ -140,12 +141,20 @@ export default function useGroupManager({ items, toast, currentUser, local = fal
     }
   };
   const cancelMapPick = () => { if (!mapPick) return; setForm(mapPick.form); setMapPick(null); };
+  const closeDetail = () => { viewVersion.current += 1; setOpenId(null); };
+  const closeForm = () => { viewVersion.current += 1; setForm(null); setMapPick(null); };
+  const closeCode = () => setCodeOpen(false);
+  useBackClose(Boolean(open), closeDetail);
+  // 지도에서 위치 고르기 중에는 form이 잠시 비워졌다가 복귀하므로, 폼 항목을 아래에 유지해
+  // popstate 안에서 새 history.pushState가 필요 없게 한다(Chromium 뒤로가기 개입 회피).
+  useBackClose(Boolean(form || mapPick), closeForm);
+  useBackClose(codeOpen, closeCode);
   return {
     local, mapPick, startMapPick, finishMapPick, cancelMapPick,
     createGroupAt, groups, me, now, places, sportName, open, form, codeOpen, codeOk, actions, save, foundCode, lookupCode,
     openGroup, createGroup, close, openCode: () => setCodeOpen(true),
-    closeDetail: () => { viewVersion.current += 1; setOpenId(null); },
-    closeForm: () => { viewVersion.current += 1; setForm(null); }, closeCode: () => setCodeOpen(false),
+    closeDetail,
+    closeForm, closeCode,
     hostName: currentUser?.nickname || '', profile, user: currentUser, logout, updateInterests,
     loading: source.loading, error: source.error, refresh: source.refresh, busy,
     activity: backend, // 댓글처럼 모임 목록과 따로 불러오는 기능이 쓴다 (서버/체험 저장소 같은 모양)

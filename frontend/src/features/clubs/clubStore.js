@@ -1,6 +1,7 @@
 // 정기 모임 API 클라이언트 + 로컬 체험 저장소(Oracle 미연결/둘러보기 모드 지원) + 상태 훅.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../../lib/api.js';
+import useBackClose from '../../lib/useBackClose.js';
 import { SPORT_LABELS_FALLBACK } from './sportGroups.js';
 
 const STORAGE_KEY = 'flo.clubs.local.v1';
@@ -884,6 +885,14 @@ export default function useClubManager({ currentUser, local = false, toast, refr
     return (!usingLocal && openClubId && details[openClubId]) || null;
   }, [clubs, details, openClubId, usingLocal, withSessions]);
 
+  const closeOpenClub = useCallback(() => setOpenClubId(null), []);
+  const closeCreateClub = useCallback(() => {
+    setCreateOpen(false);
+    setCreatePreset(null);
+  }, []);
+  useBackClose(Boolean(openClub), closeOpenClub);
+  useBackClose(createOpen, closeCreateClub);
+
   return {
     me,
     clubs,
@@ -900,10 +909,7 @@ export default function useClubManager({ currentUser, local = false, toast, refr
       setCreatePreset(preset);
       setCreateOpen(true);
     },
-    closeCreateClub: () => {
-      setCreateOpen(false);
-      setCreatePreset(null);
-    },
+    closeCreateClub,
     refresh,
     createClub,
     updateClub,

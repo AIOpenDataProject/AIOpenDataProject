@@ -5,6 +5,7 @@ import MapWeatherButton from './features/map/MapWeatherButton.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cachedBikeRoute } from './lib/api.js';
 import useAuth from './lib/useAuth.js';
+import useBackClose from './lib/useBackClose.js';
 import * as kakao from './lib/kakao.js';
 import {
   DIST_ALL, DOCHEONG, EMPTY_FILTERS, filterLabels, keyOf, parseQuery, passes, slotAt, slotLabel, sportCounts,
@@ -80,6 +81,7 @@ function useClosable() {
     setOut(true);
     timer.current = setTimeout(() => { setValue(null); setOut(false); }, 300);
   }, []);
+  useBackClose(Boolean(value) && !out, close);
   return [value, out, open, close];
 }
 
@@ -122,6 +124,7 @@ export default function App() {
   // 지도 탭을 떠나면 다시 '저장'으로. ('지도에서 보기'처럼 전체로 바꾸고 바로 지도로 오는 경우는 그대로 둔다)
   useEffect(() => { if (tab !== 'map') setMapSaved(true); }, [tab]);
   useSettingsRequest(useCallback(() => setSettingsOpen(true), []));
+  useBackClose(settingsOpen && Boolean(viewer), () => setSettingsOpen(false));
   useEffect(() => {
     if (!personal.ready) return;
     const h = home;
@@ -202,6 +205,7 @@ export default function App() {
   const [pin, setPin] = useState(null);
   const [groupsSheet, setGroupsSheet] = useState(false); // 마커 카드에서 연 '이 장소의 운동 모임' 시트
   useEffect(() => { setGroupsSheet(false); }, [selected]);
+  useBackClose(groupsSheet && Boolean(selectedItem), () => setGroupsSheet(false));
   const pickReturnTab = useRef('groups');
   useEffect(() => {
     setPickPoint(null);
@@ -222,6 +226,7 @@ export default function App() {
   }, [mapReady, shownPin?.lat, shownPin?.lng, shownPin?.label]);
   const finishPick = (point) => { groupModel.finishMapPick(point); setTab(pickReturnTab.current); };
   const cancelPick = () => { groupModel.cancelMapPick(); setTab(pickReturnTab.current); };
+  useBackClose(picking, cancelPick);
 
   /* ───── 자전거 코스 점선 ───── */
   useEffect(() => {
@@ -256,6 +261,8 @@ export default function App() {
   const savedGroups = useSavedGroups(viewer);
   const [savePickKey, setSavePickKey] = useState(null);
   const [iconEditTarget, setIconEditTarget] = useState(null); // { key, name }
+  useBackClose(Boolean(savePickKey), () => setSavePickKey(null));
+  useBackClose(Boolean(iconEditTarget), () => setIconEditTarget(null));
   const [addingSheetGroup, setAddingSheetGroup] = useState(false);
   const [sheetGroupName, setSheetGroupName] = useState('');
 
