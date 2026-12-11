@@ -667,7 +667,10 @@ export default function App() {
         </section>
       ))}
 
-      <Tabbar wide={wide} tab={tab} onTab={(next) => { groupModel.close(); clubModel.setOpenClubId(null); if (next === 'map') setSheet(1); setTab(next); }} />
+      <Tabbar wide={wide} tab={tab}
+        savedCount={saved.filter((key) => byKey.has(key)).length}
+        onSaved={() => { groupModel.close(); clubModel.setOpenClubId(null); setMapPinsVisible(true); setMapSaved(true); setSheet(1); setTab('map'); }}
+        onTab={(next) => { groupModel.close(); clubModel.setOpenClubId(null); if (next === 'map') setSheet(1); setTab(next); }} />
 
       {detailItem && (
         <Detail

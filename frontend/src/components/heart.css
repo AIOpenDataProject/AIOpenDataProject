@@ -21,3 +21,14 @@
   .heart-anim.pop svg { animation: none; }
   .heart-anim svg path, .heart-anim { transition: none; }
 }
+
+/* 위쪽 찜 목록 아이콘 (하트 + 개수 배지) */
+.wl-btn { position: relative; margin-left: auto; width: 40px; height: 40px; border: 0; border-radius: 12px; background: transparent; color: #142b30; display: grid; place-items: center; flex: none; cursor: pointer; }
+.wl-btn + .st-gear { margin-left: 0; }
+.wl-badge { position: absolute; top: 3px; right: 1px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #ff3344; color: #fff; font-size: 10.5px; font-weight: 800; line-height: 17px; text-align: center; box-shadow: 0 0 0 2px #fff; }
+.wl-btn.bump svg { animation: heart-pop .42s cubic-bezier(.2, .9, .3, 1.2); }
+.wl-btn.bump .wl-badge { animation: wl-badge-bump .42s cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes wl-badge-bump { 0% { transform: scale(1); } 35% { transform: scale(1.45); } 100% { transform: scale(1); } }
+.tabbar .wl-btn-wide { display: none; }
+@media (min-width: 900px) { .tabbar .wl-btn-wide { display: grid; margin-left: auto; } .tabbar .wl-btn-wide + .st-gear-wide { margin-left: 0; } }
+@media (prefers-reduced-motion: reduce) { .wl-btn.bump svg, .wl-btn.bump .wl-badge { animation: none; } }

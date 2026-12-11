@@ -1,6 +1,7 @@
 import BrandMark from './BrandMark.jsx';
 import { requestSettings } from '../features/settings/openSettings.js';
 import { FILLED } from './TabIconsFilled.jsx';
+import WishlistButton from './WishlistButton.jsx';
 import './Tabbar.css';
 
 // 설정 버튼 아이콘. 누르면 requestSettings() 로 App 의 설정 화면을 연다(탭바 props 는 그대로 둔다).
@@ -29,7 +30,7 @@ function NavIcon({ name, on }) {
 
 // v2 시안처럼 PC에서는 상단 내비게이션, 모바일에서는 하단 내비게이션.
 // 탭 수는 CSS 변수로 전달해 모바일 열 수와 메뉴 개수가 일치하게 한다.
-export default function Tabbar({ tab, onTab, wide }) {
+export default function Tabbar({ tab, onTab, wide, savedCount = 0, onSaved }) {
   const tabs = wide ? TABS : TABS.filter(([id]) => id !== 'rec');
   const activeTab = !wide && tab === 'rec' ? 'home' : tab;
   return (
@@ -37,6 +38,7 @@ export default function Tabbar({ tab, onTab, wide }) {
       <header className="v2-mobile-header">
         <div className="v2-brand-mark"><BrandMark size={34} /></div>
         <strong className="brand-word">FLO</strong>
+        {!wide && <WishlistButton count={savedCount} onClick={onSaved} />}
         <button type="button" className="st-gear" aria-label="설정" onClick={requestSettings}>{GEAR}</button>
       </header>
       <nav className="tabbar" aria-label="주요 메뉴" style={{ '--tab-count': tabs.length }}>
@@ -48,6 +50,7 @@ export default function Tabbar({ tab, onTab, wide }) {
             {label}
           </button>;
         })}
+        {wide && <WishlistButton className="wl-btn-wide" count={savedCount} onClick={onSaved} />}
         <button type="button" className="st-gear-wide" aria-label="설정" onClick={requestSettings}><span className="tab-icon">{GEAR}</span>설정</button>
       </nav>
     </>
