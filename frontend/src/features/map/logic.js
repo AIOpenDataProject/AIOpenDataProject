@@ -1,3 +1,5 @@
+import { cleanPinPhoto } from './pinPhoto.js';
+
 export const MAX_PINS = 100;
 const number = (v) => typeof v === 'number' && Number.isFinite(v);
 export const validPoint = (p) => !!p && number(p.lat) && number(p.lng) && Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180;
@@ -8,10 +10,14 @@ export function cleanPins(value) {
   return value.filter((p) => {
     if (!validPoint(p) || typeof p.id !== 'string' || !p.id || typeof p.name !== 'string' || !p.name.trim() || ids.has(p.id) || points.has(pointKey(p))) return false;
     ids.add(p.id); points.add(pointKey(p)); return true;
-  }).slice(0, MAX_PINS).map((p) => ({
-    id: p.id, lat: p.lat, lng: p.lng, name: p.name.trim().slice(0, 50),
-    memo: typeof p.memo === 'string' ? p.memo.slice(0, 200) : '',
-  }));
+  }).slice(0, MAX_PINS).map((p) => {
+    const photo = cleanPinPhoto(p.photo);
+    return {
+      id: p.id, lat: p.lat, lng: p.lng, name: p.name.trim().slice(0, 50),
+      memo: typeof p.memo === 'string' ? p.memo.slice(0, 200) : '',
+      ...(photo ? { photo } : {}),
+    };
+  });
 }
 export function upsertPin(list, value, idFactory = () => (globalThis.crypto?.randomUUID?.() || 'pin-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10))) {
   if (!validPoint(value)) throw new Error('유효한 지도 위치를 선택해 주세요.');
@@ -21,7 +27,13 @@ export function upsertPin(list, value, idFactory = () => (globalThis.crypto?.ran
   const pins = cleanPins(list);
   const previous = pins.find((p) => (value.id && p.id === value.id) || pointKey(p) === pointKey(value));
   if (!previous && pins.length >= MAX_PINS) throw new Error('위치는 최대 100개까지 저장할 수 있어요.');
-  const pin = { id: previous?.id || idFactory(), lat: value.lat, lng: value.lng, name, memo: String(value.memo || '') };
+  const photo = Object.prototype.hasOwnProperty.call(value, 'photo')
+    ? cleanPinPhoto(value.photo)
+    : cleanPinPhoto(previous?.photo);
+  const pin = {
+    id: previous?.id || idFactory(), lat: value.lat, lng: value.lng, name, memo: String(value.memo || ''),
+    ...(photo ? { photo } : {}),
+  };
   return [pin, ...pins.filter((p) => p.id !== pin.id && pointKey(p) !== pointKey(pin))];
 }
 export function amenitiesFrom(data) {

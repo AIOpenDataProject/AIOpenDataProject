@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import Modal from '../../components/Modal.jsx';
 import { SAVED_ICONS, SavedIconGlyph } from './savedGroups.js';
+import { compressPinPhoto } from './pinPhoto.js';
 import './placeSave.css';
 
 const line = (children, size = 16) => (
@@ -12,6 +13,7 @@ const line = (children, size = 16) => (
 const INFO = line(<><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.6v.4" /></>, 15);
 const PIN = line(<><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>);
 const CHECK = line(<path d="m5 12.5 4.5 4.5L19 7.5" />, 14);
+const CAMERA = line(<><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h2l1.4-2h4.2l1.4 2h2A2.5 2.5 0 0 1 20 8.5v9A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5v-9z" /><circle cx="12" cy="13" r="3.2" /></>, 22);
 
 // 고른 위치의 주소(도로명 우선). 카카오 지도 주소 검색을 못 쓰면 빈 값.
 function useAddress(lat, lng) {
@@ -35,6 +37,8 @@ export default function PlaceSaveSheet({ point, onSave, onDelete, onClose, membe
   const pinKey = `pin:${Number(point.lat).toFixed(5)},${Number(point.lng).toFixed(5)}`;
   const [name, setName] = useState(point.name || '');
   const [memo, setMemo] = useState(point.memo || '');
+  const [photo, setPhoto] = useState(point.photo || '');
+  const [photoBusy, setPhotoBusy] = useState(false);
   const [error, setError] = useState('');
   const [groupId, setGroupId] = useState(() => (savedGroups ? savedGroups.groupOf(pinKey) : 'fav'));
   const [iconId, setIconId] = useState(() => (savedGroups ? savedGroups.iconOf(pinKey) : 'star'));
@@ -43,7 +47,23 @@ export default function PlaceSaveSheet({ point, onSave, onDelete, onClose, membe
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const address = useAddress(point.lat, point.lng);
-  const canSave = name.trim().length > 0 && !busy;
+  const canSave = name.trim().length > 0 && !busy && !photoBusy;
+
+  const handlePhotoChange = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setPhotoBusy(true);
+    setError('');
+    try {
+      const dataUrl = await compressPinPhoto(file);
+      setPhoto(dataUrl);
+    } catch {
+      setError('사진을 불러오지 못했어요.');
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
 
   const addGroup = () => {
     const created = savedGroups?.createGroup(newGrp);
@@ -57,7 +77,7 @@ export default function PlaceSaveSheet({ point, onSave, onDelete, onClose, membe
     if (!canSave) return;
     setBusy(true);
     try {
-      const err = await onSave({ ...point, name: name.trim(), memo });
+      const err = await onSave({ ...point, name: name.trim(), memo, photo });
       if (!err && savedGroups) savedGroups.assignItem(pinKey, groupId, iconId);
       setError(err);
     } finally { setBusy(false); }
@@ -112,6 +132,37 @@ export default function PlaceSaveSheet({ point, onSave, onDelete, onClose, membe
           <span className="mp-label">메모 <em>선택</em></span>
           <textarea className="mp-input mp-memo" rows={2} maxLength={200} value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="기억하고 싶은 내용을 남겨보세요." />
         </label>
+
+        <div className="mp-field">
+          <span className="mp-label">사진 <em>선택</em></span>
+          <div className="mp-photo-picker">
+            <div className="mp-photo-preview">
+              {photo ? <img src={photo} alt="장소 사진 미리보기" /> : CAMERA}
+            </div>
+            <div className="mp-photo-btns">
+              <label className={`mp-photo-btn${busy || photoBusy ? ' is-disabled' : ''}`}>
+                {photoBusy ? '처리 중…' : photo ? '사진 바꾸기' : '사진 추가'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  disabled={busy || photoBusy}
+                  onChange={handlePhotoChange}
+                />
+              </label>
+              {photo && (
+                <button
+                  type="button"
+                  className="mp-photo-btn ghost"
+                  disabled={busy || photoBusy}
+                  onClick={() => setPhoto('')}
+                >
+                  지우기
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
 
         {savedGroups && <>
           <div className="mp-field">

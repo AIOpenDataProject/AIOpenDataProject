@@ -116,6 +116,17 @@ textarea.gm-input { padding: 12px 14px; line-height: 1.5; resize: vertical; }
 .gm-meet { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--brand-border); border-radius: 12px; background: var(--brand-soft); }
 .gm-meet-head { margin: 0; font-size: 12.5px; color: var(--ink-sub); }
 .gm-meet-head b { color: var(--brand-text); }
+.gm-input-wrap { position: relative; display: flex; align-items: center; }
+.gm-input-wrap .cl-input { width: 100%; padding-right: 38px; }
+.gm-input-clear {
+  position: absolute; right: 6px; width: 28px; height: 28px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--muted);
+  display: grid; place-items: center; cursor: pointer;
+  transition: color .15s ease, background .15s ease;
+}
+@media (hover: hover) { .gm-input-clear:hover { color: var(--ink); background: var(--surface-hover); } }
+.gm-input-clear:active { color: var(--ink); background: var(--surface-3); }
+.gm-input-clear:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .gm-guest-note { padding: 10px 12px; border-radius: 12px; background: var(--guest-bg); color: var(--guest-ink); }
 .gm-guest-note button { margin-left: 8px; }
 

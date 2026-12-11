@@ -185,12 +185,22 @@ export function partOfDay(time) {
 }
 // 시설 이름의 괄호 설명은 뺀다: '화산체육관 종합관(배드민턴,농구,탁구)' → '화산체육관 종합관'
 export const shortPlace = (name) => String(name || '').replace(/\s*[([].*?[)\]]/g, '').trim();
+// 제목에 넣을 장소 이름. 지도에서 고른 지점의 주소("전북특별자치도 전주시 완산구 서신동 756-5")는
+// 제목이 길어지니 동·읍·면·길 이름("서신동")만 쓴다. 주소가 아니면 shortPlace 그대로.
+export function titlePlace(name) {
+  const s = shortPlace(name);
+  const tokens = s.split(/\s+/);
+  const isAddress = tokens.length >= 3 && /\d/.test(s) && tokens.some((t) => /(시|군|구)$/.test(t));
+  if (!isAddress) return s;
+  const area = [...tokens].reverse().find((t) => /(동|읍|면|리|가|로|길)$/.test(t) || /^\D+동\d*가$/.test(t));
+  return area || tokens.filter((t) => !/\d/.test(t)).pop() || s;
+}
 // 예: "토요일 저녁 덕진공원 풋살". 아직 고르지 않은 것은 빼고 만든다.
 export function suggestTitle(f, sportName = (c) => c) {
   const parts = [];
   if (f.date) parts.push(`${'일월화수목금토'[parseDate(f.date).getDay()]}요일`);
   if (f.start) parts.push(partOfDay(f.start));
-  if (f.place?.name) parts.push(shortPlace(f.place.name));
+  if (f.place?.name) parts.push(titlePlace(f.place.name));
   if (f.sport) parts.push(sportName(f.sport));
   return parts.join(' ').slice(0, TITLE_MAX).trim();
 }
@@ -337,13 +347,14 @@ export function nearestPlace(items, point) {
   return best;
 }
 
-// 지도 클릭 지점을 모임 장소 형태로 바꾼다. 1km 안에 시설이 있으면 "○○ 근처"를 이름으로 추천한다.
+// 지도 클릭 지점을 모임 장소 형태로 바꾼다. 저장 이름·주소가 있으면 그대로 쓰고, 없으면 1km 안 시설의 "○○ 근처"를 추천한다.
 export function meetPlace(items, point, name = '') {
   const near = nearestPlace(items, point);
   const suggested = near && near.meters <= 1000 ? `${near.place.name} 근처`.slice(0, MEET_NAME_MAX) : '';
+  const initialName = String(name || '').trim().slice(0, MEET_NAME_MAX);
   return {
     place_id: '', custom: true, lat: point.lat, lng: point.lng,
-    name: name || suggested, municipality: near ? near.place.municipality : '', address: '',
+    name: initialName || suggested, municipality: near ? near.place.municipality : '', address: '',
     near: near ? { name: near.place.name, meters: Math.round(near.meters) } : null,
   };
 }

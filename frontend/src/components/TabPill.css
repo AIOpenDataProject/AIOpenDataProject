@@ -132,19 +132,40 @@
 
 .sg-pin-row {
   width: 100%;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  border-radius: 12px;
-  padding: 12px 14px;
-  margin-bottom: 8px;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  background: transparent;
+  padding: 15px 2px;
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 13px;
   text-align: left;
-  transition: border-color .15s ease, transform .12s ease;
 }
 
-.sg-pin-row:active { transform: scale(.985); }
+.sg-pin-thumb {
+  width: var(--row-thumb, 64px);
+  height: var(--row-thumb, 64px);
+  border-radius: var(--row-thumb-radius, 12px);
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  padding: 0;
+  align-self: center;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  flex: none;
+  cursor: pointer;
+  transition: transform .12s ease;
+}
+
+.sg-pin-thumb:active { transform: scale(.94); }
+
+.sg-pin-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 
 .sg-pin-dot {
   width: 38px;
@@ -157,13 +178,11 @@
   place-items: center;
   flex: none;
   padding: 0;
-  transition: transform .12s ease, background .15s ease;
 }
 
 /* 지도 마커처럼 안쪽을 채운 아이콘: '위치' 아이콘의 작은 원은 표면색으로 */
-.sg-pin-dot svg circle { fill: var(--surface); }
-
-.sg-pin-dot:active { transform: scale(.92); background: var(--brand-tint); }
+.sg-pin-dot svg circle,
+.sg-pin-hit .row-meta svg circle { fill: var(--surface); }
 
 .sg-pin-hit {
   flex: 1;
@@ -171,11 +190,17 @@
   border: 0;
   background: transparent;
   padding: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  display: block;
   text-align: left;
+  cursor: pointer;
 }
+
+.sg-pin-hit .row-main,
+.sg-pin-hit .row-name,
+.sg-pin-hit .row-summary { display: block; }
+.sg-pin-hit .row-name { color: var(--ink); }
+.sg-pin-hit .row-meta { color: var(--brand); }
+.sg-pin-hit .row-meta .act { color: var(--brand); }
 
 .sg-sheet-top {
   display: flex;
@@ -257,3 +282,8 @@
 .sg-pin-main strong { display: block; font-size: 14px; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sg-pin-main small { display: block; font-size: 12px; color: var(--ink-sub); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sg-pin-badge { flex: none; font-size: 11px; font-weight: 600; color: var(--brand-text); background: var(--brand-tint); padding: 3px 8px; border-radius: 9999px; }
+
+/* 편집 중에는 시설 행(.row-thumb)과 같이 48px 로 줄여 두 종류 행의 크기를 맞춘다 */
+.ed-item.is-editing .sg-pin-row { padding-top: 10px; padding-bottom: 10px; }
+.ed-item.is-editing .sg-pin-thumb { --row-thumb: 48px; --row-thumb-radius: 10px; }
+.ed-item.is-editing .sg-pin-dot { width: 30px; height: 30px; }

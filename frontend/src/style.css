@@ -72,6 +72,7 @@ input, textarea { font-family: inherit; }
   animation: pop .26s cubic-bezier(.32,1.25,.4,1); transition: bottom .3s var(--ease);
 }
 .preview-head { display: flex; gap: 12px; align-items: flex-start; }
+.preview-thumb { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; flex: none; background: var(--surface-2); border: 1px solid var(--line-soft, var(--line)); display: block; }
 .preview-close { flex: none; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 12px; background: transparent; cursor: pointer; }
 .preview-close:hover { background: var(--chip-bg); }
 .preview-close:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
@@ -486,3 +487,31 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px;
 .photo.has-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .photo figcaption { position: absolute; right: 8px; bottom: 8px; max-width: calc(100% - 16px); }
 .photo figcaption a { display: block; font-size: 10px; line-height: 1.3; color: #fff; background: rgba(0,0,0,.45); padding: 4px 8px; border-radius: 6px; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 목록 행 대표 사진 썸네일 */
+:root {
+  --row-thumb: 64px;
+  --row-thumb-radius: 12px;
+}
+.row { gap: 11px; }
+.row .rank { width: 20px; align-self: center; padding-top: 0; text-align: center; }
+.row-thumb {
+  flex: none;
+  width: var(--row-thumb);
+  height: var(--row-thumb);
+  border-radius: var(--row-thumb-radius);
+  overflow: hidden;
+  align-self: center;
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  display: grid;
+  place-items: center;
+}
+.row-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ed-item.is-editing .row { align-items: center; padding-top: 10px; padding-bottom: 10px; }
+.ed-item.is-editing .row-thumb { --row-thumb: 48px; --row-thumb-radius: 10px; }

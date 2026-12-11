@@ -41,20 +41,26 @@ export default function MapFeatures({ tools, savedGroups, viewer, visible, ready
     ready={ready}
     onClose={onClearPoint}
   >
-    <button
-      type="button"
-      className="btn-ghost"
-      onClick={() => tools.edit(point)}
-    >
-      장소 저장
-    </button>
-    <button
-      type="button"
-      className="btn-primary"
-      onClick={() => onCreateGroup(point)}
-    >
-      모임 만들기
-    </button>
+    {(resolvedAddress) => (
+      <>
+        <button
+          type="button"
+          className="pin-action-btn"
+          onClick={() => tools.edit(point)}
+        >
+          <Icon path={ICON.save} size={15} stroke="currentColor" />
+          <span>장소 저장</span>
+        </button>
+        <button
+          type="button"
+          className="pin-action-btn"
+          onClick={() => onCreateGroup({ ...point, name: resolvedAddress })}
+        >
+          <Icon path={ICON.group} size={15} stroke="currentColor" />
+          <span>모임 만들기</span>
+        </button>
+      </>
+    )}
   </PinPreview>
 )}
     {panel?.kind === 'list' && <Modal title="저장한 위치" className="map-feature-dialog" onClose={tools.close}>
@@ -77,24 +83,31 @@ export default function MapFeatures({ tools, savedGroups, viewer, visible, ready
   <PinPreview
     point={panel.point}
     title={panel.point.name}
+    image={panel.point.photo}
     bottom={bottom}
     ready={ready}
     onClose={tools.close}
   >
-    <button
-      type="button"
-      className="btn-ghost"
-      onClick={() => tools.edit(panel.point)}
-    >
-      수정
-    </button>
-    <button
-      type="button"
-      className="btn-primary"
-      onClick={() => onCreateGroup(panel.point)}
-    >
-      모임 만들기
-    </button>
+    {(resolvedAddress) => (
+      <>
+        <button
+          type="button"
+          className="pin-action-btn"
+          onClick={() => tools.edit(panel.point)}
+        >
+          <Icon path={ICON.edit} size={15} stroke="currentColor" />
+          <span>수정</span>
+        </button>
+        <button
+          type="button"
+          className="pin-action-btn"
+          onClick={() => onCreateGroup({ ...panel.point, name: panel.point.name || resolvedAddress })}
+        >
+          <Icon path={ICON.group} size={15} stroke="currentColor" />
+          <span>모임 만들기</span>
+        </button>
+      </>
+    )}
   </PinPreview>
 )}
     {request && <section className="map-feature-card map-amenity-card" style={{ bottom: wide ? 24 : 116 }} aria-label="주변 편의시설 지도">

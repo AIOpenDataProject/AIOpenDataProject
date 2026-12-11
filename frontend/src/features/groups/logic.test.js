@@ -264,6 +264,10 @@ test('제목 초안은 요일·때·장소·종목으로 만들고 괄호 설명
   assert.equal(suggestTitle({ date: '2026-11-07', start: '19:00', place: { name: '덕진공원' }, sport: 'FUTSAL' }, name), '토요일 저녁 덕진공원 풋살');
   assert.equal(suggestTitle({ date: '2026-11-03', start: '07:00', place: { name: '화산체육관 종합관(배드민턴,농구,탁구)' }, sport: 'BADMINTON' }, name), '화요일 아침 화산체육관 종합관 배드민턴');
   assert.equal(suggestTitle({ date: '2026-11-03', start: '12:30', place: null, sport: '' }, name), '화요일 점심');
+  // 지도에서 고른 지점의 주소는 동 이름만 제목에 넣는다
+  assert.equal(suggestTitle({ date: '2026-11-07', start: '19:00', place: { name: '전북특별자치도 전주시 완산구 서신동 756-5' }, sport: '' }, name), '토요일 저녁 서신동');
+  assert.equal(suggestTitle({ date: '2026-11-07', start: '19:00', place: { name: '전북특별자치도 전주시 완산구 효자동3가 산 194-19' }, sport: '' }, name), '토요일 저녁 효자동3가');
+  assert.equal(suggestTitle({ date: '2026-11-07', start: '19:00', place: { name: '우리 동네 공원' }, sport: '' }, name), '토요일 저녁 우리 동네 공원');
   assert.ok(suggestTitle({ date: '2026-11-03', start: '05:00', place: { name: 'ㄱ'.repeat(60) }, sport: '' }).length <= 40);
   assert.equal(newForm(NOW).titleAuto, true);
   assert.equal(editForm(byId(seed(), 'g1')).titleAuto, false);

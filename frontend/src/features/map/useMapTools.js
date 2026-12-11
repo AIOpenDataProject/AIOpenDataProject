@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPinRepository, pinStorageKey, readPinOrder, writePinOrder } from './pinStore.js';
+import {
+  attachPinPhotos,
+  pinPhotoStorageKey,
+  readPinPhotos,
+  removePinPhoto,
+  saveGuestPinWithPhotoFallback,
+  saveMemberPinPhoto,
+} from './pinPhoto.js';
 import { api } from '../../lib/api.js';
 import { applySavedOrder, insertAt, mergeReorderedSubset } from '../../lib/listOrder.js';
 import { pointKey, upsertPin } from './logic.js';
@@ -21,12 +29,19 @@ export default function useMapTools({ viewer, member = false, visible, picking, 
       if (!viewer) { setStored({ owner: null, pins: [] }); return; }
       try {
         const rawPins = member ? (await api.me.markers()).items : createPinRepository(window.localStorage).list(viewer);
-        const pins = member ? applySavedOrder(rawPins, readPinOrder(window.localStorage, viewer), (p) => p.id) : rawPins;
+        const pins = member
+          ? attachPinPhotos(
+              applySavedOrder(rawPins, readPinOrder(window.localStorage, viewer), (p) => p.id),
+              readPinPhotos(window.localStorage, viewer),
+            )
+          : rawPins;
         if (generation.current === version) { setStored({ owner: viewer, pins }); setReady(true); }
       } catch (e) { if (generation.current === version) { setStored({ owner: viewer, pins: [] }); toast('저장한 위치 조회 실패: ' + e.message); } }
     };
     reload();
-    const sync = (event) => { if (!event.key || event.key === pinStorageKey(viewer || '')) reload(); };
+    const sync = (event) => {
+      if (!event.key || event.key === pinStorageKey(viewer || '') || event.key === pinPhotoStorageKey(viewer || '')) reload();
+    };
     window.addEventListener('storage', sync);
     return () => { generation.current += 1; window.removeEventListener('storage', sync); };
   }, [viewer, member]);
@@ -40,14 +55,26 @@ export default function useMapTools({ viewer, member = false, visible, picking, 
     const version = generation.current;
     try {
       let next;
+      let photoDropped = false;
       if (member) {
         const candidate = upsertPin(pins, value)[0];
         const previous = pins.find((p) => p.id === candidate.id || pointKey(p) === pointKey(candidate));
         const { marker } = await api.me.saveMarker({ name: candidate.name, lat: candidate.lat, lng: candidate.lng, memo: candidate.memo }, previous?.id);
-        next = [marker, ...pins.filter((p) => p.id !== marker.id)];
+        const photoRes = saveMemberPinPhoto(window.localStorage, viewer, marker.id, candidate.photo || '');
+        photoDropped = photoRes.photoDropped;
+        const savedPin = photoRes.photo ? { ...marker, photo: photoRes.photo } : marker;
+        next = [savedPin, ...pins.filter((p) => p.id !== savedPin.id)];
         writePinOrder(window.localStorage, viewer, next.map((p) => p.id));
-      } else next = createPinRepository(window.localStorage).save(viewer, value);
-      if (generation.current === version) { setStored({ owner: viewer, pins: next }); close(); toast('장소를 저장했어요.'); }
+      } else {
+        const res = saveGuestPinWithPhotoFallback(createPinRepository(window.localStorage), viewer, value);
+        next = res.pins;
+        photoDropped = res.photoDropped;
+      }
+      if (generation.current === version) {
+        setStored({ owner: viewer, pins: next });
+        close();
+        toast(photoDropped ? '저장 공간이 부족해 사진 없이 저장했어요.' : '장소를 저장했어요.');
+      }
       return '';
     } catch (e) { return e.message; }
     finally { if (generation.current === version) pending.current = false; }
@@ -57,7 +84,10 @@ export default function useMapTools({ viewer, member = false, visible, picking, 
     pending.current = true;
     const version = generation.current;
     try {
-      if (member) await api.me.deleteMarker(id);
+      if (member) {
+        await api.me.deleteMarker(id);
+        removePinPhoto(window.localStorage, viewer, id);
+      }
       const next = member ? pins.filter((p) => p.id !== id) : createPinRepository(window.localStorage).remove(viewer, id);
       if (member) writePinOrder(window.localStorage, viewer, next.map((p) => p.id));
       if (generation.current === version) {
@@ -88,7 +118,9 @@ export default function useMapTools({ viewer, member = false, visible, picking, 
       let next;
       if (member) {
         const { marker } = await api.me.saveMarker({ name: pin.name, lat: pin.lat, lng: pin.lng, memo: pin.memo || '' });
-        next = insertAt(pins, marker, index, (p) => p.id);
+        const photoRes = pin.photo ? saveMemberPinPhoto(window.localStorage, viewer, marker.id, pin.photo) : { photo: '', photoDropped: false };
+        const restored = photoRes.photo ? { ...marker, photo: photoRes.photo } : marker;
+        next = insertAt(pins, restored, index, (p) => p.id);
         writePinOrder(window.localStorage, viewer, next.map((p) => p.id));
       } else {
         next = createPinRepository(window.localStorage).restore(viewer, pin, index);
