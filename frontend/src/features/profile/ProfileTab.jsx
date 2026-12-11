@@ -1,7 +1,8 @@
 // 프로필 탭 '마이페이지': 큰 아바타 + 3칸 탭(운동 일정 · 가입한 모임 · 저장한 장소).
 // 탭 밑줄은 고른 탭 글자 아래로 미끄러지고, 휴대폰에서는 좌우로 밀어서 탭을 바꾼다. 고른 탭은 이 브라우저 탭 동안 기억한다.
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import AccountDialog from '../../components/AccountDialog.jsx';
+import EditableList, { EditToggleButton } from '../../components/EditableList.jsx';
 import Icon, { ICON } from '../../components/Icon.jsx';
 import { ListSkeleton } from '../../components/ListState.jsx';
 import Row from '../../components/Row.jsx';
@@ -88,11 +89,17 @@ function parseSavedKey(key) {
   return { placeId, sportCode, isRoute: /^ROUTE_/.test(placeId) };
 }
 
-function MissingSavedRow({ savedKey, sportName, error, onUnsave }) {
+function missingSavedTitle(savedKey, sportName) {
   const { sportCode, isRoute } = parseSavedKey(savedKey);
   const label = sportCode ? sportName(sportCode) : '';
+  return isRoute ? '저장한 자전거 코스' : label ? `저장한 ${label} 장소` : '저장한 장소';
+}
+
+function MissingSavedRow({ savedKey, sportName, error, onUnsave }) {
+  const { sportCode } = parseSavedKey(savedKey);
+  const label = sportCode ? sportName(sportCode) : '';
   const info = sportCode ? sportInfo(sportCode) : null;
-  const title = isRoute ? '저장한 자전거 코스' : label ? `저장한 ${label} 장소` : '저장한 장소';
+  const title = missingSavedTitle(savedKey, sportName);
   const note = error
     ? '장소 정보를 불러오지 못했어요. 다시 시도해 주세요.'
     : '정보를 불러오는 중이거나 현재 목록에 없는 장소예요.';
@@ -116,12 +123,15 @@ function MissingSavedRow({ savedKey, sportName, error, onUnsave }) {
 }
 
 export default function ProfileTab({
-  model, clubModel, saved, byKey, ctx, loading, error, onReload, onOpen, onToggle, onGoMap, onGoGroups, onOpenClub,
+  model, clubModel, saved, byKey, ctx, loading, error, onReload, onOpen, onToggle, onDeleteSaved, onReorderSaved, onGoMap, onGoGroups, onOpenClub,
 }) {
   const [tab, setTab] = useState(readTab);
   const [dir, setDir] = useState(0); // 탭이 바뀐 방향(애니메이션): 1 오른쪽, -1 왼쪽
   const [schedTab, setSchedTab] = useState('past'); // past | active
+  const [editingSaved, setEditingSaved] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const removeSaved = onDeleteSaved || onToggle;
+  useEffect(() => { if (tab !== 'saved' || !saved.length) setEditingSaved(false); }, [tab, saved.length]);
   const touch = useRef(null);
   const body = useRef(null);
   const tabsEl = useRef(null);
@@ -163,7 +173,7 @@ export default function ProfileTab({
     go(next.id);
     e.currentTarget.querySelector(`[data-tab="${next.id}"]`)?.focus();
   };
-  const onTouchStart = (e) => { const t = e.touches[0]; touch.current = { x: t.clientX, y: t.clientY }; };
+  const onTouchStart = (e) => { if (editingSaved) return; const t = e.touches[0]; touch.current = { x: t.clientX, y: t.clientY }; };
   const onTouchEnd = (e) => {
     const start = touch.current;
     touch.current = null;
@@ -267,25 +277,49 @@ export default function ProfileTab({
                 <p>{error}</p>
                 {onReload && <button type="button" className="pf-btn small" onClick={onReload}>다시 시도</button>}
               </div>
-              {saved.length > 0 && (
-                <div className="pf-saved">
-                  {saved.map((k) => {
+              {saved.length > 0 && <>
+                <div className="pf-saved-head">
+                  <span className="pf-saved-count">{saved.length}곳</span>
+                  <EditToggleButton editing={editingSaved} onToggle={() => setEditingSaved((v) => !v)} />
+                </div>
+                <EditableList
+                  className="pf-saved ed-card-list"
+                  ariaLabel="저장한 장소 목록"
+                  items={saved}
+                  getKey={(k) => k}
+                  getLabel={(k) => byKey.get(k)?.name || missingSavedTitle(k, sportName)}
+                  editing={editingSaved}
+                  onReorder={onReorderSaved}
+                  onDelete={removeSaved}
+                  renderItem={(k) => {
                     const it = byKey.get(k);
                     return it
-                      ? <Row key={k} it={it} mode={ctx.mode} weather={ctx.weather} onOpen={() => onOpen(k)} onUnsave={() => onToggle(k)} />
-                      : <MissingSavedRow key={k} savedKey={k} sportName={sportName} error={error} onUnsave={() => onToggle(k)} />;
-                  })}
-                </div>
-              )}
+                      ? <Row it={it} mode={ctx.mode} weather={ctx.weather} onOpen={() => onOpen(k)} onUnsave={() => removeSaved(k)} />
+                      : <MissingSavedRow savedKey={k} sportName={sportName} error={error} onUnsave={() => removeSaved(k)} />;
+                  }}
+                />
+              </>}
             </> : saved.length > 0 ? <>
-              <div className="pf-saved">
-                {saved.map((k) => {
+              <div className="pf-saved-head">
+                <span className="pf-saved-count">{saved.length}곳</span>
+                <EditToggleButton editing={editingSaved} onToggle={() => setEditingSaved((v) => !v)} />
+              </div>
+              <EditableList
+                className="pf-saved ed-card-list"
+                ariaLabel="저장한 장소 목록"
+                items={saved}
+                getKey={(k) => k}
+                getLabel={(k) => byKey.get(k)?.name || missingSavedTitle(k, sportName)}
+                editing={editingSaved}
+                onReorder={onReorderSaved}
+                onDelete={removeSaved}
+                renderItem={(k) => {
                   const it = byKey.get(k);
                   return it
-                    ? <Row key={k} it={it} mode={ctx.mode} weather={ctx.weather} onOpen={() => onOpen(k)} onUnsave={() => onToggle(k)} />
-                    : <MissingSavedRow key={k} savedKey={k} sportName={sportName} onUnsave={() => onToggle(k)} />;
-                })}
-              </div>
+                    ? <Row it={it} mode={ctx.mode} weather={ctx.weather} onOpen={() => onOpen(k)} onUnsave={() => removeSaved(k)} />
+                    : <MissingSavedRow savedKey={k} sportName={sportName} onUnsave={() => removeSaved(k)} />;
+                }}
+              />
               <button type="button" className="pf-link center" onClick={onGoMap}>지도에서 찾기{IC.chevron(16)}</button>
             </> : (
               <Empty icon={IC.bookmark(28)} title="저장한 장소가 없어요" text="지도에서 마음에 드는 운동 장소를 저장해 보세요."
