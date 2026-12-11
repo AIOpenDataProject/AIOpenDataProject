@@ -45,8 +45,13 @@ export function slotTime(id) {
   return `${String(kstNow().getUTCHours()).padStart(2, '0')}:00`;
 }
 export const slotLabel = (id) => SLOTS.find((s) => s.id === id).label;
-// '지금' / '저녁에' / '내일 오전에'
-const slotWhen = (id) => (id === 'now' ? '지금' : `${slotLabel(id)}에`);
+// 고른 시간대 기준 운영 상태 문구. 미래 시간대를 '운영 중'처럼 쓰지 않는다.
+export function openLabel(status, slot) {
+  const now = slot === 'now', sl = slotLabel(slot);
+  if (status === 'OPEN') return now ? '지금 운영 중' : `${sl} 운영 예정`;
+  if (status === 'CLOSED') return now ? '지금은 운영시간이 아니에요' : `${sl}에는 운영하지 않아요`;
+  return '운영시간 확인 필요';
+}
 
 /* ───────── 필터 ───────── */
 export function passes(it, { act, filters: f, bounds }) {
@@ -150,7 +155,7 @@ export function whyReasons(it, { weather: baseW, slot, mode }) {
   if (it.kind === 'ROUTE' && w?.available) r.push({ k: '코스', tone: 'info', v: `코스 ${it.course_km}km · ${sl} 풍속 ${w.wind_ms}m/s` });
   if (it.open_status === 'CLOSED') r.push({ k: '운영', tone: 'warn', v: '고른 시간대에는 운영시간이 아니에요' });
   else if (it.open_status === 'UNKNOWN' && it.kind !== 'ROUTE') r.push({ k: '운영', tone: 'warn', v: '운영시간 정보가 없어 방문 전 확인이 필요해요' });
-  else if (it.open_status === 'OPEN') r.push({ k: '운영', tone: 'good', v: `${slotWhen(slot)} 운영 중이에요` });
+  else if (it.open_status === 'OPEN') r.push({ k: '운영', tone: 'good', v: slot === 'now' ? '지금 운영 중이에요' : `${sl}에 운영 예정이에요` });
   const missing = [!it.has_parking && '주차장', !it.has_toilet && '화장실'].filter(Boolean);
   if (missing.length) r.push({ k: '편의시설', tone: 'warn', v: `반경 500m 안에 ${missing.join('·')} 확인 안 됨` });
   else r.push({ k: '편의시설', tone: 'good', v: '반경 500m 안에 주차장·화장실 있음' });
@@ -165,7 +170,7 @@ function goodClause(r, it, slot) {
     if (airBad(it.air)) return ['미세먼지가 나빠도 실내라 괜찮고', '미세먼지가 나빠도 실내라 괜찮아요'];
     return it.air.grade <= 1 ? ['대기질이 좋고', '대기질이 좋아요'] : [`대기질이 ${it.air.label}이고`, `대기질이 ${it.air.label}이에요`];
   }
-  if (r.k === '운영') return [`${slotWhen(slot)} 운영 중이고`, `${slotWhen(slot)} 운영 중이에요`];
+  if (r.k === '운영') return slot === 'now' ? ['지금 운영 중이고', '지금 운영 중이에요'] : [`${slotLabel(slot)}에 운영하고`, `${slotLabel(slot)}에 운영해요`];
   if (r.k === '편의시설') return ['가까이에 주차장·화장실이 있고', '가까이에 주차장·화장실이 있어요'];
   return null;
 }
