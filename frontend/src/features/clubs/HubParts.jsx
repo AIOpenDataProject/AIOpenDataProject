@@ -16,7 +16,7 @@ export const IC = {
   more: line(<path d="M6 12h.01M12 12h.01M18 12h.01" />, 22),
 };
 
-// 밑줄이 선택한 탭으로 미끄러지는 탭 (전환 250ms)
+// 밑줄이 선택한 탭으로 미끄러지는 탭 (전환 250ms). 밑줄 길이는 그 탭 글자 길이에 맞춘다.
 export function UnderlineTabs({ value, options, onChange, label }) {
   const wrap = useRef(null);
   const [ind, setInd] = useState(null);
@@ -24,8 +24,10 @@ export function UnderlineTabs({ value, options, onChange, label }) {
     const el = wrap.current;
     if (!el) return undefined;
     const place = () => {
-      const b = el.querySelector(`[data-v="${value}"]`);
-      if (b) setInd({ left: b.offsetLeft, width: b.offsetWidth });
+      const t = el.querySelector(`[data-v="${value}"] .hb-tab-label`);
+      if (!t) return;
+      const a = el.getBoundingClientRect(), r = t.getBoundingClientRect();
+      setInd({ left: r.left - a.left, width: r.width });
     };
     place();
     const ro = new ResizeObserver(place);
@@ -37,7 +39,7 @@ export function UnderlineTabs({ value, options, onChange, label }) {
       {options.map((o) => (
         <button key={o.value} type="button" role="tab" data-v={o.value} aria-selected={value === o.value}
           className={value === o.value ? 'on' : ''} onClick={() => onChange(o.value)}>
-          {o.label}{o.badge ? <em>{o.badge}</em> : null}
+          <span className="hb-tab-label">{o.label}{o.badge ? <em>{o.badge}</em> : null}</span>
         </button>
       ))}
       <span className="hb-tabs-ind" aria-hidden="true" style={ind ? { width: ind.width, transform: `translateX(${ind.left}px)` } : { opacity: 0 }} />

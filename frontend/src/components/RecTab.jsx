@@ -3,6 +3,7 @@ import { airOk, feeLabel, keyOf, MODES, placeWeather, shortAddr, shortWhy, whyRe
 import { sportInfo } from '../lib/sports.js';
 import SportIcon from './SportIcon.jsx';
 import ListState from './ListState.jsx';
+import { RecSkeleton } from './Skeletons.jsx';
 import SlotSeg from './SlotSeg.jsx';
 import useProgressive from '../lib/useProgressive.js';
 import './RecTab.css';
@@ -46,7 +47,7 @@ function Factors({ it, ctx }) {
 function TopCard({ it, ctx, onOpen }) {
   const [open, setOpen] = useState(false);
   return (
-    <article className="rc-top">
+    <article className="rc-top content-in">
       <div className="rc-top-head">
         <span className="rc-kicker">{IC.trophy}가장 추천하는 장소</span>
         <span className="rc-rank1">추천 1위</span>
@@ -106,7 +107,7 @@ function RestCard({ it, rank, mode, onOpen }) {
 export default function RecTab({ results, ctx, loading, error, onReload, onSlot, onOpen }) {
   const top = results[0];
   const rest = useProgressive(Math.max(0, results.length - 1), results);
-  const empty = <ListState loading={loading} error={error} count={results.length} onReload={onReload} />;
+  const empty = <ListState loading={loading} error={error} count={results.length} onReload={onReload} skeleton={<RecSkeleton />} />;
   return (
     <section className="tab-screen rec">
       <div className="tab-head">
@@ -121,7 +122,7 @@ export default function RecTab({ results, ctx, loading, error, onReload, onSlot,
             {results.length > 1 && (
               <div className="rc-rest-head"><h3>다른 추천 장소</h3><span>{results.length - 1}곳</span></div>
             )}
-            <div className="rc-list">
+            <div className="rc-list content-in">
               {results.slice(1, 1 + rest.shown).map((it, i) => (
                 <RestCard key={keyOf(it)} it={it} rank={i + 2} mode={ctx.mode} onOpen={() => onOpen(keyOf(it))} />
               ))}

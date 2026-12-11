@@ -1,0 +1,24 @@
+/* 켜고 끄는 스위치: <input type="checkbox" role="switch" className="flo-switch">.
+   누르면 손잡이가 오른쪽으로 미끄러지며 바탕이 FLO 청록(#009B95)으로, 다시 누르면 왼쪽·회색으로 돌아간다. */
+.screen input.flo-switch, input.flo-switch.flo-switch {
+  -webkit-appearance: none; appearance: none;
+  position: relative; flex: none; margin: 0;
+  width: 46px; height: 28px; border-radius: 14px; border: 0;
+  background: #cfd6d8; cursor: pointer;
+  transition: background-color .22s ease;
+}
+input.flo-switch::before {
+  content: ''; position: absolute; top: 3px; left: 3px;
+  width: 22px; height: 22px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 3px rgba(20, 43, 48, .28);
+  transition: transform .26s cubic-bezier(.3, .7, .4, 1.15), width .18s ease;
+}
+input.flo-switch:active::before { width: 26px; }
+input.flo-switch:checked { background: #009b95; }
+input.flo-switch:checked::before { transform: translateX(18px); }
+input.flo-switch:checked:active::before { transform: translateX(14px); }
+input.flo-switch:focus-visible { outline: 2px solid #142b30; outline-offset: 2px; }
+input.flo-switch:disabled { opacity: .5; cursor: default; }
+@media (prefers-reduced-motion: reduce) {
+  input.flo-switch, input.flo-switch::before { transition: none; }
+}

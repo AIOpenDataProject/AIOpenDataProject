@@ -56,6 +56,7 @@ import usePersonalization from './features/settings/usePersonalization.js';
 import MapSavedEmpty from './features/settings/MapSavedEmpty.jsx';
 import { likedItemsFirst, likesFirst } from './features/settings/personalize.js';
 import './components/palette.css'; // 색 균형(검정·빨강·청록 역할 나눔) — 다른 CSS 뒤에 불러온다
+import './components/switch.css'; // 켜고 끄는 스위치(손잡이 미끄러짐)
 
 
 function readStorage(store, key, fallback) {

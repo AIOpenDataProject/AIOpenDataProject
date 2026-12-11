@@ -18,6 +18,12 @@
 /* 본문 */
 .hb .hb-body { padding: 12px 16px calc(104px + env(safe-area-inset-bottom, 0px)); gap: 0; }
 .hb-pane { display: flex; flex-direction: column; animation: hb-in .22s ease; }
+/* 탭을 옮기면 새 내용이 옮긴 쪽에서 미끄러져 들어온다 */
+.hb-pane.from-right { animation: hb-from-right .26s cubic-bezier(.3, .7, .2, 1); }
+.hb-pane.from-left { animation: hb-from-left .26s cubic-bezier(.3, .7, .2, 1); }
+@keyframes hb-from-right { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes hb-from-left { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+.hb-tab-label { display: inline-flex; align-items: center; }
 @keyframes hb-in { from { opacity: 0; transform: translateY(4px); } }
 
 /* 검색 + 지역 (같은 높이) */
@@ -106,6 +112,6 @@
   .hb-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hb-pane, .hb-sort-menu { animation: none; }
+  .hb-pane, .hb-pane.from-right, .hb-pane.from-left, .hb-sort-menu { animation: none; }
   .hb-tabs-ind, .hb-tabs button { transition: none; }
 }
