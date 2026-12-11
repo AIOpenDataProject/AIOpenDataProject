@@ -23,5 +23,5 @@
 }
 
 /* 지도 마커 카드의 저장 버튼: 운동시설 목록 카드와 같은 빨간 하트 (눌려도 흰 바탕 유지) */
-.preview-actions .save-sq.save-heart { color: #ff3344; }
-.preview-actions .save-sq.save-heart.on { background: #fff; border-color: var(--line-2); }
+.preview-actions .save-sq.save-heart { color: var(--accent); }
+.preview-actions .save-sq.save-heart.on { background: var(--surface); border-color: var(--line-2); }

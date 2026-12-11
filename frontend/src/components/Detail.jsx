@@ -142,6 +142,7 @@ export default function Detail({ it, out, ctx, base, weights, saved, onSave, onC
           </figure>
         ) : (
           <div className="photo"><span>{isRoute ? '코스 대표 지점 사진 준비 중' : '장소 사진 준비 중'}</span></div>
+        )}
         {/* 기본 정보 */}
         <section className="dt-sec dt-head">
           <div className="dt-act" style={{ color: info.color }}>
