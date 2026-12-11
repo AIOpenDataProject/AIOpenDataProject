@@ -3,7 +3,7 @@
 .gm-filter-caption { font-size: 13px; font-weight: 600; }
 .gm-filters .gm-filter-caption { display: none; }
 .gm-filter-fields { display: flex; flex-direction: column; gap: 18px; padding: 6px 0 22px; }
-.gm-filter-fields select { width: 100%; height: 48px; border: 1px solid var(--line-2); border-radius: 12px; background: #fff; padding: 0 12px; font: inherit; font-size: 16px; }
+.gm-filter-fields select { width: 100%; height: 48px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface); color: var(--ink); padding: 0 12px; font: inherit; font-size: 16px; }
 .gm-filter-fields .chip { align-self: flex-start; }
 
 @media (max-width: 899px) {
@@ -40,7 +40,7 @@
   .gm-demo-note { margin: 3px 0 10px; }
   .gm-mobile-filterbar { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
   .gm-mobile-filterbar .btn-ghost, .gm-mobile-filterbar .chip { height: 44px; padding: 0 14px; font-size: 13px; }
-  .gm-filter-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 4px; border-radius: 10px; background: var(--green); color: #fff; font-size: 11px; }
+  .gm-filter-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 4px; border-radius: 10px; background: var(--brand-strong); color: var(--on-brand); font-size: 11px; }
   .gm-filter-summary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .gm-time-fields { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .modal { max-width: 480px; margin-left: auto; margin-right: auto; }
