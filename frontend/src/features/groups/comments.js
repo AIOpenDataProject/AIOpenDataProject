@@ -9,7 +9,7 @@ export function canRead(c, parent, participant) {
 // 입력 검사. 문제가 있으면 안내 문구, 없으면 ''
 export function commentProblem({ body, parentId }, { authenticated = true, cancelled, parent }) {
   if (!authenticated) return '로그인 후 댓글을 쓸 수 있어요.';
-  if (cancelled) return '취소된 모임에는 댓글을 쓸 수 없어요.';
+  if (cancelled) return '취소된 번개 모임에는 댓글을 쓸 수 없어요.';
   const text = String(body || '').trim();
   if (!text) return '댓글 내용을 적어 주세요.';
   if (text.length > COMMENT_MAX) return `댓글은 ${COMMENT_MAX}자까지 쓸 수 있어요.`;

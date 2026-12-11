@@ -53,7 +53,7 @@ export default function ClubCard({ club, here, sportName, onOpen }) {
       </span>
       <span className="hb-foot">
         <span className={recruiting ? 'hb-state on' : 'hb-state'}>{recruiting ? '멤버 모집 중' : '멤버 마감'}</span>
-        {openSessions > 0 && <span className="hb-foot-right">모집 중인 일정 <b>{openSessions}개</b></span>}
+        {openSessions > 0 && <span className="hb-foot-right">모집 중인 정기 일정 <b>{openSessions}개</b></span>}
       </span>
     </button>
   );
