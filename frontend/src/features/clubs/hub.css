@@ -9,7 +9,7 @@
 .hb-ghost:active { background: var(--surface-3); }
 
 /* 밑줄 탭 */
-.hb-tabs { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line-soft); }
+.hb-tabs { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-bottom: 1px solid var(--line-soft); }
 .hb-tabs button { height: 44px; border: 0; background: none; color: var(--muted); font-size: 15px; font-weight: 600; transition: color .2s ease; }
 .hb-tabs button.on { color: var(--brand); font-weight: 700; }
 .hb-tabs button em { margin-left: 4px; font-style: normal; font-size: 12px; font-weight: 700; }
