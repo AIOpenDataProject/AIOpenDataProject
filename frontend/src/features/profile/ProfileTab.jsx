@@ -2,8 +2,11 @@
 // 탭 밑줄은 고른 탭 글자 아래로 미끄러지고, 휴대폰에서는 좌우로 밀어서 탭을 바꾼다. 고른 탭은 이 브라우저 탭 동안 기억한다.
 import { useLayoutEffect, useRef, useState } from 'react';
 import AccountDialog from '../../components/AccountDialog.jsx';
-import { SavedList } from '../../components/SavedTab.jsx';
+import Icon, { ICON } from '../../components/Icon.jsx';
+import { ListSkeleton } from '../../components/ListState.jsx';
+import Row from '../../components/Row.jsx';
 import SportIcon from '../../components/SportIcon.jsx';
+import { sportInfo } from '../../lib/sports.js';
 import { requestSettings } from '../settings/openSettings.js';
 import { joined, myActiveGroups, myPastGroups, parseDate, STATUS, statusOf } from '../groups/logic.js';
 import './profile.css';
@@ -76,8 +79,44 @@ function EventCard({ g, past, now, sportName, onOpen }) {
   );
 }
 
+// 현재 추천 목록에 아직 없는 저장 키('PLACE_ID:SPORT')에서 알 수 있는 정보만 꺼낸다.
+function parseSavedKey(key) {
+  const sep = String(key).lastIndexOf(':');
+  if (sep <= 0) return { placeId: String(key), sportCode: '', isRoute: false };
+  const placeId = key.slice(0, sep);
+  const sportCode = key.slice(sep + 1);
+  return { placeId, sportCode, isRoute: /^ROUTE_/.test(placeId) };
+}
+
+function MissingSavedRow({ savedKey, sportName, error, onUnsave }) {
+  const { sportCode, isRoute } = parseSavedKey(savedKey);
+  const label = sportCode ? sportName(sportCode) : '';
+  const info = sportCode ? sportInfo(sportCode) : null;
+  const title = isRoute ? '저장한 자전거 코스' : label ? `저장한 ${label} 장소` : '저장한 장소';
+  const note = error
+    ? '장소 정보를 불러오지 못했어요. 다시 시도해 주세요.'
+    : '정보를 불러오는 중이거나 현재 목록에 없는 장소예요.';
+  return (
+    <div className="row pf-saved-missing">
+      <div className="row-main">
+        {sportCode && (
+          <div className="row-meta">
+            <SportIcon code={sportCode} size={14} />
+            <span className="act" style={{ color: info.color }}>{label}</span>
+          </div>
+        )}
+        <div className="row-name">{title}</div>
+        <div className="row-summary">{note}</div>
+      </div>
+      <button type="button" className="unsave" aria-label="저장 해제" onClick={onUnsave}>
+        <Icon path={ICON.save} size={17} fill="#142b30" />
+      </button>
+    </div>
+  );
+}
+
 export default function ProfileTab({
-  model, clubModel, saved, byKey, ctx, onOpen, onToggle, onGoMap, onGoGroups, onOpenClub,
+  model, clubModel, saved, byKey, ctx, loading, error, onReload, onOpen, onToggle, onGoMap, onGoGroups, onOpenClub,
 }) {
   const [tab, setTab] = useState(readTab);
   const [dir, setDir] = useState(0); // 탭이 바뀐 방향(애니메이션): 1 오른쪽, -1 왼쪽
@@ -91,10 +130,9 @@ export default function ProfileTab({
   const active = myActiveGroups(groups, me, now);
   const past = myPastGroups(groups, me, now);
   const myClubs = (clubModel?.clubs || []).filter((c) => ['HOST', 'JOINED', 'PENDING'].includes(c.myStatus));
-  const savedHere = saved.filter((k) => byKey.get(k));
   const name = user?.nickname || '손님';
   const schedList = schedTab === 'active' ? active : past;
-  const counts = { sched: past.length + active.length, clubs: myClubs.length, saved: savedHere.length };
+  const counts = { sched: past.length + active.length, clubs: myClubs.length, saved: saved.length };
   const idx = TABS.findIndex((t) => t.id === tab);
 
   // 탭 밑줄을 고른 탭 글자 위치·너비에 맞춘다
@@ -219,9 +257,34 @@ export default function ProfileTab({
               <Empty icon={IC.users(28)} title="가입한 모임이 없어요" text="동네 정기 모임에 가입하고 함께 운동해 보세요."
                 action="정기 모임 둘러보기" onAction={onGoGroups} />
             ))}
-            {tab === 'saved' && (savedHere.length > 0 ? <>
+            {tab === 'saved' && (loading ? (
               <div className="pf-saved">
-                <SavedList saved={savedHere} byKey={byKey} ctx={ctx} onOpen={onOpen} onToggle={onToggle} onGoMap={onGoMap} />
+                <ListSkeleton rows={saved.length ? Math.min(saved.length, 5) : 3} label="저장한 장소를 불러오는 중이에요…" />
+              </div>
+            ) : error ? <>
+              <div className="pf-saved-err" role="alert">
+                <strong>저장한 장소 정보를 불러오지 못했어요</strong>
+                <p>{error}</p>
+                {onReload && <button type="button" className="pf-btn small" onClick={onReload}>다시 시도</button>}
+              </div>
+              {saved.length > 0 && (
+                <div className="pf-saved">
+                  {saved.map((k) => {
+                    const it = byKey.get(k);
+                    return it
+                      ? <Row key={k} it={it} mode={ctx.mode} weather={ctx.weather} onOpen={() => onOpen(k)} onUnsave={() => onToggle(k)} />
+                      : <MissingSavedRow key={k} savedKey={k} sportName={sportName} error={error} onUnsave={() => onToggle(k)} />;
+                  })}
+                </div>
+              )}
+            </> : saved.length > 0 ? <>
+              <div className="pf-saved">
+                {saved.map((k) => {
+                  const it = byKey.get(k);
+                  return it
+                    ? <Row key={k} it={it} mode={ctx.mode} weather={ctx.weather} onOpen={() => onOpen(k)} onUnsave={() => onToggle(k)} />
+                    : <MissingSavedRow key={k} savedKey={k} sportName={sportName} onUnsave={() => onToggle(k)} />;
+                })}
               </div>
               <button type="button" className="pf-link center" onClick={onGoMap}>지도에서 찾기{IC.chevron(16)}</button>
             </> : (

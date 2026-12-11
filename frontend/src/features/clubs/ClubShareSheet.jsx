@@ -2,7 +2,7 @@ import Modal from '../../components/Modal.jsx';
 import SportIcon from '../../components/SportIcon.jsx';
 
 function copyText(text, okMsg, toast) {
-  const fail = () => toast?.('복사가 안 되면 문구를 길게 눌러 복사해 주세요');
+  const fail = () => toast?.('문구를 길게 눌러 복사해 주세요');
   if (!navigator.clipboard) return fail();
   return navigator.clipboard.writeText(text).then(() => toast?.(okMsg), fail);
 }

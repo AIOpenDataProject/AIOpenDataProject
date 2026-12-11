@@ -344,7 +344,7 @@ export default function ClubDetail({
           <div className="cl-tab-panel">
             {isJoined && (
               <button type="button" className="btn-primary cl-full-btn" onClick={() => setSessionFormOpen(true)}>
-                + 모임 내 정기 · 번개 일정 만들기 (반복 등록)
+                + 정기 · 번개 일정 만들기
               </button>
             )}
             <div className="cl-sess-list">

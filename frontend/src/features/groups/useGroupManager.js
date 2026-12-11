@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sportInfo } from '../../lib/sports.js';
+import useBackClose from '../../lib/useBackClose.js';
 import { editForm, formAtPlace, isHistory, groupRefreshDelay, meetPlace, newForm, placeOptions, validateForm, visibleTo } from './logic.js';
 import useGroups from './useGroups.js';
 
@@ -58,7 +59,7 @@ export default function useGroupManager({ items, toast, currentUser, local = fal
     if (!g) return;
     viewVersion.current += 1; setForm(null);
     if (!visibleTo(g, me, now)) {
-      if (isHistory(g, now)) { toast('지난 번개 모임은 시작 시점의 참여자와 모임장만 볼 수 있어요.'); return; }
+      if (isHistory(g, now)) { toast('지난 번개 모임은 참여자만 볼 수 있어요'); return; }
       if (!codeOk[id]) { setCodeOpen(true); return; }
     }
     setOpenId(id); setCodeOpen(false);
@@ -81,7 +82,7 @@ export default function useGroupManager({ items, toast, currentUser, local = fal
       const result = await operation();
       if (owner.current !== uid) return null;
       source.accept(result, uid);
-      await source.refresh().catch(() => toast('변경은 저장됐어요. 목록은 잠시 후 다시 확인해 주세요.'));
+      await source.refresh().catch(() => toast('저장했어요'));
       if (owner.current !== uid) return null;
       setNow(new Date());
       if (message) toast(typeof message === 'function' ? message(result) : message);
@@ -140,12 +141,20 @@ export default function useGroupManager({ items, toast, currentUser, local = fal
     }
   };
   const cancelMapPick = () => { if (!mapPick) return; setForm(mapPick.form); setMapPick(null); };
+  const closeDetail = () => { viewVersion.current += 1; setOpenId(null); };
+  const closeForm = () => { viewVersion.current += 1; setForm(null); setMapPick(null); };
+  const closeCode = () => setCodeOpen(false);
+  useBackClose(Boolean(open), closeDetail);
+  // 지도에서 위치 고르기 중에는 form이 잠시 비워졌다가 복귀하므로, 폼 항목을 아래에 유지해
+  // popstate 안에서 새 history.pushState가 필요 없게 한다(Chromium 뒤로가기 개입 회피).
+  useBackClose(Boolean(form || mapPick), closeForm);
+  useBackClose(codeOpen, closeCode);
   return {
     local, mapPick, startMapPick, finishMapPick, cancelMapPick,
     createGroupAt, groups, me, now, places, sportName, open, form, codeOpen, codeOk, actions, save, foundCode, lookupCode,
     openGroup, createGroup, close, openCode: () => setCodeOpen(true),
-    closeDetail: () => { viewVersion.current += 1; setOpenId(null); },
-    closeForm: () => { viewVersion.current += 1; setForm(null); }, closeCode: () => setCodeOpen(false),
+    closeDetail,
+    closeForm, closeCode,
     hostName: currentUser?.nickname || '', profile, user: currentUser, logout, updateInterests,
     loading: source.loading, error: source.error, refresh: source.refresh, busy,
     activity: backend, // 댓글처럼 모임 목록과 따로 불러오는 기능이 쓴다 (서버/체험 저장소 같은 모양)

@@ -230,7 +230,7 @@ input, textarea { font-family: inherit; }
 .wx-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .wx { background: #eaf6f0; border-radius: 14px; padding: 12px 8px; text-align: center; }
 .wx div { font-size: 9.5px; color: var(--muted); }
-.wx b { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 14.5px; font-weight: 600; margin-top: 6px; letter-spacing: -.03em; }
+.wx b { display: block; font-size: 14.5px; font-weight: 600; margin-top: 6px; letter-spacing: -.03em; }
 .note { margin-top: 13px; padding: 12px 14px; background: #f6fcf9; border: 1px solid var(--line); border-radius: 14px; font-size: 11.5px; line-height: 1.7; color: var(--ink-2); }
 .note b { font-weight: 600; color: var(--ink); }
 .kv { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); font-size: 12.5px; }
@@ -302,14 +302,14 @@ a.btn-primary { color: #fff; }
 .wx-card.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink) inset; }
 .wx-card > span { display: flex; justify-content: space-between; align-items: baseline; }
 .wx-card b { font-size: 14.5px; font-weight: 600; letter-spacing: -.02em; }
-.wx-card .mono { font-size: 17px; font-weight: 600; letter-spacing: -.03em; }
-.wx-card em { display: block; font-style: normal; color: var(--muted); font-size: 11px; margin-top: 8px; font-family: 'IBM Plex Mono', monospace; }
+.wx-card .wx-temp { font-size: 17px; font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -.03em; }
+.wx-card em { display: block; font-style: normal; color: var(--muted); font-size: 11px; margin-top: 6px; }
 input[type=range] { -webkit-appearance: none; appearance: none; background: none; height: 28px; width: 100%; margin: 0; }
 input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--line-2); }
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 1.5px solid var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,.18); margin-top: -9px; }
 
 .toast {
-  position: absolute; left: 50%; bottom: 98px; z-index: 95; transform: translateX(-50%); background: var(--dark-card); color: #fff;
+  position: absolute; left: 50%; bottom: calc(98px + env(safe-area-inset-bottom, 0px)); z-index: 95; transform: translateX(-50%); background: var(--dark-card); color: #fff;
   font-size: 12.5px; font-weight: 500; padding: 12px 16px; border-radius: 14px; white-space: nowrap; box-shadow: 0 12px 28px -12px rgba(0,0,0,.6); animation: bump .24s ease;
 }
 

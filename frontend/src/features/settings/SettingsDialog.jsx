@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../../lib/api.js';
+import useBackClose from '../../lib/useBackClose.js';
 import SportIcon from '../../components/SportIcon.jsx';
 import { muniCenters } from './homeLocation.js';
 import { readTheme, THEMES, writeTheme } from './theme.js';
@@ -72,6 +73,7 @@ export default function SettingsDialog({ user, guest = false, likes: savedLikes 
   useEffect(() => { setLikes(likesKey ? likesKey.split(',') : []); }, [likesKey]); // 저장된 값이 바뀔 때만
 
   const go = (next) => { setPage(next); setMessage(''); setConfirm(''); };
+  useBackClose(Boolean(page), () => go(''));
   // Esc: 세부 화면이면 설정 첫 화면으로, 첫 화면이면 닫기
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') { if (page) go(''); else onClose(); } };

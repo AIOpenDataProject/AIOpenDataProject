@@ -240,7 +240,7 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
               <span className="cl-choose-ico">🏅</span>
               <div>
                 <strong>정기 모임 만들기 <em>추천</em></strong>
-                <p>동네 이웃과 매주·격주로 꾸준히 운동하고 정기 일정을 열어요</p>
+                <p>동네 이웃과 꾸준히 함께 운동해요</p>
               </div>
               <span className="cl-choose-arrow">›</span>
             </button>
