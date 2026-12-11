@@ -137,7 +137,7 @@
   background: transparent;
   padding: 15px 2px;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 13px;
   text-align: left;
 }
@@ -147,8 +147,9 @@
   height: var(--row-thumb, 64px);
   border-radius: var(--row-thumb-radius, 12px);
   background: var(--surface-2);
-  border: 0;
+  border: 1px solid var(--line-soft);
   padding: 0;
+  align-self: center;
   overflow: hidden;
   display: grid;
   place-items: center;
@@ -281,3 +282,8 @@
 .sg-pin-main strong { display: block; font-size: 14px; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sg-pin-main small { display: block; font-size: 12px; color: var(--ink-sub); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sg-pin-badge { flex: none; font-size: 11px; font-weight: 600; color: var(--brand-text); background: var(--brand-tint); padding: 3px 8px; border-radius: 9999px; }
+
+/* 편집 중에는 시설 행(.row-thumb)과 같이 48px 로 줄여 두 종류 행의 크기를 맞춘다 */
+.ed-item.is-editing .sg-pin-row { padding-top: 10px; padding-bottom: 10px; }
+.ed-item.is-editing .sg-pin-thumb { --row-thumb: 48px; --row-thumb-radius: 10px; }
+.ed-item.is-editing .sg-pin-dot { width: 30px; height: 30px; }
