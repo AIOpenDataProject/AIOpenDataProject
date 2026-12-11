@@ -62,7 +62,7 @@ export default function PinPreview({
       aria-label={title}
     >
       <div className="preview-head">
-        {image && <img className="preview-thumb" src={image} alt="" />}
+        {image && <img className="preview-thumb" src={image} alt="" width="48" height="48" decoding="async" />}
         <div className="row-main">
           <div className="row-name" style={{ fontSize: 16 }}>
             {icon}{title}

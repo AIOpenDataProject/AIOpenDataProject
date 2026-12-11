@@ -702,7 +702,7 @@ export default function App() {
                         onClick={() => setIconEditTarget({ key: pk, name: p.name })}
                       >
                         {p.photo ? (
-                          <img src={p.photo} alt="" />
+                          <img src={p.photo} alt="" width="64" height="64" loading="lazy" decoding="async" />
                         ) : (
                           <span className="sg-pin-dot" aria-hidden="true">
                             <SavedIconGlyph id={savedGroups.iconOf(pk)} size={18} color="currentColor" fill="currentColor" />

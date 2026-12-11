@@ -287,3 +287,6 @@
 .ed-item.is-editing .sg-pin-row { padding-top: 10px; padding-bottom: 10px; }
 .ed-item.is-editing .sg-pin-thumb { --row-thumb: 48px; --row-thumb-radius: 10px; }
 .ed-item.is-editing .sg-pin-dot { width: 30px; height: 30px; }
+
+/* 저장 목록 사진 칸: 사진 비율과 상관없이 크기 고정 */
+.sg-pin-thumb { min-width: var(--row-thumb, 64px); max-height: var(--row-thumb, 64px); }

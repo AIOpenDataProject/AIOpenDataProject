@@ -199,3 +199,6 @@
 
 /* 그룹 고르기 시트 맨 위의 장소 이름 줄 (구분선 없이) */
 .mp-where.mp-where-top { padding-top: 0; border-top: 0; }
+
+/* 사진 비율과 상관없이 미리보기 칸 크기 고정 */
+.mp-photo-preview { min-width: var(--row-thumb, 64px); max-height: var(--row-thumb, 64px); }
