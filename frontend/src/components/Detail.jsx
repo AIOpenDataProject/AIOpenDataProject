@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api, cachedBikeRoute } from '../lib/api.js';
 import { AIR_CLASS, airBad, airDetail, airOk, airText, directionsUrl, feeLabel, placeWeather, keyOf, MODES, openLabel, PARTS, rank, shortWhy, slotAt, slotLabel, whyReasons } from '../lib/logic.js';
 import { sportInfo } from '../lib/sports.js';
@@ -27,16 +27,45 @@ const IC = {
 };
 
 // 원형 점수 (100점 만점)
+// 원형 점수: 화면이 열릴 때 0에서, 점수가 바뀌면 이전 점수에서 시계 방향으로 차오른다.
+// 고리와 가운데 숫자가 같은 값으로 함께 움직인다.
+const RING_MS = 900;
+const easeOut = (t) => 1 - (1 - t) ** 3;
+function useCountTo(target) {
+  const [shown, setShown] = useState(0);
+  const from = useRef(0);
+  useEffect(() => {
+    const start = from.current;
+    if (start === target || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      from.current = target; setShown(target); return undefined;
+    }
+    let raf, t0;
+    const step = (now) => {
+      t0 ??= now;
+      const k = Math.min(1, (now - t0) / RING_MS);
+      const v = start + (target - start) * easeOut(k);
+      from.current = v; setShown(v);
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  return shown;
+}
+
 function ScoreRing({ value }) {
-  const r = 41, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, value || 0));
+  const v = Math.max(0, Math.min(100, value || 0));
+  const shown = useCountTo(v);
+  const r = 41, c = 2 * Math.PI * r;
   return (
-    <div className="dt-ring" role="img" aria-label={`추천 점수 ${value}점 (100점 만점)`}>
+    <div className="dt-ring" role="progressbar" aria-label="추천 점수" aria-valuemin={0} aria-valuemax={100} aria-valuenow={v} aria-valuetext={`${v}점 (100점 만점)`}>
       <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
         <circle cx="48" cy="48" r={r} fill="none" stroke="#e6eeee" strokeWidth="7" />
         <circle cx="48" cy="48" r={r} fill="none" stroke="#009b95" strokeWidth="7" strokeLinecap="round"
-          strokeDasharray={c} strokeDashoffset={c * (1 - v / 100)} transform="rotate(-90 48 48)" />
+          strokeDasharray={c} strokeDashoffset={c * (1 - shown / 100)} transform="rotate(-90 48 48)"
+          style={{ opacity: shown > 0.3 ? 1 : 0 }} />
       </svg>
-      <div><b>{value}</b><span>100점 만점</span></div>
+      <div aria-hidden="true"><b>{Math.round(shown)}</b><span>100점 만점</span></div>
     </div>
   );
 }

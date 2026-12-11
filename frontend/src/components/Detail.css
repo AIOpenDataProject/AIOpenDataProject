@@ -30,9 +30,8 @@
 /* 추천 점수 */
 .dt-score { display: flex; align-items: center; gap: 16px; }
 .dt-ring { position: relative; flex: none; width: 96px; height: 96px; }
-.dt-ring svg circle:last-child { transition: stroke-dashoffset .6s ease; }
 .dt-ring > div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.dt-ring b { font-size: 26px; font-weight: 800; line-height: 1; letter-spacing: -.04em; color: #142b30; }
+.dt-ring b { font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 800; line-height: 1; letter-spacing: -.04em; color: #142b30; }
 .dt-ring span { margin-top: 3px; font-size: 9.5px; white-space: nowrap; color: #8a979b; }
 .dt-score-text { min-width: 0; }
 .dt-score-text > b { display: block; font-size: 14.5px; font-weight: 700; color: #009b95; }
@@ -110,5 +109,5 @@
 .dt-map-btn:active, .dt-nav-btn:active, .dt-save:active { transform: scale(.98); }
 
 @media (prefers-reduced-motion: reduce) {
-  .dt-ring svg circle:last-child, .dt-why-toggle svg { transition: none; }
+  .dt-why-toggle svg { transition: none; }
 }
