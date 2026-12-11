@@ -686,12 +686,18 @@ export default function App() {
                     <div className="sg-pin-row">
                       <button
                         type="button"
-                        className="sg-pin-dot"
+                        className={`sg-pin-thumb${p.photo ? ' has-photo' : ''}`}
                         aria-label={`${p.name} 아이콘 변경`}
                         title="아이콘 변경"
                         onClick={() => setIconEditTarget({ key: pk, name: p.name })}
                       >
-                        <SavedIconGlyph id={savedGroups.iconOf(pk)} size={18} color="#009b95" fill="#009b95" />
+                        {p.photo ? (
+                          <img src={p.photo} alt="" />
+                        ) : (
+                          <span className="sg-pin-dot" aria-hidden="true">
+                            <SavedIconGlyph id={savedGroups.iconOf(pk)} size={18} color="currentColor" fill="currentColor" />
+                          </span>
+                        )}
                       </button>
                       <button
                         type="button"
@@ -704,11 +710,14 @@ export default function App() {
                           if (sheet > 1) setSheet(1);
                         }}
                       >
-                        <span className="sg-pin-main">
-                          <strong>{p.name}</strong>
-                          {p.memo && <small>{p.memo}</small>}
+                        <span className="row-main">
+                          <span className="row-meta">
+                            <SavedIconGlyph id={savedGroups.iconOf(pk)} size={13} color="currentColor" fill="currentColor" />
+                            <span className="act">{savedGroups.groupNameOf(pk)}</span>
+                          </span>
+                          <span className="row-name">{p.name}</span>
+                          {p.memo && <span className="row-summary">{p.memo}</span>}
                         </span>
-                        <span className="sg-pin-badge">{savedGroups.groupNameOf(pk)}</span>
                       </button>
                     </div>
                   );
