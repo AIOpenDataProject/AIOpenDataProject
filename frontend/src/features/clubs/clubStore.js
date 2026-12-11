@@ -1,8 +1,18 @@
 // 정기 모임 API 클라이언트 + 로컬 체험 저장소(Oracle 미연결/둘러보기 모드 지원) + 상태 훅.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { api } from '../../lib/api.js';
+import useBackClose from '../../lib/useBackClose.js';
 import { SPORT_LABELS_FALLBACK } from './sportGroups.js';
 
 const STORAGE_KEY = 'flo.clubs.local.v1';
+
+// 참여 코드 창(CodeSheet)이 번개 모임에서 못 찾은 코드를 정기 모임에서 찾을 때 쓰는 연결점.
+// 지금 화면에 떠 있는 정기 모임 훅이 자기 lookup 함수를 여기에 걸어 둔다.
+let clubCodeLookup = null;
+export function lookupClubCode(code) {
+  if (!clubCodeLookup) return Promise.resolve(null);
+  return clubCodeLookup(code);
+}
 
 function futureYmd(daysAhead) {
   const d = new Date(Date.now() + daysAhead * 86400000);
@@ -16,6 +26,7 @@ function seedClubs() {
   return [
     {
       id: 'CLUB_SEED_RUN',
+      coverImage: '/photos/clubs/club-seed-run.jpg',
       hostId: 'seed_u1',
       sport: 'RUNNING',
       title: '전주 덕진공원 저녁 러닝 크루',
@@ -90,6 +101,7 @@ function seedClubs() {
     },
     {
       id: 'CLUB_SEED_MINTON',
+      coverImage: '/photos/clubs/club-seed-minton.jpg',
       hostId: 'seed_u4',
       sport: 'BADMINTON',
       title: '군산 초보 배드민턴(수송·나운)',
@@ -144,6 +156,7 @@ function seedClubs() {
     },
     {
       id: 'CLUB_SEED_FUTSAL',
+      coverImage: '/photos/clubs/club-seed-futsal.jpg',
       hostId: 'seed_u6',
       sport: 'FUTSAL',
       title: '익산 주말 매너 풋살단',
@@ -197,6 +210,7 @@ function seedClubs() {
     },
     {
       id: 'CLUB_SEED_TENNIS',
+      coverImage: '/photos/clubs/club-seed-tennis.jpg',
       hostId: 'seed_u7',
       sport: 'TENNIS',
       title: '완주·혁신도시 모닝 테니스',
@@ -261,6 +275,28 @@ const SEED_PROFILES = {
   seed_u7: { id: 'seed_u7', nickname: '혁신테니스', color: '#2b7a78' },
 };
 
+const HAS_KOREAN = /[가-힣]/;
+
+// 정기 일정 참여/취소 API 오류(특히 409)를 사용자용 한국어 문구로 바꾼다.
+export function sessionActionError(err, leaving) {
+  const msg = String(err?.message || '');
+  if (err?.status === 409) {
+    if (leaving) {
+      if (msg.includes('모임장') || /host/i.test(msg)) return '내가 연 일정은 참여 취소할 수 없어요.';
+      if (msg.includes('취소') || /cancel/i.test(msg)) return '이미 취소된 일정이에요.';
+      if (msg.includes('시작') || /start/i.test(msg)) return '이미 시작한 일정은 참여를 취소할 수 없어요.';
+      if (msg.includes('참여 중') || /not.*join/i.test(msg)) return '이미 참여가 취소된 일정이에요.';
+      return '지금은 일정 참여를 취소할 수 없어요. 새로고침 후 다시 확인해 주세요.';
+    }
+    if (msg.includes('정원') || msg.includes('가득') || /full/i.test(msg)) return '정원이 가득 찼어요.';
+    if (msg.includes('이미 참여') || /already/i.test(msg)) return '이미 참여 중인 일정이에요.';
+    if (msg.includes('취소') || /cancel/i.test(msg)) return '취소된 일정에는 참여할 수 없어요.';
+    if (msg.includes('시작') || /start/i.test(msg)) return '이미 시작한 일정에는 참여할 수 없어요.';
+    return '지금은 이 일정에 참여할 수 없어요. 새로고침 후 다시 확인해 주세요.';
+  }
+  return HAS_KOREAN.test(msg) ? msg : '일정 참여 상태를 변경하지 못했어요.';
+}
+
 async function reqJson(url, opts = {}) {
   const headers = { ...(opts.headers || {}) };
   if (opts.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
@@ -282,7 +318,7 @@ export async function requestAiClubDraft(payload) {
     // 오프라인/서버 미응답 시 클라이언트 폴백 초안
     const sport = payload.sportName || '운동';
     const region = payload.regionName || '전북';
-    const title = payload.title || `${region} ${sport} 모임`;
+    const title = payload.title || `${region} ${sport} 정기 모임`;
     const draft = [
       `안녕하세요! ${region}에서 함께하는 '${title}'입니다.`,
       '',
@@ -291,7 +327,7 @@ export async function requestAiClubDraft(payload) {
       payload.keywords ? `- ${payload.keywords}` : '',
       '',
       `📍 일정 및 장소`,
-      `- ${payload.scheduleText || '정기 모임과 번개 일정을 수시로 열어 참여해요.'}`,
+      `- ${payload.scheduleText || '정기 일정과 모임 내 번개 일정을 수시로 열어 참여해요.'}`,
       payload.homePlaceName ? `- 자주 모이는 곳: ${payload.homePlaceName}` : `- 활동 지역: ${region} 인근`,
       '',
       `🤝 참여 안내`,
@@ -306,16 +342,20 @@ export async function requestAiClubDraft(payload) {
 
 function readLocalClubs() {
   try {
-    const raw = sessionStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      // 예전에 저장된 시연용 모임에는 대표 사진이 없으니 기본 사진을 채운다
+      const covers = new Map(seedClubs().map((c) => [c.id, c.coverImage]));
+      return JSON.parse(raw).map((c) => (!c.coverImage && covers.get(c.id) ? { ...c, coverImage: covers.get(c.id) } : c));
+    }
   } catch { /* ignore */ }
   const initial = seedClubs();
-  try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(initial)); } catch { /* ignore */ }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(initial)); } catch { /* ignore */ }
   return initial;
 }
 
 function writeLocalClubs(list) {
-  try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch { /* ignore */ }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch { /* ignore */ }
 }
 
 export default function useClubManager({ currentUser, local = false, toast, refreshGroups }) {
@@ -328,6 +368,10 @@ export default function useClubManager({ currentUser, local = false, toast, refr
   const [createOpen, setCreateOpen] = useState(false);
   const [createPreset, setCreatePreset] = useState(null);
   const [busy, setBusy] = useState(false);
+  // 서버 상세(GET /api/clubs/{id}) 캐시: 목록 API는 일정(sessions)을 빼고 주므로 상세에서 받아 합친다
+  const [details, setDetails] = useState({});
+  // 초대 코드로 찾은 모임의 코드 (초대 전용 모임 상세 조회·가입 때 함께 보낸다)
+  const clubCodes = useRef({});
   const loadedRef = useRef(false);
 
   const profileOf = useCallback(
@@ -341,6 +385,29 @@ export default function useClubManager({ currentUser, local = false, toast, refr
     [currentUser, profiles],
   );
 
+  const mergeProfiles = useCallback((list) => {
+    if (!list) return;
+    setProfiles((prev) => {
+      const next = { ...prev };
+      for (const p of list) next[p.id] = p;
+      return next;
+    });
+  }, []);
+
+  const rememberDetail = useCallback((club, list) => {
+    if (!club) return;
+    setDetails((prev) => ({ ...prev, [club.id]: club }));
+    mergeProfiles(list);
+  }, [mergeProfiles]);
+
+  // 서버 모드에서 모임 상세(일정 포함)를 받아 온다
+  const loadDetail = useCallback(async (clubId) => {
+    const code = clubCodes.current[clubId] || '';
+    const data = await reqJson(`/api/clubs/${encodeURIComponent(clubId)}${code ? `?code=${encodeURIComponent(code)}` : ''}`);
+    rememberDetail(data.club, data.profiles);
+    return data.club;
+  }, [rememberDetail]);
+
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
@@ -352,13 +419,7 @@ export default function useClubManager({ currentUser, local = false, toast, refr
       const data = await reqJson('/api/clubs');
       setUsingLocal(false);
       setClubs(data.clubs || []);
-      if (data.profiles) {
-        setProfiles((prev) => {
-          const next = { ...prev };
-          for (const p of data.profiles) next[p.id] = p;
-          return next;
-        });
-      }
+      mergeProfiles(data.profiles);
     } catch (err) {
       // Oracle DB 미연결(503) 시에도 정기 모임 체험 데이터로 매끄럽게 동작
       if (err.status === 503 || err.status === 401 || !err.status) {
@@ -370,11 +431,43 @@ export default function useClubManager({ currentUser, local = false, toast, refr
     } finally {
       setLoading(false);
     }
-  }, [currentUser, local, toast]);
+  }, [currentUser, local, mergeProfiles, toast]);
 
   useEffect(() => {
     refresh();
   }, [refresh]);
+
+  // 모임 상세를 열 때와 목록을 새로 받은 뒤(가입·일정 등록 등)에 열린 모임의 상세를 다시 받는다
+  useEffect(() => {
+    if (usingLocal || !openClubId) return;
+    loadDetail(openClubId).catch((err) => {
+      // 탈퇴·삭제 등으로 더 볼 수 없게 된 모임은 캐시를 지운다
+      if (err.status === 403 || err.status === 404) {
+        setDetails(({ [openClubId]: _gone, ...rest }) => rest);
+      } else toast?.(err.message);
+    });
+  }, [clubs, loadDetail, openClubId, toast, usingLocal]);
+
+  // 참여 코드로 정기 모임 찾기: 찾으면 그 모임 상세를 열고 모임을 돌려준다
+  const lookupByCode = useCallback(async (code) => {
+    if (usingLocal) {
+      const found = readLocalClubs().find((c) => c.code && c.code === code && c.status !== 'CLOSED');
+      if (!found) return null;
+      setClubs(readLocalClubs());
+      setOpenClubId(found.id);
+      return found;
+    }
+    const data = await reqJson('/api/clubs/lookup', { method: 'POST', body: JSON.stringify({ code }) });
+    clubCodes.current[data.club.id] = code;
+    rememberDetail(data.club, data.profiles);
+    setOpenClubId(data.club.id);
+    return data.club;
+  }, [rememberDetail, usingLocal]);
+
+  useEffect(() => {
+    clubCodeLookup = lookupByCode;
+    return () => { if (clubCodeLookup === lookupByCode) clubCodeLookup = null; };
+  }, [lookupByCode]);
 
   // 공유 딥링크 (?club=CLUB_ID) 자동 열기
   useEffect(() => {
@@ -384,8 +477,11 @@ export default function useClubManager({ currentUser, local = false, toast, refr
     const cid = params.get('club');
     if (cid && clubs.some((c) => c.id === cid)) {
       setOpenClubId(cid);
+    } else if (cid && !usingLocal) {
+      // 목록에 없는 모임(초대 전용 등)은 상세를 직접 받아 본다. 초대 전용이면 서버가 코드를 요구한다.
+      loadDetail(cid).then(() => setOpenClubId(cid)).catch((err) => toast?.(err.message));
     }
-  }, [clubs]);
+  }, [clubs, loadDetail, toast, usingLocal]);
 
   const mutateLocal = useCallback((updater) => {
     const next = updater(readLocalClubs());
@@ -435,7 +531,7 @@ export default function useClubManager({ currentUser, local = false, toast, refr
           visibility: form.visibility || 'PUBLIC',
           code,
           myStatus: 'HOST',
-          members: [{ userId: me || 'guest', role: 'HOST', status: 'JOINED', bio: '모임을 만들었어요', joinedAt: new Date().toISOString() }],
+          members: [{ userId: me || 'guest', role: 'HOST', status: 'JOINED', bio: '정기 모임을 만들었어요', joinedAt: new Date().toISOString() }],
           pendingMembers: [],
           sessions: [],
           createdAt: new Date().toISOString(),
@@ -491,9 +587,10 @@ export default function useClubManager({ currentUser, local = false, toast, refr
       setBusy(true);
       try {
         if (!usingLocal) {
-          const res = await reqJson(`/api/clubs/${clubId}/join`, { method: 'POST', body: JSON.stringify(body) });
+          const code = body.code || clubCodes.current[clubId] || '';
+          const res = await reqJson(`/api/clubs/${clubId}/join`, { method: 'POST', body: JSON.stringify({ ...body, code }) });
           await refresh();
-          toast?.(res.joinedStatus === 'PENDING' ? '가입 신청을 보냈어요. 모임장 승인을 기다려 주세요!' : '정기 모임에 가입했어요!');
+          toast?.(res.joinedStatus === 'PENDING' ? '가입 신청을 보냈어요' : '정기 모임에 가입했어요!');
           return res.club;
         }
         let nextStatus = 'JOINED';
@@ -501,12 +598,12 @@ export default function useClubManager({ currentUser, local = false, toast, refr
           list.map((c) => {
             if (c.id !== clubId) return c;
             if (c.strictCondition) {
-              if (c.genderLimit === 'F' && body.gender !== 'F') throw new Error('이 모임은 여성 이웃만 가입할 수 있어요.');
-              if (c.genderLimit === 'M' && body.gender !== 'M') throw new Error('이 모임은 남성 이웃만 가입할 수 있어요.');
-              if (c.ageMin != null && (!body.age || body.age < c.ageMin)) throw new Error(`이 모임은 ${c.ageLabel} 조건에 맞는 이웃만 가입할 수 있어요.`);
-              if (c.ageMax != null && (!body.age || body.age > c.ageMax)) throw new Error(`이 모임은 ${c.ageLabel} 조건에 맞는 이웃만 가입할 수 있어요.`);
+              if (c.genderLimit === 'F' && body.gender !== 'F') throw new Error('이 정기 모임은 여성 이웃만 가입할 수 있어요.');
+              if (c.genderLimit === 'M' && body.gender !== 'M') throw new Error('이 정기 모임은 남성 이웃만 가입할 수 있어요.');
+              if (c.ageMin != null && (!body.age || body.age < c.ageMin)) throw new Error(`이 정기 모임은 ${c.ageLabel} 조건에 맞는 이웃만 가입할 수 있어요.`);
+              if (c.ageMax != null && (!body.age || body.age > c.ageMax)) throw new Error(`이 정기 모임은 ${c.ageLabel} 조건에 맞는 이웃만 가입할 수 있어요.`);
             }
-            if (c.maxMembers != null && c.memberCount >= c.maxMembers) throw new Error('모임 정원이 가득 찼어요.');
+            if (c.maxMembers != null && c.memberCount >= c.maxMembers) throw new Error('정기 모임 정원이 가득 찼어요.');
             nextStatus = c.joinMode === 'APPROVAL' ? 'PENDING' : 'JOINED';
             if (nextStatus === 'PENDING' && c.joinQuestion && !(body.answer || '').trim()) {
               throw new Error('가입 질문에 답변을 입력해 주세요.');
@@ -533,7 +630,7 @@ export default function useClubManager({ currentUser, local = false, toast, refr
             };
           }),
         );
-        toast?.(nextStatus === 'PENDING' ? '가입 신청을 보냈어요. 모임장 승인을 기다려 주세요!' : '정기 모임에 가입했어요!');
+        toast?.(nextStatus === 'PENDING' ? '가입 신청을 보냈어요' : '정기 모임에 가입했어요!');
       } catch (err) {
         toast?.(err.message);
         throw err;
@@ -643,7 +740,7 @@ export default function useClubManager({ currentUser, local = false, toast, refr
             }),
           );
         }
-        toast?.('모임에서 나왔어요.');
+        toast?.('정기 모임에서 나왔어요.');
       } catch (err) {
         toast?.(err.message);
       } finally {
@@ -662,7 +759,7 @@ export default function useClubManager({ currentUser, local = false, toast, refr
             const club = list.find((item) => item.id === clubId);
             if (!club) throw new Error('존재하지 않는 정기 모임입니다.');
             if (club.hostId !== (me || 'guest')) {
-              throw new Error('모임을 만든 사람만 삭제할 수 있어요.');
+              throw new Error('정기 모임을 만든 사람만 삭제할 수 있어요.');
             }
             return list.filter((item) => item.id !== clubId);
           });
@@ -683,45 +780,39 @@ export default function useClubManager({ currentUser, local = false, toast, refr
     async (clubId, form) => {
       setBusy(true);
       try {
+        const sessionKind = form.sessionType === 'LIGHTNING' ? '번개 일정' : '정기 일정';
         if (!usingLocal) {
           const res = await reqJson(`/api/clubs/${clubId}/sessions`, { method: 'POST', body: JSON.stringify(form) });
+          rememberDetail(res.club, res.profiles);
           await refresh();
-          toast?.(form.repeatCount > 1 ? `반복 일정 ${form.repeatCount}건을 한 번에 등록했어요!` : '새 모임 일정을 등록했어요!');
+          toast?.(`${sessionKind}을 등록했어요`);
           return res;
         }
-        const repeat = Math.max(1, Math.min(6, form.repeatCount || 1));
-        const interval = form.repeatIntervalDays === 14 ? 14 : 7;
-        const [y, m, d] = form.date.split('-').map(Number);
-        const baseDate = new Date(y, m - 1, d);
         mutateLocal((list) =>
           list.map((c) => {
             if (c.id !== clubId) return c;
-            const added = [];
-            for (let i = 0; i < repeat; i += 1) {
-              const dt = new Date(baseDate.getTime() + i * interval * 86400000);
-              const ymd = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-              added.push({
-                id: 'CS_' + Math.random().toString(36).slice(2, 9).toUpperCase(),
-                clubId,
-                hostId: me || 'guest',
-                placeId: form.placeId || c.homePlaceId || '',
-                meet: form.meetLat
-                  ? { lat: form.meetLat, lng: form.meetLng, name: form.meetName || c.homePlaceName || c.regionName }
-                  : c.homeSpot,
-                sport: c.sport,
-                title: form.title.trim(),
-                desc: (form.desc || '').trim(),
-                sessionType: form.sessionType || 'REGULAR',
-                membersOnly: !!form.membersOnly,
-                masked: false,
-                date: ymd,
-                start: form.start,
-                max: form.max || 12,
-                memberCount: 1,
-                joinedByMe: true,
-                status: 'RECRUITING',
-              });
-            }
+            const added = [{
+              id: 'CS_' + Math.random().toString(36).slice(2, 9).toUpperCase(),
+              clubId,
+              hostId: me || 'guest',
+              hostedByMe: true,
+              placeId: form.placeId || c.homePlaceId || '',
+              meet: form.meetLat
+                ? { lat: form.meetLat, lng: form.meetLng, name: form.meetName || c.homePlaceName || c.regionName }
+                : c.homeSpot,
+              sport: c.sport,
+              title: form.title.trim(),
+              desc: (form.desc || '').trim(),
+              sessionType: form.sessionType || 'REGULAR',
+              membersOnly: !!form.membersOnly,
+              masked: false,
+              date: form.date,
+              start: form.start,
+              max: form.max || 12,
+              memberCount: 1,
+              joinedByMe: true,
+              status: 'RECRUITING',
+            }];
             const nextSessions = [...(c.sessions || []), ...added].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
             return {
               ...c,
@@ -730,7 +821,7 @@ export default function useClubManager({ currentUser, local = false, toast, refr
             };
           }),
         );
-        toast?.(repeat > 1 ? `반복 일정 ${repeat}건을 한 번에 등록했어요!` : '새 모임 일정을 등록했어요!');
+        toast?.(`${sessionKind}을 등록했어요`);
       } catch (err) {
         toast?.(err.message);
         throw err;
@@ -738,24 +829,56 @@ export default function useClubManager({ currentUser, local = false, toast, refr
         setBusy(false);
       }
     },
-    [me, mutateLocal, refresh, toast, usingLocal],
+    [me, mutateLocal, refresh, rememberDetail, toast, usingLocal],
   );
 
   const toggleJoinSession = useCallback(
-    (clubId, sessionId) => {
+    async (clubId, sessionId) => {
+      const uid = me || 'guest';
+      if (!usingLocal) {
+        // 정기 일정은 서버에 EXERCISE_GROUP 으로 저장되므로 같은 참여/취소 API를 쓴다
+        const club = clubs.find((c) => c.id === clubId);
+        const session = (details[clubId]?.sessions || club?.sessions || []).find((s) => s.id === sessionId);
+        if (!session) return;
+        if (session.hostedByMe || (me && session.hostId === me)) {
+          toast?.('내가 연 일정은 참여 취소할 수 없어요.');
+          return;
+        }
+        const sessionKind = session.sessionType === 'LIGHTNING' ? '번개 일정' : '정기 일정';
+        setBusy(true);
+        try {
+          await api.activity[session.joinedByMe ? 'leave' : 'join'](sessionId);
+          await loadDetail(clubId);
+          refreshGroups?.().catch(() => {});
+          toast?.(session.joinedByMe ? `${sessionKind} 참여를 취소했어요.` : `${sessionKind}에 참여했어요!`);
+        } catch (err) {
+          toast?.(sessionActionError(err, session.joinedByMe));
+        } finally {
+          setBusy(false);
+        }
+        return;
+      }
+      let message = '';
       mutateLocal((list) =>
         list.map((c) => {
           if (c.id !== clubId) return c;
           const nextSessions = (c.sessions || []).map((s) => {
             if (s.id !== sessionId) return s;
+            if (s.hostedByMe || s.hostId === uid) {
+              message = '내가 연 일정은 참여 취소할 수 없어요.';
+              return s;
+            }
+            const sessionKind = s.sessionType === 'LIGHTNING' ? '번개 일정' : '정기 일정';
             if (s.joinedByMe) {
+              message = `${sessionKind} 참여를 취소했어요.`;
               return { ...s, joinedByMe: false, memberCount: Math.max(1, s.memberCount - 1), status: 'RECRUITING' };
             }
             if (s.memberCount >= s.max) {
-              toast?.('정원이 가득 찼어요.');
+              message = '정원이 가득 찼어요.';
               return s;
             }
             const nextCount = s.memberCount + 1;
+            message = `${sessionKind}에 참여했어요!`;
             return { ...s, joinedByMe: true, memberCount: nextCount, status: nextCount >= s.max ? 'FULL' : 'RECRUITING' };
           });
           return {
@@ -765,15 +888,21 @@ export default function useClubManager({ currentUser, local = false, toast, refr
           };
         }),
       );
-      toast?.('일정 참여 상태를 변경했어요.');
+      if (message) toast?.(message);
     },
-    [mutateLocal, toast],
+    [clubs, details, loadDetail, me, mutateLocal, refreshGroups, toast, usingLocal],
+  );
+
+  // 목록 모임에 상세에서 받은 일정을 합친다 (로컬 모드는 details 가 비어 그대로)
+  const withSessions = useCallback(
+    (c) => (details[c.id] ? { ...c, sessions: details[c.id].sessions || [] } : c),
+    [details],
   );
 
   // 모든 정기 모임의 예정 일정 평탄화 (정기 모임 일정 모음)
   const allClubSessions = useMemo(
     () =>
-      clubs.flatMap((c) =>
+      clubs.map(withSessions).flatMap((c) =>
         (c.sessions || []).map((s) => ({
           ...s,
           clubTitle: c.title,
@@ -783,10 +912,23 @@ export default function useClubManager({ currentUser, local = false, toast, refr
           clubMyStatus: c.myStatus,
         })),
       ),
-    [clubs],
+    [clubs, withSessions],
   );
 
-  const openClub = useMemo(() => clubs.find((c) => c.id === openClubId) || null, [clubs, openClubId]);
+  // 목록에 있으면 목록 정보(가입 상태 등 최신)에 상세 일정을 합치고, 목록에 없는 초대 전용 모임은 상세를 그대로 쓴다
+  const openClub = useMemo(() => {
+    const base = clubs.find((c) => c.id === openClubId);
+    if (base) return withSessions(base);
+    return (!usingLocal && openClubId && details[openClubId]) || null;
+  }, [clubs, details, openClubId, usingLocal, withSessions]);
+
+  const closeOpenClub = useCallback(() => setOpenClubId(null), []);
+  const closeCreateClub = useCallback(() => {
+    setCreateOpen(false);
+    setCreatePreset(null);
+  }, []);
+  useBackClose(Boolean(openClub), closeOpenClub);
+  useBackClose(createOpen, closeCreateClub);
 
   return {
     me,
@@ -804,10 +946,7 @@ export default function useClubManager({ currentUser, local = false, toast, refr
       setCreatePreset(preset);
       setCreateOpen(true);
     },
-    closeCreateClub: () => {
-      setCreateOpen(false);
-      setCreatePreset(null);
-    },
+    closeCreateClub,
     refresh,
     createClub,
     updateClub,

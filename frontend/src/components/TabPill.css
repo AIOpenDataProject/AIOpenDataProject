@@ -5,8 +5,8 @@
   align-items: center;
   padding: 4px;
   border-radius: 9999px;
-  background: var(--ml-surface, #f7f7f7);
-  border: 1px solid var(--ml-hairline-soft, #ededed);
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
   width: 100%;
   user-select: none;
 }
@@ -23,7 +23,7 @@
   top: 4px;
   bottom: 4px;
   border-radius: 9999px;
-  background: var(--ml-primary, #142b30);
+  background: var(--primary-bg);
   will-change: transform;
   pointer-events: none;
   /* transform 전환은 합성 스레드에서 돌아서 목록을 그리는 동안에도 끊기지 않는다 */
@@ -44,7 +44,7 @@
 }
 
 .tp-tabs.green .tp-pill {
-  background: var(--ml-green, #009b95);
+  background: var(--brand-strong);
 }
 
 .tp-tabs button {
@@ -56,7 +56,7 @@
   padding: 0 12px;
   border: 0;
   background: transparent;
-  color: var(--ml-steel, #5a5a5c);
+  color: var(--ink-sub);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -75,7 +75,11 @@
 }
 
 .tp-tabs button.on {
-  color: #ffffff;
+  color: var(--primary-fg);
+}
+
+.tp-tabs.green button.on {
+  color: var(--on-brand);
 }
 
 .tp-badge {
@@ -84,8 +88,8 @@
   height: 17px;
   padding: 0 5px;
   border-radius: 9999px;
-  background: rgba(0, 122, 117, .14);
-  color: #007a75;
+  background: var(--brand-tint);
+  color: var(--brand-text);
   font-size: 10.5px;
   font-weight: 700;
   line-height: 17px;
@@ -93,7 +97,11 @@
 
 .tp-tabs button.on .tp-badge {
   background: rgba(255, 255, 255, .24);
-  color: #ffffff;
+  color: var(--primary-fg);
+}
+
+.tp-tabs.green button.on .tp-badge {
+  color: var(--on-brand);
 }
 
 /* 가로 스크롤 가능한 슬라이딩 그룹 바 (지도 '저장한 장소' 시트용) */
@@ -124,8 +132,8 @@
 
 .sg-pin-row {
   width: 100%;
-  border: 1px solid #e5e5e5;
-  background: #ffffff;
+  border: 1px solid var(--line);
+  background: var(--surface);
   border-radius: 12px;
   padding: 12px 14px;
   margin-bottom: 8px;
@@ -142,9 +150,9 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: #ffffff;
-  border: 1.5px solid #009b95;
-  color: #009b95;
+  background: var(--surface);
+  border: 1.5px solid var(--brand);
+  color: var(--brand);
   display: grid;
   place-items: center;
   flex: none;
@@ -152,10 +160,10 @@
   transition: transform .12s ease, background .15s ease;
 }
 
-/* 지도 마커처럼 안쪽을 채운 아이콘: '위치' 아이콘의 작은 원은 흰색으로 */
-.sg-pin-dot svg circle { fill: #fff; }
+/* 지도 마커처럼 안쪽을 채운 아이콘: '위치' 아이콘의 작은 원은 표면색으로 */
+.sg-pin-dot svg circle { fill: var(--surface); }
 
-.sg-pin-dot:active { transform: scale(.92); background: rgba(0, 155, 149, .08); }
+.sg-pin-dot:active { transform: scale(.92); background: var(--brand-tint); }
 
 .sg-pin-hit {
   flex: 1;
@@ -183,8 +191,8 @@
 }
 
 .sg-icon-opt {
-  border: 1px solid #e5e5e5;
-  background: #ffffff;
+  border: 1px solid var(--line);
+  background: var(--surface);
   border-radius: 12px;
   padding: 8px 4px;
   display: flex;
@@ -195,33 +203,33 @@
 }
 
 .sg-icon-opt:active { transform: scale(.95); }
-.sg-icon-opt.on { border-color: #009b95; background: rgba(0, 155, 149, .06); }
+.sg-icon-opt.on { border-color: var(--brand); background: var(--brand-tint); }
 
 .sg-icon-disc {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #ffffff;
-  border: 1.5px solid #009b95;
+  background: var(--surface);
+  border: 1.5px solid var(--brand);
   display: grid;
   place-items: center;
 }
 
 .sg-icon-opt.on .sg-icon-disc {
-  background: #009b95;
-  border-color: #009b95;
+  background: var(--brand-strong);
+  border-color: var(--brand-strong);
 }
 
 .sg-icon-opt small {
   font-size: 11px;
   font-weight: 600;
-  color: #3a3a3c;
+  color: var(--ink-slate);
 }
 
 /* 모집 정원 직접 입력 스테퍼 */
 .cl-stepper-val {
-  border: 1px dashed #d4d4d4;
-  background: #fafafa;
+  border: 1px dashed var(--line-strong);
+  background: var(--surface-soft);
   border-radius: 8px;
   padding: 4px 12px;
   min-width: 68px;
@@ -231,7 +239,7 @@
   justify-content: center;
 }
 
-.cl-stepper-val:hover { border-color: #009b95; }
+.cl-stepper-val:hover { border-color: var(--brand); }
 
 .cl-stepper-input {
   width: 72px;
@@ -239,13 +247,13 @@
   text-align: center;
   font-size: 15px;
   font-weight: 700;
-  border: 2px solid #009b95;
+  border: 2px solid var(--brand);
   border-radius: 8px;
-  background: #ffffff;
-  color: #142b30;
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .sg-pin-main { flex: 1; min-width: 0; }
-.sg-pin-main strong { display: block; font-size: 14px; font-weight: 700; color: #142b30; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sg-pin-main small { display: block; font-size: 12px; color: #5a5a5c; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sg-pin-badge { flex: none; font-size: 11px; font-weight: 600; color: #009b95; background: rgba(0, 155, 149, .10); padding: 3px 8px; border-radius: 9999px; }
+.sg-pin-main strong { display: block; font-size: 14px; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-pin-main small { display: block; font-size: 12px; color: var(--ink-sub); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-pin-badge { flex: none; font-size: 11px; font-weight: 600; color: var(--brand-text); background: var(--brand-tint); padding: 3px 8px; border-radius: 9999px; }

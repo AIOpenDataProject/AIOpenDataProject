@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, cachedBikeRoute } from '../lib/api.js';
+import { placePhoto } from '../lib/placePhotos.js';
 import { AIR_CLASS, airBad, airDetail, airOk, airText, directionsUrl, feeLabel, placeWeather, keyOf, MODES, openLabel, PARTS, rank, shortWhy, slotAt, slotLabel, whyReasons } from '../lib/logic.js';
 import { sportInfo } from '../lib/sports.js';
 import { amenitiesFrom } from '../features/map/logic.js';
@@ -95,25 +96,30 @@ function AmenityRow({ kind, list, coords, onShow }) {
 
 // 장소·코스 상세. 목록에 있던 점수는 바로 보여 주고, 운영시간·주변 시설은 상세 API로 받아 채운다.
 export default function Detail({ it, out, ctx, base, weights, saved, onSave, onClose, onMapView, onOpen, groupModel, onShowAmenities }) {
-  const [data, setData] = useState(null);
-  const [error, setError] = useState(null);
   const [whyOpen, setWhyOpen] = useState(false);
   const isRoute = it.kind === 'ROUTE';
+  // 상세 패널이 열린 채 다른 장소·코스를 누르면 첫 렌더에는 이전 장소의 응답이 남아 있다.
+  // 응답이 어느 장소 것인지 함께 기억해 두고, 지금 장소 것일 때만 쓴다(PC에서 코스 상세가 하얗게 깨지던 문제).
+  const dataKey = isRoute ? `R:${it.route_id}` : `P:${it.place_id}`;
+  const [loaded, setLoaded] = useState({ key: null, data: null, error: null });
+  const data = loaded.key === dataKey ? loaded.data : null;
+  const error = loaded.key === dataKey ? loaded.error : null;
   const { slot, mode, items } = ctx;
   const w = placeWeather(it, ctx.weather); // 점수에 쓴 장소 시·군 예보와 같은 값
   const regional = w !== ctx.weather;
 
   useEffect(() => {
     let alive = true;
-    setData(null);
-    setError(null);
+    setLoaded({ key: null, data: null, error: null });
     const params = { lat: base.lat, lng: base.lng, mode };
     const req = isRoute ? cachedBikeRoute(it.route_id, params) : api.place(it.place_id, { ...params, at: slotAt(slot) });
-    req.then((d) => alive && setData(d)).catch((e) => alive && setError(e.message));
+    req.then((d) => alive && setLoaded({ key: dataKey, data: d, error: null }))
+      .catch((e) => alive && setLoaded({ key: dataKey, data: null, error: e.message }));
     return () => { alive = false; };
-  }, [it.place_id, it.route_id, isRoute, base, slot, mode]);
+  }, [dataKey, it.place_id, it.route_id, isRoute, base, slot, mode]);
 
   const info = sportInfo(it.sport_code), sl = slotLabel(slot);
+  const photo = placePhoto(it);
   const siblings = isRoute ? [] : items.filter((x) => x.place_id === it.place_id);
   const issued = w?.available ? `${w.issued_at.slice(11, 13)}시 발표` : '예보 없음';
   const amenities = amenitiesFrom(data);
@@ -127,7 +133,16 @@ export default function Detail({ it, out, ctx, base, weights, saved, onSave, onC
         <div className="topbar-title">{isRoute ? '코스 상세 정보' : '시설 상세 정보'}</div>
       </div>
       <div className="detail-body no-scrollbar">
-        {/* 기본 정보 (장소 사진 데이터가 없어 사진 영역은 두지 않는다) */}
+        {photo ? (
+          <figure className="photo has-img">
+            <img src={photo.src} alt="" />
+            <figcaption>
+              <a href={photo.page} target="_blank" rel="noopener noreferrer">{isRoute ? '자전거 코스' : '종목'} 대표 사진 · {photo.by} · {photo.license}</a>
+            </figcaption>
+          </figure>
+        ) : (
+          <div className="photo"><span>{isRoute ? '코스 대표 지점 사진 준비 중' : '장소 사진 준비 중'}</span></div>
+        {/* 기본 정보 */}
         <section className="dt-sec dt-head">
           <div className="dt-act" style={{ color: info.color }}>
             <SportIcon code={it.sport_code} size={16} />{it.sport_name}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Icon, { ICON } from './Icon.jsx';
 import BrandMark from './BrandMark.jsx';
 import { api } from '../lib/api.js';
+import { readGuestLikes } from '../features/settings/homeLocation.js';
 import './fieldShake.css';
 
 const ORDER = ['login', 'nick', 'pw', 'repeat', 'sports'];
@@ -35,7 +36,8 @@ export default function Login({ onLogin, onSignup, onGuest, dbDown, loading, err
   const [pw, setPw] = useState('');
   const [repeat, setRepeat] = useState('');
   const [nick, setNick] = useState('');
-  const [likes, setLikes] = useState(['RUNNING']);
+  // 둘러보기에서 고른 관심 운동이 있으면 그것으로 시작
+  const [likes, setLikes] = useState(() => { const g = readGuestLikes(); return g.length ? g : ['RUNNING']; });
   const [sports, setSports] = useState([]);
   const [remember, setRemember] = useState(false);
   const [show, setShow] = useState(false);
@@ -122,7 +124,7 @@ export default function Login({ onLogin, onSignup, onGuest, dbDown, loading, err
         {error && <button type="button" disabled={busy || loading} onClick={onRetry}>다시 연결</button>}
       </div>
       <button type="button" className="btn-ghost btn-guest" disabled={busy} onClick={onGuest}>로그인 없이 둘러보기</button>
-      <p className="member-hint">둘러보기에서는 장소 검색·추천·저장을 쓸 수 있고, 모임은 이 기기에서만 저장되는 체험으로 써 볼 수 있어요.</p>
+      <p className="member-hint">둘러보기에서는 장소 검색·추천·저장을 쓸 수 있고, 모임은 이 기기에만 저장되는 체험으로 써 볼 수 있어요. 나중에 로그인하면 저장한 장소를 계정으로 옮겨 드려요.</p>
     </form>
   </section>;
 }

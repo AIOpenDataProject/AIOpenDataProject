@@ -21,7 +21,7 @@ export default function MapWeatherButton({
       title={`${baseLabel} 기준 날씨 상세 보기`}
       onClick={onClick}
     >
-      <strong className="mono">{value}</strong>
+      <strong>{value}</strong>
       {airLabel ? <small className={`air-text ${AIR_CLASS[air.grade]}`}>{airLabel}</small> : <small>날씨</small>}
     </button>
   );

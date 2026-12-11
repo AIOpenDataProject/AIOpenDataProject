@@ -1,6 +1,6 @@
 // 둘러보기(로그인 없이) 체험용 모임 저장소.
 // 서버의 /api/activity 와 똑같은 함수 이름·응답 모양을 흉내 내서, 화면 코드는 서버/체험을 구분하지 않는다.
-// 데이터는 이 브라우저 탭(sessionStorage)에만 저장되고 다른 사람에게는 보이지 않는다. 탭을 닫으면 사라진다.
+// 데이터는 이 브라우저(localStorage)에만 저장되고 다른 사람에게는 보이지 않는다. 탭을 닫아도 남는다.
 import { CAPACITY, dateTime, endsAt, genCode } from './logic.js';
 import { canRead, commentProblem } from './comments.js';
 import { DEMO_USERS, seedComments, seedGroups } from './seed.js';
@@ -13,7 +13,7 @@ let memory = null; // 저장소를 못 쓰는 브라우저에서도 이번 화�
 function load() {
   if (memory) return memory;
   try {
-    const saved = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (saved && Array.isArray(saved.groups)) return (memory = { comments: [], ...saved });
   } catch { /* 처음 상태로 시작 */ }
   // 처음 들어오면 예시 모임(seed.js)을 서버 응답 모양으로 바꿔 넣는다
@@ -24,15 +24,15 @@ function load() {
   return (memory = { groups, comments: seedComments(new Date()) });
 }
 function save() {
-  try { sessionStorage.setItem(KEY, JSON.stringify(memory)); } catch { /* 이번 화면에서만 유지 */ }
+  try { localStorage.setItem(KEY, JSON.stringify(memory)); } catch { /* 이번 화면에서만 유지 */ }
 }
 export function resetLocalGroups() {
   memory = null;
-  try { sessionStorage.removeItem(KEY); } catch { /* 무시 */ }
+  try { localStorage.removeItem(KEY); } catch { /* 무시 */ }
 }
 
 const fail = (message) => { throw new Error(message); };
-const find = (id) => load().groups.find((g) => g.id === id) || fail('존재하지 않는 모임이에요.');
+const find = (id) => load().groups.find((g) => g.id === id) || fail('존재하지 않는 번개 모임이에요.');
 const isMember = (g, uid) => g.members.some((m) => m.userId === uid && m.status === 'JOINED');
 const count = (g) => g.members.filter((m) => m.status === 'JOINED').length;
 // 모임장이 끝냈거나 시작하고 12시간이 지나면 끝난 모임
@@ -58,9 +58,9 @@ const result = (g, uid) => ({ group: serialize(g, uid), profiles: profiles([g]) 
 
 function fields(data) {
   const title = String(data.title || '').trim();
-  if (title.length < 2) fail('모임 제목은 2자 이상이어야 해요.');
+  if (title.length < 2) fail('번개 모임 제목은 2자 이상이어야 해요.');
   if (!data.placeId && !(Number.isFinite(data.meetLat) && Number.isFinite(data.meetLng) && String(data.meetName || '').trim())) {
-    fail('모임 장소를 골라 주세요.');
+    fail('번개 모임 장소를 골라 주세요.');
   }
   if (dateTime(data.date, data.start) <= new Date()) fail('시작 시간은 현재 이후여야 해요.');
   if (data.max < CAPACITY.min || data.max > CAPACITY.max) fail(`최대 인원은 ${CAPACITY.min}~${CAPACITY.max}명이에요.`);
@@ -71,9 +71,9 @@ function fields(data) {
   };
 }
 function hostOnly(g, uid) {
-  if (g.hostId !== uid) fail('모임을 만든 사람만 변경할 수 있어요.');
-  if (g.cancelled) fail('취소된 모임이에요.');
-  if (started(g)) fail('이미 시작한 모임은 변경할 수 없어요.');
+  if (g.hostId !== uid) fail('번개 모임을 만든 사람만 변경할 수 있어요.');
+  if (g.cancelled) fail('취소된 번개 모임이에요.');
+  if (started(g)) fail('이미 시작한 번개 모임은 변경할 수 없어요.');
 }
 
 // uid: 지금 사용자 ID (둘러보기는 항상 GUEST_USER.id)
@@ -129,10 +129,10 @@ export function createLocalActivity(uid = GUEST_USER.id) {
     }),
     join: (id, code = '') => commit(() => {
       const g = find(id);
-      if (g.cancelled) fail('취소된 모임이에요.');
-      if (started(g)) fail('이미 시작한 모임은 변경할 수 없어요.');
+      if (g.cancelled) fail('취소된 번개 모임이에요.');
+      if (started(g)) fail('이미 시작한 번개 모임은 변경할 수 없어요.');
       if (!allowed(g, uid, code)) fail('유효한 참여 코드가 필요해요.');
-      if (isMember(g, uid)) fail('이미 참여한 모임이에요.');
+      if (isMember(g, uid)) fail('이미 참여한 번개 모임이에요.');
       if (count(g) >= g.max) fail('정원이 가득 찼어요.');
       const at = new Date().toISOString();
       const old = g.members.find((m) => m.userId === uid);
@@ -142,10 +142,10 @@ export function createLocalActivity(uid = GUEST_USER.id) {
     }),
     leave: (id) => commit(() => {
       const g = find(id);
-      if (g.cancelled) fail('취소된 모임이에요.');
-      if (started(g)) fail('이미 시작한 모임은 변경할 수 없어요.');
-      if (g.hostId === uid) fail('모임장은 참여 취소 대신 모임을 취소해 주세요.');
-      const m = g.members.find((x) => x.userId === uid && x.status === 'JOINED') || fail('참여 중인 모임이 아니에요.');
+      if (g.cancelled) fail('취소된 번개 모임이에요.');
+      if (started(g)) fail('이미 시작한 번개 모임은 변경할 수 없어요.');
+      if (g.hostId === uid) fail('모임장은 참여 취소 대신 번개 모임을 취소해 주세요.');
+      const m = g.members.find((x) => x.userId === uid && x.status === 'JOINED') || fail('참여 중인 번개 모임이 아니에요.');
       Object.assign(m, { status: 'LEFT', leftAt: new Date().toISOString() });
       return { status: 'ok' };
     }),
@@ -158,17 +158,17 @@ export function createLocalActivity(uid = GUEST_USER.id) {
     // 모임장이 시작 이후 바로 끝내기
     end: (id) => commit(() => {
       const g = find(id);
-      if (g.hostId !== uid) fail('모임을 만든 사람만 끝낼 수 있어요.');
-      if (g.cancelled) fail('취소된 모임이에요.');
+      if (g.hostId !== uid) fail('번개 모임을 만든 사람만 끝낼 수 있어요.');
+      if (g.cancelled) fail('취소된 번개 모임이에요.');
       if (!started(g)) fail('시작 시간 이후에 끝낼 수 있어요.');
-      if (ended(g)) fail('이미 끝난 모임이에요.');
+      if (ended(g)) fail('이미 끝난 번개 모임이에요.');
       g.endedAt = new Date().toISOString();
       return result(g, uid);
     }),
     /* ───── 댓글 (서버 API 초안과 같은 모양) ───── */
     comments: (id) => run(() => {
       const g = find(id);
-      if (!allowed(g, uid)) fail('이 모임의 댓글을 볼 수 없어요.');
+      if (!allowed(g, uid)) fail('이 번개 모임의 댓글을 볼 수 없어요.');
       const all = load().comments.filter((c) => c.groupId === id);
       const byId = new Map(all.map((c) => [c.id, c]));
       const mine = participant(g, uid);
@@ -202,7 +202,7 @@ export function createLocalActivity(uid = GUEST_USER.id) {
     regenerate: (id) => commit(() => {
       const g = find(id);
       hostOnly(g, uid);
-      if (g.visibility !== 'PRIVATE') fail('초대 전용 모임만 코드를 변경할 수 있어요.');
+      if (g.visibility !== 'PRIVATE') fail('초대 전용 번개 모임만 코드를 변경할 수 있어요.');
       const others = load().groups.filter((x) => x.id !== id);
       let code;
       do code = genCode(others); while (code === g.code);
@@ -211,8 +211,8 @@ export function createLocalActivity(uid = GUEST_USER.id) {
     }),
     lookup: (code) => run(() => {
       const g = load().groups.find((x) => x.visibility === 'PRIVATE' && x.code === code && !x.cancelled);
-      if (!g) fail('이 코드로 열린 모임이 없어요.');
-      if (!allowed(g, uid, code)) fail(history(g) ? '지난 모임은 시작 시점의 참여자와 모임장만 볼 수 있어요.' : '유효한 참여 코드가 필요해요.');
+      if (!g) fail('이 코드로 열린 운동 모임이 없어요.');
+      if (!allowed(g, uid, code)) fail(history(g) ? '지난 번개 모임은 시작 시점의 참여자와 모임장만 볼 수 있어요.' : '유효한 참여 코드가 필요해요.');
       return result(g, uid);
     }),
   };

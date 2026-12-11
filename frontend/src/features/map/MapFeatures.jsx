@@ -55,7 +55,7 @@ export default function MapFeatures({ tools, savedGroups, viewer, visible, ready
       className="btn-primary"
       onClick={onCreateGroup}
     >
-      여기서 모임 만들기
+      여기서 번개 모임 만들기
     </button>
   </PinPreview>
 )}

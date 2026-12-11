@@ -1,4 +1,4 @@
-// 당근 실화면 기반 2단계 정기 모임 만들기 + 생성 직후 가입 조건(나이·성별·승인제) 설정 위자드.
+// 3단계 정기 모임 만들기(기본 정보 → 소개 → 가입 조건) 및 수정 위자드. 마지막 단계에서만 생성한다.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Modal from '../../components/Modal.jsx';
 import SportIcon from '../../components/SportIcon.jsx';
@@ -14,7 +14,6 @@ import {
   OTHER_SPORT_CODE,
   PRIMARY_SPORTS,
   RADIUS_OPTIONS,
-  SCHEDULE_PRESETS,
   SPORT_LABELS_FALLBACK,
 } from './sportGroups.js';
 
@@ -34,9 +33,8 @@ export default function ClubForm({
   onClose,
 }) {
   const editing = !!initial;
-  // step 1: 어떤 모임을 만들까요? | step 2: 모임을 소개해주세요 | step 3: 모임을 만들었어요(가입 조건)
+  // step 1: 어떤 정기 모임을 만들까요? | step 2: 정기 모임을 소개해주세요 | step 3: 가입 조건 설정
   const [step, setStep] = useState(editing && preset?.openConditions ? 3 : 1);
-  const [createdClub, setCreatedClub] = useState(initial);
   const [showOtherSports, setShowOtherSports] = useState(
     editing ? isOtherSport(initial.sport) : false,
   );
@@ -117,7 +115,7 @@ export default function ClubForm({
   }, []);
 
   // Step 3 state (생성 직후 조건 설정: 정기 주기, 나이, 성별, 승인제, 정원, 공개범위)
-  const [scheduleText, setScheduleText] = useState(initial?.scheduleText || '');
+  const [scheduleText] = useState(initial?.scheduleText || ''); // 기존 모임의 활동 주기는 수정해도 그대로 둔다
   const [ageLabel, setAgeLabel] = useState(initial?.ageLabel || '누구나');
   const [ageMin, setAgeMin] = useState(initial?.ageMin ?? '');
   const [ageMax, setAgeMax] = useState(initial?.ageMax ?? '');
@@ -157,7 +155,7 @@ export default function ClubForm({
     setWarn('');
     try {
       const res = await requestAiClubDraft({
-        title: title.trim() || `${regionName} ${sName(sport)} 모임`,
+        title: title.trim() || `${regionName} ${sName(sport)} 정기 모임`,
         sportName: sName(sport),
         regionName,
         homePlaceName,
@@ -199,40 +197,38 @@ export default function ClubForm({
   });
 
   const nextFromStep1 = () => {
-    if (title.trim().length < 2) return setWarn('모임 이름을 2자 이상 입력해 주세요.');
+    if (title.trim().length < 2) return setWarn('정기 모임 이름을 2자 이상 입력해 주세요.');
     if (!sport) return setWarn('운동 종목을 선택해 주세요.');
     setWarn('');
     setStep(2);
   };
 
-  const submitStep2 = async () => {
+  const nextFromStep2 = () => {
     setWarn('');
-    try {
-      if (editing) {
-        const updated = await onUpdate(initial.id, payload());
-        setCreatedClub(updated);
-        setStep(3);
-      } else {
-        const created = await onCreate(payload());
-        setCreatedClub(created);
-        setStep(3);
-      }
-    } catch (err) {
-      setWarn(err.message);
-    }
+    setStep(3);
   };
 
-  const submitStep3 = async () => {
+  const submitFinal = async () => {
+    if (title.trim().length < 2) {
+      setStep(1);
+      return setWarn('정기 모임 이름을 2자 이상 입력해 주세요.');
+    }
+    if (!sport) {
+      setStep(1);
+      return setWarn('운동 종목을 선택해 주세요.');
+    }
     if (customAge && ageMin && ageMax && Number(ageMin) > Number(ageMax)) {
       return setWarn('최소 나이가 최대 나이보다 클 수 없어요.');
     }
     setWarn('');
     try {
-      const targetId = createdClub?.id || initial?.id;
-      if (targetId) {
-        await onUpdate(targetId, payload());
+      if (editing) {
+        await onUpdate(initial.id, payload());
+        onDone?.(initial.id);
+      } else {
+        const created = await onCreate(payload());
+        onDone?.(created?.id);
       }
-      onDone?.(targetId);
     } catch (err) {
       setWarn(err.message);
     }
@@ -244,7 +240,7 @@ export default function ClubForm({
         ? '정기 모임 수정'
         : '정기 모임 만들기'
       : step === 2
-        ? '모임 소개 작성'
+        ? '정기 모임 소개'
         : '가입 조건 설정';
 
   const foot =
@@ -259,21 +255,17 @@ export default function ClubForm({
         <button type="button" className="btn-ghost" onClick={() => setStep(1)}>
           이전
         </button>
-        <button type="button" className="btn-primary" disabled={busy} onClick={submitStep2}>
-          {busy ? '저장 중…' : editing ? '다음 (조건 설정)' : '모임 만들기'}
+        <button type="button" className="btn-primary" disabled={busy} onClick={nextFromStep2}>
+          다음
         </button>
       </div>
     ) : (
       <div className="modal-foot cl-foot-split">
-        <button
-          type="button"
-          className="btn-ghost"
-          onClick={() => onDone?.(createdClub?.id || initial?.id)}
-        >
-          건너뛰기
+        <button type="button" className="btn-ghost" disabled={busy} onClick={() => setStep(2)}>
+          이전
         </button>
-        <button type="button" className="btn-primary" disabled={busy} onClick={submitStep3}>
-          {busy ? '저장 중…' : '설정 완료'}
+        <button type="button" className="btn-primary" disabled={busy} onClick={submitFinal}>
+          {busy ? (editing ? '저장 중…' : '만드는 중…') : editing ? '저장하기' : '정기 모임 만들기'}
         </button>
       </div>
     );
@@ -282,7 +274,7 @@ export default function ClubForm({
     <div className="cl-manage-foot">
       {foot}
       <button type="button" className="cl-delete-btn" disabled={busy} onClick={onDelete}>
-        모임 삭제
+        정기 모임 삭제
       </button>
     </div>
   ) : foot;
@@ -296,7 +288,7 @@ export default function ClubForm({
       {step === 1 && (
         <div className="cl-form">
           <div className="cl-step-head">
-            <h2>어떤 모임을 만들까요?</h2>
+            <h2>어떤 정기 모임을 만들까요?</h2>
             <p>모임명, 대표 사진, 종목은 만든 후에도 언제든 수정할 수 있어요.</p>
           </div>
 
@@ -305,7 +297,7 @@ export default function ClubForm({
             <div className="cl-photo-picker">
               <div className="cl-photo-preview">
                 {coverImage ? (
-                  <img src={coverImage} alt="모임 대표 사진" />
+                  <img src={coverImage} alt="정기 모임 대표 사진" />
                 ) : (
                   <SportIcon code={sport} size={32} color="#009b95" />
                 )}
@@ -461,7 +453,7 @@ export default function ClubForm({
       {step === 2 && (
         <div className="cl-form">
           <div className="cl-step-head">
-            <h2>모임을 소개해주세요</h2>
+            <h2>정기 모임을 소개해주세요</h2>
             <p>활동 중심으로 소개를 작성하면 더 많은 이웃이 가입해요.</p>
           </div>
 
@@ -503,7 +495,7 @@ export default function ClubForm({
 
           <label className="cl-field">
             <div className="cl-range-head">
-              <span>모임 소개</span>
+              <span>정기 모임 소개</span>
               <small className="mono">{desc.length}/500</small>
             </div>
             <textarea
@@ -512,7 +504,7 @@ export default function ClubForm({
               maxLength={500}
               value={desc}
               style={{ height: 116 }}
-              placeholder="활동 중심으로 모임을 소개해주세요. 누르면 입력창이 넓어져요."
+              placeholder="활동 중심으로 정기 모임을 소개해주세요. 누르면 입력창이 넓어져요."
               onFocus={() => setDescExpanded(true)}
               onBlur={() => setDescExpanded(false)}
               onChange={(e) => setDesc(e.target.value)}
@@ -520,7 +512,7 @@ export default function ClubForm({
           </label>
 
           <div className="cl-tip-box">
-            <strong>TIP 이런 내용으로 모임을 소개해보세요.</strong>
+            <strong>TIP 이런 내용으로 정기 모임을 소개해보세요.</strong>
             <ul>
               <li>주로 어떤 활동을 하나요?</li>
               <li>언제, 어디에서 자주 활동하나요?</li>
@@ -536,31 +528,8 @@ export default function ClubForm({
       {step === 3 && (
         <div className="cl-form">
           <div className="cl-step-head">
-            <h2>{editing ? '가입 조건 및 운영 설정' : '모임을 만들었어요!\n어떤 멤버와 함께하고 싶나요?'}</h2>
+            <h2>{editing ? '가입 조건 및 운영 설정' : '어떤 멤버와 함께하고 싶나요?'}</h2>
             <p>원하는 조건만 골라 두면 딱 맞는 이웃에게 추천해 드려요.</p>
-          </div>
-
-          <div className="cl-field">
-            <span>정기 활동 주기</span>
-            <div className="cl-chip-wrap">
-              {SCHEDULE_PRESETS.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  className={`cl-pill${scheduleText === s ? ' on' : ''}`}
-                  onClick={() => setScheduleText(s)}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-            <input
-              className="cl-input"
-              value={scheduleText}
-              maxLength={60}
-              placeholder="직접 입력 (예: 매주 수·금 오후 7시)"
-              onChange={(e) => setScheduleText(e.target.value)}
-            />
           </div>
 
           <div className="cl-field">

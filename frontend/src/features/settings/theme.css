@@ -1,21 +1,111 @@
-/* 다크 모드: 앱 화면(.screen) 색을 뒤집어(밝은 바탕 → 짙은 회색 바탕, 색상은 hue-rotate 로 유지) 어둡게 만든다.
-   invert(.88) 이라 흰색은 완전한 검정이 아니라 짙은 회색이 되고, sepia(.22) 를 hue-rotate 로 돌려
-   회색에 로고 청록과 어울리는 남청색(슬레이트) 기운을 준다.
-   지도·사진은 한 번 더 뒤집어 원래 색으로 되돌린다: invert(1) 뒤 contrast(1 / (2×0.88 − 1)) 로 정확히 상쇄.
-   다른 화면 CSS 파일은 고치지 않는다. */
-html[data-theme="dark"], html[data-theme="dark"] body { background: #1b2026; color-scheme: dark; }
-html[data-theme="dark"] .screen { filter: invert(.88) sepia(.22) hue-rotate(180deg); }
-html[data-theme="dark"] .screen .map,
-html[data-theme="dark"] .screen .gm-minimap,
-html[data-theme="dark"] .screen img,
-html[data-theme="dark"] .screen video { filter: invert(1) contrast(1.316) hue-rotate(180deg); }
+/* 다크 모드: 전체 화면 filter: invert 대신 tokens.css 의 역할 토큰만 덮어쓴다.
+   - 어두운 슬레이트 표면 + 밝은 글자 + 어두운 그림자(흰 후광 제거)
+   - 지도 타일(카카오맵·OSM)만 어둡게 보정하고 .screen 에는 필터를 걸지 않는다. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* ── 텍스트 ── */
+  --ink: #e8eff1;
+  --ink-slate: #cdd7de;
+  --ink-sub: #a3b1bd;
+  --muted: #8d9ca8;
+  --faint: #5e6d7a;
+
+  /* ── 브랜드 (FLO 청록) ── */
+  --brand: #2dd4bf;
+  --brand-strong: #0e7c77;
+  --brand-text: #2dd4bf;
+  --brand-mid: #1fa89a;
+  --brand-soft: #153333;
+  --brand-tint: rgba(45, 212, 191, .14);
+  --brand-border: #215351;
+  --on-brand: #ffffff;
+
+  /* ── 액센트 · 상태색 ── */
+  --accent: #ff5c6a;
+  --accent-strong: #e6394b;
+  --accent-soft: #3a1c22;
+  --danger: #f87171;
+  --danger-soft: #3b1d26;
+  --danger-soft-hover: #4d2330;
+  --danger-border: #6b293c;
+  --danger-ink: #fda4af;
+  --warn: #f59e56;
+  --warn-soft: #342318;
+  --notice-bg: #332a17;
+  --notice-ink: #f6c453;
+  --host-bg: #342b16;
+  --host-ink: #f6c453;
+  --guest-bg: #261f36;
+  --guest-ink: #c4b5fd;
+  --good-dot: #34d399;
+  --warn-dot: #fbbf24;
+
+  /* ── 표면 ── */
+  --bg: #11161b;
+  --surface: #182027;
+  --surface-soft: #11161b;
+  --surface-2: #1f2933;
+  --surface-3: #25313d;
+  --surface-hover: #24303b;
+  --surface-elevated: #1e2832;
+  --surface-dark: #13282e;
+  --surface-glass: rgba(24, 32, 39, .92);
+  --primary-bg: #e6f0f2;
+  --primary-bg-hover: #d1e3e6;
+  --primary-fg: #0e1c20;
+  --hero-gradient: linear-gradient(135deg, #12272d 0%, #0d4a49 100%);
+  --on-hero-sub: #a7f3d0;
+  --scrim: rgba(0, 0, 0, .65);
+  --scrim-soft: rgba(0, 0, 0, .58);
+  --map-bg: #151c22;
+  --card-tint-1: #163333;
+  --card-tint-2: #2c251f;
+  --card-tint-3: #1f2c22;
+  --card-tint-4: #262133;
+
+  /* ── 테두리 · 구분선 ── */
+  --line: #283440;
+  --line-soft: #202a34;
+  --line-strong: #3a4a59;
+
+  /* ── 그림자 (어둡고 절제된 그림자 유지) ── */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, .35);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, .40);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, .55);
+  --shadow-lg: 0 16px 46px rgba(0, 0, 0, .68);
+  --shadow-sheet: 0 -6px 28px rgba(0, 0, 0, .55);
+  --shadow-brand: 0 8px 24px rgba(0, 0, 0, .42);
+}
+
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+  background: var(--bg);
+}
+
+/* 다크 카드 안의 종목 아이콘 배경과 JSX 기본 어두운 SVG 속성 보정 */
+html[data-theme="dark"] .v2-sport-icon { background: rgba(17, 22, 27, .42); }
+html[data-theme="dark"] svg[stroke="#142b30"] { stroke: var(--ink); }
+html[data-theme="dark"] svg[fill="#142b30"],
+html[data-theme="dark"] svg circle[fill="#142b30"] { fill: var(--ink); }
+html[data-theme="dark"] svg[stroke="#007a75"],
+html[data-theme="dark"] svg[stroke="#009b95"] { stroke: var(--brand); }
+html[data-theme="dark"] svg[fill="#007a75"],
+html[data-theme="dark"] svg[fill="#009b95"] { fill: var(--brand); }
+html[data-theme="dark"] svg[stroke="#5b6470"],
+html[data-theme="dark"] svg[stroke="#4e6c62"] { stroke: var(--ink-sub); }
+html[data-theme="dark"] .btn-primary svg[stroke="#fff"] { stroke: var(--primary-fg); }
+html[data-theme="dark"] .btn-save.on svg[stroke="#fff"],
+html[data-theme="dark"] .save-sq.on svg[stroke="#fff"] { stroke: var(--primary-fg); fill: var(--primary-fg); }
 
 /* 한국어 문장을 글자 중간이 아니라 어절(띄어쓰기) 단위로 줄바꿈해서 읽기 쉽게.
    띄어쓰기 없는 긴 글자(주소·링크 등)는 칸을 넘치지 않게 필요할 때만 끊는다. */
 body { word-break: keep-all; overflow-wrap: anywhere; }
 
 /* 지도 바탕(타일 이미지): 하얀 지도 대신 다크 화면에 맞춘 어두운 지도.
-   단순히 뒤집기만 하면 길·강이 바탕에 묻혀서, 밝기·대비를 올리고 채도는 낮춰 길과 글자가 잘 보이게 한다.
-   (.map 은 위에서 원래 색으로 되돌려 두었으므로 이 값이 그대로 보인다) */
+   단순히 뒤집기만 하면 길·강이 바탕에 묻혀서, 밝기·대비를 올리고 채도는 낮춰 길과 글자가 잘 보이게 한다. */
 html[data-theme="dark"] .screen .map img,
-html[data-theme="dark"] .screen .gm-minimap img { filter: invert(.9) hue-rotate(180deg) brightness(1.35) contrast(1.15) saturate(.7); }
+html[data-theme="dark"] .screen .gm-minimap img,
+html[data-theme="dark"] .cl-osm-tile {
+  filter: invert(.9) hue-rotate(180deg) brightness(1.35) contrast(1.15) saturate(.7);
+}

@@ -1,50 +1,10 @@
 /*
- * Mintlify Design System Layer — 짙은 초록(Deep Forest / Deep Teal) 포인트 통일 버전
- * - 순백 캔버스(#ffffff) + 뉴트럴 서피스(#f7f7f7) + 1px 헤어라인(#e5e5e5)
- * - 블랙 필 Primary CTA(#142b30) + 짙은 초록(#007a75 / #164e45) 포인트 컬러 통일 (밝은 형광 민트 미사용)
- * - 딥 틸·포레스트 다크 히어로 그라데이션(#1a3d4a -> #244d43)
+ * Mintlify Design System Layer — 통합 토큰(tokens.css) 기반 레이어
+ * - :root 토큰 정의와 --ml-* 별칭은 tokens.css 로 통합했다.
  */
 
-:root {
-  --ml-primary: #142b30;
-  --ml-on-primary: #ffffff;
-  --ml-green: #009b95;
-  --ml-green-deep: #009b95;
-  --ml-green-mid: #00877f;
-  --ml-green-tint: rgba(0, 155, 149, .10);
-  --ml-canvas: #ffffff;
-  --ml-surface: #f7f7f7;
-  --ml-surface-soft: #fafafa;
-  --ml-hairline: #e5e5e5;
-  --ml-hairline-soft: #ededed;
-  --ml-ink: #142b30;
-  --ml-charcoal: #1f363b;
-  --ml-slate: #3a3a3c;
-  --ml-steel: #5a5a5c;
-  --ml-stone: #888888;
-  --ml-muted: #a8a8aa;
-  --ml-error: #ff3344;
-  --ml-hero-dark: linear-gradient(135deg, #142b30 0%, #009b95 100%);
-
-  /* 기존 CSS 토큰을 딥 포레스트 그린(#009b95) + Mintlify 뉴트럴 팔레트에 매핑 */
-  --ink: #142b30;
-  --ink-2: #5a5a5c;
-  --muted: #888888;
-  --muted-2: #5a5a5c;
-  --faint: #a8a8aa;
-  --green: #009b95;
-  --dark-card: #142b30;
-  --bg: #ffffff;
-  --line: #e5e5e5;
-  --line-2: #e5e5e5;
-  --line-3: #e5e5e5;
-  --line-soft: #ededed;
-  --chip-bg: #f7f7f7;
-  --shadow-card: 0 1px 2px rgba(20, 43, 48, .04);
-}
-
 body {
-  font-family: 'Inter', Pretendard, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Inter', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
   color: var(--ml-ink);
   background: var(--ml-canvas);
 }
@@ -70,7 +30,7 @@ body {
 }
 
 .cl-hub-head.scrolled {
-  box-shadow: 0 4px 16px -12px rgba(20, 43, 48, .14);
+  box-shadow: var(--shadow-sm);
 }
 
 /* 2. Mintlify 타이포그래피 */
@@ -117,7 +77,7 @@ body {
 .btn-ghost:hover,
 .cl-ghost-sm:hover {
   background: var(--ml-surface);
-  border-color: #d4d4d4;
+  border-color: var(--line-strong);
 }
 
 /* 4. 카드 (12px 라운드 + 1px #e5e5e5 헤어라인) */
@@ -147,7 +107,7 @@ body {
 .cl-feed-card:hover,
 .cl-home-card:hover,
 .pf-club-tile:hover {
-  border-color: #cfcfcf;
+  border-color: var(--line-strong);
 }
 
 /* Featured Hero / Mission 카드: 딥 포레스트 그린 보더 + 절제된 그림자 */
@@ -156,7 +116,7 @@ body {
   background: var(--ml-canvas);
   border: 1.5px solid var(--ml-green);
   border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 155, 149, .09);
+  box-shadow: var(--shadow-brand);
 }
 
 .cl-mission small,
@@ -212,13 +172,13 @@ body {
 }
 
 .cl-rail-item.on .cl-rail-circle {
-  background: var(--ml-green);
-  border-color: var(--ml-green);
-  box-shadow: 0 6px 16px -6px rgba(0, 155, 149, .42);
+  background: var(--brand-strong);
+  border-color: var(--brand-strong);
+  box-shadow: var(--shadow-sm);
 }
 
 .cl-rail-all { color: var(--ml-ink); font-size: 11px; }
-.cl-rail-item.on strong { color: var(--ml-green); font-weight: 700; }
+.cl-rail-item.on strong { color: var(--brand-text); font-weight: 700; }
 
 .cl-pill,
 .chip {
@@ -232,9 +192,9 @@ body {
 .cl-pill.on,
 .chip.on,
 .opt.on {
-  background: var(--ml-green) !important;
-  border-color: var(--ml-green) !important;
-  color: var(--ml-on-primary) !important;
+  background: var(--brand-strong) !important;
+  border-color: var(--brand-strong) !important;
+  color: var(--on-brand) !important;
 }
 
 /* 7. 배지 · 썸네일 · 날짜 블록 (짙은 초록 통일) */
@@ -292,20 +252,20 @@ body {
 .cl-ai-toggle { color: var(--ml-ink); }
 .cl-ai-toggle input { accent-color: var(--ml-green); }
 
-/* 8. 다크 히어로 밴드 (#142b30 -> #009b95) */
+/* 8. 다크 히어로 밴드 */
 .cl-share-card,
 .pf-stat-tile.on,
 .v2-about {
   background: var(--ml-hero-dark);
-  border: 1px solid #142b30;
-  color: #ffffff;
+  border: 1px solid var(--surface-dark);
+  color: var(--on-brand);
   border-radius: 12px;
-  box-shadow: 0 12px 28px -14px rgba(13, 51, 33, .48);
+  box-shadow: var(--shadow-md);
 }
 
 .pf-stat-tile.on .pf-stat-label,
 .pf-stat-tile.on .pf-stat-sub {
-  color: #bbf7d0;
+  color: var(--on-hero-sub);
 }
 
 /* 9. 우측 하단 + FAB & 기타 컨트롤 */
@@ -313,14 +273,14 @@ body {
   background: var(--ml-primary);
   color: var(--ml-on-primary);
   border: 1px solid var(--ml-charcoal);
-  box-shadow: 0 10px 24px -8px rgba(20, 43, 48, .45);
+  box-shadow: var(--shadow-md);
 }
 
 .cl-fab:active { background: var(--ml-charcoal); }
 
 .research {
-  background: var(--ml-green);
-  color: var(--ml-on-primary);
+  background: var(--brand-strong);
+  color: var(--on-brand);
 }
 
 .cl-sess-btn {
@@ -331,7 +291,7 @@ body {
 
 .cl-sess-btn.joined {
   background: var(--ml-green-tint);
-  color: var(--ml-green);
+  color: var(--brand-text);
 }
 
 .cl-top-share {
@@ -349,16 +309,16 @@ body {
 .cl-choose-card.primary {
   border: 1.5px solid var(--ml-green);
   background: var(--ml-canvas);
-  box-shadow: 0 8px 24px rgba(0, 155, 149, .09);
+  box-shadow: var(--shadow-brand);
 }
 
 .cl-choose-card strong em {
-  background: var(--ml-green);
-  color: #ffffff;
+  background: var(--brand-strong);
+  color: var(--on-brand);
 }
 
 .modal {
-  background: var(--ml-canvas);
+  background: var(--surface-elevated);
   border: 1px solid var(--ml-hairline);
   border-radius: 16px;
 }

@@ -343,11 +343,13 @@ def serialize_club(cur, rec, user_id, include_sessions=False):
                       g.CAPACITY,
                       CASE WHEN g.CANCELLED_AT IS NOT NULL THEN 1 ELSE 0 END AS cancelled,
                       CASE WHEN g.STARTS_AT + NUMTODSINTERVAL(12,'HOUR') <= SYSTIMESTAMP THEN 1 ELSE 0 END AS ended,
-                      (SELECT COUNT(*) FROM GROUP_MEMBER gm WHERE gm.GROUP_ID=g.GROUP_ID AND gm.LEFT_AT IS NULL) AS member_count
+                      (SELECT COUNT(*) FROM GROUP_MEMBER gm WHERE gm.GROUP_ID=g.GROUP_ID AND gm.LEFT_AT IS NULL) AS member_count,
+                      (SELECT COUNT(*) FROM GROUP_MEMBER gm WHERE gm.GROUP_ID=g.GROUP_ID AND gm.USER_ID=:u AND gm.LEFT_AT IS NULL) AS joined_by_me
                FROM EXERCISE_GROUP g
                WHERE g.CLUB_ID=:c AND g.CANCELLED_AT IS NULL
                ORDER BY g.STARTS_AT ASC""",
             c=cid,
+            u=user_id or "",
         )
         raw_sessions = rows(cur)
         for s in raw_sessions:
@@ -377,6 +379,8 @@ def serialize_club(cur, rec, user_id, include_sessions=False):
                         start=s["start_time"],
                         max=s["capacity"],
                         memberCount=s["member_count"],
+                        joinedByMe=bool(s["joined_by_me"]),
+                        hostedByMe=bool(user_id and s["host_user_id"] == user_id),
                         status="COMPLETED" if s["ended"] else ("FULL" if s["member_count"] >= s["capacity"] else "RECRUITING"),
                     )
                 )

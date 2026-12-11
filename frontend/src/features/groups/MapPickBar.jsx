@@ -7,7 +7,7 @@ export default function MapPickBar({ point, places, onConfirm, onCancel, mode = 
   const near = point && nearestPlace(places, point);
   return <>
     {!drop && <div className="pick-guide" role="status">
-      <b>지도에서 모임 위치를 눌러 주세요</b>
+      <b>지도에서 번개 모임 위치를 눌러 주세요</b>
       <span>빈 곳을 누르면 그 지점, 시설 아이콘을 누르면 그 시설로 정해져요.</span>
     </div>}
     <div className={`pick-card${drop ? ' drop' : ''}`}>
@@ -19,7 +19,7 @@ export default function MapPickBar({ point, places, onConfirm, onCancel, mode = 
       ) : <p className="pick-info"><span>아직 고른 위치가 없어요. 지도를 움직여 원하는 곳을 눌러 주세요.</span></p>}
       <div className="pick-actions">
         <button type="button" className="btn-ghost" onClick={onCancel}>{drop ? '닫기' : '취소'}</button>
-        <button type="button" className="btn-primary" disabled={!point} onClick={onConfirm}>{drop ? '여기서 모임 만들기' : '이 위치로 정하기'}</button>
+        <button type="button" className="btn-primary" disabled={!point} onClick={onConfirm}>{drop ? '여기서 번개 모임 만들기' : '이 위치로 정하기'}</button>
       </div>
     </div>
   </>;

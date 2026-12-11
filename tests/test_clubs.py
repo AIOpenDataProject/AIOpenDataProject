@@ -211,3 +211,70 @@ def test_remove_club_member_only_affects_the_selected_joined_member(club_db):
         ("club-1", "member", "LEFT", 1),
         ("club-2", "member", "JOINED", 0),
     ]
+
+
+def test_serialize_club_sessions_includes_hosted_by_me(monkeypatch):
+    rec = {
+        "club_id": "club-1",
+        "host_user_id": "host-1",
+        "sport_code": "RUNNING",
+        "title": "전주 러닝 크루",
+        "description": "",
+        "cover_image": None,
+        "region_name": "전주시 덕진구",
+        "radius_km": 5,
+        "home_place_id": None,
+        "home_lat": None,
+        "home_lng": None,
+        "home_place_name": None,
+        "schedule_text": "",
+        "age_label": "누구나",
+        "age_min": None,
+        "age_max": None,
+        "gender_limit": "ALL",
+        "strict_condition": "N",
+        "join_mode": "DIRECT",
+        "join_question": None,
+        "max_members": 30,
+        "status": "ACTIVE",
+        "invite_code": None,
+        "created_at": "2026-12-01T10:00:00",
+    }
+    member_rows = [
+        ("host-1", "HOST", "JOINED", None, None, None, "", "2026-12-01T10:00:00", None),
+        ("member-1", "MEMBER", "JOINED", None, None, None, "", "2026-12-02T10:00:00", None),
+    ]
+    session_rows = [
+        {
+            "group_id": "G1",
+            "host_user_id": "host-1",
+            "place_id": None,
+            "meet_lat": 35.84,
+            "meet_lng": 127.12,
+            "meet_name": "덕진공원",
+            "sport_code": "RUNNING",
+            "title": "화요 정기 러닝",
+            "description": "",
+            "session_type": "REGULAR",
+            "members_only": "N",
+            "event_date": "2026-12-15",
+            "start_time": "19:30",
+            "capacity": 10,
+            "cancelled": 0,
+            "ended": 0,
+            "member_count": 2,
+            "joined_by_me": 1,
+        }
+    ]
+    monkeypatch.setattr(clubs, "has_group_club_columns", lambda cur: True)
+    monkeypatch.setattr(clubs, "rows", lambda cur: session_rows)
+
+    cur = MagicMock()
+    cur.__iter__.side_effect = lambda: iter(member_rows)
+
+    as_host = clubs.serialize_club(cur, rec, "host-1", include_sessions=True)
+    as_member = clubs.serialize_club(cur, rec, "member-1", include_sessions=True)
+
+    assert as_host["sessions"][0]["hostId"] == "host-1"
+    assert as_host["sessions"][0]["hostedByMe"] is True
+    assert as_member["sessions"][0]["hostedByMe"] is False

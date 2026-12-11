@@ -111,7 +111,7 @@ export default function GroupComments({ groupId, activity, participant, cancelle
       {status === 'error' && <p className="gm-request-error" role="alert">{error}<button type="button" className="btn-ghost" onClick={load}>다시 조회</button></p>}
       {status === 'ok' && <>
         <p className="gm-note">
-          모임을 볼 수 있는 누구나 댓글을 읽고, 로그인한 모든 회원이 작성할 수 있어요. 삭제는 작성자만 가능해요.
+          번개 모임을 볼 수 있는 누구나 댓글을 읽고, 로그인한 모든 회원이 작성할 수 있어요. 삭제는 작성자만 가능해요.
         </p>
         {thread.map((c) => (
           <div key={c.id} className="gm-thread">
@@ -125,7 +125,7 @@ export default function GroupComments({ groupId, activity, participant, cancelle
         ))}
         {!thread.length && <p className="gm-note">아직 댓글이 없어요.</p>}
         {canWrite && <Composer placeholder="댓글을 남겨 주세요 (1000자)" busy={busy} onSubmit={(body, isPublic) => write(body, isPublic)} />}
-        {participant && cancelled && <p className="gm-note">취소된 모임에는 댓글을 쓸 수 없어요.</p>}
+        {participant && cancelled && <p className="gm-note">취소된 번개 모임에는 댓글을 쓸 수 없어요.</p>}
       </>}
     </div>
   );

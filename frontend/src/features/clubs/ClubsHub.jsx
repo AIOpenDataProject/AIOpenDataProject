@@ -151,7 +151,7 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
             onChange={goSeg}
             options={[
               { value: 'clubs', label: '정기 모임' },
-              { value: 'sessions', label: '운동 일정' },
+              { value: 'sessions', label: '번개 모임' },
               { value: 'mine', label: '내 모임', badge: myClubs.length + mySessions.length || null },
             ]}
           />
@@ -166,7 +166,7 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
                 <label className="hb-search">
                   {SEARCH}
                   <input type="search" value={f.query} onChange={(e) => patch({ query: e.target.value })}
-                    placeholder={seg === 'clubs' ? '정기 모임, 동네, 운동 검색' : '운동 일정, 장소 검색'} aria-label="검색" />
+                    placeholder={seg === 'clubs' ? '정기 모임, 동네, 운동 검색' : '번개 모임, 장소 검색'} aria-label="검색" />
                 </label>
                 <PickerSelect className="hb-region" label="지역" value={f.region}
                   options={[['', '전북 전체'], ...JEONBUK_REGIONS.map((r) => [r.name, r.name])]} onChange={(v) => patch({ region: v })} />
@@ -190,7 +190,7 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
 
               {/* 모집 필터(왼쪽) · 정렬(오른쪽) */}
               <div className="hb-controls">
-                <FilterToggle on={f.openOnly} label={seg === 'clubs' ? '참여 모집 중인 일정' : '모집 중인 일정만'} onToggle={() => patch({ openOnly: !f.openOnly })} />
+                <FilterToggle on={f.openOnly} label={seg === 'clubs' ? '모집 중인 정기 일정' : '모집 중인 번개 모임만'} onToggle={() => patch({ openOnly: !f.openOnly })} />
                 <SortMenu value={f.sort} options={seg === 'clubs' ? CLUB_SORTS : SESSION_SORTS} onChange={(v) => patch({ sort: v })} />
               </div>
             </>}
@@ -211,13 +211,13 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
               <div className="hb-list">
                 {sessions.ranked.map((g) => <SessionCard key={g.id} g={g} now={now} here={here} onOpen={() => openGroup(g.id)} />)}
                 {f.sort === 'deadline' && sessions.rest.length > 0 && (
-                  <p className="hb-divider">{sessions.ranked.length ? '마감 시간 정보가 없거나 모집이 끝난 일정' : '마감 시간 정보가 있는 일정이 없어요 · 시작일 순으로 보여요'}</p>
+                  <p className="hb-divider">{sessions.ranked.length ? '마감 시간 정보가 없거나 모집이 끝난 번개 모임' : '마감 시간 정보가 있는 번개 모임이 없어요 · 시작일 순으로 보여요'}</p>
                 )}
                 {sessions.rest.map((g) => <SessionCard key={g.id} g={g} now={now} here={here} onOpen={() => openGroup(g.id)} />)}
               </div>
             ) : (
               <div className="hb-empty">
-                <strong>조건에 맞는 운동 일정이 없어요</strong>
+                <strong>조건에 맞는 번개 모임이 없어요</strong>
                 <p>검색어나 필터를 바꿔 보세요.</p>
                 <button type="button" className="hb-link" onClick={resetFilters}>필터 초기화</button>
               </div>
@@ -230,18 +230,18 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
                   <div className="hb-list">{myClubs.map((c) => <ClubCard key={c.id} club={c} here={here} sportName={sportName} onOpen={() => clubModel.setOpenClubId(c.id)} />)}</div>
                 </section>}
                 {mySessions.length > 0 && <section>
-                  <h2>참여 중인 운동 일정 <em>{mySessions.length}</em></h2>
+                  <h2>참여 중인 번개 모임 <em>{mySessions.length}</em></h2>
                   <div className="hb-list">{mySessions.map((g) => <SessionCard key={g.id} g={g} now={now} here={here} onOpen={() => openGroup(g.id)} />)}</div>
                 </section>}
                 {pastSessions.length > 0 && <section>
-                  <h2>지난 운동 일정 <em>{pastSessions.length}</em></h2>
+                  <h2>지난 번개 모임 <em>{pastSessions.length}</em></h2>
                   <div className="hb-list">{pastSessions.slice(0, 5).map((g) => <SessionCard key={g.id} g={g} now={now} here={here} past onOpen={() => openGroup(g.id)} />)}</div>
                 </section>}
               </div>
             ) : (
               <div className="hb-empty">
-                <strong>아직 가입한 모임이 없어요.</strong>
-                <p>함께 운동할 모임을 찾아보세요.</p>
+                <strong>아직 참여한 운동 모임이 없어요.</strong>
+                <p>함께 운동할 정기 모임이나 번개 모임을 찾아보세요.</p>
                 <button type="button" className="hb-link" onClick={() => setSeg('clubs')}>정기 모임 둘러보기</button>
               </div>
             ))}
@@ -263,14 +263,14 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
               <span className="cl-choose-ico">🏅</span>
               <div>
                 <strong>정기 모임 만들기 <em>추천</em></strong>
-                <p>동네 이웃과 매주·격주로 꾸준히 운동하고 반복 일정을 열어요</p>
+                <p>동네 이웃과 꾸준히 함께 운동해요</p>
               </div>
               <span className="cl-choose-arrow">›</span>
             </button>
             <button type="button" className="cl-choose-card" onClick={() => { setFabSheet(false); createGroup(null, createSport); }}>
               <span className="cl-choose-ico">⚡</span>
               <div>
-                <strong>운동 일정 만들기</strong>
+                <strong>번개 모임 만들기</strong>
                 <p>오늘·이번 주 1회성 운동 멤버를 빠르게 모집해요</p>
               </div>
               <span className="cl-choose-arrow">›</span>

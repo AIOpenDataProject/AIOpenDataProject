@@ -2,7 +2,7 @@ import Modal from '../../components/Modal.jsx';
 import SportIcon from '../../components/SportIcon.jsx';
 
 function copyText(text, okMsg, toast) {
-  const fail = () => toast?.('복사가 안 되면 문구를 길게 눌러 복사해 주세요');
+  const fail = () => toast?.('문구를 길게 눌러 복사해 주세요');
   if (!navigator.clipboard) return fail();
   return navigator.clipboard.writeText(text).then(() => toast?.(okMsg), fail);
 }
@@ -26,16 +26,16 @@ export default function ClubShareSheet({ club, sportName, toast, onClose }) {
         return;
       } catch { /* 취소 시 무시 */ }
     }
-    copyText(url, '모임 링크를 복사했어요 · 누르면 바로 연결돼요', toast);
+    copyText(url, '정기 모임 링크를 복사했어요 · 누르면 바로 연결돼요', toast);
   };
 
   return (
-    <Modal title="모임 공유하기" onClose={onClose} className="cl-share-modal">
+    <Modal title="정기 모임 공유하기" onClose={onClose} className="cl-share-modal">
       <div className="cl-share-wrap">
         <div className="cl-share-card">
           <div className="cl-share-brand">
             <span>FLO</span>
-            <em>정기 운동 모임</em>
+            <em>정기 모임</em>
           </div>
           <div className="cl-share-hero">
             <span className={`cl-share-icon${club.coverImage ? ' has-img' : ''}`}>
