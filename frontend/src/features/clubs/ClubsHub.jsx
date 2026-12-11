@@ -1,7 +1,7 @@
 // 운동 모임 화면: 제목·초대 코드 → 밑줄 탭(정기 모임 | 운동 일정 | 내 모임)
 // → 검색·지역 → 종목 레일 → [모집 필터 · 정렬] → 카드 목록. 오른쪽 아래 + 버튼으로 만들기.
 // 탭마다 검색·지역·종목·모집 필터·정렬 상태를 따로 기억하고, 모두 함께 적용된다.
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import Modal from '../../components/Modal.jsx';
 import SportIcon from '../../components/SportIcon.jsx';
 import PickerSelect from '../../components/PickerSelect.jsx';
@@ -14,7 +14,8 @@ import { JEONBUK_REGIONS, matchesSportFilter, OTHER_SPORT_CODE, PRIMARY_SPORTS }
 import './clubs.css';
 import './hub.css';
 
-const CLUB_SORTS = [['rec', '추천순'], ['popular', '인기순'], ['near', '가까운 순'], ['latest', '최신순']];
+const SEGS = ['clubs', 'sessions', 'mine'];
+const CLUB_SORTS =[['rec', '추천순'], ['popular', '인기순'], ['near', '가까운 순'], ['latest', '최신순']];
 const SESSION_SORTS = [...CLUB_SORTS, ['start', '시작일 가까운 순'], ['deadline', '모집 마감 임박순']];
 const EMPTY_FILTER = { query: '', region: '', sport: 'ALL', openOnly: false, sort: 'rec' };
 const time = (s) => { const t = s ? new Date(s).getTime() : NaN; return Number.isFinite(t) ? t : null; };
@@ -28,6 +29,27 @@ const SEARCH = (
 export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide }) {
   const { groups, me, now, sportName, openGroup, createGroup, openCode } = groupModel;
   const [seg, setSeg] = useState('clubs'); // clubs | sessions | mine
+  // 탭 이동: 누르거나 목록을 옆으로 밀면 바뀌고, 새 내용은 이동한 쪽에서 들어온다
+  const [paneFrom, setPaneFrom] = useState(null);
+  const goSeg = (next) => {
+    if (next === seg) return;
+    setPaneFrom(SEGS.indexOf(next) > SEGS.indexOf(seg) ? 'right' : 'left');
+    setSeg(next);
+  };
+  const touch = useRef(null);
+  const swipeStart = (e) => {
+    const t = e.touches[0];
+    // 가로로 스크롤되는 종목 레일·입력칸 안에서 시작한 밀기는 탭 이동으로 보지 않는다
+    touch.current = e.target.closest('.hb-rail, input, textarea, .hb-sort-menu') ? null : { x: t.clientX, y: t.clientY };
+  };
+  const swipeEnd = (e) => {
+    const s = touch.current; touch.current = null;
+    if (!s) return;
+    const t = e.changedTouches[0], dx = t.clientX - s.x, dy = t.clientY - s.y;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const i = SEGS.indexOf(seg) + (dx < 0 ? 1 : -1);
+    if (i >= 0 && i < SEGS.length) goSeg(SEGS[i]);
+  };
   const [filters, setFilters] = useState({ clubs: EMPTY_FILTER, sessions: EMPTY_FILTER });
   const [fabSheet, setFabSheet] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -126,7 +148,7 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
           <UnderlineTabs
             label="모임 분류"
             value={seg}
-            onChange={setSeg}
+            onChange={goSeg}
             options={[
               { value: 'clubs', label: '정기 모임' },
               { value: 'sessions', label: '번개 모임' },
@@ -135,8 +157,9 @@ export default function ClubsHub({ groupModel, clubModel, here, likes = [], wide
           />
         </div>
 
-        <div className="tab-body no-scrollbar cl-hub-body hb-body" onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 12)}>
-          <div className="hb-pane" key={seg}>
+        <div className="tab-body no-scrollbar cl-hub-body hb-body" onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 12)}
+          onTouchStart={swipeStart} onTouchEnd={swipeEnd}>
+          <div className={`hb-pane${paneFrom ? ` from-${paneFrom}` : ''}`} key={seg}>
             {seg !== 'mine' && <>
               {/* 검색 + 지역 */}
               <div className="hb-search-row">

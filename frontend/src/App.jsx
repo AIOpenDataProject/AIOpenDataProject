@@ -8,7 +8,7 @@ import useAuth from './lib/useAuth.js';
 import useBackClose from './lib/useBackClose.js';
 import * as kakao from './lib/kakao.js';
 import {
-  DIST_ALL, DOCHEONG, EMPTY_FILTERS, filterLabels, keyOf, parseQuery, passes, slotAt, slotLabel, sportCounts,
+  actCodes, DIST_ALL, DOCHEONG, EMPTY_FILTERS, filterLabels, keyOf, parseQuery, passes, slotAt, slotLabel, sportCounts,
 } from './lib/logic.js';
 import { sportInfo } from './lib/sports.js';
 import HomeView from './components/HomeView.jsx';
@@ -46,6 +46,7 @@ import usePersonalization from './features/settings/usePersonalization.js';
 import MapSavedEmpty from './features/settings/MapSavedEmpty.jsx';
 import { likedItemsFirst, likesFirst } from './features/settings/personalize.js';
 import './components/palette.css'; // 색 균형(검정·빨강·청록 역할 나눔) — 다른 CSS 뒤에 불러온다
+import './components/switch.css'; // 켜고 끄는 스위치(손잡이 미끄러짐)
 
 // 첫 화면에 필요 없는 탭·모달·정기모임 화면은 열 때 나눠 불러온다
 const Detail = lazy(() => import('./components/Detail.jsx'));
@@ -384,7 +385,9 @@ export default function App() {
   const filterCount = (filters.price !== 'ALL') + (filters.io !== 'ALL') + filters.needs.length
     + !!filters.muni + (filters.maxDist < DIST_ALL) + (mode !== 'WALK');
   const fl = filterLabels(filters, mode);
-  const sheetTitle = bounds ? '이 지역의 활동' : act === 'ALL' ? '내 주변 추천' : `${counts.find(([c]) => c === act)?.[1].name || ''} 추천`;
+  const actNames = actCodes(act).map((code) => counts.find(([c]) => c === code)?.[1].name).filter(Boolean);
+  const sheetTitle = bounds ? '이 지역의 활동' : act === 'ALL' ? '내 주변 추천'
+    : `${actNames[0] || ''}${actNames.length > 1 ? ` 외 ${actNames.length - 1}개` : ''} 추천`;
   const mapVisible = tab === 'map';
   // 새 홈 화면에서 시작할 때 0px짜리 숨겨진 지도에 SDK를 초기화하지 않는다.
   useEffect(() => { if (mapVisible) setMapActivated(true); else setPin(null); }, [mapVisible]);
@@ -395,7 +398,7 @@ export default function App() {
   });
 
   const toggleMapAct = (code) => {
-    const visible = !mapPinsVisible || mapSaved || act !== code;
+    const visible = !mapPinsVisible || mapSaved || act !== code; // 지도 칩은 한 종목만 고른다
 
     setMapPinsVisible(visible);
     setMapSaved(false);

@@ -1,0 +1,19 @@
+/* 스테퍼 숫자: 늘면 새 숫자가 아래에서 올라오고(이전 숫자는 위로 밀려남), 줄면 그 반대.
+   최소·최대에서는 버튼을 흐리게 하고 누를 수 없게 한다. */
+.st-roll { position: relative; display: inline-grid; overflow: hidden; vertical-align: middle; }
+.st-roll .st-num { grid-area: 1 / 1; display: block; }
+.st-num.in-up { animation: st-in-up .26s cubic-bezier(.2, .8, .3, 1) both; }
+.st-num.in-down { animation: st-in-down .26s cubic-bezier(.2, .8, .3, 1) both; }
+.st-num.out-up { animation: st-out-up .26s cubic-bezier(.2, .8, .3, 1) both; }
+.st-num.out-down { animation: st-out-down .26s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes st-in-up { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes st-in-down { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes st-out-up { from { transform: none; opacity: 1; } to { transform: translateY(-100%); opacity: 0; } }
+@keyframes st-out-down { from { transform: none; opacity: 1; } to { transform: translateY(100%); opacity: 0; } }
+.gm-stepper .st-btn { transition: opacity .15s ease; }
+.gm-stepper .st-btn:disabled { opacity: .35; cursor: not-allowed; }
+.gm-stepper .st-btn:not(:disabled):active { transform: scale(.94); }
+@media (prefers-reduced-motion: reduce) {
+  .st-num.in-up, .st-num.in-down, .st-num.out-up, .st-num.out-down { animation: none; }
+  .st-num.out-up, .st-num.out-down { display: none; }
+}

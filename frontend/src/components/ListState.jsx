@@ -18,8 +18,9 @@ export function ListSkeleton({ rows = 5, label = '추천 목록을 계산하는 
   );
 }
 
-export default function ListState({ loading, error, count, onReload }) {
-  if (loading) return <ListSkeleton />;
+// skeleton: 화면마다 실제 배치와 같은 스켈레톤(없으면 목록 줄 모양)
+export default function ListState({ loading, error, count, onReload, skeleton }) {
+  if (loading) return skeleton || <ListSkeleton />;
   if (error) {
     return (
       <div className="empty" role="alert">

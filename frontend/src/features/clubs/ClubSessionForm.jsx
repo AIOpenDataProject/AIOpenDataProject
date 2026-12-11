@@ -117,7 +117,7 @@ export default function ClubSessionForm({ club, busy, onSave, onClose }) {
             <strong>모임원에게만 일정 제목 공개</strong>
             <small>비회원에게는 잠금 표시로 보여 가입을 유도해요</small>
           </div>
-          <input type="checkbox" checked={membersOnly} onChange={(e) => setMembersOnly(e.target.checked)} />
+          <input type="checkbox" role="switch" className="flo-switch" checked={membersOnly} onChange={(e) => setMembersOnly(e.target.checked)} />
         </label>
 
         <label className="cl-field">

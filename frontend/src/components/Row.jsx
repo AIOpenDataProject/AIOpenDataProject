@@ -2,6 +2,7 @@ import { sportInfo } from '../lib/sports.js';
 import SportIcon from './SportIcon.jsx';
 import { MODES, summary, tagsFor } from '../lib/logic.js';
 import Icon, { ICON } from './Icon.jsx';
+import Odometer from './Odometer.jsx';
 
 export function RowMeta({ it, mode }) {
   const info = sportInfo(it.sport_code);
@@ -35,7 +36,7 @@ export default function Row({ it, rank, mode, weather, onOpen, onUnsave }) {
           <Icon path={ICON.save} size={17} fill="#142b30" />
         </button>
       ) : (
-        <div className="score"><b>{it.score.total}</b><span>적합도</span></div>
+        <div className="score"><b><Odometer id={`row:${it.place_id}:${it.sport_code}`} value={it.score.total} /></b><span>추천 점수</span></div>
       )}
     </div>
   );

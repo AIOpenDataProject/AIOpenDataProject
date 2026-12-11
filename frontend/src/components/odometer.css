@@ -1,0 +1,11 @@
+/* 바깥의 "… span" 규칙(글자 크기·여백 등)이 숫자 칸에 새어 들지 않도록 클래스를 겹쳐 우선순위를 올린다. */
+.odo.odo { margin: 0; padding: 0; font: inherit; color: inherit; letter-spacing: inherit; white-space: nowrap; display: inline-flex; align-items: baseline; font-variant-numeric: tabular-nums; }
+.odo.odo span { margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; letter-spacing: inherit; white-space: nowrap; }
+.odo.odo .odo-digit { display: inline-block; height: 1em; line-height: 1; overflow: hidden; vertical-align: baseline; }
+.odo.odo .odo-strip { display: flex; flex-direction: column; transition: transform .8s cubic-bezier(.2, .75, .25, 1); will-change: transform; }
+.odo.odo .odo-strip.snap { transition: none; }
+.odo.odo .odo-strip > span { display: block; height: 1em; line-height: 1; text-align: center; }
+.odo.odo .odo-sep { display: inline-block; line-height: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .odo.odo .odo-strip { transition: none; }
+}

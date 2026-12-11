@@ -1,4 +1,4 @@
-import { DIST_ALL, MODES, NEEDS } from '../lib/logic.js';
+import { DIST_ALL, MODES, NEEDS, actHas, toggleAct } from '../lib/logic.js';
 import Modal from './Modal.jsx';
 
 function Opts({ options, isOn, onPick }) {
@@ -24,8 +24,8 @@ export default function FilterModal({ out, onClose, act, setAct, filters, setFil
   return (
     <Modal title="조건 필터" out={out} onClose={onClose} foot={foot}>
       <div className="f-group">
-        <div className="f-label">활동</div>
-        <Opts options={[['ALL', '전체'], ...counts.map(([c, s]) => [c, s.name])]} isOn={(v) => act === v} onPick={setAct} />
+        <div className="f-label">활동 · 여러 개 선택 가능</div>
+        <Opts options={[['ALL', '전체'], ...counts.map(([c, s]) => [c, s.name])]} isOn={(v) => actHas(act, v)} onPick={(v) => setAct(toggleAct(act, v))} />
       </div>
       <div className="f-group">
         <div className="f-label">이용료</div>

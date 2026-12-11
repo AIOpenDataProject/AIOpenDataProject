@@ -1,0 +1,27 @@
+/* 스켈레톤 + 반짝임(shimmer): 회색 상자 위로 밝은 빛줄기가 왼쪽에서 오른쪽으로 천천히 지나가기를 되풀이한다.
+   (기존 style.css 의 .sk 를 덮어 속도·빛 모양을 맞춘다) */
+.screen .sk { background: var(--surface-3); position: relative; overflow: hidden; border-radius: 6px; }
+.screen .sk::after {
+  content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, .7) 50%, transparent 80%);
+  animation: sk-wave 1.6s ease-in-out infinite;
+}
+@keyframes sk-wave { 0% { transform: translateX(-100%); } 70%, 100% { transform: translateX(100%); } }
+
+.sk-card { pointer-events: none; }
+.screen .sk-card.v2-place-card .v2-place-visual.sk { background: var(--surface-3); border-radius: 0; }
+.sk-card .v2-place-content { gap: 8px; }
+.sk-card .sk-heart { position: absolute; top: 14px; right: 14px; }
+.sk-card .rc-factor { gap: 5px; }
+
+/* 내용이 오면 회색 상자 자리에 부드럽게 바꿔 끼운다 */
+.content-in { animation: content-in .28s ease both; }
+@keyframes content-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 899px) {
+  .screen .sk-card.v2-place-card .v2-place-visual.sk { border-radius: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen .sk::after { animation: none; }
+  .content-in { animation: none; }
+}

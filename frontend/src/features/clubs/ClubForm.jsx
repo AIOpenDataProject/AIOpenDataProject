@@ -462,6 +462,8 @@ export default function ClubForm({
               <span>✨ AI로 본문 작성하기</span>
               <input
                 type="checkbox"
+                role="switch"
+                className="flo-switch"
                 checked={aiOn}
                 onChange={(e) => {
                   const next = e.target.checked;
