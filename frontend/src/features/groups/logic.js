@@ -337,13 +337,14 @@ export function nearestPlace(items, point) {
   return best;
 }
 
-// 지도 클릭 지점을 모임 장소 형태로 바꾼다. 1km 안에 시설이 있으면 "○○ 근처"를 이름으로 추천한다.
+// 지도 클릭 지점을 모임 장소 형태로 바꾼다. 저장 이름·주소가 있으면 그대로 쓰고, 없으면 1km 안 시설의 "○○ 근처"를 추천한다.
 export function meetPlace(items, point, name = '') {
   const near = nearestPlace(items, point);
   const suggested = near && near.meters <= 1000 ? `${near.place.name} 근처`.slice(0, MEET_NAME_MAX) : '';
+  const initialName = String(name || '').trim().slice(0, MEET_NAME_MAX);
   return {
     place_id: '', custom: true, lat: point.lat, lng: point.lng,
-    name: name || suggested, municipality: near ? near.place.municipality : '', address: '',
+    name: initialName || suggested, municipality: near ? near.place.municipality : '', address: '',
     near: near ? { name: near.place.name, meters: Math.round(near.meters) } : null,
   };
 }

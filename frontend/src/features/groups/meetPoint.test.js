@@ -25,7 +25,11 @@ test('지도 클릭 지점: 1km 안 시설이면 "○○ 근처" 이름을 추�
   assert.equal(p.municipality, '전주시');
   const far = meetPlace(ITEMS, { lat: 35.70, lng: 127.40 });
   assert.equal(far.name, '');
-  assert.equal(meetPlace(ITEMS, { lat: 35.8480, lng: 127.1220 }, '정문 앞').name, '정문 앞');
+  const named = meetPlace(ITEMS, { lat: 35.8480, lng: 127.1220 }, '전북특별자치도 전주시 덕진구 백제대로 567');
+  assert.equal(named.name, '전북특별자치도 전주시 덕진구 백제대로 567');
+  assert.equal(named.lat, 35.8480);
+  assert.equal(named.lng, 127.1220);
+  assert.equal(meetPlace(ITEMS, { lat: 35.8480, lng: 127.1220 }, '  정문 앞  ').name, '정문 앞');
 });
 
 test('지도에서 고른 위치는 이름이 있어야 저장할 수 있다', () => {
