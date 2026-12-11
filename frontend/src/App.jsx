@@ -144,8 +144,11 @@ export default function App() {
 
   const toast = useCallback((msg) => {
     clearTimeout(toastTimer.current);
-    setToastMsg({ msg, id: Date.now() });
-    toastTimer.current = setTimeout(() => setToastMsg(null), 2000);
+    const text = String(msg ?? '');
+    setToastMsg({ msg: text, id: Date.now() });
+    // 문구 길이에 따라 2~6초 사이로 유지해 긴 오류 안내도 읽을 수 있게 한다
+    const ms = Math.min(6000, Math.max(2000, text.length * 80));
+    toastTimer.current = setTimeout(() => setToastMsg(null), ms);
   }, []);
 
   useEffect(() => { if (personal.error) toast('저장 정보를 불러오지 못했어요. 저장 버튼을 누르면 다시 불러와요.'); }, [personal.error, toast]);
@@ -481,7 +484,7 @@ export default function App() {
           act={mapPinsVisible ? act : null}
           onAct={toggleMapAct}
           savedOn={mapPinsVisible && mapSaved}
-          savedCount={saved.filter((key) => byKey.has(key)).length + mapTools.pins.length}
+          savedCount={saved.length + mapTools.pins.length}
           onSaved={toggleMapSaved}
           onSearch={() => openSearch(true)} onWeather={() => openModal('weather')}
         />}
@@ -647,6 +650,9 @@ export default function App() {
           saved={saved}
           byKey={byKey}
           ctx={ctx}
+          loading={loading}
+          error={error}
+          onReload={() => setReload((n) => n + 1)}
           onOpen={openDetail}
           onToggle={toggleSave}
           onGoMap={() => setTab('map')}
@@ -806,7 +812,7 @@ export default function App() {
         />
       )}
 
-      {toastMsg && <div className="toast" key={toastMsg.id}>{toastMsg.msg}</div>}
+      {toastMsg && <div className="toast" role="status" aria-live="polite" key={toastMsg.id}>{toastMsg.msg}</div>}
 
       {!viewer && <Login onLogin={auth.login} onSignup={auth.signup} onGuest={auth.enterGuest} dbDown={auth.dbDown} loading={auth.loading} error={auth.error} onRetry={auth.refresh} />}
       {viewer && !base && (

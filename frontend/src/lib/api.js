@@ -1,21 +1,34 @@
 import { allComments } from './personalization.js';
 
+const NETWORK_ERROR_MESSAGE = '인터넷 연결이 불안정해요. 잠시 후 다시 시도해 주세요.';
+const SERVER_UNAVAILABLE_MESSAGE = '서버가 잠시 응답하지 않아요. 잠시 후 다시 시도해 주세요.';
+
 // All application requests use the current site's FastAPI server and cookie session.
 async function request(path, { method = 'GET', data, params } = {}) {
   const query = new URLSearchParams();
   Object.entries(params || {}).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== '') query.set(k, v); });
-  const response = await fetch(path + (query.size ? `?${query}` : ''), {
-    method, credentials: 'same-origin', cache: 'no-store',
-    ...(data === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }),
-  });
+  let response;
+  try {
+    response = await fetch(path + (query.size ? `?${query}` : ''), {
+      method, credentials: 'same-origin', cache: 'no-store',
+      ...(data === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }),
+    });
+  } catch {
+    const error = new Error(NETWORK_ERROR_MESSAGE);
+    error.code = 'NETWORK';
+    throw error;
+  }
   let body;
   try { body = await response.json(); } catch { body = {}; }
   if (!response.ok) {
-    const error = new Error(body.error?.message || `요청에 실패했어요 (${response.status})`);
+    const fallback = [502, 503, 504].includes(response.status)
+      ? SERVER_UNAVAILABLE_MESSAGE
+      : `요청에 실패했어요 (${response.status})`;
+    const error = new Error(body?.error?.message || fallback);
     error.status = response.status;
-    error.code = body.error?.code;
+    error.code = body?.error?.code;
     if (response.status === 401 && !['/api/auth/login', '/api/auth/signup', '/api/auth/me'].includes(path)) {
-      window.dispatchEvent(new Event('playlist:session-expired'));
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event('playlist:session-expired'));
     }
     throw error;
   }

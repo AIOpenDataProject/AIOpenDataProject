@@ -309,7 +309,7 @@ input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 1.5px solid var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,.18); margin-top: -9px; }
 
 .toast {
-  position: absolute; left: 50%; bottom: 98px; z-index: 95; transform: translateX(-50%); background: var(--dark-card); color: #fff;
+  position: absolute; left: 50%; bottom: calc(98px + env(safe-area-inset-bottom, 0px)); z-index: 95; transform: translateX(-50%); background: var(--dark-card); color: #fff;
   font-size: 12.5px; font-weight: 500; padding: 12px 16px; border-radius: 14px; white-space: nowrap; box-shadow: 0 12px 28px -12px rgba(0,0,0,.6); animation: bump .24s ease;
 }
 
