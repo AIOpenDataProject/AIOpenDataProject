@@ -59,7 +59,7 @@ export default function useGroupManager({ items, toast, currentUser, local = fal
     if (!g) return;
     viewVersion.current += 1; setForm(null);
     if (!visibleTo(g, me, now)) {
-      if (isHistory(g, now)) { toast('지난 모임은 시작 시점의 참여자와 모임장만 볼 수 있어요.'); return; }
+      if (isHistory(g, now)) { toast('지난 모임은 참여자만 볼 수 있어요'); return; }
       if (!codeOk[id]) { setCodeOpen(true); return; }
     }
     setOpenId(id); setCodeOpen(false);
@@ -82,7 +82,7 @@ export default function useGroupManager({ items, toast, currentUser, local = fal
       const result = await operation();
       if (owner.current !== uid) return null;
       source.accept(result, uid);
-      await source.refresh().catch(() => toast('변경은 저장됐어요. 목록은 잠시 후 다시 확인해 주세요.'));
+      await source.refresh().catch(() => toast('저장했어요'));
       if (owner.current !== uid) return null;
       setNow(new Date());
       if (message) toast(typeof message === 'function' ? message(result) : message);

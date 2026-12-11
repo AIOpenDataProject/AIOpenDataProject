@@ -155,12 +155,15 @@ export default function App() {
 
   const toast = useCallback((msg) => {
     clearTimeout(toastTimer.current);
-    setToastMsg({ msg, id: Date.now() });
-    toastTimer.current = setTimeout(() => setToastMsg(null), 2000);
+    const text = String(msg ?? '');
+    setToastMsg({ msg: text, id: Date.now() });
+    // 문구 길이에 따라 2~6초 사이로 유지해 긴 오류 안내도 읽을 수 있게 한다
+    const ms = Math.min(6000, Math.max(2000, text.length * 80));
+    toastTimer.current = setTimeout(() => setToastMsg(null), ms);
   }, []);
 
-  useEffect(() => { if (personal.error) toast('저장 정보를 불러오지 못했어요. 저장 버튼을 누르면 다시 불러와요.'); }, [personal.error, toast]);
-  useEffect(() => { if (auth.migrated) toast(`둘러보며 저장한 ${auth.migrated.n}곳을 계정으로 옮겼어요`); }, [auth.migrated, toast]);
+  useEffect(() => { if (personal.error) toast('저장 정보를 불러오지 못했어요'); }, [personal.error, toast]);
+  useEffect(() => { if (auth.migrated) toast(`저장한 ${auth.migrated.n}곳을 계정으로 옮겼어요`); }, [auth.migrated, toast]);
 
   // 모임 기능 사용자: 회원이면 서버 계정, 둘러보기 중이면 체험용 손님(모임은 이 브라우저에만 저장)
   const groupUser = auth.user || (auth.guest ? GUEST_USER : null);
@@ -172,7 +175,7 @@ export default function App() {
     currentUser: groupUser, local: !auth.user && auth.guest, toast,
     refreshGroups: groupsState.refresh,
   });
-  const needLogin = () => toast('모임 기능은 로그인 후 이용할 수 있어요');
+  const needLogin = () => toast('로그인 후 이용할 수 있어요');
   const groupModel = {
     ...groupsState,
     openGroup: (id) => { if (!groupUser) return needLogin(); setGroupPlaceView(false); groupsState.openGroup(id); },
@@ -280,7 +283,7 @@ export default function App() {
     savedGroups.setActiveGroup(created.id);
     setSheetGroupName('');
     setAddingSheetGroup(false);
-    toast(`'${created.name}' 그룹을 만들었습니다`);
+    toast(`'${created.name}' 그룹을 만들었어요`);
   };
 
   const toggleSave = async (key) => {
@@ -310,7 +313,7 @@ export default function App() {
     if (modal === 'weather') closeModal();
     if (id === slot) return;
     setSlot(id);
-    toast(`${slotLabel(id)} 기준으로 다시 계산해요`);
+    toast(`${slotLabel(id)} 기준으로 바꿨어요`);
   };
 
   const pickAct = (code) => {
@@ -346,7 +349,7 @@ export default function App() {
     setMapSaved(false);
     setMapPinsVisible(true); // 찾은 후보를 지도에도 표시
     if (sheet < 1) setSheet(1);
-    toast(`${items.filter((it) => passes(it, { act, filters, bounds: b })).length}개 후보를 찾았습니다`);
+    toast(`${items.filter((it) => passes(it, { act, filters, bounds: b })).length}곳을 찾았어요`);
   };
 
   const runQuery = (text) => {
@@ -375,7 +378,7 @@ export default function App() {
   const saveHome = async (h) => {
     await personal.saveHome(h);
     if (h.kind === 'gps') askLocation();
-    else applyBase({ lat: h.lat, lng: h.lng, label: h.label }, `${h.label} 기준으로 조회했습니다`);
+    else applyBase({ lat: h.lat, lng: h.lng, label: h.label }, `${h.label} 기준으로 볼게요`);
   };
 
   const filterCount = (filters.price !== 'ALL') + (filters.io !== 'ALL') + filters.needs.length
@@ -449,7 +452,7 @@ export default function App() {
           onSelect={(it) => {
             if (picking) {
               // 고르는 중에 시설 아이콘을 누르면 그 시설을 모임 장소로 정한다
-              if (it.kind === 'ROUTE') toast('자전거 코스는 모임 장소로 고를 수 없어요. 출발 지점 근처 빈 곳을 눌러 주세요.');
+              if (it.kind === 'ROUTE') toast('자전거 코스는 모임 장소로 고를 수 없어요');
               else finishPick({ placeId: it.place_id });
               return;
             }
@@ -504,7 +507,7 @@ export default function App() {
           act={mapPinsVisible ? act : null}
           onAct={toggleMapAct}
           savedOn={mapPinsVisible && mapSaved}
-          savedCount={saved.filter((key) => byKey.has(key)).length + mapTools.pins.length}
+          savedCount={saved.length + mapTools.pins.length}
           onSaved={toggleMapSaved}
           onSearch={() => openSearch(true)} onWeather={() => openModal('weather')}
         />}
@@ -675,6 +678,9 @@ export default function App() {
             saved={saved}
             byKey={byKey}
             ctx={ctx}
+            loading={loading}
+            error={error}
+            onReload={() => setReload((n) => n + 1)}
             onOpen={openDetail}
             onToggle={toggleSave}
             onGoMap={() => setTab('map')}
@@ -724,7 +730,7 @@ export default function App() {
               setMapPinsVisible(true); // 검색 결과를 지도에도 표시
               setTab('map');
               setSheet(2);
-              toast('검색 조건을 지도에 적용했습니다');
+              toast('지도에 적용했어요');
             }}
           />
         </Suspense>
@@ -735,7 +741,7 @@ export default function App() {
             out={modalOut} onClose={closeModal} act={act} setAct={pickAct} filters={filters} setFilters={setFilters}
             mode={mode} setMode={setMode} counts={counts} resultCount={results.length}
             onReset={() => { setAct('ALL'); setFilters(EMPTY_FILTERS); setBounds(null); setMode('WALK'); }}
-            onApply={() => { closeModal(); setSelected(null); toast(`${results.length}개 후보로 좁혔습니다`); }}
+            onApply={() => { closeModal(); setSelected(null); toast(`${results.length}곳으로 좁혔어요`); }}
           />
         </Suspense>
       )}
@@ -861,11 +867,11 @@ export default function App() {
         </Suspense>
       )}
 
-      {toastMsg && <div className="toast" key={toastMsg.id}>{toastMsg.msg}</div>}
+      {toastMsg && <div className="toast" role="status" aria-live="polite" key={toastMsg.id}>{toastMsg.msg}</div>}
 
       {!viewer && <Login onLogin={auth.login} onSignup={auth.signup} onGuest={auth.enterGuest} dbDown={auth.dbDown} loading={auth.loading} error={auth.error} onRetry={auth.refresh} />}
       {viewer && !base && (
-        <PermDialog onAllow={askLocation} onDeny={() => applyBase({ ...DOCHEONG }, '전북특별자치도청 기준으로 조회했습니다')} />
+        <PermDialog onAllow={askLocation} onDeny={() => applyBase({ ...DOCHEONG }, '전북특별자치도청 기준으로 볼게요')} />
       )}
     </div>
   );

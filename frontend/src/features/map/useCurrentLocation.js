@@ -26,11 +26,11 @@ export default function useCurrentLocation({ viewer, base, onLocation }) {
     setPending({ owner: uid });
     try {
       const point = await getCurrentPoint(navigator.geolocation);
-      if (alive.current && serial.current === version && owner.current === uid) onLocation(point, '현재 위치의 날씨와 거리로 추천을 갱신했어요.');
+      if (alive.current && serial.current === version && owner.current === uid) onLocation(point, '현재 위치로 바꿨어요');
     } catch (error) {
       if (alive.current && serial.current === version && owner.current === uid) {
         const fallback = validPoint(base) ? { ...base, label: base.label === '현재 위치' ? '마지막 확인 위치' : base.label } : { ...DOCHEONG };
-        onLocation(fallback, error.message + ' ' + fallback.label + ' 기준으로 조회해요.');
+        onLocation(fallback, fallback.label + ' 기준으로 볼게요');
       }
     } finally { if (alive.current && serial.current === version && owner.current === uid) setPending(null); }
   };

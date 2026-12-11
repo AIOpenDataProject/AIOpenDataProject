@@ -14,7 +14,6 @@ import {
   OTHER_SPORT_CODE,
   PRIMARY_SPORTS,
   RADIUS_OPTIONS,
-  SCHEDULE_PRESETS,
   SPORT_LABELS_FALLBACK,
 } from './sportGroups.js';
 
@@ -117,7 +116,7 @@ export default function ClubForm({
   }, []);
 
   // Step 3 state (생성 직후 조건 설정: 정기 주기, 나이, 성별, 승인제, 정원, 공개범위)
-  const [scheduleText, setScheduleText] = useState(initial?.scheduleText || '');
+  const [scheduleText] = useState(initial?.scheduleText || ''); // 기존 모임의 활동 주기는 수정해도 그대로 둔다
   const [ageLabel, setAgeLabel] = useState(initial?.ageLabel || '누구나');
   const [ageMin, setAgeMin] = useState(initial?.ageMin ?? '');
   const [ageMax, setAgeMax] = useState(initial?.ageMax ?? '');
@@ -536,29 +535,6 @@ export default function ClubForm({
           <div className="cl-step-head">
             <h2>{editing ? '가입 조건 및 운영 설정' : '모임을 만들었어요!\n어떤 멤버와 함께하고 싶나요?'}</h2>
             <p>원하는 조건만 골라 두면 딱 맞는 이웃에게 추천해 드려요.</p>
-          </div>
-
-          <div className="cl-field">
-            <span>정기 활동 주기</span>
-            <div className="cl-chip-wrap">
-              {SCHEDULE_PRESETS.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  className={`cl-pill${scheduleText === s ? ' on' : ''}`}
-                  onClick={() => setScheduleText(s)}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-            <input
-              className="cl-input"
-              value={scheduleText}
-              maxLength={60}
-              placeholder="직접 입력 (예: 매주 수·금 오후 7시)"
-              onChange={(e) => setScheduleText(e.target.value)}
-            />
           </div>
 
           <div className="cl-field">
