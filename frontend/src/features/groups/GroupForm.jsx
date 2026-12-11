@@ -5,6 +5,7 @@ import TabPill from '../../components/TabPill.jsx';
 import CapacityStepper from '../../components/CapacityStepper.jsx';
 import { isOtherSport, PRIMARY_SPORTS } from '../clubs/sportGroups.js';
 import { CAPACITY, fmtM, joined, MEET_NAME_MAX, placeOptions, suggestTitle, TITLE_MAX, ymd } from './logic.js';
+import useFieldError, { FieldErr } from '../../lib/useFieldError.jsx';
 
 const LIST_LIMIT = 40;
 
@@ -37,17 +38,26 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
   const [f, setF] = useState(() => withTitle(initial));
   const [warn, setWarn] = useState('');
   const [saving, setSaving] = useState(false);
+  const fe = useFieldError(); // 빠진·틀린 칸 표시
+  // 저장 검사(validateForm)가 돌려준 문구로 어느 칸 문제인지 찾는다. 칸과 상관없는 문구는 아래 경고로.
+  const showWarn = (msg) => {
+    if (!msg) { setWarn(''); return; }
+    const field = /종목/.test(msg) ? 'sport' : /장소|위치/.test(msg) ? 'place' : /제목/.test(msg) ? 'title'
+      : /날짜|시작 시간/.test(msg) ? 'when' : /인원/.test(msg) ? 'max' : '';
+    if (field) { setWarn(''); fe.fail(field, msg); } else setWarn(msg);
+  };
   const submit = async () => {
     if (saving) return;
-    setSaving(true); setWarn('');
-    try { setWarn((await onSave(f)) || ''); }
+    if (!f.place) { fe.fail('place', '만날 장소를 골라 주세요.'); return; }
+    setSaving(true); setWarn(''); fe.clear();
+    try { showWarn((await onSave(f)) || ''); }
     catch (error) { setWarn(error.message); }
     finally { setSaving(false); }
   };
   const [picking, setPicking] = useState(false);
   const [showOtherSports, setShowOtherSports] = useState(false);
   const placeInputRef = useRef(null);
-  const set = (p) => { setF((cur) => withTitle({ ...cur, ...p })); setWarn(''); };
+  const set = (p) => { setF((cur) => withTitle({ ...cur, ...p })); setWarn(''); fe.clear(); };
 
   const editing = f.id ? groups.find((g) => g.id === f.id) : null;
   const minMax = Math.max(CAPACITY.min, editing ? joined(editing).length : 1);
@@ -100,7 +110,7 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
           </p>
         )}
 
-        <label className="cl-field">
+        <label className={`cl-field${fe.cls('title')}`} data-field="title">
           <span>번개 모임 제목</span>
           <input
             className="cl-input"
@@ -109,20 +119,22 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
             placeholder="예: 목요일 저녁 풋살 5:5"
             onChange={(e) => set({ title: e.target.value, titleAuto: false })}
           />
+          <FieldErr fe={fe} name="title" />
         </label>
 
-        <div className="cl-row-two">
-          <label className="cl-field">
+        <div className={`cl-row-two${fe.on('when') ? ' cl-when-invalid' : ''}`} data-field="when">
+          <label className={`cl-field${fe.cls('when')}`}>
             <span>운동 날짜</span>
             <input className="cl-input" type="date" value={f.date} min={ymd(new Date())} onChange={(e) => set({ date: e.target.value })} />
           </label>
-          <label className="cl-field">
+          <label className={`cl-field${fe.cls('when')}`}>
             <span>시작 시간</span>
             <input className="cl-input" type="time" value={f.start} onChange={(e) => set({ start: e.target.value })} />
           </label>
         </div>
+        <FieldErr fe={fe} name="when" />
 
-        <div className="cl-field">
+        <div className={`cl-field${fe.cls('place')}`} data-field="place">
           <span>만날 장소</span>
           {f.place && !custom && (
             <button type="button" className="cl-input gm-place-btn" onClick={() => setPicking(true)}>
@@ -171,9 +183,10 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
               {custom ? '지도에서 다시 고르기' : '지도에서 직접 고르기'}
             </button>
           </div>
+          <FieldErr fe={fe} name="place" />
         </div>
 
-        <div className="cl-field">
+        <div className={`cl-field${fe.cls('sport')}`} data-field="sport">
           <span>운동 종목</span>
           <div className="cl-chip-wrap">
             {primarySports.map((s) => (
@@ -215,9 +228,10 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
               </div>
             </div>
           )}
+          <FieldErr fe={fe} name="sport" />
         </div>
 
-        <div className="cl-field">
+        <div className={`cl-field${fe.cls('max')}`} data-field="max">
           <span>모집 정원 (나 포함 · 숫자 눌러 직접 입력)</span>
           <CapacityStepper
             value={f.max}
@@ -226,6 +240,7 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
             onChange={(max) => set({ max })}
             onWarn={setWarn}
           />
+          <FieldErr fe={fe} name="max" />
         </div>
 
         <label className="cl-field">
