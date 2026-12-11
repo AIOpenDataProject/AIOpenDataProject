@@ -8,13 +8,17 @@ function tomorrowYmd() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-export default function ClubSessionForm({ club, busy, onSave, onClose }) {
+export default function ClubSessionForm({ club, initialPlace = null, busy, onSave, onClose }) {
+  const hasInitialCoords = Number.isFinite(initialPlace?.lat) && Number.isFinite(initialPlace?.lng);
+  const fallbackPlaceName = hasInitialCoords
+    ? (initialPlace.name || '').trim()
+    : (club.homePlaceName || club.regionName || '');
   const [sessionType, setSessionType] = useState('REGULAR');
   const [title, setTitle] = useState(`${club.title.slice(0, 20)} 정기 일정`);
   const [date, setDate] = useState(tomorrowYmd);
   const [start, setStart] = useState('19:00');
   const [max, setMax] = useState(12);
-  const [meetName, setMeetName] = useState(club.homePlaceName || club.regionName);
+  const [meetName, setMeetName] = useState(fallbackPlaceName);
   const [desc, setDesc] = useState('');
   const [membersOnly, setMembersOnly] = useState(false);
   const [warn, setWarn] = useState('');
@@ -22,13 +26,15 @@ export default function ClubSessionForm({ club, busy, onSave, onClose }) {
   const submit = async () => {
     if (title.trim().length < 2) return setWarn('일정 제목을 2자 이상 입력해 주세요.');
     if (!date || !start) return setWarn('날짜와 시작 시간을 선택해 주세요.');
+    const resolvedName = meetName.trim() || fallbackPlaceName;
+    if (hasInitialCoords && !resolvedName) return setWarn('만날 장소를 입력해 주세요.');
     setWarn('');
     try {
       await onSave({
-        placeId: club.homePlaceId || null,
-        meetLat: club.homeSpot?.lat ?? null,
-        meetLng: club.homeSpot?.lng ?? null,
-        meetName: meetName.trim() || club.homePlaceName || club.regionName,
+        placeId: hasInitialCoords ? (initialPlace.placeId || null) : (club.homePlaceId || null),
+        meetLat: hasInitialCoords ? initialPlace.lat : (club.homeSpot?.lat ?? null),
+        meetLng: hasInitialCoords ? initialPlace.lng : (club.homeSpot?.lng ?? null),
+        meetName: resolvedName,
         title: title.trim(),
         desc: desc.trim(),
         date,

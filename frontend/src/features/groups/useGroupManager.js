@@ -64,10 +64,10 @@ export default function useGroupManager({ items, toast, currentUser, local = fal
     }
     setOpenId(id); setCodeOpen(false);
   };
-  // 지도에서 누른 지점으로 바로 모임 만들기 창을 연다
+  // 지도에서 누른 지점(또는 저장한 장소)으로 바로 번개 모임 만들기 창을 연다
   const createGroupAt = (point) => {
     viewVersion.current += 1; setOpenId(null); setCodeOpen(false);
-    setForm({ ...newForm(new Date()), place: meetPlace(places, point) });
+    setForm({ ...newForm(new Date()), place: meetPlace(places, point, point?.name || '') });
   };
   const createGroup = (placeId = null, sport = '') => {
     viewVersion.current += 1; setOpenId(null); setCodeOpen(false);
