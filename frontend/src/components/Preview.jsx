@@ -27,7 +27,7 @@ export default function Preview({ it, mode, base, saved, bottom, onSave, onOpen,
           <Icon path={ICON.nav} size={18} />
         </a>
         {canGroup && (
-          <button type="button" className="save-sq group-sq" aria-label={`이 장소의 운동 모임 ${groupCount}개`} title="운동 모임" onClick={onGroups}>
+          <button type="button" className="save-sq group-sq" aria-label={`이 장소의 번개 모임 ${groupCount}개`} title="번개 모임" onClick={onGroups}>
             <Icon path={ICON.group} />
             {groupCount > 0 && <span className="group-badge mono">{groupCount}</span>}
           </button>

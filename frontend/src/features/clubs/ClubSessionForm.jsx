@@ -8,27 +8,16 @@ function tomorrowYmd() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-const REPEAT_OPTIONS = [
-  { count: 1, interval: 7, label: '1회만' },
-  { count: 2, interval: 7, label: '매주 2회' },
-  { count: 4, interval: 7, label: '매주 4회' },
-  { count: 6, interval: 7, label: '매주 6회' },
-  { count: 4, interval: 14, label: '격주 4회' },
-];
-
 export default function ClubSessionForm({ club, busy, onSave, onClose }) {
   const [sessionType, setSessionType] = useState('REGULAR');
-  const [title, setTitle] = useState(`${club.title.slice(0, 20)} 정기 운동`);
+  const [title, setTitle] = useState(`${club.title.slice(0, 20)} 정기 일정`);
   const [date, setDate] = useState(tomorrowYmd);
   const [start, setStart] = useState('19:00');
   const [max, setMax] = useState(12);
   const [meetName, setMeetName] = useState(club.homePlaceName || club.regionName);
   const [desc, setDesc] = useState('');
   const [membersOnly, setMembersOnly] = useState(false);
-  const [repeatIdx, setRepeatIdx] = useState(0);
   const [warn, setWarn] = useState('');
-
-  const rep = REPEAT_OPTIONS[repeatIdx];
 
   const submit = async () => {
     if (title.trim().length < 2) return setWarn('일정 제목을 2자 이상 입력해 주세요.');
@@ -47,8 +36,6 @@ export default function ClubSessionForm({ club, busy, onSave, onClose }) {
         max,
         sessionType,
         membersOnly,
-        repeatCount: rep.count,
-        repeatIntervalDays: rep.interval,
       });
       onClose();
     } catch (err) {
@@ -56,15 +43,17 @@ export default function ClubSessionForm({ club, busy, onSave, onClose }) {
     }
   };
 
+  const isLightning = sessionType === 'LIGHTNING';
+
   return (
     <Modal
-      title="모임 일정 만들기"
+      title={isLightning ? '모임 내 번개 일정 만들기' : '정기 일정 만들기'}
       onClose={onClose}
       className="cl-modal"
       foot={
         <div className="modal-foot">
           <button type="button" className="btn-primary" disabled={busy} onClick={submit}>
-            {busy ? '등록 중…' : rep.count > 1 ? `반복 일정 ${rep.count}건 한 번에 등록` : '일정 등록하기'}
+            {busy ? '등록 중…' : isLightning ? '번개 일정 등록하기' : '정기 일정 등록하기'}
           </button>
         </div>
       }
@@ -76,11 +65,11 @@ export default function ClubSessionForm({ club, busy, onSave, onClose }) {
           value={sessionType}
           onChange={(next) => {
             setSessionType(next);
-            setTitle(`${club.title.slice(0, 20)} ${next === 'LIGHTNING' ? '번개' : '정기'} 운동`);
+            setTitle(`${club.title.slice(0, 20)} ${next === 'LIGHTNING' ? '번개 일정' : '정기 일정'}`);
           }}
           options={[
             { value: 'REGULAR', label: '정기 일정' },
-            { value: 'LIGHTNING', label: '번개 일정' },
+            { value: 'LIGHTNING', label: '모임 내 번개 일정' },
           ]}
         />
 
@@ -97,7 +86,7 @@ export default function ClubSessionForm({ club, busy, onSave, onClose }) {
 
         <div className="cl-row-two">
           <label className="cl-field">
-            <span>첫 날짜</span>
+            <span>날짜</span>
             <input className="cl-input" type="date" value={date} min={tomorrowYmd()} onChange={(e) => setDate(e.target.value)} />
           </label>
           <label className="cl-field">
@@ -106,21 +95,6 @@ export default function ClubSessionForm({ club, busy, onSave, onClose }) {
           </label>
         </div>
 
-        <div className="cl-field">
-          <span>반복 일정 (정기 모임용 · 최대 6회)</span>
-          <div className="cl-chip-wrap">
-            {REPEAT_OPTIONS.map((opt, idx) => (
-              <button
-                key={opt.label}
-                type="button"
-                className={`cl-pill${repeatIdx === idx ? ' on' : ''}`}
-                onClick={() => setRepeatIdx(idx)}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        </div>
 
         <label className="cl-field">
           <span>만날 장소</span>

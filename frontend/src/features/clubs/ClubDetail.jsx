@@ -48,7 +48,7 @@ export default function ClubDetail({
   const [tab, setTab] = useState('home'); // home | sessions | members
   const [shareOpen, setShareOpen] = useState(false);
   const [sessionFormOpen, setSessionFormOpen] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false); // false | 'basic' | 'conditions'
   const [joinOpen, setJoinOpen] = useState(false);
 
   // 가입 신청 시트 상태
@@ -81,13 +81,13 @@ export default function ClubDetail({
     if (!canManageClub || clubModel.busy) return;
 
     const confirmed = window.confirm(
-      `‘${club.title}’ 모임을 삭제할까요?\n연결된 일정, 멤버 정보, 초대 코드도 함께 삭제돼요.`,
+      `‘${club.title}’ 정기 모임을 삭제할까요?\n연결된 정기 일정, 멤버 정보, 초대 코드도 함께 삭제돼요.`,
     );
     if (!confirmed) return;
 
     try {
       await clubModel.deleteClub(club.id);
-      toast?.('모임을 삭제했어요.');
+      toast?.('정기 모임을 삭제했어요.');
     } catch (err) {
       toast?.(err.message);
     }
@@ -95,7 +95,7 @@ export default function ClubDetail({
 
   const handleRemoveMember = async (userId, name) => {
     if (!canManageClub || clubModel.busy) return;
-    if (!window.confirm(`‘${name}’ 님을 모임에서 추방할까요?`)) return;
+    if (!window.confirm(`‘${name}’ 님을 정기 모임에서 추방할까요?`)) return;
 
     try {
       await clubModel.removeMember(club.id, userId);
@@ -134,6 +134,7 @@ export default function ClubDetail({
     const masked = s.membersOnly && !isJoined;
     const isFull = s.status === 'FULL' || s.memberCount >= s.max;
     const lastSeat = !isFull && isLastSeat(s.memberCount, s.max);
+    const isSessionHost = Boolean(s.hostedByMe || (clubModel.me && s.hostId === clubModel.me));
     return (
       <div key={s.id} className="cl-sess-card">
         <div className="cl-date-box">
@@ -144,7 +145,7 @@ export default function ClubDetail({
         <div className="cl-sess-body">
           <div className="cl-sess-badges">
             <span className={`cl-badge ${s.sessionType === 'LIGHTNING' ? 'light' : 'reg'}`}>
-              {s.sessionType === 'LIGHTNING' ? '번개' : '정기'}
+              {s.sessionType === 'LIGHTNING' ? '번개 일정' : '정기 일정'}
             </span>
             <span className={`cl-badge ${isFull ? 'full' : lastSeat ? 'last' : 'open'}`}>
               {isFull ? '참여 마감' : lastSeat ? LAST_SEAT[0] : '참여 모집 중'}
@@ -162,14 +163,20 @@ export default function ClubDetail({
           </p>
         </div>
         {isJoined && (
-          <button
-            type="button"
-            className={`cl-sess-btn${s.joinedByMe ? ' joined' : ''}`}
-            disabled={clubModel.busy || (!s.joinedByMe && isFull)}
-            onClick={() => clubModel.toggleJoinSession(club.id, s.id)}
-          >
-            {s.joinedByMe ? '참여중' : isFull ? '마감' : '참여'}
-          </button>
+          isSessionHost ? (
+            <button type="button" className="cl-sess-btn" disabled>
+              내 일정
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={`cl-sess-btn${s.joinedByMe ? ' joined' : ''}`}
+              disabled={clubModel.busy || (!s.joinedByMe && isFull)}
+              onClick={() => clubModel.toggleJoinSession(club.id, s.id)}
+            >
+              {s.joinedByMe ? '참여중' : isFull ? '마감' : '참여'}
+            </button>
+          )
         )}
       </div>
     );
@@ -220,7 +227,7 @@ export default function ClubDetail({
         <div className="cl-quickbar">
           <button type="button" onClick={() => (isJoined ? setSessionFormOpen(true) : setTab('sessions'))}>
             <span className="cl-q-ico">{isJoined ? LN.calendarPlus : LN.calendar}</span>
-            <span>{isJoined ? '일정 열기' : '일정 보기'}</span>
+            <span>{isJoined ? '일정 열기' : '정기 일정'}</span>
           </button>
           <button
             type="button"
@@ -237,7 +244,7 @@ export default function ClubDetail({
             <span className="cl-q-ico">{LN.link}</span>
             <span>초대·공유</span>
           </button>
-          <button type="button" onClick={() => (isHost ? setEditOpen(true) : setTab('members'))}>
+          <button type="button" onClick={() => (isHost ? setEditOpen('basic') : setTab('members'))}>
             <span className="cl-q-ico">{isHost ? LN.gear : LN.users}</span>
             <span>{isHost ? '모임 관리' : '멤버'}</span>
           </button>
@@ -261,7 +268,7 @@ export default function ClubDetail({
             홈
           </button>
           <button type="button" role="tab" aria-selected={tab === 'sessions'} className={tab === 'sessions' ? 'on' : ''} onClick={() => setTab('sessions')}>
-            일정 <em>{sessions.length}</em>
+            정기 일정 <em>{sessions.length}</em>
           </button>
           <button type="button" role="tab" aria-selected={tab === 'members'} className={tab === 'members' ? 'on' : ''} onClick={() => setTab('members')}>
             멤버 <em>{club.memberCount}</em>
@@ -272,8 +279,8 @@ export default function ClubDetail({
         {tab === 'home' && (
           <div className="cl-tab-panel">
             <section className="cl-box">
-              <h2>모임 소개</h2>
-              <p className="cl-text">{club.desc || '등록된 모임 소개가 아직 없어요.'}</p>
+              <h2>정기 모임 소개</h2>
+              <p className="cl-text">{club.desc || '등록된 정기 모임 소개가 아직 없어요.'}</p>
               <div className="cl-cond-summary">
                 <span>{LN.target}대상: {club.ageLabel || '누구나'}{genderBadge ? ` (${genderBadge})` : ''}{club.strictCondition ? ' · 조건 제한' : ' · 추천 기준'}</span>
                 <span>{LN.door}가입 방식: {joinModeLabel(club)}</span>
@@ -319,7 +326,7 @@ export default function ClubDetail({
 
             <section className="cl-box">
               <div className="cl-box-head">
-                <h2>다가오는 일정 ({sessions.length})</h2>
+                <h2>다가오는 정기 일정 ({sessions.length})</h2>
                 <button type="button" className="cl-more-link" onClick={() => setTab('sessions')}>
                   전체보기 ›
                 </button>
@@ -327,7 +334,7 @@ export default function ClubDetail({
               {sessions.length ? (
                 <div className="cl-sess-list">{sessions.slice(0, 3).map(renderSessionCard)}</div>
               ) : (
-                <p className="cl-empty-note">예정된 일정이 아직 없어요. {isJoined ? '첫 정기 일정을 열어 보세요!' : ''}</p>
+                <p className="cl-empty-note">예정된 정기 일정이 아직 없어요. {isJoined ? '첫 정기 일정을 열어 보세요!' : ''}</p>
               )}
             </section>
           </div>
@@ -337,7 +344,7 @@ export default function ClubDetail({
           <div className="cl-tab-panel">
             {isJoined && (
               <button type="button" className="btn-primary cl-full-btn" onClick={() => setSessionFormOpen(true)}>
-                + 정기 · 번개 일정 만들기 (반복 등록 지원)
+                + 정기 · 번개 일정 만들기
               </button>
             )}
             <div className="cl-sess-list">
@@ -345,7 +352,7 @@ export default function ClubDetail({
                 sessions.map(renderSessionCard)
               ) : (
                 <div className="cl-box">
-                  <p className="cl-empty-note">등록된 일정이 없어요.</p>
+                  <p className="cl-empty-note">등록된 정기 일정이 없어요.</p>
                 </div>
               )}
             </div>
@@ -438,20 +445,20 @@ export default function ClubDetail({
       <div className="bottom-bar gm-bottom">
         {isHost ? (
           <div className="gm-row">
-            <button type="button" className="btn-ghost" onClick={() => setEditOpen(true)}>
+            <button type="button" className="btn-ghost" onClick={() => setEditOpen('conditions')}>
               조건 · 모임 관리
             </button>
             <button type="button" className="btn-primary" onClick={() => setSessionFormOpen(true)}>
-              + 일정 열기
+              + 정기 일정 열기
             </button>
           </div>
         ) : isJoined ? (
           <div className="gm-row">
             <button type="button" className="btn-ghost" disabled={clubModel.busy} onClick={() => clubModel.leaveClub(club.id)}>
-              모임 탈퇴
+              정기 모임 탈퇴
             </button>
             <button type="button" className="btn-primary" onClick={() => setSessionFormOpen(true)}>
-              + 번개 일정 열기
+              + 정기 일정 열기
             </button>
           </div>
         ) : isPending ? (
@@ -462,7 +469,7 @@ export default function ClubDetail({
           <button type="button" className="btn-primary" disabled={clubModel.busy} onClick={handleJoinClick}>
             {club.joinMode === 'APPROVAL'
               ? `가입 신청하기 (승인 후 가입 · ${memberCountLabel})`
-              : `모임 가입하기 · ${memberCountLabel}`}
+              : `정기 모임 가입하기 · ${memberCountLabel}`}
           </button>
         )}
       </div>
@@ -470,7 +477,7 @@ export default function ClubDetail({
       {/* 가입 신청 모달 (승인 후 가입 / 조건 제한) */}
       {joinOpen && (
         <Modal
-          title={club.joinMode === 'APPROVAL' ? '모임 가입 신청' : '가입 조건 확인'}
+          title={club.joinMode === 'APPROVAL' ? '정기 모임 가입 신청' : '가입 조건 확인'}
           onClose={() => setJoinOpen(false)}
           className="cl-modal"
           foot={
@@ -558,13 +565,14 @@ export default function ClubDetail({
       {editOpen && (
         <ClubForm
           initial={club}
+          preset={editOpen === 'conditions' ? { openConditions: true } : null}
           sportName={sportName}
           busy={clubModel.busy}
           onUpdate={clubModel.updateClub}
           onDelete={canManageClub ? handleDeleteClub : undefined}
           onDone={() => {
             setEditOpen(false);
-            toast?.('모임 정보를 저장했어요.');
+            toast?.('정기 모임 정보를 저장했어요.');
           }}
           onClose={() => setEditOpen(false)}
         />

@@ -90,12 +90,6 @@ export const AGE_PRESETS = [
   { label: '50대 이상', min: 50, max: 99 },
 ];
 
-export const SCHEDULE_PRESETS = [
-  '매주 주말 오전',
-  '주 1~2회 자유',
-  '격주 주말',
-];
-
 export function haversineKm(lat1, lng1, lat2, lng2) {
   if (![lat1, lng1, lat2, lng2].every(Number.isFinite)) return null;
   const R = 6371;

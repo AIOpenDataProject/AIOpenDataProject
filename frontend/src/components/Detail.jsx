@@ -198,7 +198,7 @@ export default function Detail({ it, out, ctx, base, weights, saved, onSave, onC
           <h3>리뷰</h3>
           <div className="rating"><b>—</b><span>아직 리뷰가 없어요</span></div>
           <div className="note">리뷰 기능은 중간발표 이후에 열 예정이에요. 지금은 공공데이터와 날씨만으로 점수를 계산합니다.</div>
-          <button className="btn-outline" onClick={() => ctx.toast('리뷰 기능은 중간발표 이후에 열립니다')}>리뷰 쓰기</button>
+          <button className="btn-outline" onClick={() => ctx.toast('리뷰는 준비 중이에요')}>리뷰 쓰기</button>
         </div>
       </div>
       <div className="bottom-bar">
