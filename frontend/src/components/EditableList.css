@@ -113,31 +113,26 @@
 .ed-list.is-editing .ed-item.is-editing .row .rank { display: none; }
 .ed-item.is-editing .row .row-summary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* 왼쪽 빨간 원형 삭제(−) 버튼 */
+/* 왼쪽 삭제(×) 버튼 */
 .ed-del {
   flex: none;
   width: 34px;
   height: 34px;
   padding: 0;
   border: 0;
+  border-radius: 10px;
   background: transparent;
+  color: var(--muted);
   display: grid;
   place-items: center;
   cursor: pointer;
-  border-radius: 50%;
+  transition: color .15s ease, opacity .15s ease;
 }
-.ed-del-circle {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--danger);
-  color: var(--surface);
-  display: grid;
-  place-items: center;
-  transition: transform .12s ease, opacity .15s ease;
+@media (hover: hover) {
+  .ed-del:hover { color: var(--ink); }
 }
-.ed-del:active .ed-del-circle { transform: scale(.88); opacity: .88; }
-.ed-del:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; }
+.ed-del:active { color: var(--ink); opacity: .75; }
+.ed-del:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
 /* 오른쪽 순서 변경 손잡이(≡) */
 .ed-handle {
@@ -259,7 +254,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ed-item.is-shifting,
-  .ed-del-circle,
+  .ed-del,
   .ed-toggle,
   .ed-handle,
   .ed-sheet-backdrop,

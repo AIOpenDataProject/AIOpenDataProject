@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import Modal from '../../components/Modal.jsx';
 import SportIcon from '../../components/SportIcon.jsx';
 import TabPill from '../../components/TabPill.jsx';
@@ -46,6 +46,7 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
   };
   const [picking, setPicking] = useState(false);
   const [showOtherSports, setShowOtherSports] = useState(false);
+  const placeInputRef = useRef(null);
   const set = (p) => { setF((cur) => withTitle({ ...cur, ...p })); setWarn(''); };
 
   const editing = f.id ? groups.find((g) => g.id === f.id) : null;
@@ -134,14 +135,32 @@ export default function GroupForm({ initial, items, sportName, groups, hostName,
                 <b>지도에서 고른 위치</b>
                 {f.place.near && <span> · {f.place.near.name} ({fmtM(f.place.near.meters)})</span>}
               </p>
-              <input
-                className="cl-input"
-                value={f.place.name}
-                maxLength={MEET_NAME_MAX}
-                aria-label="번개 모임 위치 이름"
-                placeholder="위치 이름 (예: 은파호수 물빛다리 앞)"
-                onChange={(e) => set({ place: { ...f.place, name: e.target.value } })}
-              />
+              <div className="gm-input-wrap">
+                <input
+                  ref={placeInputRef}
+                  className="cl-input"
+                  value={f.place.name}
+                  maxLength={MEET_NAME_MAX}
+                  aria-label="번개 모임 위치 이름"
+                  placeholder="위치 이름 (예: 은파호수 물빛다리 앞)"
+                  onChange={(e) => set({ place: { ...f.place, name: e.target.value } })}
+                />
+                {f.place.name && (
+                  <button
+                    type="button"
+                    className="gm-input-clear"
+                    aria-label="위치 이름 지우기"
+                    onClick={() => {
+                      set({ place: { ...f.place, name: '' } });
+                      placeInputRef.current?.focus();
+                    }}
+                  >
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                    </svg>
+                  </button>
+                )}
+              </div>
             </div>
           )}
           <div className="cl-row-two">
