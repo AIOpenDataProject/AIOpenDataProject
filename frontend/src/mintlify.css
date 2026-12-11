@@ -44,7 +44,7 @@
 }
 
 body {
-  font-family: 'Inter', Pretendard, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Inter', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
   color: var(--ml-ink);
   background: var(--ml-canvas);
 }
