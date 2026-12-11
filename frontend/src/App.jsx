@@ -2,7 +2,7 @@
 // 한 벌의 화면을 CSS가 폭에 따라 다르게 배치한다: 900px 미만은 스마트폰 앱(바텀시트·아래 탭바),
 // 900px 이상은 왼쪽 목록 패널 + 오른쪽 지도. 그래서 PC용·모바일용 화면을 따로 만들지 않는다.
 import MapWeatherButton from './features/map/MapWeatherButton.jsx';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cachedBikeRoute } from './lib/api.js';
 import useAuth from './lib/useAuth.js';
 import * as kakao from './lib/kakao.js';
@@ -10,10 +10,8 @@ import {
   DIST_ALL, DOCHEONG, EMPTY_FILTERS, filterLabels, keyOf, parseQuery, passes, slotAt, slotLabel, sportCounts,
 } from './lib/logic.js';
 import { sportInfo } from './lib/sports.js';
-import Detail from './components/Detail.jsx';
 import HomeView from './components/HomeView.jsx';
-import PlacesView from './components/PlacesView.jsx';
-import FilterModal from './components/FilterModal.jsx';
+import './components/PickerSelect.css';
 import Icon, { ICON } from './components/Icon.jsx';
 import KakaoMap from './components/KakaoMap.jsx';
 import ListState from './components/ListState.jsx';
@@ -22,40 +20,50 @@ import Login from './components/Login.jsx';
 import MapTop from './components/MapTop.jsx';
 import PermDialog from './components/PermDialog.jsx';
 import Preview from './components/Preview.jsx';
-import RecTab from './components/RecTab.jsx';
 import Row from './components/Row.jsx';
-import SearchPanel from './components/SearchPanel.jsx';
 import Sheet from './components/Sheet.jsx';
 import SlotSeg from './components/SlotSeg.jsx';
 import TabPill from './components/TabPill.jsx';
 import Tabbar from './components/Tabbar.jsx';
-import WeatherModal from './components/WeatherModal.jsx';
 import useWindowSize from './lib/useWindow.js';
-import GroupsTab from './features/groups/GroupsTab.jsx';
-import GroupDialogs from './features/groups/GroupDialogs.jsx';
 import useGroupManager from './features/groups/useGroupManager.js';
 import useClubManager from './features/clubs/clubStore.js';
-import ClubsHub from './features/clubs/ClubsHub.jsx';
-import ClubDetail from './features/clubs/ClubDetail.jsx';
-import ClubForm from './features/clubs/ClubForm.jsx';
+import './features/clubs/clubs.css';
+import './features/clubs/hub.css';
 import { GUEST_USER } from './features/groups/localActivity.js';
-import MapPickBar from './features/groups/MapPickBar.jsx';
-import PlaceGroupsSheet from './features/groups/PlaceGroupsSheet.jsx';
-import ProfileTab from './features/profile/ProfileTab.jsx';
+import './features/profile/profile.css';
 import { publicGroups } from './features/groups/logic.js';
 import MapFeatures from './features/map/MapFeatures.jsx';
 import useMapTools from './features/map/useMapTools.js';
 import useSavedGroups, { SavedIconGlyph } from './features/map/savedGroups.js';
-import SavedGroupPickerModal from './features/map/SavedGroupPickerModal.jsx';
 import useCurrentLocation from './features/map/useCurrentLocation.js';
 import useLocationRecommendations from './features/map/useLocationRecommendations.js';
-import SettingsDialog from './features/settings/SettingsDialog.jsx';
+import './features/settings/settings.css';
 import { readGuestLikes, writeGuestLikes } from './features/settings/homeLocation.js';
 import { useSettingsRequest } from './features/settings/openSettings.js';
 import usePersonalization from './features/settings/usePersonalization.js';
 import MapSavedEmpty from './features/settings/MapSavedEmpty.jsx';
 import { likedItemsFirst, likesFirst } from './features/settings/personalize.js';
 import './components/palette.css'; // 색 균형(검정·빨강·청록 역할 나눔) — 다른 CSS 뒤에 불러온다
+
+// 첫 화면에 필요 없는 탭·모달·정기모임 화면은 열 때 나눠 불러온다
+const Detail = lazy(() => import('./components/Detail.jsx'));
+const PlacesView = lazy(() => import('./components/PlacesView.jsx'));
+const FilterModal = lazy(() => import('./components/FilterModal.jsx'));
+const RecTab = lazy(() => import('./components/RecTab.jsx'));
+const SearchPanel = lazy(() => import('./components/SearchPanel.jsx'));
+const WeatherModal = lazy(() => import('./components/WeatherModal.jsx'));
+const GroupDialogs = lazy(() => import('./features/groups/GroupDialogs.jsx'));
+const ClubsHub = lazy(() => import('./features/clubs/ClubsHub.jsx'));
+const ClubDetail = lazy(() => import('./features/clubs/ClubDetail.jsx'));
+const ClubForm = lazy(() => import('./features/clubs/ClubForm.jsx'));
+const MapPickBar = lazy(() => import('./features/groups/MapPickBar.jsx'));
+const PlaceGroupsSheet = lazy(() => import('./features/groups/PlaceGroupsSheet.jsx'));
+const ProfileTab = lazy(() => import('./features/profile/ProfileTab.jsx'));
+const SavedGroupPickerModal = lazy(() => import('./features/map/SavedGroupPickerModal.jsx'));
+const SettingsDialog = lazy(() => import('./features/settings/SettingsDialog.jsx'));
+
+const EMPTY_ITEMS = [];
 
 
 function readStorage(store, key, fallback) {
@@ -396,12 +404,20 @@ export default function App() {
     setPin(null);
   };
 
-  const mapItems = mapSaved
-    ? items.filter((it) =>
-        saved.includes(keyOf(it))
-        && (savedGroups.activeGroup === 'ALL' || savedGroups.groupOf(keyOf(it)) === savedGroups.activeGroup)
-        && passes(it, { act: 'ALL', filters, bounds }))
-    : results;
+  const mapItems = useMemo(
+    () => (mapSaved
+      ? items.filter((it) =>
+          saved.includes(keyOf(it))
+          && (savedGroups.activeGroup === 'ALL' || savedGroups.groupOf(keyOf(it)) === savedGroups.activeGroup)
+          && passes(it, { act: 'ALL', filters, bounds }))
+      : results),
+    [mapSaved, items, saved, savedGroups.activeGroup, savedGroups.groupOf, filters, bounds, results],
+  );
+  // 바텀시트를 끌 때(dragPx 갱신) 배열 참조가 바뀌어 카카오맵 마커를 매번 다시 그리지 않도록 고정한다.
+  const kakaoItems = useMemo(
+    () => (picking ? results : (mapPinsVisible ? mapItems : EMPTY_ITEMS)),
+    [picking, results, mapPinsVisible, mapItems],
+  );
   // 전체 목록(수백 줄)은 나눠 그린다. 저장 목록은 짧아서 그대로.
   const mapList = useProgressive(mapItems.length, mapSaved ? 'saved' : results);
 
@@ -419,7 +435,7 @@ export default function App() {
       <section className="map-screen" hidden={!mapVisible}>
         {mapActivated && <KakaoMap
           base={here}
-          items={picking ? results : (mapPinsVisible ? mapItems : [])}
+          items={kakaoItems}
           selected={selectedItem}
           visible={mapVisible}
           wide={wide}
@@ -473,7 +489,7 @@ export default function App() {
           showResearch={showResearch} sheetHeight={sheetH} wide={wide} onClearPoint={() => setPin(null)}
           onActivate={() => { clearMapSelection(); setPin(null); }}
           onCreateGroup={() => { const point = pin; setPin(null); groupModel.createGroupAt(point); }} />
-        {picking && <MapPickBar point={pickPoint} places={groupModel.places} onConfirm={() => finishPick(pickPoint)} onCancel={cancelPick} />}
+        {picking && <Suspense fallback={null}><MapPickBar point={pickPoint} places={groupModel.places} onConfirm={() => finishPick(pickPoint)} onCancel={cancelPick} /></Suspense>}
         {!picking && <MapTop
           weather={curWeather}
           counts={likesFirst(counts, likes)}
@@ -629,34 +645,42 @@ export default function App() {
         />
       )}
       {tab === 'places' && (
-        <PlacesView
-          items={results} counts={counts} loading={loading} error={error}
-          onReload={() => setReload((n) => n + 1)}
-          act={act} onAct={pickAct} filters={filters} onFilters={setFilters} onReset={resetPlaceFilters}
-          onGoMap={() => setTab('map')} onOpen={openDetail}
-          saved={saved} onSave={toggleSave}
-        />
+        <Suspense fallback={null}>
+          <PlacesView
+            items={results} counts={counts} loading={loading} error={error}
+            onReload={() => setReload((n) => n + 1)}
+            act={act} onAct={pickAct} filters={filters} onFilters={setFilters} onReset={resetPlaceFilters}
+            onGoMap={() => setTab('map')} onOpen={openDetail}
+            saved={saved} onSave={toggleSave}
+          />
+        </Suspense>
       )}
       {tab === 'rec' && (
-        <RecTab results={results} ctx={ctx} loading={loading} error={error} onReload={() => setReload((n) => n + 1)} onSlot={changeSlot} onOpen={openDetail} />
+        <Suspense fallback={null}>
+          <RecTab results={results} ctx={ctx} loading={loading} error={error} onReload={() => setReload((n) => n + 1)} onSlot={changeSlot} onOpen={openDetail} />
+        </Suspense>
       )}
      {tab === 'profile' && groupUser && (
-        <ProfileTab
-          model={groupModel}
-          clubModel={clubModel}
-          saved={saved}
-          byKey={byKey}
-          ctx={ctx}
-          onOpen={openDetail}
-          onToggle={toggleSave}
-          onGoMap={() => setTab('map')}
-          onGoGroups={() => setTab('groups')}
-          onOpenClub={(cid) => { setTab('groups'); clubModel.setOpenClubId(cid); }}
-        />
+        <Suspense fallback={null}>
+          <ProfileTab
+            model={groupModel}
+            clubModel={clubModel}
+            saved={saved}
+            byKey={byKey}
+            ctx={ctx}
+            onOpen={openDetail}
+            onToggle={toggleSave}
+            onGoMap={() => setTab('map')}
+            onGoGroups={() => setTab('groups')}
+            onOpenClub={(cid) => { setTab('groups'); clubModel.setOpenClubId(cid); }}
+          />
+        </Suspense>
       )}
 
       {tab === 'groups' && (groupUser ? (
-        <ClubsHub groupModel={groupModel} clubModel={clubModel} here={here} likes={likes} wide={wide} />
+        <Suspense fallback={null}>
+          <ClubsHub groupModel={groupModel} clubModel={clubModel} here={here} likes={likes} wide={wide} />
+        </Suspense>
       ) : (
         <section className="tab-screen gm">
           <div className="tab-head gm-head"><h1>운동 모임</h1></div>
@@ -672,138 +696,162 @@ export default function App() {
       <Tabbar wide={wide} tab={tab} onTab={(next) => { groupModel.close(); clubModel.setOpenClubId(null); if (next === 'map') setSheet(1); setTab(next); }} />
 
       {detailItem && (
-        <Detail
-          it={detailItem} out={detailOut} ctx={ctx} base={here} weights={weights} groupModel={groupModel}
-          saved={saved.includes(detailKey)} onSave={() => toggleSave(detailKey)}
-          onClose={closeDetail} onMapView={mapView} onOpen={openDetail}
-          onShowAmenities={(request) => { closeDetail(); clearMapSelection(); setPin(null); setTab('map'); setSheet(0); mapTools.showAmenities(request); }}
-        />
+        <Suspense fallback={null}>
+          <Detail
+            it={detailItem} out={detailOut} ctx={ctx} base={here} weights={weights} groupModel={groupModel}
+            saved={saved.includes(detailKey)} onSave={() => toggleSave(detailKey)}
+            onClose={closeDetail} onMapView={mapView} onOpen={openDetail}
+            onShowAmenities={(request) => { closeDetail(); clearMapSelection(); setPin(null); setTab('map'); setSheet(0); mapTools.showAmenities(request); }}
+          />
+        </Suspense>
       )}
       {searchOpen && (
-        <SearchPanel
-          out={searchOut} parsed={parsed} query={query} results={results} ctx={ctx} loading={loading}
-          onRun={runQuery} onOpen={openDetail} onClose={closeSearch}
-          onApply={() => {
-            setParsed(null);
-            closeSearch();
-            setMapSaved(false);
-            setMapPinsVisible(true); // 검색 결과를 지도에도 표시
-            setTab('map');
-            setSheet(2);
-            toast('검색 조건을 지도에 적용했습니다');
-          }}
-        />
+        <Suspense fallback={null}>
+          <SearchPanel
+            out={searchOut} parsed={parsed} query={query} results={results} ctx={ctx} loading={loading}
+            onRun={runQuery} onOpen={openDetail} onClose={closeSearch}
+            onApply={() => {
+              setParsed(null);
+              closeSearch();
+              setMapSaved(false);
+              setMapPinsVisible(true); // 검색 결과를 지도에도 표시
+              setTab('map');
+              setSheet(2);
+              toast('검색 조건을 지도에 적용했습니다');
+            }}
+          />
+        </Suspense>
       )}
       {modal === 'filter' && (
-        <FilterModal
-          out={modalOut} onClose={closeModal} act={act} setAct={pickAct} filters={filters} setFilters={setFilters}
-          mode={mode} setMode={setMode} counts={counts} resultCount={results.length}
-          onReset={() => { setAct('ALL'); setFilters(EMPTY_FILTERS); setBounds(null); setMode('WALK'); }}
-          onApply={() => { closeModal(); setSelected(null); toast(`${results.length}개 후보로 좁혔습니다`); }}
-        />
+        <Suspense fallback={null}>
+          <FilterModal
+            out={modalOut} onClose={closeModal} act={act} setAct={pickAct} filters={filters} setFilters={setFilters}
+            mode={mode} setMode={setMode} counts={counts} resultCount={results.length}
+            onReset={() => { setAct('ALL'); setFilters(EMPTY_FILTERS); setBounds(null); setMode('WALK'); }}
+            onApply={() => { closeModal(); setSelected(null); toast(`${results.length}개 후보로 좁혔습니다`); }}
+          />
+        </Suspense>
       )}
       {modal === 'weather' && (
-        <WeatherModal out={modalOut} onClose={closeModal} weather={weather} slot={slot} baseLabel={here.label} onSlot={changeSlot} />
+        <Suspense fallback={null}>
+          <WeatherModal out={modalOut} onClose={closeModal} weather={weather} slot={slot} baseLabel={here.label} onSlot={changeSlot} />
+        </Suspense>
       )}
 
       {clubModel.openClub && !(groupPlaceView && !!detailItem) && (
-        <ClubDetail
-          club={clubModel.openClub}
-          here={here}
-          weather={curWeather}
-          items={items}
-          sportName={groupModel.sportName}
-          clubModel={clubModel}
-          toast={toast}
-          onClose={() => clubModel.setOpenClubId(null)}
-          onOpenPlace={(key) => { setGroupPlaceView(true); openDetail(key); }}
-          onShowMap={(key) => {
-            clubModel.setOpenClubId(null); closeDetail(); setGroupPlaceView(false);
-            setAct('ALL'); setFilters({ ...EMPTY_FILTERS, needs: [] }); showPlaceOnMap(key);
-          }}
-          onShowPoint={(place) => {
-            clubModel.setOpenClubId(null); closeDetail(); setGroupPlaceView(false);
-            clearMapSelection(); setTab('map');
-            setPin({ lat: place.lat, lng: place.lng, label: place.name });
-          }}
-        />
+        <Suspense fallback={null}>
+          <ClubDetail
+            club={clubModel.openClub}
+            here={here}
+            weather={curWeather}
+            items={items}
+            sportName={groupModel.sportName}
+            clubModel={clubModel}
+            toast={toast}
+            onClose={() => clubModel.setOpenClubId(null)}
+            onOpenPlace={(key) => { setGroupPlaceView(true); openDetail(key); }}
+            onShowMap={(key) => {
+              clubModel.setOpenClubId(null); closeDetail(); setGroupPlaceView(false);
+              setAct('ALL'); setFilters({ ...EMPTY_FILTERS, needs: [] }); showPlaceOnMap(key);
+            }}
+            onShowPoint={(place) => {
+              clubModel.setOpenClubId(null); closeDetail(); setGroupPlaceView(false);
+              clearMapSelection(); setTab('map');
+              setPin({ lat: place.lat, lng: place.lng, label: place.name });
+            }}
+          />
+        </Suspense>
       )}
 
       {clubModel.createOpen && (
-        <ClubForm
-          preset={clubModel.createPreset}
-          sportName={groupModel.sportName}
-          busy={clubModel.busy}
-          onCreate={clubModel.createClub}
-          onUpdate={clubModel.updateClub}
-          onDone={(cid) => {
-            clubModel.closeCreateClub();
-            if (cid) {
-              setTab('groups');
-              clubModel.setOpenClubId(cid);
-            }
-            toast('정기 모임을 만들었어요!');
-          }}
-          onClose={clubModel.closeCreateClub}
-        />
+        <Suspense fallback={null}>
+          <ClubForm
+            preset={clubModel.createPreset}
+            sportName={groupModel.sportName}
+            busy={clubModel.busy}
+            onCreate={clubModel.createClub}
+            onUpdate={clubModel.updateClub}
+            onDone={(cid) => {
+              clubModel.closeCreateClub();
+              if (cid) {
+                setTab('groups');
+                clubModel.setOpenClubId(cid);
+              }
+              toast('정기 모임을 만들었어요!');
+            }}
+            onClose={clubModel.closeCreateClub}
+          />
+        </Suspense>
       )}
 
-      <GroupDialogs model={groupModel} toast={toast} suspended={groupPlaceView && !!detailItem}
-        onOpenPlace={(key) => { setGroupPlaceView(true); openDetail(key); }}
-        onShowMap={(key) => {
-          groupModel.close(); closeDetail(); setGroupPlaceView(false);
-          setAct('ALL'); setFilters({ ...EMPTY_FILTERS, needs: [] }); showPlaceOnMap(key);
-        }}
-        onShowPoint={(place) => {
-          groupModel.close(); closeDetail(); setGroupPlaceView(false);
-          clearMapSelection(); setTab('map');
-          setPin({ lat: place.lat, lng: place.lng, label: place.name });
-        }}
-      />
+      {(groupModel.open || groupModel.form || groupModel.codeOpen) && (
+        <Suspense fallback={null}>
+          <GroupDialogs model={groupModel} toast={toast} suspended={groupPlaceView && !!detailItem}
+            onOpenPlace={(key) => { setGroupPlaceView(true); openDetail(key); }}
+            onShowMap={(key) => {
+              groupModel.close(); closeDetail(); setGroupPlaceView(false);
+              setAct('ALL'); setFilters({ ...EMPTY_FILTERS, needs: [] }); showPlaceOnMap(key);
+            }}
+            onShowPoint={(place) => {
+              groupModel.close(); closeDetail(); setGroupPlaceView(false);
+              clearMapSelection(); setTab('map');
+              setPin({ lat: place.lat, lng: place.lng, label: place.name });
+            }}
+          />
+        </Suspense>
+      )}
 
       {groupsSheet && selectedItem && (
-        <PlaceGroupsSheet
-          place={selectedItem} now={groupModel.now} sportName={groupModel.sportName}
-          groups={publicGroups(groupModel.groups, groupModel.now, { placeId: selectedItem.place_id })}
-          onOpenGroup={(id) => { setGroupsSheet(false); groupModel.openGroup(id); }}
-          onCreate={() => { setGroupsSheet(false); groupModel.createGroup(selectedItem.place_id, selectedItem.sport_code); }}
-          onClose={() => setGroupsSheet(false)}
-        />
+        <Suspense fallback={null}>
+          <PlaceGroupsSheet
+            place={selectedItem} now={groupModel.now} sportName={groupModel.sportName}
+            groups={publicGroups(groupModel.groups, groupModel.now, { placeId: selectedItem.place_id })}
+            onOpenGroup={(id) => { setGroupsSheet(false); groupModel.openGroup(id); }}
+            onCreate={() => { setGroupsSheet(false); groupModel.createGroup(selectedItem.place_id, selectedItem.sport_code); }}
+            onClose={() => setGroupsSheet(false)}
+          />
+        </Suspense>
       )}
 
       {settingsOpen && viewer && (
-        <SettingsDialog user={auth.user} guest={!auth.user} likes={likes} home={home} items={items} savedCount={saved.length}
-          onSaveHome={saveHome} onClose={() => setSettingsOpen(false)}
-          onSaveInterests={auth.user ? auth.updateInterests : async (l) => { writeGuestLikes(l); setGuestLikes(l); }}
-          onClearSaved={personal.clearSaved}
-          onReset={async () => { await personal.reset(); if (!auth.user) setGuestLikes([]); }}
-          onLogout={async () => { await auth.logout(); setSettingsOpen(false); }}
-          onLogin={() => { setSettingsOpen(false); auth.leaveGuest(); }} />
+        <Suspense fallback={null}>
+          <SettingsDialog user={auth.user} guest={!auth.user} likes={likes} home={home} items={items} savedCount={saved.length}
+            onSaveHome={saveHome} onClose={() => setSettingsOpen(false)}
+            onSaveInterests={auth.user ? auth.updateInterests : async (l) => { writeGuestLikes(l); setGuestLikes(l); }}
+            onClearSaved={personal.clearSaved}
+            onReset={async () => { await personal.reset(); if (!auth.user) setGuestLikes([]); }}
+            onLogout={async () => { await auth.logout(); setSettingsOpen(false); }}
+            onLogin={() => { setSettingsOpen(false); auth.leaveGuest(); }} />
+        </Suspense>
       )}
 
       {savePickKey && (
-        <SavedGroupPickerModal
-          placeName={byKey.get(savePickKey)?.name || ''}
-          groups={savedGroups.groups}
-          onCreateGroup={savedGroups.createGroup}
-          onConfirm={confirmSaveToGroup}
-          onClose={() => setSavePickKey(null)}
-        />
+        <Suspense fallback={null}>
+          <SavedGroupPickerModal
+            placeName={byKey.get(savePickKey)?.name || ''}
+            groups={savedGroups.groups}
+            onCreateGroup={savedGroups.createGroup}
+            onConfirm={confirmSaveToGroup}
+            onClose={() => setSavePickKey(null)}
+          />
+        </Suspense>
       )}
 
       {iconEditTarget && (
-        <SavedGroupPickerModal
-          iconOnly
-          placeName={iconEditTarget.name}
-          groups={savedGroups.groups}
-          initialIconId={savedGroups.iconOf(iconEditTarget.key)}
-          onConfirm={(_, iconId) => {
-            savedGroups.setIcon(iconEditTarget.key, iconId);
-            setIconEditTarget(null);
-            toast('아이콘을 바꿨어요.');
-          }}
-          onClose={() => setIconEditTarget(null)}
-        />
+        <Suspense fallback={null}>
+          <SavedGroupPickerModal
+            iconOnly
+            placeName={iconEditTarget.name}
+            groups={savedGroups.groups}
+            initialIconId={savedGroups.iconOf(iconEditTarget.key)}
+            onConfirm={(_, iconId) => {
+              savedGroups.setIcon(iconEditTarget.key, iconId);
+              setIconEditTarget(null);
+              toast('아이콘을 바꿨어요.');
+            }}
+            onClose={() => setIconEditTarget(null)}
+          />
+        </Suspense>
       )}
 
       {toastMsg && <div className="toast" key={toastMsg.id}>{toastMsg.msg}</div>}
