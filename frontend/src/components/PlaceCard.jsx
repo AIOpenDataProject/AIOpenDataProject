@@ -19,7 +19,6 @@ export default function PlaceCard({ it, saved, onOpen, onSave }) {
           {photo
             ? <img className="v2-place-bg" src={photo.src} alt="" loading="lazy" decoding="async" />
             : <div className="v2-sport-icon"><SportIcon code={it.sport_code} size={42} color="var(--brand-text)" /></div>}
-          <span className="v2-place-score">추천 점수 <Odometer id={`card:${keyOf(it)}`} value={it.score?.total} />점</span>
         </div>
         <div className="v2-place-content">
           <div className="v2-place-title">
@@ -29,7 +28,11 @@ export default function PlaceCard({ it, saved, onOpen, onSave }) {
             <strong title={it.name}>{it.name}</strong>
           </div>
           <p>{it.municipality || '지역 확인 필요'} · {it.sport_name}</p>
-          <span>{indoor} · {feeLabel(it)} · {it.distance_km}km</span>
+          <span className="v2-place-meta">
+            <span className="v2-place-meta-info">{indoor} · {feeLabel(it)} · {it.distance_km}km</span>
+            <span className="v2-place-meta-sep" aria-hidden="true">·</span>
+            <span className="v2-place-score">추천 <Odometer id={`card:${keyOf(it)}`} value={it.score?.total} />점</span>
+          </span>
         </div>
       </button>
       <button type="button" className={`v2-heart heart-anim${saved ? ' on' : ''}${pop ? ' pop' : ''}`} onClick={() => onSave(keyOf(it))}

@@ -24,13 +24,11 @@
   .v2-place-card { border-radius: 16px; }
   .v2-place-open { display: flex; align-items: center; gap: 12px; min-height: 110px; padding: 12px; }
   .v2-place-visual { flex: 0 0 76px; width: 76px; height: 76px; border-radius: 13px; }
-  .v2-sport-icon { width: 48px; height: 48px; margin-bottom: 14px; border-radius: 12px; }
+  .v2-sport-icon { width: 48px; height: 48px; border-radius: 12px; }
   .v2-sport-icon svg { width: 32px; height: 32px; }
-  .v2-place-score { left: 4px; right: 4px; bottom: 3px; padding: 2px 0; font-size: 10px; text-align: center; white-space: nowrap; }
   .v2-place-content { flex: 1; min-width: 0; padding: 0 38px 0 0; gap: 5px; }
   .v2-place-content strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow: hidden; line-height: 1.45; font-size: 15px; }
   .v2-place-content p, .v2-place-content > span { font-size: 12px; line-height: 1.5; }
-  .v2-place-content > span { overflow-wrap: anywhere; }
   .v2-heart { top: 8px; right: 8px; width: 44px; height: 44px; box-shadow: none; }
   .v2-searchbox input, .gm-input, .gm-search input, .gm select { font-size: 16px; }
   .gm-thumb { flex: 0 0 56px; width: 56px; height: 56px; border-radius: 13px; }
