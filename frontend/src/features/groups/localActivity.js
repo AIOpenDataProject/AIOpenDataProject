@@ -1,6 +1,6 @@
 // 둘러보기(로그인 없이) 체험용 모임 저장소.
 // 서버의 /api/activity 와 똑같은 함수 이름·응답 모양을 흉내 내서, 화면 코드는 서버/체험을 구분하지 않는다.
-// 데이터는 이 브라우저 탭(sessionStorage)에만 저장되고 다른 사람에게는 보이지 않는다. 탭을 닫으면 사라진다.
+// 데이터는 이 브라우저(localStorage)에만 저장되고 다른 사람에게는 보이지 않는다. 탭을 닫아도 남는다.
 import { CAPACITY, dateTime, endsAt, genCode } from './logic.js';
 import { canRead, commentProblem } from './comments.js';
 import { DEMO_USERS, seedComments, seedGroups } from './seed.js';
@@ -13,7 +13,7 @@ let memory = null; // 저장소를 못 쓰는 브라우저에서도 이번 화�
 function load() {
   if (memory) return memory;
   try {
-    const saved = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (saved && Array.isArray(saved.groups)) return (memory = { comments: [], ...saved });
   } catch { /* 처음 상태로 시작 */ }
   // 처음 들어오면 예시 모임(seed.js)을 서버 응답 모양으로 바꿔 넣는다
@@ -24,11 +24,11 @@ function load() {
   return (memory = { groups, comments: seedComments(new Date()) });
 }
 function save() {
-  try { sessionStorage.setItem(KEY, JSON.stringify(memory)); } catch { /* 이번 화면에서만 유지 */ }
+  try { localStorage.setItem(KEY, JSON.stringify(memory)); } catch { /* 이번 화면에서만 유지 */ }
 }
 export function resetLocalGroups() {
   memory = null;
-  try { sessionStorage.removeItem(KEY); } catch { /* 무시 */ }
+  try { localStorage.removeItem(KEY); } catch { /* 무시 */ }
 }
 
 const fail = (message) => { throw new Error(message); };
