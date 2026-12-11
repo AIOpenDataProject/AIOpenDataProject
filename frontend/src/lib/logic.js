@@ -54,8 +54,18 @@ export function openLabel(status, slot) {
 }
 
 /* ───────── 필터 ───────── */
+// 활동은 여러 개를 고를 수 있다. 'ALL' 또는 'RUN,BASKET'처럼 쉼표로 이은 문자열.
+export const actCodes = (act) => (act && act !== 'ALL' ? act.split(',') : []);
+export const actHas = (act, code) => (code === 'ALL' ? act === 'ALL' : actCodes(act).includes(code));
+export function toggleAct(act, code) {
+  if (code === 'ALL') return 'ALL';
+  const cur = actCodes(act);
+  const next = cur.includes(code) ? cur.filter((c) => c !== code) : [...cur, code];
+  return next.length ? next.join(',') : 'ALL';
+}
+
 export function passes(it, { act, filters: f, bounds }) {
-  if (act !== 'ALL' && it.sport_code !== act) return false;
+  if (act !== 'ALL' && !actCodes(act).includes(it.sport_code)) return false;
   if (f.price !== 'ALL' && it.fee_type !== f.price) return false;
   if (f.io === 'INDOOR' && !it.is_indoor) return false;
   if (f.io === 'OUTDOOR' && it.is_indoor) return false;

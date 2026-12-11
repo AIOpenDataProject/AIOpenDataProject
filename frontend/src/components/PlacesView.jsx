@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { keyOf, MUNIS } from '../lib/logic.js';
+import { actHas, keyOf, MUNIS, toggleAct } from '../lib/logic.js';
 import ListState from './ListState.jsx';
 import PlaceCard from './PlaceCard.jsx';
 import PickerSelect from './PickerSelect.jsx';
@@ -93,7 +93,7 @@ export default function PlacesView({ items, counts, loading, error, onReload, ac
         </div>
         <div className="v2-places-chips" aria-label="운동 종목 필터">
           <FilterChip on={act === 'ALL'} label="전체" onClick={() => onAct('ALL')} />
-          {counts.map(([code, info]) => <FilterChip key={code} on={act === code} label={info.name} onClick={() => onAct(code)} />)}
+          {counts.map(([code, info]) => <FilterChip key={code} on={actHas(act, code)} label={info.name} onClick={() => onAct(toggleAct(act, code))} />)}
         </div>
         {loading || error ? <ListState loading={loading} error={error} count={filtered.length} onReload={onReload} skeleton={<PlaceGridSkeleton />} /> : filtered.length ? (
           <>

@@ -1,4 +1,5 @@
 import SportIcon from './SportIcon.jsx';
+import { actHas } from '../lib/logic.js';
 
 // 지도 위: AI 검색 버튼, 날씨 버튼, 종목 칩
 // onSaved 가 있으면 맨 앞에 '저장' 칩. 저장이 눌려 있으면 전체·종목 칩은 눌리지 않은 상태로 보인다.
@@ -21,7 +22,7 @@ export default function MapTop({ weather, counts, total, act, onAct, onSearch, o
           전체<span className="n">{total}</span>
         </button>
         {counts.map(([code, c]) => {
-          const on = !savedOn && act === code;
+          const on = !savedOn && actHas(act, code);
           return (
             <button key={code} className={`chip${on ? ' on' : ''}`} onClick={() => onAct(code)}>
               <SportIcon code={code} size={16} color={on ? '#fff' : undefined} />
