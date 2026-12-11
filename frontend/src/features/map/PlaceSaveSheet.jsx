@@ -31,7 +31,7 @@ function useAddress(lat, lng) {
   return found.key === key ? found.text : '';
 }
 
-export default function PlaceSaveSheet({ point, onSave, onClose, member, savedGroups }) {
+export default function PlaceSaveSheet({ point, onSave, onDelete, onClose, member, savedGroups }) {
   const pinKey = `pin:${Number(point.lat).toFixed(5)},${Number(point.lng).toFixed(5)}`;
   const [name, setName] = useState(point.name || '');
   const [memo, setMemo] = useState(point.memo || '');
@@ -41,6 +41,7 @@ export default function PlaceSaveSheet({ point, onSave, onClose, member, savedGr
   const [addingGrp, setAddingGrp] = useState(false);
   const [newGrp, setNewGrp] = useState('');
   const [busy, setBusy] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const address = useAddress(point.lat, point.lng);
   const canSave = name.trim().length > 0 && !busy;
 
@@ -61,6 +62,14 @@ export default function PlaceSaveSheet({ point, onSave, onClose, member, savedGr
       setError(err);
     } finally { setBusy(false); }
   };
+  const handleDelete = async () => {
+    if (!onDelete || busy) return;
+    setBusy(true);
+    try {
+      const ok = await onDelete();
+      if (ok !== false) savedGroups?.removeItem?.(pinKey);
+    } finally { setBusy(false); }
+  };
 
   return (
     <Modal
@@ -73,6 +82,21 @@ export default function PlaceSaveSheet({ point, onSave, onClose, member, savedGr
           <button type="submit" form="mp-save-form" className="mp-submit" disabled={!canSave}>
             {busy ? '저장 중…' : point.id ? '수정 내용 저장' : '장소 저장하기'}
           </button>
+          {point.id && onDelete && (
+            confirmDelete ? (
+              <div className="mp-del-confirm" role="group" aria-label="저장 장소 삭제 확인">
+                <span>이 장소를 삭제할까요?</span>
+                <div className="mp-del-actions">
+                  <button type="button" className="mp-del-cancel" disabled={busy} onClick={() => setConfirmDelete(false)}>취소</button>
+                  <button type="button" className="mp-del-go" disabled={busy} onClick={handleDelete}>삭제</button>
+                </div>
+              </div>
+            ) : (
+              <button type="button" className="mp-del-link" disabled={busy} onClick={() => setConfirmDelete(true)}>
+                이 장소 삭제
+              </button>
+            )
+          )}
         </div>
       )}
     >
