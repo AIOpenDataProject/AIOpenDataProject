@@ -3,6 +3,7 @@ import Icon, { ICON } from './Icon.jsx';
 import { RowMeta } from './Row.jsx';
 import usePopOnTurnOn from '../lib/usePopOnTurnOn.js';
 import './heart.css';
+import Odometer from './Odometer.jsx';
 
 // 지도에서 마커를 눌렀을 때 뜨는 카드
 // groupCount 와 onGroups 가 있으면 버튼 줄에 모임 버튼(모임 수 배지)이 생긴다. 누르면 모임 시트가 열린다.
@@ -17,7 +18,7 @@ export default function Preview({ it, mode, base, saved, bottom, onSave, onOpen,
           <div className="row-name" style={{ fontSize: 16 }}>{it.name}</div>
           <div className="row-summary">{summary(it)}</div>
         </div>
-        <div className="score"><b>{it.score.total}</b><span>추천 점수</span></div>
+        <div className="score"><b><Odometer value={it.score.total} /></b><span>추천 점수</span></div>
         <button type="button" className="preview-close" aria-label="스팟 정보 닫기" onClick={onClose}>
           <Icon path={ICON.close} size={20} />
         </button>

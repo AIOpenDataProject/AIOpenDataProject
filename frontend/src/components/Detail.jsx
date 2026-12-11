@@ -7,6 +7,7 @@ import Icon, { ICON } from './Icon.jsx';
 import SportIcon from './SportIcon.jsx';
 import PlaceGroups from '../features/groups/PlaceGroups.jsx';
 import './Detail.css';
+import Odometer from './Odometer.jsx';
 
 const hoursText = (pair) => (pair ? `${pair[0]}–${pair[1]}` : null);
 
@@ -65,7 +66,7 @@ function ScoreRing({ value }) {
           strokeDasharray={c} strokeDashoffset={c * (1 - shown / 100)} transform="rotate(-90 48 48)"
           style={{ opacity: shown > 0.3 ? 1 : 0 }} />
       </svg>
-      <div aria-hidden="true"><b>{Math.round(shown)}</b><span>100점 만점</span></div>
+      <div aria-hidden="true"><b><Odometer value={v} /></b><span>100점 만점</span></div>
     </div>
   );
 }
@@ -147,7 +148,7 @@ export default function Detail({ it, out, ctx, base, weights, saved, onSave, onC
           <div className="act-tabs dt-acts no-scrollbar">
             {siblings.map((s) => (
               <button key={s.sport_code} className={`act-tab${s.sport_code === it.sport_code ? ' on' : ''}`} onClick={() => onOpen(keyOf(s))}>
-                <span><SportIcon code={s.sport_code} size={14} />{s.sport_name}</span><b>{s.score.total}</b>
+                <span><SportIcon code={s.sport_code} size={14} />{s.sport_name}</span><b><Odometer value={s.score.total} /></b>
               </button>
             ))}
           </div>

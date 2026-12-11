@@ -7,6 +7,7 @@ import { RecSkeleton } from './Skeletons.jsx';
 import SlotSeg from './SlotSeg.jsx';
 import useProgressive from '../lib/useProgressive.js';
 import './RecTab.css';
+import Odometer from './Odometer.jsx';
 
 // 선 아이콘 (stroke 는 글자색을 따른다)
 const svg = (d) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
@@ -57,7 +58,7 @@ function TopCard({ it, ctx, onOpen }) {
           <h2>{it.name}</h2>
           <p>{it.sport_name} · {placeKind(it)}</p>
         </div>
-        <div className="rc-top-score"><b>{it.score.total}<small>점</small></b><span>추천 점수</span></div>
+        <div className="rc-top-score"><b><Odometer id={`rec-top:${keyOf(it)}`} value={it.score.total} /><small>점</small></b><span>추천 점수</span></div>
       </div>
       <Factors it={it} ctx={ctx} />
       <div className="rc-why">
@@ -96,7 +97,7 @@ function RestCard({ it, rank, mode, onOpen }) {
           <b>{it.name}</b>
           <span>{it.kind === 'ROUTE' ? `${it.start_name} 출발` : shortAddr(it.address) || '주소 정보 없음'}</span>
         </div>
-        <div className="rc-card-score"><b>{it.score.total}</b><span>추천 점수</span></div>
+        <div className="rc-card-score"><b><Odometer id={`rec:${keyOf(it)}`} value={it.score.total} /></b><span>추천 점수</span></div>
       </div>
       <div className="rc-chips">{chips.map((c) => <span key={c}>{c}</span>)}</div>
     </button>

@@ -2,6 +2,7 @@ import { keyOf, feeLabel } from '../lib/logic.js';
 import SportIcon from './SportIcon.jsx';
 import usePopOnTurnOn from '../lib/usePopOnTurnOn.js';
 import './heart.css';
+import Odometer from './Odometer.jsx';
 
 // v2 시안의 시설 카드. 이미 가져온 추천 데이터를 보여 주며 API 호출이나 점수 계산을 중복하지 않는다.
 export default function PlaceCard({ it, saved, onOpen, onSave }) {
@@ -12,7 +13,7 @@ export default function PlaceCard({ it, saved, onOpen, onSave }) {
       <button className="v2-place-open" type="button" onClick={() => onOpen(keyOf(it))}>
         <div className="v2-place-visual" aria-hidden="true">
           <div className="v2-sport-icon"><SportIcon code={it.sport_code} size={42} color="#007a75" /></div>
-          <span className="v2-place-score">추천 점수 {it.score?.total ?? '-'}점</span>
+          <span className="v2-place-score">추천 점수 <Odometer id={`card:${keyOf(it)}`} value={it.score?.total} />점</span>
         </div>
         <div className="v2-place-content">
           <strong title={it.name}>{it.name}</strong>
