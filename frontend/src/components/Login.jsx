@@ -5,6 +5,19 @@ import { api } from '../lib/api.js';
 import './fieldShake.css';
 
 const ORDER = ['login', 'nick', 'pw', 'repeat', 'sports'];
+// 서버 입력 검사(pydantic)는 'login_id: String should have…' 처럼 영어로 답한다 → 칸별 한국어 문구로 바꾼다
+const SERVER_FIELD = {
+  login_id: '아이디는 영문 소문자·숫자 조합으로 4자 이상 입력해 주세요.',
+  password: '비밀번호를 확인해 주세요.',
+  nickname: '닉네임은 2~10자로 입력해 주세요.',
+  sports: '관심 운동을 한 개 이상 선택해 주세요.',
+};
+function korean(msg = '') {
+  const m = /^(login_id|password|nickname|sports)\b[^:]*:/.exec(msg);
+  if (m) return SERVER_FIELD[m[1]];
+  return /^[\x00-\x7F]+$/.test(msg) ? '입력한 정보를 다시 확인해 주세요.' : msg; // 남은 영어 문구도 그대로 보이지 않게
+}
+const PW_RULE = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
 // 서버 오류 문구 → 틀린 칸 (auth.py 문구 기준). 칸을 알 수 없는 오류(연결 등)는 빈 배열
 function fieldsOf(msg = '') {
   if (msg.includes('아이디 또는 비밀번호')) return ['login', 'pw'];
@@ -29,13 +42,20 @@ export default function Login({ onLogin, onSignup, onGuest, dbDown, loading, err
   const [busy, setBusy] = useState(false);
   // 오류: { msg, fields: 틀린 칸들, n: 흔들 때마다 +1 }
   const [err, setErrState] = useState({ msg: '', fields: [], n: 0 });
-  const fail = (msg, fields = fieldsOf(msg)) => setErrState((e) => ({ msg, fields, n: e.n + 1 }));
+  const fail = (raw, fields) => {
+    const msg = korean(raw);
+    setErrState((e) => ({ msg, fields: fields || fieldsOf(msg), n: e.n + 1 }));
+  };
   const clearErr = (name) => setErrState((e) => (!e.msg || (name && e.fields.length && !e.fields.includes(name)) ? e : { msg: '', fields: [], n: e.n }));
   useEffect(() => { let alive = true; api.sports().then((data) => { if (alive) setSports(data.items); }).catch(() => {}); return () => { alive = false; }; }, []);
   const submit = async (event) => {
     event.preventDefault();
     if (busy || loading) return;
     if (!login.trim() || !pw) return fail('아이디와 비밀번호를 입력해 주세요.', [!login.trim() && 'login', !pw && 'pw'].filter(Boolean));
+    // 서버와 같은 기준으로 먼저 확인 (auth.py: 아이디 4자 이상, 닉네임 2자 이상, 가입 비밀번호 영문+숫자 8자 이상)
+    if (login.trim().length < 4) return fail('아이디는 4자 이상 입력해 주세요.', ['login']);
+    if (signup && nick.trim().length < 2) return fail('닉네임은 2자 이상 입력해 주세요.', ['nick']);
+    if (signup && !PW_RULE.test(pw)) return fail('비밀번호는 영문과 숫자를 포함해 8자 이상 입력해 주세요.', ['pw']);
     if (signup && pw !== repeat) return fail('비밀번호 확인이 일치하지 않아요.', ['repeat']);
     if (signup && !likes.length) return fail('관심 운동을 한 개 이상 선택해 주세요.', ['sports']);
     setBusy(true); setErrState((e) => ({ msg: '', fields: [], n: e.n }));
@@ -53,7 +73,7 @@ export default function Login({ onLogin, onSignup, onGuest, dbDown, loading, err
   // 이유는 틀린 칸 중 마지막 칸 바로 아래에 한 번만
   const lastBad = ORDER.filter((n) => bad(n)).pop();
   const below = (name) => (lastBad === name ? <p className="field-err" role="alert">{err.msg}</p> : null);
-  const general = err.msg && !err.fields.length ? err.msg : error;
+  const general = err.msg && !err.fields.length ? err.msg : error && korean(error);
   return <section className={`login member-login${signup ? ' signing-up' : ''}`} aria-label={signup ? '회원가입' : '로그인'}>
     <div className="login-top">
       <div className="login-brand">
