@@ -25,6 +25,7 @@ function seedClubs() {
   return [
     {
       id: 'CLUB_SEED_RUN',
+      coverImage: '/photos/clubs/club-seed-run.jpg',
       hostId: 'seed_u1',
       sport: 'RUNNING',
       title: '전주 덕진공원 저녁 러닝 크루',
@@ -99,6 +100,7 @@ function seedClubs() {
     },
     {
       id: 'CLUB_SEED_MINTON',
+      coverImage: '/photos/clubs/club-seed-minton.jpg',
       hostId: 'seed_u4',
       sport: 'BADMINTON',
       title: '군산 초보 배드민턴(수송·나운)',
@@ -153,6 +155,7 @@ function seedClubs() {
     },
     {
       id: 'CLUB_SEED_FUTSAL',
+      coverImage: '/photos/clubs/club-seed-futsal.jpg',
       hostId: 'seed_u6',
       sport: 'FUTSAL',
       title: '익산 주말 매너 풋살단',
@@ -206,6 +209,7 @@ function seedClubs() {
     },
     {
       id: 'CLUB_SEED_TENNIS',
+      coverImage: '/photos/clubs/club-seed-tennis.jpg',
       hostId: 'seed_u7',
       sport: 'TENNIS',
       title: '완주·혁신도시 모닝 테니스',
@@ -316,7 +320,11 @@ export async function requestAiClubDraft(payload) {
 function readLocalClubs() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      // 예전에 저장된 시연용 모임에는 대표 사진이 없으니 기본 사진을 채운다
+      const covers = new Map(seedClubs().map((c) => [c.id, c.coverImage]));
+      return JSON.parse(raw).map((c) => (!c.coverImage && covers.get(c.id) ? { ...c, coverImage: covers.get(c.id) } : c));
+    }
   } catch { /* ignore */ }
   const initial = seedClubs();
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(initial)); } catch { /* ignore */ }
