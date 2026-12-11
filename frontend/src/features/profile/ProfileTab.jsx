@@ -1,5 +1,5 @@
 // 프로필 탭 '마이페이지': 큰 아바타 + 3칸 탭(운동 일정 · 나의 모임 · 저장한 장소).
-// 운동 일정은 참여 예정/참여 완료, 나의 모임은 가입한 모임/가입 신청으로 실제 상태에 따라 나눈다(분류는 myStatus.js).
+// 운동 일정은 참여 예정/참여 완료, 나의 모임은 가입한 모임/승인 대기으로 실제 상태에 따라 나눈다(분류는 myStatus.js).
 // 탭 밑줄은 고른 탭 글자 아래로 미끄러지고, 휴대폰에서는 좌우로 밀어서 탭을 바꾼다. 고른 탭은 이 브라우저 탭 동안 기억한다.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import AccountDialog from '../../components/AccountDialog.jsx';
@@ -373,7 +373,6 @@ export default function ProfileTab({
                   aria-controls="pf-panel" tabIndex={tab === t.id ? 0 : -1} className={tab === t.id ? 'on' : ''} onClick={() => go(t.id)}>
                   <b><Odometer value={counts[t.id]} /></b>
                   <span className="pf-tab-label">{t.label}{t.id === 'clubs' && approved.length > 0 && <i className="pf-dot" aria-label="새로 승인된 모임" />}</span>
-                  {t.id === 'clubs' && waiting.length > 0 && <small className="pf-tab-sub">승인 대기 {waiting.length}</small>}
                 </button>
               ))}
               <span className="pf-tabs-ind" aria-hidden="true" style={ind ? { width: ind.width, transform: `translateX(${ind.left}px)` } : { opacity: 0 }} />
@@ -409,7 +408,7 @@ export default function ProfileTab({
             {tab === 'clubs' && <>
               <div className="pf-toolbar">
                 <SubTabs label="모임 구분" value={clubTab} onChange={setClubTab}
-                  items={[{ id: 'joined', label: '가입한 모임', count: myClubs.length, dot: approved.length > 0 }, { id: 'pending', label: '가입 신청', count: waiting.length }]} />
+                  items={[{ id: 'joined', label: '가입한 모임', count: myClubs.length, dot: approved.length > 0 }, { id: 'pending', label: '승인 대기', count: waiting.length }]} />
                 <button type="button" className="pf-link" onClick={onGoGroups}>모임 찾기{IC.chevron(16)}</button>
               </div>
               {clubTab === 'joined' ? (myClubs.length > 0 ? (
