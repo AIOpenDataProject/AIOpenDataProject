@@ -13,7 +13,10 @@ function putLocalSaved(viewer, values) { try { localStorage.setItem(keyFor(viewe
 export default function usePersonalization({ viewer, member }) {
   const [state, setState] = useState({ owner: null, ready: false, home: null, saved: [], error: '' });
   const generation = useRef(0), current = useRef(viewer), busy = useRef(false);
+  // 회원 저장 정보를 못 불러오면 잠시 뒤 자동으로 2번 더 시도하고, 그래도 안 되면 저장 버튼을 누를 때 다시 불러온다.
+  const [attempt, setAttempt] = useState(0), autoTries = useRef(0);
   current.current = viewer;
+  useEffect(() => { autoTries.current = 0; }, [viewer, member]);
   useEffect(() => {
     const version = ++generation.current;
     busy.current = false;
@@ -21,13 +24,24 @@ export default function usePersonalization({ viewer, member }) {
     if (!viewer) { update({ ready: false, home: null, saved: [] }); return; }
     if (!member) { update({ ready: true, home: readHome(viewer), saved: localSaved(viewer) }); return; }
     update({ ready: false, home: null, saved: [] });
+    let timer;
     Promise.all([api.me.home(), api.me.saved()]).then(([home, saved]) => {
       update({ ready: true, home: homeFromServer(home.location), saved: saved.items.map((it) => it.key) });
-    }).catch((e) => update({ ready: false, home: null, saved: [], error: e.message }));
-    return () => { generation.current += 1; };
-  }, [viewer, member]);
+    }).catch((e) => {
+      if (version !== generation.current) return;
+      if (autoTries.current < 2) {
+        autoTries.current += 1;
+        timer = setTimeout(() => setAttempt((n) => n + 1), 1500 * autoTries.current);
+      } else update({ ready: false, home: null, saved: [], error: e.message });
+    });
+    return () => { clearTimeout(timer); generation.current += 1; };
+  }, [viewer, member, attempt]);
   const active = state.owner === viewer ? state : { ready: false, home: null, saved: [], error: '' };
   const run = async (work, next) => {
+    if (!active.ready && active.error) {
+      setAttempt((n) => n + 1); // 실패한 채로 멈춰 있으면 다시 불러온다
+      throw new Error('저장 정보를 다시 불러오고 있어요. 잠시 후 다시 시도해 주세요.');
+    }
     if (!active.ready || !viewer) throw new Error('저장 정보를 불러온 후 다시 시도해 주세요.');
     if (busy.current) throw new Error('저장 중이에요. 잠시 후 다시 시도해 주세요.');
     busy.current = true;

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import Modal from '../../components/Modal.jsx';
+import { lookupClubCode } from '../clubs/clubStore.js';
 import { CODE_LENGTH, CODE_LOCK_MS, CODE_MAX_TRIES, normCode } from './logic.js';
 
 export default function CodeSheet({ onLookup, onFound, onClose }) {
@@ -17,7 +18,16 @@ export default function CodeSheet({ onLookup, onFound, onClose }) {
     if (code.length !== CODE_LENGTH) return setErr(`참여 코드는 숫자 ${CODE_LENGTH}자리예요.`);
     pending.current = true; setBusy(true); setErr('');
     try {
-      const result = await onLookup(code);
+      let result;
+      try {
+        result = await onLookup(code);
+      } catch (groupErr) {
+        // 번개 모임에 없는 코드(404·체험 모드)면 정기 모임 초대 코드인지 찾아본다. 찾으면 그 모임 상세가 열린다.
+        if (groupErr.status && groupErr.status !== 404) throw groupErr;
+        const club = await lookupClubCode(code).catch((clubErr) => { if (clubErr.status === 429) throw clubErr; return null; });
+        if (!club) throw groupErr;
+        tries.current = 0; onClose(); return;
+      }
       tries.current = 0; onFound(result, code);
     } catch (e) {
       if ([403, 404].includes(e.status)) tries.current += 1;

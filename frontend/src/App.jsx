@@ -148,9 +148,10 @@ export default function App() {
     toastTimer.current = setTimeout(() => setToastMsg(null), 2000);
   }, []);
 
-  useEffect(() => { if (personal.error) toast('저장 정보 조회 실패: ' + personal.error); }, [personal.error, toast]);
+  useEffect(() => { if (personal.error) toast('저장 정보를 불러오지 못했어요. 저장 버튼을 누르면 다시 불러와요.'); }, [personal.error, toast]);
+  useEffect(() => { if (auth.migrated) toast(`둘러보며 저장한 ${auth.migrated.n}곳을 계정으로 옮겼어요`); }, [auth.migrated, toast]);
 
-  // 모임 기능 사용자: 회원이면 서버 계정, 둘러보기 중이면 체험용 손님(모임은 이 브라우저 탭에만 저장)
+  // 모임 기능 사용자: 회원이면 서버 계정, 둘러보기 중이면 체험용 손님(모임은 이 브라우저에만 저장)
   const groupUser = auth.user || (auth.guest ? GUEST_USER : null);
   const groupsState = useGroupManager({
     items: data.items, toast, currentUser: groupUser, local: !auth.user && auth.guest,
@@ -328,6 +329,7 @@ export default function App() {
     setBounds(b);
     setShowResearch(false);
     setMapSaved(false);
+    setMapPinsVisible(true); // 찾은 후보를 지도에도 표시
     if (sheet < 1) setSheet(1);
     toast(`${items.filter((it) => passes(it, { act, filters, bounds: b })).length}개 후보를 찾았습니다`);
   };
@@ -685,6 +687,7 @@ export default function App() {
             setParsed(null);
             closeSearch();
             setMapSaved(false);
+            setMapPinsVisible(true); // 검색 결과를 지도에도 표시
             setTab('map');
             setSheet(2);
             toast('검색 조건을 지도에 적용했습니다');

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
+import { migrateGuestData } from '../features/settings/guestMigration.js';
 
 // 로그인 없이 둘러보기: 서버 계정 없이 장소 조회만 하는 모드. 이번 탭을 닫으면 풀린다.
 const GUEST_KEY = 'playlist.guest';
@@ -13,6 +14,9 @@ export default function useAuth() {
   const [guest, setGuest] = useState(readGuest);
   const [dbDown, setDbDown] = useState(false); // 서버가 DB 없이 CSV로 동작 중이면 로그인·회원가입 불가
   const generation = useRef(0);
+  // 이번 접속에서 둘러보기를 하다가 로그인·가입하면, 둘러보며 저장한 것을 계정으로 옮긴다.
+  const fromGuest = useRef(readGuest());
+  const [migrated, setMigrated] = useState(null); // { n, id }: 옮긴 장소·위치 수 (알림용)
   const refresh = useCallback(async () => {
     const version = ++generation.current;
     setLoading(true); setError('');
@@ -39,8 +43,15 @@ export default function useAuth() {
     const version = ++generation.current;
     setError('');
     const result = await api.auth[kind](data);
-    if (version === generation.current) { setUser(result.user); setLoading(false); setGuest(false); writeGuest(false); }
-    return result.user;
+    let next = result.user;
+    if (fromGuest.current) {
+      fromGuest.current = false;
+      const { user: merged, moved } = await migrateGuestData(result.user);
+      next = merged;
+      if (moved) setMigrated({ n: moved, id: Date.now() });
+    }
+    if (version === generation.current) { setUser(next); setLoading(false); setGuest(false); writeGuest(false); }
+    return next;
   };
   const logout = async () => {
     await api.auth.logout(); generation.current += 1; setUser(null); setError(''); setLoading(false);
@@ -50,8 +61,8 @@ export default function useAuth() {
     const result = await api.auth.interests(sports);
     if (version === generation.current) setUser(result.user);
   };
-  const enterGuest = () => { writeGuest(true); setGuest(true); setError(''); };
+  const enterGuest = () => { fromGuest.current = true; writeGuest(true); setGuest(true); setError(''); };
   // 둘러보기를 끝내고 로그인 화면으로 (DB가 연결됐는지 다시 확인)
   const leaveGuest = () => { writeGuest(false); setGuest(false); refresh(); };
-  return { user, loading, error, refresh, guest: guest && !user, dbDown, enterGuest, leaveGuest, login: (data) => submit('login', data), signup: (data) => submit('signup', data), logout, updateInterests };
+  return { user, loading, migrated, error, refresh, guest: guest && !user, dbDown, enterGuest, leaveGuest, login: (data) => submit('login', data), signup: (data) => submit('signup', data), logout, updateInterests };
 }

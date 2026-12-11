@@ -165,7 +165,7 @@ export default function ClubDetail({
           <button
             type="button"
             className={`cl-sess-btn${s.joinedByMe ? ' joined' : ''}`}
-            disabled={!s.joinedByMe && isFull}
+            disabled={clubModel.busy || (!s.joinedByMe && isFull)}
             onClick={() => clubModel.toggleJoinSession(club.id, s.id)}
           >
             {s.joinedByMe ? '참여중' : isFull ? '마감' : '참여'}
