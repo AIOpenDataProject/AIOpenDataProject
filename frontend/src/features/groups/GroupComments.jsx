@@ -2,6 +2,8 @@
 // 규칙은 comments.js, 저장은 activity(로그인: 서버 API / 둘러보기: localActivity.js)가 한다.
 import { useCallback, useEffect, useState } from 'react';
 import { COMMENT_MAX, countComments, threadOf } from './comments.js';
+import usePopOnTurnOn from '../../lib/usePopOnTurnOn.js';
+import '../../components/heart.css';
 
 const pad = (n) => String(n).padStart(2, '0');
 function when(iso) {
@@ -43,6 +45,7 @@ function Composer({ placeholder, showPublic, busy, onSubmit, onCancel, autoFocus
 }
 
 function Comment({ c, reply, canReply, busy, confirming, onReply, onLike, onAskDelete, onDelete, onCancelDelete }) {
+  const pop = usePopOnTurnOn(!!c.liked);
   if (c.deleted) return <div className={`gm-comment deleted${reply ? ' reply' : ''}`}><p>삭제된 댓글입니다</p></div>;
   return (
     <div className={`gm-comment${reply ? ' reply' : ''}`}>
@@ -53,7 +56,7 @@ function Comment({ c, reply, canReply, busy, confirming, onReply, onLike, onAskD
       </div>
       <p className="gm-comment-body">{c.body}</p>
       <div className="gm-comment-actions">
-        <button type="button" className={`gm-like${c.liked ? ' on' : ''}`} aria-pressed={c.liked} aria-label={c.liked ? '하트 취소' : '하트'} disabled={busy} onClick={onLike}>
+        <button type="button" className={`gm-like heart-anim${c.liked ? ' on' : ''}${pop ? ' pop' : ''}`} aria-pressed={c.liked} aria-label={c.liked ? '하트 취소' : '하트'} disabled={busy} onClick={onLike}>
           <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.3 8.3 3.1 5 6.4 5c2 0 3.6 1.2 4.6 2.6l1 1.3 1-1.3C14 6.2 15.6 5 17.6 5c3.3 0 5.1 3.3 3.6 6.4C19 15.6 12 20 12 20z" /></svg>
           {c.likes > 0 && <span>{c.likes}</span>}
         </button>

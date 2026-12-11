@@ -1,0 +1,23 @@
+/* 하트 토글 모션: 누르면 빈 하트가 빨갛게 채워지며 살짝 커졌다 돌아오고, 다시 누르면 빈 하트로 돌아간다.
+   .heart-anim 을 하트 버튼에, .on 은 켜진 상태, .pop 은 막 켜진 순간(usePopOnTurnOn). */
+.heart-anim svg { transform-origin: 50% 55%; }
+.heart-anim svg path {
+  fill: currentColor;
+  fill-opacity: 0;
+  transition: fill-opacity .2s ease, color .2s ease;
+}
+.heart-anim.on svg path { fill-opacity: 1; }
+.heart-anim { transition: color .2s ease; }
+.heart-anim.pop svg { animation: heart-pop .42s cubic-bezier(.2, .9, .3, 1.2); }
+
+@keyframes heart-pop {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.32); }
+  60% { transform: scale(.92); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heart-anim.pop svg { animation: none; }
+  .heart-anim svg path, .heart-anim { transition: none; }
+}
