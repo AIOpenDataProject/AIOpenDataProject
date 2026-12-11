@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test src/features/groups/logic.test.js src/features/groups/meetPoint.test.js src/features/groups/comments.test.js src/features/map/map.test.js src/lib/personalization.test.js src/features/groups/history.test.js src/lib/useBackClose.test.js src/lib/listOrder.test.js"
+    "test": "node --test src/features/groups/logic.test.js src/features/groups/meetPoint.test.js src/features/groups/comments.test.js src/features/map/map.test.js src/features/map/pinPhoto.test.js src/lib/personalization.test.js src/features/groups/history.test.js src/lib/useBackClose.test.js src/lib/listOrder.test.js"
   },
   "dependencies": {
     "@mdi/js": "^7.4.47",

@@ -77,6 +77,7 @@ export default function MapFeatures({ tools, savedGroups, viewer, visible, ready
   <PinPreview
     point={panel.point}
     title={panel.point.name}
+    image={panel.point.photo}
     bottom={bottom}
     ready={ready}
     onClose={tools.close}
