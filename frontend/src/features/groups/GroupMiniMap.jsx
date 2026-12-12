@@ -3,7 +3,7 @@
 // 카카오 키가 없거나 외부 API가 꺼져 있으면(EXTERNAL_APIS_ENABLED) 아무것도 그리지 않는다.
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../lib/api.js';
-import { loadSdk } from '../../lib/kakao.js';
+import { dropPinEl, loadSdk } from '../../lib/kakao.js';
 
 let keyPromise = null; // 상세를 여러 번 열어도 설정은 한 번만 묻는다
 const kakaoKey = () => (keyPromise ||= api.config().then((cfg) => cfg.kakao_js_key || null).catch(() => null));
@@ -22,11 +22,7 @@ export default function GroupMiniMap({ lat, lng, label }) {
       const center = new kakao.maps.LatLng(lat, lng);
       const map = new kakao.maps.Map(el.current, { center, level: 4 });
       map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
-      const pin = document.createElement('div');
-      pin.className = 'meet-pin';
-      const tag = document.createElement('span');
-      tag.textContent = label || '모임 위치';
-      pin.append(tag, document.createElement('i'));
+      const pin = dropPinEl(label || '모임 위치'); // 메인 지도와 같은 핀 (장소 이름은 카드 제목에 이미 있음)
       new kakao.maps.CustomOverlay({ position: center, content: pin, yAnchor: 1, zIndex: 3 }).setMap(map);
       setState('ready');
       // 상세 화면이 열리는 애니메이션 뒤 크기가 정해지므로 한 번 더 맞춘다

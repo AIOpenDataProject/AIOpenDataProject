@@ -137,7 +137,7 @@ export default function PlaceSaveSheet({ point, onSave, onDelete, onClose, membe
           <span className="mp-label">사진 <em>선택</em></span>
           <div className="mp-photo-picker">
             <div className="mp-photo-preview">
-              {photo ? <img src={photo} alt="장소 사진 미리보기" /> : CAMERA}
+              {photo ? <img src={photo} alt="장소 사진 미리보기" width="64" height="64" decoding="async" /> : CAMERA}
             </div>
             <div className="mp-photo-btns">
               <label className={`mp-photo-btn${busy || photoBusy ? ' is-disabled' : ''}`}>

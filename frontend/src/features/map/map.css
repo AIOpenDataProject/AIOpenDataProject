@@ -113,3 +113,26 @@
 .map-feature-toolbar {
   justify-content: flex-end;
 }
+/* 길게 눌러 고른 위치의 정보창: 아래에서 부드럽게 올라오고, 모임 만들기는 청록 버튼 */
+.map-pin-preview.drop { animation: drop-preview-in .24s ease-out both; }
+@keyframes drop-preview-in { from { translate: 0 14px; opacity: 0; } to { translate: 0 0; opacity: 1; } } /* transform 은 시트 위로 올리는 데 쓰이므로 translate 로 */
+.map-pin-preview.drop .row-name { display: flex; align-items: center; gap: 6px; }
+.map-pin-preview.drop .drop-preview-ico { flex: none; color: #009b95; }
+.map-pin-preview.drop .pin-action-btn.primary { border-color: #009b95; background: #009b95; color: #fff; font-weight: 700; }
+.map-pin-preview.drop .pin-action-btn.primary svg { color: #fff; }
+@media (hover: hover) { .map-pin-preview.drop .pin-action-btn.primary:hover { background: #008a85; border-color: #008a85; } }
+.map-pin-preview.drop .pin-action-btn.primary:active { background: #007d78; }
+
+/* 처음 한 번: 길게 눌러 고를 수 있다는 안내 (지도 조작을 막지 않음) */
+.map-hint { position: absolute; left: 50%; z-index: 6; transform: translateX(-50%); max-width: calc(100% - 40px); padding: 9px 14px; border-radius: 999px;
+  background: rgba(20, 43, 48, .88); color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; pointer-events: none;
+  animation: map-hint-in .25s ease-out both; }
+.map-hint.out { animation: map-hint-out .3s ease-in forwards; }
+@keyframes map-hint-in { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translateX(-50%); } }
+@keyframes map-hint-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .map-pin-preview.drop, .map-hint, .map-hint.out { animation: none; } .map-hint.out { opacity: 0; } }
+
+/* 저장 장소 카드: 사진 비율·주소 길이와 상관없이 같은 크기 (사진 48px 정사각 잘라 보이기, 주소 최대 2줄) */
+.map-pin-preview .preview-head { min-height: 66px; }
+.map-pin-preview .preview-thumb { width: 48px; height: 48px; min-width: 48px; max-height: 48px; object-fit: cover; }
+.map-pin-preview .row-summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }

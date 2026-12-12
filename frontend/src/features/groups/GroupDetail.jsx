@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Icon, { ICON } from '../../components/Icon.jsx';
 import SportIcon from '../../components/SportIcon.jsx';
 import { keyOf } from '../../lib/logic.js';
+import ShareSheet from '../../components/ShareSheet.jsx';
 import GroupComments from './GroupComments.jsx';
 import GroupMiniMap from './GroupMiniMap.jsx';
 import { dateLabel, fmtM, isIn, joined, statusOf, STATUS } from './logic.js';
@@ -32,6 +33,7 @@ function guestAction(g, st, mine, codeOk, ask, actions) {
 
 export default function GroupDetail({ g, me, now, items, sportName, codeOk, actions, toast, profile, busy, activity, onClose, onOpenPlace, onShowMap, onShowPoint }) {
   const [confirm, setConfirm] = useState('');
+  const [shareOpen, setShareOpen] = useState(false);
   const st = statusOf(g, now);
   const [label, fg] = STATUS[st];
   const count = joined(g).length;
@@ -48,6 +50,18 @@ export default function GroupDetail({ g, me, now, items, sportName, codeOk, acti
   // 작은 지도 좌표: 지도에서 고른 위치는 그 좌표, 시설은 시설 좌표
   const spot = Number.isFinite(g.place.lat) ? g.place : item;
   const action = guestAction(g, st, mine, codeOk, setConfirm, actions);
+  // 공유: 끝나거나 취소된 모임은 빼고, 초대 전용은 코드를 가진 모임장만
+  const canShare = !['CANCELLED', 'COMPLETED'].includes(st) && (!priv || isHost);
+  const shareUrl = `${window.location.origin}${window.location.pathname}?group=${encodeURIComponent(g.id)}`;
+  const shareSub = [sportName(g.sport), g.place.municipality].filter(Boolean).join(' · ');
+  const joinWay = priv ? '참여 코드 입력 후 참여' : '바로 참여';
+  const shareText = [
+    `[FLO 번개 모임] ${g.title}`,
+    `${when} · ${g.place.name}`,
+    `${sportName(g.sport)} · 참여 ${count}/${g.max}명 · ${joinWay}`,
+    priv ? `참여 코드: ${g.code}` : '',
+    `바로 보기: ${shareUrl}`,
+  ].filter(Boolean).join('\n');
   const confirmYes = () => {
     actions[confirm]();
     setConfirm('');
@@ -58,6 +72,9 @@ export default function GroupDetail({ g, me, now, items, sportName, codeOk, acti
       <div className="topbar">
         <button className="icon-btn" aria-label="뒤로" onClick={onClose}><Icon path={ICON.back} size={21} /></button>
         <div className="topbar-title">번개 모임</div>
+        {canShare && (
+          <button type="button" className="cl-top-share" onClick={() => setShareOpen(true)}>공유</button>
+        )}
       </div>
       <div className="detail-body no-scrollbar">
         <div className="gm-hero">
@@ -166,6 +183,28 @@ export default function GroupDetail({ g, me, now, items, sportName, codeOk, acti
           <button className="btn-primary" disabled>{action.label}</button>
         )}
       </div>
+      {shareOpen && (
+        <ShareSheet
+          kind="번개 모임"
+          preview={{
+            sport: g.sport, title: g.title, sub: shareSub,
+            facts: [
+              { icon: 'calendar', text: when },
+              { icon: 'pin', text: g.place.name },
+              { icon: 'members', text: `참여 ${count}/${g.max}명` },
+              { icon: priv ? 'lock' : 'join', label: '참여 방식', text: joinWay },
+            ],
+          }}
+          code={priv ? g.code : ''}
+          codeLabel="참여 코드"
+          url={shareUrl}
+          inviteText={shareText}
+          shareTitle={`[FLO] ${g.title}`}
+          hint={priv ? '링크로 들어온 사람은 참여 코드를 입력해야 볼 수 있어요.' : '공유 링크로 이 모임 화면에 바로 방문할 수 있어요.'}
+          toast={toast}
+          onClose={() => setShareOpen(false)}
+        />
+      )}
     </div>
   );
 }

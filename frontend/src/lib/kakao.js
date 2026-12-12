@@ -217,21 +217,44 @@ export function hideRoute() {
 }
 
 // 모임 위치 핀: 지도에서 고른 지점이나 모임 장소를 표시한다. 한 번에 하나만 보인다.
+// 흰 물방울 + 청록 테두리 + 플러스, 뾰족한 끝이 좌표를 가리킨다. 위에서 살짝 떨어지며 나타나고, 지울 때는 작아지며 사라진다.
+const DROP_PIN_SVG = '<svg width="40" height="48" viewBox="0 0 40 48" aria-hidden="true">'
+  + '<path d="M20 47C20 47 4.5 31.2 4.5 19.5a15.5 15.5 0 0 1 31 0C35.5 31.2 20 47 20 47z" fill="#fff" stroke="#009b95" stroke-width="2.6" stroke-linejoin="round"/>'
+  + '<path d="M20 12.5v14M13 19.5h14" stroke="#009b95" stroke-width="2.8" stroke-linecap="round"/></svg>';
+// 핀 DOM (메인 지도·모임 상세의 작은 지도가 같이 쓴다). 뾰족한 끝이 아래쪽 가운데 → CustomOverlay yAnchor: 1
+export function dropPinEl(label = '선택한 위치') {
+  const el = document.createElement('div');
+  el.className = 'drop-pin';
+  el.setAttribute('role', 'img');
+  el.setAttribute('aria-label', label);
+  el.innerHTML = DROP_PIN_SVG;
+  return el;
+}
+
+// 모임 위치 보기·모임 장소 고르기·길게 눌러 고른 위치 모두 같은 핀을 쓴다 (말풍선 없음)
 export function setPin(lat, lng, label) {
   clearPin();
   if (!map) return;
-  const el = document.createElement('div');
-  el.className = 'meet-pin';
-  const tag = document.createElement('span');
-  tag.textContent = label || '모임 위치';
-  el.appendChild(tag);
-  const dot = document.createElement('i');
-  el.appendChild(dot);
+  const el = dropPinEl(label || '모임 위치');
   pinOverlay = new window.kakao.maps.CustomOverlay({ position: latLng(lat, lng), content: el, yAnchor: 1, zIndex: 20 });
   pinOverlay.setMap(map);
 }
 
 export function clearPin() {
-  if (pinOverlay) pinOverlay.setMap(null);
+  const overlay = pinOverlay;
   pinOverlay = null;
+  if (!overlay) return;
+  const el = overlay.getContent?.();
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (el?.classList?.contains('drop-pin') && !reduce) {
+    el.classList.add('out'); // 작아지며 사라진 뒤 지도에서 뗀다
+    setTimeout(() => overlay.setMap(null), 180);
+  } else overlay.setMap(null);
+}
+
+// 지도 가운데 좌표 (길게 누르기가 어려울 때 '지도 가운데를 위치로 선택')
+export function centerPoint() {
+  if (!map) return null;
+  const c = map.getCenter();
+  return { lat: c.getLat(), lng: c.getLng() };
 }

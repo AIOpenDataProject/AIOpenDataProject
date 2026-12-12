@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../../lib/api.js';
 import useBackClose from '../../lib/useBackClose.js';
 import { SPORT_LABELS_FALLBACK } from './sportGroups.js';
+import { rememberApplied } from '../profile/myStatus.js';
 
 const STORAGE_KEY = 'flo.clubs.local.v1';
 
@@ -589,6 +590,7 @@ export default function useClubManager({ currentUser, local = false, toast, refr
         if (!usingLocal) {
           const code = body.code || clubCodes.current[clubId] || '';
           const res = await reqJson(`/api/clubs/${clubId}/join`, { method: 'POST', body: JSON.stringify({ ...body, code }) });
+          if (res.joinedStatus === 'PENDING') rememberApplied(me, clubId);
           await refresh();
           toast?.(res.joinedStatus === 'PENDING' ? '가입 신청을 보냈어요' : '정기 모임에 가입했어요!');
           return res.club;
@@ -717,8 +719,9 @@ export default function useClubManager({ currentUser, local = false, toast, refr
     [me, mutateLocal, usingLocal],
   );
 
+  // message: 승인 대기 중 '신청 취소'처럼 다른 안내가 필요할 때
   const leaveClub = useCallback(
-    async (clubId) => {
+    async (clubId, { message = '정기 모임에서 나왔어요.' } = {}) => {
       setBusy(true);
       try {
         if (!usingLocal) {
@@ -740,7 +743,7 @@ export default function useClubManager({ currentUser, local = false, toast, refr
             }),
           );
         }
-        toast?.('정기 모임에서 나왔어요.');
+        toast?.(message);
       } catch (err) {
         toast?.(err.message);
       } finally {

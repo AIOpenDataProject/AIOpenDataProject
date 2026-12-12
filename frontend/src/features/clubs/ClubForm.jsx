@@ -1,4 +1,5 @@
 // 3단계 정기 모임 만들기(기본 정보 → 소개 → 가입 조건) 및 수정 위자드. 마지막 단계에서만 생성한다.
+import useFieldError, { FieldErr } from '../../lib/useFieldError.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Modal from '../../components/Modal.jsx';
 import SportIcon from '../../components/SportIcon.jsx';
@@ -131,6 +132,7 @@ export default function ClubForm({
   const [visibility, setVisibility] = useState(initial?.visibility || 'PUBLIC');
 
   const [warn, setWarn] = useState('');
+  const fe = useFieldError(); // 빠진·틀린 칸 표시
 
   const radius = RADIUS_OPTIONS[radiusIdx] || RADIUS_OPTIONS[1];
   const sName = useMemo(() => (c) => sportName?.(c) || SPORT_LABELS_FALLBACK[c] || c, [sportName]);
@@ -197,8 +199,9 @@ export default function ClubForm({
   });
 
   const nextFromStep1 = () => {
-    if (title.trim().length < 2) return setWarn('정기 모임 이름을 2자 이상 입력해 주세요.');
-    if (!sport) return setWarn('운동 종목을 선택해 주세요.');
+    if (title.trim().length < 2) return fe.fail('title', title.trim() ? '모임명을 2자 이상 입력해 주세요.' : '모임명을 입력해 주세요.');
+    if (!sport) return fe.fail('sport', '운동 종목을 선택해 주세요.');
+    fe.clear();
     setWarn('');
     setStep(2);
   };
@@ -211,15 +214,16 @@ export default function ClubForm({
   const submitFinal = async () => {
     if (title.trim().length < 2) {
       setStep(1);
-      return setWarn('정기 모임 이름을 2자 이상 입력해 주세요.');
+      return fe.fail('title', title.trim() ? '모임명을 2자 이상 입력해 주세요.' : '모임명을 입력해 주세요.');
     }
     if (!sport) {
       setStep(1);
-      return setWarn('운동 종목을 선택해 주세요.');
+      return fe.fail('sport', '운동 종목을 선택해 주세요.');
     }
     if (customAge && ageMin && ageMax && Number(ageMin) > Number(ageMax)) {
-      return setWarn('최소 나이가 최대 나이보다 클 수 없어요.');
+      return fe.fail('age', '최소 나이가 최대 나이보다 클 수 없어요.');
     }
+    fe.clear();
     setWarn('');
     try {
       if (editing) {
@@ -328,21 +332,24 @@ export default function ClubForm({
             </div>
           </div>
 
-          <label className="cl-field">
+          <label className={`cl-field${fe.cls('title')}`} data-field="title">
             <span>모임명</span>
             <input
               className="cl-input"
               value={title}
               maxLength={40}
               placeholder="모임명이 짧을수록 이해하기 쉬워요"
+              aria-invalid={fe.on('title') || undefined}
               onChange={(e) => {
                 setTitle(e.target.value);
                 setWarn('');
+                fe.clear('title');
               }}
             />
+            <FieldErr fe={fe} name="title" />
           </label>
 
-          <div className="cl-field">
+          <div className={`cl-field${fe.cls('sport')}`} data-field="sport">
             <span>운동 종목</span>
             <div className="cl-chip-wrap">
               {PRIMARY_SPORTS.map((code) => (
@@ -391,6 +398,7 @@ export default function ClubForm({
                 </div>
               </div>
             )}
+            <FieldErr fe={fe} name="sport" />
           </div>
 
           <div className="cl-field">
@@ -532,7 +540,7 @@ export default function ClubForm({
             <p>원하는 조건만 골라 두면 딱 맞는 이웃에게 추천해 드려요.</p>
           </div>
 
-          <div className="cl-field">
+          <div className={`cl-field${fe.cls('age')}`} data-field="age">
             <span>나이대</span>
             <div className="cl-chip-wrap">
               {AGE_PRESETS.map((p) => (
@@ -562,7 +570,7 @@ export default function ClubForm({
                   max={99}
                   value={ageMin}
                   placeholder="최소 나이 (예: 20)"
-                  onChange={(e) => setAgeMin(e.target.value)}
+                  onChange={(e) => { setAgeMin(e.target.value); fe.clear('age'); }}
                 />
                 <input
                   className="cl-input"
@@ -571,10 +579,11 @@ export default function ClubForm({
                   max={99}
                   value={ageMax}
                   placeholder="최대 나이 (예: 35)"
-                  onChange={(e) => setAgeMax(e.target.value)}
+                  onChange={(e) => { setAgeMax(e.target.value); fe.clear('age'); }}
                 />
               </div>
             )}
+            <FieldErr fe={fe} name="age" />
           </div>
 
           <div className="cl-field">

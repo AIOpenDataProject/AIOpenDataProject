@@ -462,7 +462,7 @@ export default function ClubDetail({
             </button>
           </div>
         ) : isPending ? (
-          <button type="button" className="btn-ghost" disabled={clubModel.busy} onClick={() => clubModel.leaveClub(club.id)}>
+          <button type="button" className="btn-ghost" disabled={clubModel.busy} onClick={() => clubModel.leaveClub(club.id, { message: '가입 신청을 취소했어요.' })}>
             승인 대기 중 (신청 취소)
           </button>
         ) : (

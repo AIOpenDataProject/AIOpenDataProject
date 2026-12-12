@@ -64,6 +64,16 @@ export default function useGroupManager({ items, toast, currentUser, local = fal
     }
     setOpenId(id); setCodeOpen(false);
   };
+  // 공유 딥링크 (?group=ID): 목록에 그 모임이 들어오면 한 번만 상세를 연다.
+  // 초대 전용이면 openGroup 이 참여 코드 입력창을 띄운다. 자동 참여는 하지 않는다.
+  const linkId = useRef(new URLSearchParams(window.location.search).get('group'));
+  useEffect(() => {
+    if (!linkId.current || !me) return;
+    if (!source.groups.some((g) => g.id === linkId.current)) return;
+    const id = linkId.current;
+    linkId.current = null;
+    openGroup(id);
+  });
   // 지도에서 누른 지점(또는 저장한 장소)으로 바로 번개 모임 만들기 창을 연다
   const createGroupAt = (point) => {
     viewVersion.current += 1; setOpenId(null); setCodeOpen(false);

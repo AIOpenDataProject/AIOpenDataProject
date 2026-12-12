@@ -23,3 +23,6 @@
 @media (prefers-reduced-motion: reduce) {
   .shake-a, .shake-b { animation: none; }
 }
+/* 모임 만들기 폼(cl-field)의 틀린 칸 */
+.cl-field.invalid .cl-input, .cl-field.invalid .gm-input-wrap input, .cl-field.invalid .gm-place-pick { border-color: #ff3344 !important; box-shadow: 0 0 0 3px rgba(255, 51, 68, .12); }
+.cl-field.invalid > span:first-child { color: #ff3344; }

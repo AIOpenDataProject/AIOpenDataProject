@@ -196,18 +196,19 @@
 .pf-tab-label{font-size:14px;font-weight:600;white-space:nowrap}
 .pf-tabs button.on{color:var(--pf-brand)}
 .pf-tabs button.on .pf-tab-label{font-weight:700}
-.pf-tabs-ind{position:absolute;left:0;bottom:-1px;height:2px;background:var(--pf-brand);transition:transform .4s var(--pf-ease),width .4s var(--pf-ease)}
+.pf-tabs-ind{position:absolute;left:0;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--pf-brand);transition:transform .22s cubic-bezier(.2,.7,.3,1),width .22s cubic-bezier(.2,.7,.3,1)}
 .pf-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;background:var(--pf-bg);padding:16px 16px 40px;touch-action:pan-y}
 .pf-pane{display:flex;flex-direction:column;gap:14px}
-.pf-pane.from-right{animation:pf-in-r .36s var(--pf-ease) both}
-.pf-pane.from-left{animation:pf-in-l .36s var(--pf-ease) both}
-@keyframes pf-in-r{0%{transform:translate(32px);opacity:0}to{transform:none;opacity:1}}
-@keyframes pf-in-l{0%{transform:translate(-32px);opacity:0}to{transform:none;opacity:1}}
-.pf-months{display:flex;flex-direction:column;gap:18px;animation:pf-fade .28s ease both}
+.pf-pane.from-right{animation:pf-in-r .22s ease-out both}
+.pf-pane.from-left{animation:pf-in-l .22s ease-out both}
+@keyframes pf-in-r{0%{transform:translate(10px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pf-in-l{0%{transform:translate(-10px);opacity:0}to{transform:none;opacity:1}}
+.pf-months{display:flex;flex-direction:column;gap:18px}
+.pf-fade{animation:pf-fade .22s ease-out both}
 @keyframes pf-fade{0%{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .pf-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.pf-segment{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:10px;background:var(--surface-3);isolation:isolate}
-.pf-segment-thumb{position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:8px;background:var(--surface);box-shadow:var(--shadow-card);transform:translate(calc(var(--i) * 100%));transition:transform .32s var(--pf-ease)}
+.pf-segment{position:relative;display:grid;grid-template-columns:repeat(var(--n,2),1fr);padding:3px;border-radius:10px;background:var(--surface-3);isolation:isolate}
+.pf-segment-thumb{position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / var(--n,2));border-radius:8px;background:var(--surface);box-shadow:var(--shadow-card);transform:translate(calc(var(--i) * 100%));transition:transform .22s cubic-bezier(.2,.7,.3,1)}
 .pf-segment button{min-height:36px;padding:0 14px;border:0;background:none;font-size:13px;font-weight:600;color:var(--pf-sub);cursor:pointer;white-space:nowrap;transition:color .2s ease}
 .pf-segment button b{font-weight:700}
 .pf-segment button.on{color:var(--pf-ink);font-weight:700}
@@ -240,12 +241,67 @@
 .pf-saved-err{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:24px 20px;border-radius:12px;background:var(--surface)}
 .pf-saved-err strong{font-size:15px;font-weight:700;color:var(--pf-ink)}
 .pf-saved-err p{margin:0 0 10px;font-size:13.5px;line-height:1.55;color:var(--pf-sub);word-break:keep-all}
-.pf-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:56px 20px 40px}
+.pf-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:40px 20px 24px}
 .pf-empty-ico{width:56px;height:56px;display:grid;place-items:center;margin-bottom:8px;border-radius:50%;background:var(--surface-3);color:var(--muted)}
 .pf-empty strong{font-size:16px;font-weight:700;color:var(--pf-ink)}
-.pf-empty p{margin:0 0 14px;font-size:13.5px;line-height:1.55;color:var(--pf-sub);max-width:28ch}
-.pf-empty .pf-btn{color:var(--pf-brand);border-color:var(--brand-border)}
+.pf-empty p{margin:0;font-size:14px;line-height:1.55;color:var(--pf-sub)}
 .pf-v3 button:focus-visible{outline:2px solid var(--pf-brand);outline-offset:2px}
 @media(max-width:899px){.screen:has(.pf-v3) .v2-mobile-header{display:none}.screen .tab-screen.pf-v3{top:0}.pf-top{padding-top:var(--top, 0px)}}
 @media(min-width:900px){.pf-top{padding:8px 24px 0}.pf-titlebar h1{font-size:26px}.pf-body{padding:24px 24px 48px}.pf-tabs button b{font-size:18px}}
-@media(prefers-reduced-motion:reduce){.pf-tabs-ind,.pf-segment-thumb,.pf-tabs button,.pf-segment button{transition:none}.pf-pane.from-right,.pf-pane.from-left,.pf-months{animation:none}}
+@media(prefers-reduced-motion:reduce){.pf-tabs-ind,.pf-segment-thumb,.pf-tabs button,.pf-segment button{transition:none}.pf-pane.from-right,.pf-pane.from-left,.pf-fade{animation:none}}
+
+/* 청록: 앞으로 할 일정 · 가입 완료 (테마의 --brand 는 선택 표시용 다크라 따로 둔다) */
+.pf-v3{--pf-teal:#009b95;--pf-teal-soft:#e3f4f0}
+/* ── 메인 탭: 새 승인 점 ── */
+.pf-tab-label{position:relative}
+.pf-dot{display:inline-block;width:6px;height:6px;margin-left:3px;border-radius:50%;background:#ff3344;vertical-align:top}
+.pf-segment button .pf-dot{vertical-align:middle;margin-top:-6px}
+
+/* ── 작은 버튼 · 확인 줄 ── */
+.pf-mini{min-height:36px;padding:0 12px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--pf-ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.pf-mini.link{border:0;background:none;padding:0 2px;color:var(--pf-teal)}
+.pf-mini.danger{border-color:#ff3344;background:#ff3344;color:#fff}
+.pf-mini:disabled{opacity:.5;cursor:default}
+.pf-confirm{display:flex;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--line-soft);background:var(--surface-soft);border-radius:0 0 12px 12px;animation:pf-fade .2s ease-out both}
+.pf-confirm>span{flex:1;font-size:13.5px;font-weight:600;color:var(--pf-ink)}
+
+/* ── 참여 예정: 왼쪽 달력 + 청록 ── */
+.pf-up{display:flex;flex-direction:column;border:1px solid var(--line-soft);border-left:3px solid var(--pf-teal);border-radius:12px;background:var(--surface);overflow:hidden}
+.pf-up-main{display:flex;gap:14px;width:100%;padding:16px 16px 14px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.pf-up-main:active{background:var(--surface-hover)}
+.pf-cal{flex:none;width:58px;display:flex;flex-direction:column;align-items:center;border-radius:10px;background:var(--pf-teal-soft);color:var(--pf-teal);padding:7px 0 8px;line-height:1.1}
+.pf-cal small{font-size:11.5px;font-weight:700}
+.pf-cal b{font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.15;color:var(--pf-ink)}
+.pf-cal span{font-size:11.5px;font-weight:600}
+.pf-up-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.pf-up-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pf-up-sport{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--pf-teal)}
+.pf-up-st{flex:none;padding:3px 8px;border-radius:999px;background:var(--pf-teal-soft);color:var(--pf-teal);font-size:11.5px;font-weight:700}
+.pf-up-st.live{background:#ece8f5;color:#4b3a86}
+.pf-up-title{font-size:16px;font-weight:700;letter-spacing:-.02em;color:var(--pf-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-up-time{display:flex;align-items:center;gap:5px;margin:2px 0 2px;font-size:15px;font-weight:800;color:var(--pf-teal);font-variant-numeric:tabular-nums}
+.pf-up-meta{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-slate);min-width:0}
+.pf-up-meta>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-up-meta svg{flex:none;color:var(--pf-mute)}
+.pf-up-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px 10px;border-top:1px solid var(--line-soft)}
+
+/* ── 참여 완료: 차분한 기록 카드 ── */
+.pf-done{background:var(--surface)}
+.pf-done .pf-ev-name small{color:var(--pf-sub)}
+.pf-done .pf-ev-name strong{color:var(--ink-slate)}
+.pf-done-st{flex:none;align-self:flex-start;display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:999px;background:var(--surface-3);color:var(--pf-sub);font-size:11.5px;font-weight:700}
+.pf-done-foot{display:flex;align-items:center;justify-content:flex-end;gap:2px;margin-top:12px;font-size:13px;font-weight:700;color:var(--pf-sub)}
+
+/* ── 나의 모임 ── */
+.pf-club{display:flex;flex-direction:column;border:1px solid var(--line-soft);border-radius:12px;background:var(--surface);overflow:hidden}
+.pf-club-main{display:flex;align-items:center;gap:12px;width:100%;padding:16px 12px 14px 16px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.pf-club-main:active{background:var(--surface-hover)}
+.pf-club .pf-ev-name small{font-size:13px;font-weight:500;color:var(--pf-sub)}
+.pf-club-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px 10px;border-top:1px solid var(--line-soft)}
+.pf-club-st{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--pf-teal)}
+.pf-new{font-style:normal;padding:2px 7px;border-radius:999px;background:#ffecee;color:#e0283a;font-size:11px;font-weight:700}
+.pf-wait{display:inline-flex;align-items:center;gap:4px;margin-top:3px;font-size:12.5px;font-weight:600;color:var(--pf-sub)}
+.pf-wait svg{color:var(--pf-mute)}
+.pf-wait-at{font-weight:500;color:var(--pf-mute)}
+.pf-club-note{margin:0 16px 12px;padding:9px 12px;border-radius:9px;background:var(--surface-soft);font-size:12.5px;color:var(--pf-sub)}
+@media(prefers-reduced-motion:reduce){.pf-confirm{animation:none}}

@@ -9,7 +9,7 @@
 .hb-ghost:active { background: var(--surface-3); }
 
 /* 밑줄 탭 */
-.hb-tabs { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line-soft); }
+.hb-tabs { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-bottom: 1px solid var(--line-soft); }
 .hb-tabs button { height: 44px; border: 0; background: none; color: var(--muted); font-size: 15px; font-weight: 600; transition: color .2s ease; }
 .hb-tabs button.on { color: var(--brand); font-weight: 700; }
 .hb-tabs button em { margin-left: 4px; font-style: normal; font-size: 12px; font-weight: 700; }
@@ -87,14 +87,11 @@
 .hb-divider { display: flex; align-items: center; gap: 10px; margin: 6px 0 0; font-size: 12px; color: var(--muted); }
 .hb-divider::before, .hb-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
-/* 빈 화면 · 내 모임 */
+/* 빈 화면 */
 .hb-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 44px 16px; text-align: center; }
 .hb-empty strong { font-size: 15px; color: var(--ink); }
 .hb-empty p { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
 .hb-link { min-height: 40px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--brand-soft); color: var(--brand-text); font-size: 13.5px; font-weight: 700; }
-.hb-mine { display: flex; flex-direction: column; gap: 20px; }
-.hb-mine h2 { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: var(--ink); }
-.hb-mine h2 em { margin-left: 2px; font-style: normal; color: var(--brand-text); }
 
 /* + 만들기 버튼: 하단 메뉴 위 */
 .hb-fab { position: fixed; right: 16px; bottom: calc(74px + 16px + env(safe-area-inset-bottom, 0px)); z-index: var(--z-fab); width: 52px; height: 52px; border: 0; border-radius: 50%; background: var(--brand-strong); color: var(--on-brand); font-size: 26px; font-weight: 400; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: var(--shadow-md); }

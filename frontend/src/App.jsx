@@ -36,6 +36,7 @@ import { GUEST_USER } from './features/groups/localActivity.js';
 import './features/profile/profile.css';
 import { meetPlace, publicGroups } from './features/groups/logic.js';
 import MapFeatures from './features/map/MapFeatures.jsx';
+import LongPressHint from './features/map/LongPressHint.jsx';
 import useMapTools from './features/map/useMapTools.js';
 import useSavedGroups, { SavedIconGlyph } from './features/map/savedGroups.js';
 import useCurrentLocation from './features/map/useCurrentLocation.js';
@@ -521,15 +522,12 @@ export default function App() {
               return;
             }
 
+            // 짧은 탭은 위치를 고르지 않고, 열려 있던 선택·팝업만 닫는다 (지도 탐색 중 실수로 핀이 꽂히지 않게)
             mapTools.close();
             clearMapSelection();
-            setPin({
-              ...point,
-              label: '선택한 위치',
-              dropped: true,
-            });
+            setPin(null);
           }}
-
+          // 길게 누르기(모바일) · 오른쪽 클릭(데스크톱)으로만 위치를 고른다. 임시 핀은 하나만, 새로 고르면 옮겨진다.
           onBackgroundLongPress={(point) => {
             if (picking) {
               setPickPoint(point);
@@ -548,6 +546,7 @@ export default function App() {
           onError={setMapMsg} onReady={setMapReady}
         />}
         {mapMsg && <div className="map-msg">{mapMsg}</div>}
+        <LongPressHint active={mapVisible && mapReady && !picking && !mapMsg} top={wide ? 92 : 'calc(var(--top, 0px) + 128px)'} />
         <MapFeatures tools={mapTools} savedGroups={savedGroups} viewer={viewer} visible={mapVisible} ready={mapReady} picking={picking}
           point={pin?.dropped ? pin : null} base={here} weather={curWeather} locating={location.loading}
           showResearch={showResearch} sheetHeight={sheetH} wide={wide} onClearPoint={() => setPin(null)}
@@ -572,7 +571,7 @@ export default function App() {
         />}
         {!picking && showResearch && <button className="research" onClick={research}>이 지역에서 다시 검색</button>}
         {!picking && (
-          <div className="fabs" style={{ bottom: sheetH + 12 + (selectedItem ? 136 : 0) }}>
+          <div className="fabs" style={{ bottom: sheetH + 12 + (selectedItem ? 136 : pin?.dropped && !mapTools.panel ? 150 : 0) }}>
             <MapWeatherButton
               weather={weather.now}
               baseLabel={here.label}
@@ -581,6 +580,17 @@ export default function App() {
             <button className="fab" aria-label="필터" onClick={() => openModal('filter')}>
               <Icon path={ICON.filter} size={19} />
               {filterCount > 0 && <span className="fab-badge mono">{filterCount}</span>}
+            </button>
+            {/* 길게 누르기가 어려운 경우(키보드 등): 지도 가운데를 위치로 고른다 */}
+            <button className="fab" aria-label="지도 가운데를 위치로 선택" title="지도 가운데를 위치로 선택" onClick={() => {
+              const c = kakao.centerPoint();
+              if (!c) return;
+              mapTools.close(); clearMapSelection();
+              setPin({ ...c, label: '선택한 위치', dropped: true });
+            }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 21.5S5 15 5 10a7 7 0 0 1 14 0c0 5-7 11.5-7 11.5z" /><path d="M12 7v6M9 10h6" />
+              </svg>
             </button>
             <button className="fab" aria-label="내 위치" disabled={location.loading} onClick={() => { mapTools.close(); locate(); }}><Icon path={ICON.locate} size={19} /></button>
           </div>
@@ -692,7 +702,7 @@ export default function App() {
                         onClick={() => setIconEditTarget({ key: pk, name: p.name })}
                       >
                         {p.photo ? (
-                          <img src={p.photo} alt="" />
+                          <img src={p.photo} alt="" width="64" height="64" loading="lazy" decoding="async" />
                         ) : (
                           <span className="sg-pin-dot" aria-hidden="true">
                             <SavedIconGlyph id={savedGroups.iconOf(pk)} size={18} color="currentColor" fill="currentColor" />
